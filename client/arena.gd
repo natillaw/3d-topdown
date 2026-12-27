@@ -319,7 +319,7 @@ func _process(delta: float) -> void:
 		var facing: Array = enemy["facing"]
 		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
 			facing = enemy["attack"]["dir"]
-		foe.face_to(Vector2(facing[0], facing[1]), delta, 16.0)
+		foe.face_to(Vector2(facing[0], facing[1]))
 		var floor_z: float = server.world.floor_height(Vector2(enemy["position"][0], enemy["position"][1]))
 		foe.pose(delta, _foe_velocity, enemy["z"] > floor_z + 1.0, false, enemy["alive"], enemy["reaction"])
 	fx.opened(target, enemy["opened"] if enemy["alive"] else 0.0)
@@ -334,12 +334,14 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	fighter.position = Vector3(data["position"][0] * PX, data["z"] * PX, data["position"][1] * PX)
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
-	if data["state"] != 0:
-		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), delta, 1000.0)  # gira al instante
+	# Tras el contacto, si se echa a andar, las piernas mandan y el cuerpo se gira hacia donde va.
+	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6
+	if data["state"] != 0 and not leaving:
+		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), true)
 	elif data["blocking"]:
-		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]), delta)
+		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]))
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
-		fighter.face_to(velocity, delta)
+		fighter.face_to(velocity)
 	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"])
 	if fighter == hero:
 		_guard_area.visible = data["blocking"]

@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Clip del que viene cada uno: hereda el giro del antebrazo para enlazar sin tirón. El anterior va siempre antes en la lista.
 const AFTER := {
-	"basic_1": "idle", "basic_2": "basic_1", "basic_3": "basic_2", "heavy_raise": "idle", "heavy_hold": "heavy_raise",
+	"basic_1": "idle", "basic_1_run": "idle", "basic_2": "basic_1", "basic_3": "basic_2", "heavy_raise": "idle", "heavy_hold": "heavy_raise",
 	"heavy_release": "heavy_hold", "charge_start": "idle", "charge_run": "charge_start", "charge_hit": "charge_run",
 	"counter_hit": "counter_hold", "war_cry": "idle", "stomp": "idle", "thrust": "idle", "whirl_start": "idle",
 	"whirl_loop": "whirl_start", "whirl_end": "whirl_loop", "block_hit": "block", "parry": "block", "flinch_l": "idle", "flinch_r": "idle",
@@ -82,13 +82,26 @@ static func _basics(c: Dictionary) -> void:
 				"fl": [0.19, 0.28, 30, 16, 0], "fr": [-0.16, 0.66, -8, 0, 0], "head": [6, 4, 0]}],
 		[0.66, guard(0.31)],
 	]}
+	# El mismo tajo cuando venía corriendo (solo dibujo): zancada larga del pie derecho y todo el cuerpo detrás.
+	var dash: Dictionary = c["basic_1"].duplicate(true)
+	for row: Array in dash["keys"]:
+		for id: String in ["root", "fl", "fr", "hip"]:
+			row[1].erase(id)
+	dash["keys"][0][1].merge({"root": [0, 0], "hip": [0, -0.15, 0.03], "fl": [0.12, 0.10, 8, 6, 0], "fr": [-0.14, -0.30, -20, 40, 0.06]})
+	dash["keys"][2][1].merge({"hip": [-0.02, -0.12, 0.02]})
+	dash["keys"][4][1].merge({"root": [0, 0.27], "hip": [0, -0.20, 0.08], "fr": [-0.14, 0.98, -6, -8, 0]})
+	dash["keys"][6][1].merge({"root": [0, 0.42], "hip": [0.02, -0.30, 0.10], "fr": [-0.14, 0.98, -6, 0, 0], "fl": [0.12, 0.10, 20, 44, 0]})
+	dash["keys"][7][1].merge({"root": [0, 0.56], "hip": [0.03, -0.30, 0.09]})
+	dash["keys"][8][1].merge({"root": [0, 0.62], "hip": [0.03, -0.22, 0.04], "fr": [-0.14, 0.98, -6, 0, 0], "fl": [0.12, 0.10, 20, 50, 0.02]})
+	dash["keys"][9][1].merge(guard(0.62))
+	c["basic_1_run"] = dash
 	# 2. Vuelve por donde ha venido: revés ascendente de la cadera izquierda al hombro derecho.
 	c["basic_2"] = {"length": 0.68, "contact": [0.09, 0.14], "chain": 0.35, "upper": true, "keys": [
 		[0.0, {"root": [0, 0], "hipr": [8, 30, 0], "hip": [0.03, -0.21, 0.04], "chest": [17, 45, 6], "head": [6, 4, 0], "hr": [50, -42, 0.72],
 				"br": [104, -16], "hl": [42, -34, 0.62], "fr": [-0.16, 0.35, -8, 0, 0], "fl": [0.19, -0.03, 30, 16, 0], "two": [1], "fist": [1]}],
 		[0.05, {"hipr": [8, 6, 0], "hip": [0.02, -0.24, 0.05], "chest": [18, 50, 6], "hr": [52, -40, 0.72], "br": [112, -20], "root": [0, 0.05]}],
 		[0.085, {"hipr": [4, -14, 0], "chest": [12, 26, 0], "hr": [40, -28, 0.90], "br": [66, 2], "fl": [0.18, 0.66, 14, 0, 0]}],
-		[0.115, {"chest": [5, -2, -2], "hr": [14, -6, 0.96], "br": [16, 26]}],
+		[0.115, {"chest": [5, -2, -2], "hr": [14, -6, 0.96], "br": [16, 36]}],
 		[0.14, {"hipr": [0, -36, 0], "hip": [-0.02, -0.17, 0.07], "chest": [0, -26, -5], "hr": [0, 14, 0.94], "br": [-16, 40], "root": [0, 0.28], "head": [4, -4, 0]}],
 		[0.20, {"hipr": [0, -42, 0], "chest": [-6, -46, -8], "hr": [-14, 32, 0.80], "br": [-74, 56], "root": [0, 0.31], "head": [2, -6, 0]}],
 		[0.35, {"hipr": [0, -40, 0], "hip": [-0.03, -0.12, 0.0], "chest": [-7, -46, -7], "hr": [-12, 40, 0.62], "br": [-140, 58],
@@ -229,13 +242,13 @@ static func _skills(c: Dictionary) -> void:
 	c["thrust"] = {"length": 0.80, "contact": [0.13, 0.20], "chain": 0.46, "keys": [
 		[0.0, guard()],
 		[0.08, {"hip": [-0.04, -0.18, -0.12], "hipr": [6, -52, 0], "chest": [8, -66, 0], "hr": [10, -36, 0.46], "br": [64, 4], "head": [4, 0, 0], "root": [0, 0.06]}],
-		[0.115, {"hipr": [8, 4, 0], "hip": [0, -0.22, 0.02], "root": [0, 0.34], "fl": [0.12, 0.28, 30, 0, 0]}],
-		[0.14, {"chest": [16, -8, 0], "hr": [18, -14, 0.92], "br": [8, 4], "root": [0, 0.62], "fr": [-0.06, 1.24, 0, 0, 0]}],
-		[0.165, {"hipr": [12, 26, 0], "hip": [0.0, -0.33, 0.10], "chest": [24, 16, 0], "hr": [16, -8, 0.985], "br": [-16, 2], "root": [0, 0.78], "head": [2, 0, 0]}],
-		[0.20, {"hip": [0, -0.36, 0.13], "chest": [27, 20, 0], "root": [0, 0.80], "hr": [15, -8, 0.985], "br": [-20, 1]}],
-		[0.32, {"hip": [0, -0.34, 0.11], "hipr": [12, 24, 0], "chest": [25, 18, 0], "hr": [15, -9, 0.97], "br": [-18, 3], "fl": [0.12, 0.28, 50, 34, 0], "fr": [-0.06, 1.24, 0, 0, 0], "root": [0, 0.80]}],
+		[0.115, {"hipr": [8, 4, 0], "hip": [0, -0.22, 0.02], "root": [0, 0.46], "fl": [0.12, 0.28, 30, 0, 0]}],
+		[0.14, {"chest": [16, -8, 0], "hr": [18, -14, 0.92], "br": [8, 4], "root": [0, 0.80], "fr": [-0.06, 1.46, 0, 0, 0]}],
+		[0.165, {"hipr": [12, 26, 0], "hip": [0.0, -0.33, 0.10], "chest": [24, 16, 0], "hr": [16, -8, 0.985], "br": [-16, 2], "root": [0, 0.99], "head": [2, 0, 0]}],
+		[0.20, {"hip": [0, -0.36, 0.13], "chest": [27, 20, 0], "root": [0, 1.02], "hr": [15, -8, 0.985], "br": [-20, 1]}],
+		[0.32, {"hip": [0, -0.34, 0.11], "hipr": [12, 24, 0], "chest": [25, 18, 0], "hr": [15, -9, 0.97], "br": [-18, 3], "fl": [0.12, 0.28, 50, 34, 0], "fr": [-0.06, 1.46, 0, 0, 0], "root": [0, 1.02]}],
 		[0.46, {"hip": [0, -0.20, 0.0], "chest": [12, 0, 0], "hr": [16, -36, 0.68], "br": [4, 30]}],
-		[0.80, guard(0.80)],
+		[0.80, guard(1.02)],
 	]}
 
 	# --- Torbellino: brazos estirados y el cuerpo echado hacia atrás contra el peso de la espada ---
@@ -386,7 +399,7 @@ static func _gait(length: float, speed: float, duty: float, to: Vector2, lift: f
 ## Locomoción a dos manos. El ritmo real lo pone la velocidad (Fighter); aquí va el de cada clip.
 static func _locomotion(c: Dictionary) -> void:
 	# Carrera: inclinado, hombros que contragiran y la hoja baja y atrás, lista para subir por encima del hombro.
-	c["run"] = _gait(0.54, 5.0, 0.32, Vector2(0, 1), 0.24, guard(0, {"hip": [0, -0.13, 0.02], "hipr": [22, -8, 0], "chest": [34, -24, 0], "head": [6, 0, 0],
+	c["run"] = _gait(0.54, 5.0, 0.32, Vector2(0, 1), 0.24, guard(0, {"hip": [0, -0.10, 0.02], "hipr": [22, -8, 0], "chest": [34, -24, 0], "head": [6, 0, 0],
 			"fl": [0.08, -0.04, 2, 0, 0], "fr": [-0.08, -0.04, -4, 0, 0], "hr": [-10, -56, 0.80], "br": [-134, -8]}), {"bob": 0.035, "twist": 13.0})
 	# Pasos en guardia, para atacar y bloquear en movimiento.
 	for way: Array in [["step_f", Vector2(0, 1)], ["step_b", Vector2(0, -1)], ["step_l", Vector2(1, 0)], ["step_r", Vector2(-1, 0)]]:
@@ -427,8 +440,9 @@ static func _reactions(c: Dictionary) -> void:
 		[0.18, {"fr": [-0.22, -0.56, -44, 0, 0], "fl": [0.14, 0.20, 12, -16, 0], "hip": [-0.02, -0.18, -0.10], "root": [0, -0.28]}],
 		[0.24, {"chest": [-14, 8, -4], "head": [-6, 10, -6], "hr": [-66, -10, 0.92], "br": [-80, -4], "hl": [76, 4, 0.9], "two": [0]}],
 		[0.36, {"fl": [0.20, -0.20, 24, 0, 0], "hip": [0.03, -0.22, -0.02], "root": [0, -0.40], "chest": [16, -20, 6], "head": [24, -6, 6], "hr": [-34, -8, 0.86], "br": [-34, 14]}],
-		[0.47, {"hr": [0, -4, 0.80], "br": [-4, -40], "hl": [40, -24, 0.80]}],
-		[0.54, {"two": [1]}],
+		[0.46, {"hr": [0, -4, 0.80], "br": [-10, -44], "hl": [22, -14, 0.74]}],
+		[0.50, {"two": [1]}],
+		[0.53, opened(-0.40)],
 		[0.60, opened(-0.40)],
 	]}
 	c["opened"] = {"length": 1.0, "loop": true, "keys": [
@@ -443,7 +457,7 @@ static func _reactions(c: Dictionary) -> void:
 ## Abierto: una rodilla en tierra, colgado con las dos manos de la espada clavada y la cabeza caída. Se lee de lejos.
 static func opened(z := 0.0) -> Dictionary:
 	return {"root": [0, z], "hip": [0, -0.42, 0], "hipr": [18, -10, 0], "chest": [33, -2, 0], "head": [44, 2, 0],
-			"fl": [0.20, z + 0.30, 16, 0, 0], "fr": [-0.16, z - 0.34, -8, 62, 0], "hr": [18, 0, 0.84], "br": [2, -62],
+			"fl": [0.20, z + 0.30, 16, 0, 0], "fr": [-0.16, z - 0.34, -8, 62, 0], "hr": [10, -1, 0.82], "br": [-24, -60],
 			"hl": [38, -20, 0.8], "fist": [1], "two": [1], "er": [0], "el": [0]}
 
 
