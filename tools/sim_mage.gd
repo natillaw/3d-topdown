@@ -1,0 +1,197 @@
+extends "res://tests/sim_combat.gd"
+## godot --headless --path . -s res://tools/sim_mage.gd -- pve|masher|pvp [semillas] [kit: a|b]
+## Equilibrio del mago con bots (no es una prueba): guarda distancia, adelanta los tiros y combina sus hechizos.
+
+const SETS := {"a": {"S1": "rime_nova", "S2": "arcane_vortex", "S3": "sky_meteor"},
+		"b": {"S1": "ice_wall", "S2": "arcane_shield", "S3": "chain_lightning"}}
+
+
+class Mage:
+	var kit := {}
+	var rng := RandomNumberGenerator.new()
+	var clicks := 0
+	var rhythm := 10
+	var seen := 0.0
+	var hold := 0
+	var strafe := 1.0
+	var last := Vector2.INF
+	var speed := Vector2.ZERO
+
+	func act(me: PlayerSim, foe: Dictionary, delta: float) -> Dictionary:
+		var message := InputMessage.new()
+		message.kit = kit
+		var at: Vector2 = foe["pos"]
+		if last != Vector2.INF:
+			speed = speed.lerp((at - last) / delta, 0.2)
+		last = at
+		var to := at - me.position
+		var distance := to.length()
+		var lead := at + speed.limit_length(220.0) * (distance / 520.0)
+		message.aim_dir = (lead - me.position).normalized()
+		message.target_pos = at
+		var actions := {}
+		clicks += 1
+		if clicks % 50 == 0 and rng.randf() < 0.4:
+			strafe = -strafe
+		# Moverse: lejos, de lado y sin dejarse arrinconar.
+		var away := -to.normalized()
+		var side := to.normalized().orthogonal() * strafe
+		var move := Vector2.ZERO
+		if distance < 170.0:
+			move = away + side * 0.8
+		elif distance > 250.0:
+			move = to.normalized()
+		else:
+			move = side * 0.6
+		var inner: Rect2 = me.world.bounds.grow(-110.0)
+		if not inner.has_point(me.position):
+			move = (me.world.bounds.get_center() - me.position).normalized() + side * 0.7
+		message.move_dir = move.normalized()
+		var left: float = foe["windup_left"]
+		if left >= 0.0:
+			seen += delta
+		else:
+			seen = 0.0
+		var threatened: bool = left >= 0.0 and foe["threatens"] and seen >= REACTION
+		if threatened:
+			message.move_dir = (away + side).normalized()
+			if left <= 0.16 and me.cooldown_dodge <= 0.0:
+				message.move_dir = (side + away * 0.4).normalized()
+				actions["dodge"] = true
+			elif left <= 0.24:
+				actions["jump"] = true
+		var pulse := clicks % 2 == 0
+		var orbs: int = me.class_kit.orbs.size()
+		var open: bool = foe["opened"] > 0.0 or foe["open"]
+		if hold > 0:
+			hold -= 1
+			actions["m2"] = true
+			message.aim_dir = (at - me.position).normalized()
+		elif not threatened:
+			if distance < 100.0 and _ready(me, "S1") and kit["S1"] == "rime_nova":
+				actions["s1"] = pulse
+			elif kit["S1"] == "ice_wall" and distance < 150.0 and _ready(me, "S1"):
+				message.target_pos = me.position + to * 0.5
+				message.aim_dir = to.normalized()
+				actions["s1"] = pulse
+			elif kit["S2"] == "arcane_vortex" and distance < 240.0 and _ready(me, "S2") and me.resource.get_current() >= 60.0:
+				actions["s2"] = pulse
+			elif kit["S2"] == "arcane_shield" and distance < 140.0 and _ready(me, "S2"):
+				actions["s2"] = pulse
+			elif _ready(me, "S3") and distance < 240.0 and (kit["S3"] == "chain_lightning" or open or not me.class_kit.vortices.is_empty()
+					or me.resource.get_current() >= 80.0):
+				if not me.class_kit.vortices.is_empty():
+					message.target_pos = me.class_kit.vortices[0]["at"]
+				actions["s3"] = pulse
+			elif orbs >= 3 and distance < 260.0 and me.attack_cooldown_left("M2") <= 0.0 and distance > 90.0:
+				hold = 55
+				actions["m2"] = true
+			elif distance < 270.0:
+				actions["basic"] = clicks % rhythm < 4
+		message.actions = actions
+		return message.to_dict()
+
+	func _ready(me: PlayerSim, slot: String) -> bool:
+		return me.attack_cooldown_left(slot) <= 0.0 and me._afford_reason(slot).is_empty()
+
+
+## El guerrero bueno además sale de las marcas del suelo y salta del remolino.
+class Reader extends Bot:
+	var marked := 0.0
+
+	func escape(me: PlayerSim, mage: PlayerSim, data: Dictionary, delta: float) -> Dictionary:
+		var circles: Array = mage.class_kit.vortices + mage.class_kit.meteors.filter(func(m: Dictionary) -> bool: return not m["landed"])
+		for circle: Dictionary in circles:
+			var out: Vector2 = me.position - circle["at"]
+			if out.length() > float(circle["radius"]) + 10.0:
+				continue
+			marked += delta
+			if marked < REACTION:
+				return data
+			var message = InputMessage.from_dict(data)
+			message.move_dir = out.normalized() if out.length() > 1.0 else Vector2.DOWN
+			message.actions = {"jump": circle.has("pull")}
+			return message.to_dict()
+		marked = 0.0
+		return data
+
+
+func _mage(seed_value: int, set_name: String) -> Mage:
+	var bot := Mage.new()
+	bot.kit = SETS[set_name]
+	bot.rng.seed = seed_value
+	bot.rhythm = bot.rng.randi_range(8, 12)
+	return bot
+
+
+func _mage_fight(seed_value: int, skilled: bool, stats: Dictionary, set_name: String) -> Dictionary:
+	var server := LocalServer.new(seed_value)
+	server._set_class(0, "mage")
+	var me := server.world.player
+	var enemy: EnemySim = server.world.enemies[0]
+	var bot := _mage(seed_value, set_name)
+	me.choose_kit(bot.kit)
+	enemy.position += Vector2.from_angle(bot.rng.randf() * TAU) * bot.rng.randf_range(0.0, 90.0)
+	var taken := 0.0
+	var health := me.health
+	var clicks := 0
+	for tick in int(LIMIT * 60.0):
+		var data := bot.act(me, _enemy_view(enemy, me), 1.0 / 60.0)
+		if not skilled:  # aporrea: clic sin parar, quieto
+			var message := InputMessage.new()
+			clicks += 1
+			message.kit = bot.kit
+			message.aim_dir = (enemy.position - me.position).normalized()
+			message.move_dir = message.aim_dir if me.position.distance_to(enemy.position) > 270.0 else Vector2.ZERO
+			message.actions = {"basic": clicks % bot.rhythm < 4}
+			data = message.to_dict()
+		var state := server.tick(data)
+		taken += maxf(0.0, health - me.health)
+		health = me.health
+		_count(stats, state["events"], me)
+		if not enemy.alive or not me.alive:
+			return {"win": me.alive, "time": tick / 60.0, "taken": taken / me.max_health, "over": true}
+	return {"win": false, "time": LIMIT, "taken": taken / me.max_health, "over": false}
+
+
+func _mage_duel(seed_value: int, stats: Dictionary, set_name: String, swap: bool) -> Dictionary:
+	var server := LocalServer.new(seed_value, true)
+	server.join_rival()
+	server._set_class(0, "mage")
+	var a := server.players[0]
+	var b := server.players[1]
+	var mage := _mage(seed_value, set_name)
+	a.choose_kit(mage.kit)
+	var warrior := Reader.new()
+	warrior.kit = _kit(seed_value % 2 * 4)
+	warrior.rng.seed = seed_value + 991
+	warrior.rhythm = warrior.rng.randi_range(8, 13)
+	var apart: float = mage.rng.randf_range(80.0, 150.0)
+	a.position = Vector2(480 + (apart if swap else -apart), 650)
+	b.position = Vector2(480 - (apart if swap else -apart), 650)
+	for tick in int(LIMIT * 60.0):
+		var first := mage.act(a, _rival_view(b, a), 1.0 / 60.0)
+		var second := warrior.escape(b, a, warrior.act(b, _rival_view(a, b), 1.0 / 60.0), 1.0 / 60.0)
+		var state := server.tick_duel([first, second])
+		_count(stats, state["events"], a)
+		if not a.alive or not b.alive:
+			return {"win": a.alive, "draw": not a.alive and not b.alive, "time": tick / 60.0, "taken": 1.0 - a.health / a.max_health, "over": true}
+	return {"win": false, "time": LIMIT, "taken": 0.0, "over": false}
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	var mode: String = args[0] if args else "pve"
+	var seeds := int(args[1]) if args.size() > 1 else 30
+	var set_name: String = args[2] if args.size() > 2 else "a"
+	var stats := {}
+	var results: Array = []
+	for i in seeds:
+		_rage = 100.0
+		match mode:
+			"pvp":
+				results.append(_mage_duel(500 + i / 2, stats, set_name, i % 2 == 1))
+			_:
+				results.append(_mage_fight(100 + i, mode == "pve", stats, set_name))
+	report("Mago %s, kit %s" % [mode, set_name], results, stats)
+	quit()
