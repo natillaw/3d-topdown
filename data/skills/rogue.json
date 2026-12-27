@@ -201,7 +201,7 @@
 			"implemented": true,
 			"unlock_level": 1,
 			"damage_type": "physical",
-			"damage_mult": 1.0,
+			"damage_mult": 1.3,
 			"shape": "line",
 			"move": {
 				"windup": 0,
@@ -345,7 +345,7 @@
 			"implemented": true,
 			"unlock_level": 1,
 			"damage_type": "physical",
-			"damage_mult": 0.45,
+			"damage_mult": 0.65,
 			"shape": "circle",
 			"move": {
 				"windup": 0,
