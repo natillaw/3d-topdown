@@ -80,6 +80,7 @@ func _on_rival_event(event: Dictionary) -> void:
 			_foe_left = event["windup"] + event["active"] + event["recovery"]
 			_play_skill(foe, event)
 		"strike":
+			foe.release()
 			fx.strike(event, foe)
 		"parry":
 			fx.parry(foe.position, _at(event["from"], 0.0))

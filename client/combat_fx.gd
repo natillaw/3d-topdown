@@ -84,6 +84,10 @@ var _font := FontVariation.new()
 var _view := Basis(Vector3.UP, deg_to_rad(45.0)) * Basis(Vector3.RIGHT, deg_to_rad(-35.264))  # la cámara fija
 var _rng := RandomNumberGenerator.new()  # solo presentación
 
+var _ribbon := MeshInstance3D.new()
+var _ribbon_materials: Array[ShaderMaterial] = []
+var _blades: Array[Dictionary] = []
+var _swords := {}  # fighter -> puntos (ángulo, altura) del corte en curso
 var _combo: Label3D
 var _combo_target: Node3D
 var _combo_hits := 0
@@ -94,6 +98,13 @@ var _shake_time := 0.0
 
 
 func _ready() -> void:
+	_ribbon.mesh = ImmediateMesh.new()
+	_ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_ribbon)
+	for i in 4:
+		var material := ShaderMaterial.new()
+		material.shader = SLASH
+		_ribbon_materials.append(material)
 	_rng.randomize()
 	_font.base_font = ThemeDB.fallback_font
 	_font.variation_embolden = 1.1
@@ -112,17 +123,13 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 	var arc: float = event["arc"]
 	match String(event["slot"]):
 		"M1":
-			var step: int = event["combo"]
-			if step == 2:  # remate: más ancho, dorado y con doble filo
-				_slash(at + Vector3.UP * 1.0, dir, reach * 1.08, arc, 0.35, M1_FINISH, M1_FINISH_EDGE, false, 0.09, 0.3, 0.14)
-				_slash(at + Vector3.UP * 0.75, dir, reach * 0.8, arc, 0.55, M1_FINISH_UNDER, GOLD, false, 0.11, 0.3, -0.08)
+			if event["combo"] == 2:  # remate
+				_blade(fighter, reach * 1.08, 0.35, M1_FINISH, M1_FINISH_EDGE, 0.26)
 				_sparks(at + dir * reach * 0.8 + Vector3.UP * 0.9, GOLD, 8, 4.0, 0.9)
 			else:
-				_slash(at + Vector3.UP * 1.05, dir, reach, arc, 0.45, STEEL, WHITE, step == 1, 0.07, 0.24,
-						0.22 if step == 0 else -0.22)
+				_blade(fighter, reach, 0.45, STEEL, WHITE, 0.2)
 		"M2":
-			_slash(at + Vector3.UP * 1.0, dir, reach * 1.18, arc + 40.0, 0.2, HEAVY, HEAVY_EDGE, false, 0.1, 0.45, 0.3)
-			_slash(at + Vector3.UP * 0.6, dir, reach * 0.95, arc + 20.0, 0.5, HEAVY_UNDER, ORANGE, false, 0.13, 0.45, 0.1)
+			_blade(fighter, reach * 1.15, 0.2, HEAVY, HEAVY_EDGE, 0.4)
 			var tip := at + dir * reach * 0.75
 			_ring(tip, 0.2, 1.5, ORANGE, 0.35)
 			_shards(tip, 9, 1.1, HEAVY_SHARD)
@@ -141,6 +148,69 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 				_:
 					if event["shape"] in ["cone", "circle"]:
 						_slash(at + Vector3.UP, dir, reach, arc, 0.45, STEEL, WHITE, false, 0.09, 0.3, 0.1)
+
+
+## Aviso corto sobre un personaje ("¡Interrumpido!").
+func note(at: Vector3, text: String) -> void:
+	_number(at + Vector3.UP * 2.5, text, GOLD, 0.8)
+
+
+## Estela que sigue a la espada de verdad: ángulo y altura de la punta, alcance del golpe.
+func _blade(fighter: Node3D, reach: float, inner: float, color: Color, edge: Color, life: float) -> void:
+	_blades.append({"fighter": fighter, "reach": reach, "inner": inner, "color": color, "edge": edge, "life": life,
+			"age": 0.0, "points": _swords.get(fighter, []).duplicate()})
+
+
+## Cada cuadro: guarda por dónde pasa cada espada mientras corta y redibuja las estelas.
+func _update_blades(delta: float) -> void:
+	for fighter: Node3D in _swords.keys():
+		if not is_instance_valid(fighter):
+			_swords.erase(fighter)
+	for child in get_parent().get_children():
+		var fighter := child as Fighter
+		if fighter == null or fighter.sword == null:
+			continue
+		if fighter.swinging():
+			var local := fighter.sword.global_transform * Vector3(0, 0.85, 0) - fighter.global_position
+			var sample := Vector3(atan2(local.x, local.z), clampf(local.y, 0.35, 1.9), 0)
+			var points: Array = _swords.get(fighter, [])
+			points.append(sample)
+			_swords[fighter] = points
+		else:
+			_swords.erase(fighter)
+	var mesh := _ribbon.mesh as ImmediateMesh
+	mesh.clear_surfaces()
+	var index := 0
+	for blade: Dictionary in _blades.duplicate():
+		blade["age"] += delta
+		var fighter: Node3D = blade["fighter"]
+		if blade["age"] >= blade["life"] or not is_instance_valid(fighter):
+			_blades.erase(blade)
+			continue
+		if _swords.has(fighter):
+			blade["points"] = _swords[fighter].duplicate()
+		var points: Array = blade["points"]
+		if points.size() < 2 or index >= _ribbon_materials.size():
+			continue
+		var material: ShaderMaterial = _ribbon_materials[index]
+		material.set_shader_parameter("color", blade["color"])
+		material.set_shader_parameter("edge", blade["edge"])
+		material.set_shader_parameter("head", 1.0)
+		material.set_shader_parameter("trail", 1.05)
+		material.set_shader_parameter("fade", clampf((1.0 - blade["age"] / blade["life"]) / 0.6, 0.0, 1.0))
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, material)
+		var steps := (points.size() - 1) * 6
+		for i in steps + 1:
+			var at := float(i) / 6.0
+			var a := int(minf(at, points.size() - 2))
+			var angle := lerp_angle(points[a].x, points[a + 1].x, at - a)
+			var height := lerpf(points[a].y, points[a + 1].y, at - a)
+			var out := Vector3(sin(angle), 0, cos(angle)) * float(blade["reach"])
+			for v: float in [0.0, 1.0]:
+				mesh.surface_set_uv(Vector2(float(i) / steps, v))
+				mesh.surface_add_vertex(fighter.position + Vector3.UP * height + out * lerpf(blade["inner"], 1.0, v))
+		mesh.surface_end()
+		index += 1
 
 
 ## Impacto de un golpe propio sobre `target`; `from` es donde está quien pega.
@@ -421,6 +491,7 @@ func _count(target: Node3D, damage: float) -> void:
 # --- Animación ---------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_update_blades(delta)
 	_shake_time += delta
 	_shake = move_toward(_shake, 0.0, delta * 0.45)
 	for kind: String in _pools:
