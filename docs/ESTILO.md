@@ -1,0 +1,108 @@
+# Estilo visual: pintado a mano
+
+Elegido por el dueño: el estilo 5 de `docs/estilos/` sin cambios, más un contorno fino **solo en los personajes**.
+Referencia: `docs/estilos/estilo_5.png`. Código: `client/art/`. Muestra viva: `res://tools/styles/style_viewer.tscn`.
+
+La idea en una frase: formas redondeadas, color vivo, pinceladas visibles, **luz cálida y sombra fría**.
+
+## Paleta por rol
+
+Todo color sale de `ArtKit.PALETTE`. No se escriben colores sueltos en otros archivos; si falta un rol, se añade ahí.
+
+| Personajes | Hex | Mundo | Hex | Mundo | Hex |
+|---|---|---|---|---|---|
+| `skin` piel | `#e8a77a` | `grass` hierba | `#5ca82f` | `wood` madera | `#6f4227` |
+| `skin_shadow` | `#b96e53` | `grass_light` | `#8eca37` | `wall` muro | `#e6d2a6` |
+| `lip` labio | `#b35951` | `dirt` tierra | `#c4995b` | `roof` tejado | `#b4462b` |
+| `hair` pelo | `#6b391d` | `tuft` matas | `#72bd30` | `water` agua | `#37d3ce` |
+| `hair_blonde` | `#dbad52` | `rock`, `stone` | `#8a919c` | `water_deep` | `#10709e` |
+| `iris` | `#2c78a9` | `moss` musgo | `#7eae26` | `foam` espuma | `#e4fbf7` |
+| `cloth` tela | `#2e4378` | `foliage` | `#3c8a37` | `glow` ventanas | `#ffc65b` |
+| `underwear` | `#8c485d` | `leaves` hojas | `#5bae39` | `flower_red` | `#e83f3a` |
+| `leather` cuero | `#7a4829` | `foliage_red` | `#b32925` | `flower_white` | `#f4f1e6` |
+| `metal` | `#a9b5c8` | `leaves_red` | `#e24535` | `flower_yellow` | `#f7c429` |
+| `metal_dark` | `#5c6780` | `fx` efecto | `#ffaf35` | `sky` cielo | `#8ec7e8` |
+| `accent` rojo | `#c22b26` | `fx_core` | `#fff6d7` | contorno | `#2e141c` |
+| `gold` oro | `#e8b136` | `pupil` | `#17121a` | `eye_white` | `#f1ece2` |
+
+## Formas
+
+- Proporciones **Realista** (las del maniquí actual). Nada de chibi.
+- Redondeado: nada de facetas ni aristas vivas en piezas orgánicas. Las aristas vivas solo en espada, tablas,
+  tejas y marcos (por encima de 60°). En personajes el redondeado se hornea (`client/art/bake.gd`).
+- Detalle legible a tamaño de juego (un personaje mide unos 100 px): nada menor de 3 cm (2 px). Un detalle
+  que importe debe tener 6 cm o más y un color distinto del fondo de la pieza.
+- Silueta primero: cada objeto se reconoce por su contorno, sin depender de la textura.
+- Presupuesto de triángulos (malla de origen, antes de redondear): pieza de armadura 600; peinado o barba 400;
+  arma 300; accesorio pequeño 200; roca o mata 300; árbol 2 000; casa 3 000. Personaje completo en pantalla: ≤ 25 000.
+- Comparte mallas y materiales; lo repetido (hierba, flores, piedras) va en una sola malla o en `MultiMesh`.
+
+## Cómo se pinta (sin texturas a mano)
+
+```gdscript
+var sun := ArtKit.environment(1.0)              # luz, cielo, brillo y acabado; sun.set_day(0..1)
+add_child(sun)
+mesh.material_override = ArtKit.material("wood")                 # escenario y objetos, sin contorno
+mesh.material_override = ArtKit.material("cloth", Color(1, 0.8, 0.8))  # con matiz
+ground.material_override = ArtKit.material("grass_flat")         # "grass" usa COLOR.r camino, COLOR.g orilla
+river.material_override = ArtKit.material("water")               # COLOR.r: 0 centro, 1 orilla
+crate.material_override = ArtKit.material("wood", Color.WHITE, true)   # algo que se mueve
+ArtKit.apply_character(character)                                # héroe, habitantes y enemigos
+ArtKit.snap_camera(camera, 720.0)                                # cada vez que se mueva la cámara
+```
+
+- Las pinceladas, el degradado (más oscuro cerca del suelo), la luz desde arriba y la luz de borde cálida los
+  pone el shader según el rol. No se pintan degradados a mano ni se añaden texturas con sombras dibujadas.
+- Las mallas de Blender usan los nombres de material de siempre (`piel`, `pelo`, `tela`, `cuero`, `acero`,
+  `acero_osc`, `oro`, `rojo`…); `ArtKit.ROLES` los traduce. Un material nuevo necesita su entrada ahí.
+- Tras cambiar o añadir un modelo de personaje o arma:
+  `godot --headless --path . -s res://client/art/bake.gd`. Si falta, el juego avisa y lo calcula en marcha (lento).
+  Una pieza nueva (otro set, otra arma) hay que añadirla también a `bake.gd`.
+- `apply_character` se llama una vez; sigue solo a `equip()`, `refresh()`, `dye()`, `flash()` y `arm()`.
+
+## Luz
+
+- Un sol: desde la izquierda y algo de frente, alto; sombras suaves. Lo cálido es lo iluminado y lo frío la sombra
+  (nunca sombra negra ni gris). No hay luz ambiente: la sombra la tiñe el material.
+- Luces puntuales solo cálidas y pocas (ventanas, hogueras, forja), alcance 2-3 m, sin sombra.
+- Brillo (glow) suave, solo para lo que emite: ventanas, fuego, filos y magia.
+- **Noche**: `set_day(0)` enfría y baja el sol, oscurece el cielo y cierra algo la viñeta. Los colores de la paleta
+  no cambian. De noche, lo interactivo se apoya en luces cálidas y efectos para que se lea.
+
+## Contorno
+
+- Solo personajes: cuerpo, cara, pelo, barba, armadura y **arma en la mano**; héroe, habitantes y enemigos.
+- **Nunca** en escenario, objetos, armas tiradas, agua ni efectos.
+- 1,5 px a 720p (crece en proporción con la resolución), color `#2e141c`, no negro. Sin líneas en ojos, cejas ni boca.
+- Lo pone `apply_character`; no se crean contornos a mano.
+
+## Efectos e interfaz
+
+- Efectos: formas grandes y limpias, sin pinceladas ni contorno; núcleo claro (`fx_core`) y borde saturado.
+  Acero azulado = golpe normal; dorado y naranja = remate, crítico, parry; rojo = daño recibido.
+  Duran poco (≤ 0,5 s) y no tapan al personaje.
+- Interfaz: paneles oscuros morados (`#17151e`), texto hueso (`#f2ede4`), texto secundario `#a9a3b3`,
+  acento dorado (`#ffc85e`). Vida roja `accent`, recurso dorado, información azul `iris`. Sin degradados chillones.
+  La interfaz va por encima del acabado de color (capa 0 o superior).
+
+## Sí y no
+
+| Sí | No |
+|---|---|
+| Colores de la paleta, saturados y cálidos | Grises neutros, negro puro, blanco puro en grandes áreas |
+| Formas redondas y gruesas | Agujas, rejillas, detalles de 1 px, chibi |
+| `ArtKit.material` por rol | `StandardMaterial3D` nuevos, texturas fotográficas, PBR |
+| Contorno en personajes | Contorno en árboles, casas, cofres o efectos |
+| Malla compartida y horneada | Subdividir o suavizar en cada personaje en marcha |
+| Diseños y nombres propios | Copiar el video o Overgeared |
+
+## Lista para aceptar un elemento nuevo
+
+1. ¿Usa solo roles de la paleta y materiales de `ArtKit`?
+2. ¿Se reconoce a tamaño de juego, con la cámara real (pitch −35,264°, yaw 45°, size 9,75)?
+3. ¿Sin facetas visibles y dentro del presupuesto de triángulos?
+4. Personaje o arma en mano: ¿tiene contorno limpio en varias animaciones, sin líneas en la cara? ¿Horneado?
+5. Escenario u objeto: ¿**sin** contorno?
+6. ¿Se lee de día y de noche, sobre hierba y sobre tierra?
+7. ¿Las pinceladas se quedan pegadas al moverse (personajes por `apply_character`; objetos móviles con `moving`)?
+8. Captura junto a `docs/estilos/estilo_5.png`: ¿parece del mismo juego?

@@ -1,59 +1,85 @@
 extends RefCounted
-## Tratamientos de geometría: facetado, liso (normales por ángulo de pliegue) y redondeado (subdivisión PN).
-## CUSTOM0 = posición de reposo (para texturas que no resbalan), CUSTOM1 = normal soldada (para el contorno).
+## Redondea las mallas low poly. Se usa al hornear (client/art/bake.gd), no en mitad de la partida.
+## Salida indexada con: NORMAL suavizada, TANGENT = normal soldada (para el contorno),
+## CUSTOM0 = posición de reposo y CUSTOM1 = normal de reposo (para que la pincelada no resbale).
 
-const CREASE := 62.0
+const SMOOTH_CREASE := 62.0
+const ROUND_CREASE := 100.0
 
 
-## Malla nueva a partir de `source`. `mode`: "flat", "smooth" o "round".
-static func treat(source: Mesh, mode: String, subdivide := true) -> ArrayMesh:
+## `crease`: ángulo desde el que una arista queda viva. `subdivide` parte cada triángulo en cuatro.
+static func treat(source: Mesh, crease_degrees := ROUND_CREASE, subdivide := true) -> ArrayMesh:
 	var surfaces: Array = []
 	for s in source.get_surface_count():
 		surfaces.append(_unindex(source.surface_get_arrays(s)))
 	_face_normals(surfaces)
-	if mode == "round" and subdivide:
+	if subdivide:
 		var welded := _weld(surfaces)
 		for data: Dictionary in surfaces:
 			_subdivide(data, welded)
 		_face_normals(surfaces)
 	var all := _weld(surfaces)
 	var out := ArrayMesh.new()
-	var crease := cos(deg_to_rad(CREASE if mode == "smooth" else 100.0))
+	var crease := cos(deg_to_rad(crease_degrees))
 	for data: Dictionary in surfaces:
-		var verts: PackedVector3Array = data.v
-		var normals := PackedVector3Array()
-		var soft := PackedFloat32Array()
-		var rest := PackedFloat32Array()
-		normals.resize(verts.size())
-		for i in verts.size():
-			var face: Vector3 = data.n[i]
-			var sum := Vector3.ZERO
-			var every := Vector3.ZERO
-			for other: Vector3 in all[_key(verts[i])]:
-				every += other
-				if face.dot(other) > crease:
-					sum += other
-			normals[i] = face if mode == "flat" or sum.length_squared() < 0.0001 else sum.normalized()
-			every = every.normalized() if every.length_squared() > 0.0001 else face
-			soft.append_array([every.x, every.y, every.z])
-			rest.append_array([verts[i].x, verts[i].y, verts[i].z])
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = verts
-		arrays[Mesh.ARRAY_NORMAL] = normals
-		arrays[Mesh.ARRAY_CUSTOM0] = rest
-		arrays[Mesh.ARRAY_CUSTOM1] = soft
-		var flags: int = (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
-				| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
-		if data.per > 0:
-			arrays[Mesh.ARRAY_BONES] = data.b
-			arrays[Mesh.ARRAY_WEIGHTS] = data.w
-			if data.per == 8:
-				flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
-		out.surface_set_material(out.get_surface_count() - 1,
-				source.surface_get_material(out.get_surface_count() - 1))
+		_add_surface(out, data, all, crease)
 	return out
+
+
+static func _add_surface(out: ArrayMesh, data: Dictionary, all: Dictionary, crease: float) -> void:
+	var verts: PackedVector3Array = data.v
+	var per: int = data.per
+	var v := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var rest := PackedFloat32Array()
+	var rest_normals := PackedFloat32Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var indices := PackedInt32Array()
+	var seen := {}
+	for i in verts.size():
+		var face: Vector3 = data.n[i]
+		var sum := Vector3.ZERO
+		var every := Vector3.ZERO
+		for other: Vector3 in all[_key(verts[i])]:
+			every += other
+			if face.dot(other) > crease:
+				sum += other
+		var normal := face if sum.length_squared() < 0.0001 else sum.normalized()
+		every = every.normalized() if every.length_squared() > 0.0001 else face
+		var skin: Array = []
+		for k in per:
+			skin.append(data.b[i * per + k])
+			skin.append(data.w[i * per + k])
+		var key := [_key(verts[i]), Vector3i((normal * 500.0).round()), skin]
+		if not seen.has(key):
+			seen[key] = v.size()
+			v.append(verts[i])
+			normals.append(normal)
+			tangents.append_array([every.x, every.y, every.z, 1.0])
+			rest.append_array([verts[i].x, verts[i].y, verts[i].z])
+			rest_normals.append_array([normal.x, normal.y, normal.z])
+			for k in per:
+				bones.append(data.b[i * per + k])
+				weights.append(data.w[i * per + k])
+		indices.append(seen[key])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = v
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_CUSTOM0] = rest
+	arrays[Mesh.ARRAY_CUSTOM1] = rest_normals
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var flags: int = (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+	if per > 0:
+		arrays[Mesh.ARRAY_BONES] = bones
+		arrays[Mesh.ARRAY_WEIGHTS] = weights
+		if per == 8:
+			flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 
 
 static func _unindex(arrays: Array) -> Dictionary:

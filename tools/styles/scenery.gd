@@ -2,7 +2,7 @@ extends RefCounted
 ## Geometría del diorama, hecha a mano en código. Todo se coloca en coordenadas "de pantalla":
 ## x = derecha, y = hacia la cámara (la cámara del juego mira con un giro de 45°).
 
-const MeshTools := preload("res://tools/styles/mesh_tools.gd")
+const MeshBake := preload("res://client/art/mesh_bake.gd")
 
 const RIVER := [Vector2(-11.0, -2.4), Vector2(-7.4, -0.7), Vector2(-5.2, 1.4), Vector2(-4.3, 3.8),
 		Vector2(-2.6, 5.8), Vector2(-1.8, 9.5)]
@@ -11,7 +11,6 @@ const PATH := [Vector2(-0.6, 10.0), Vector2(0.4, 5.0), Vector2(0.0, 1.4), Vector
 const RIVER_HALF := 1.25
 
 var role_of: Dictionary = {}  # MeshInstance3D -> rol
-var mode := "flat"
 var root: Node3D
 var rng := RandomNumberGenerator.new()
 var _parts := {}  # rol -> {v, n}
@@ -35,9 +34,8 @@ static func _distance(p: Vector2, line: Array) -> float:
 	return best
 
 
-func build(parent: Node3D, geometry: String) -> void:
+func build(parent: Node3D) -> void:
 	root = parent
-	mode = geometry
 	rng.seed = 7
 	_ground()
 	_water()
@@ -166,7 +164,8 @@ func _commit() -> void:
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		# Las láminas y las piezas rectas no se subdividen; lo orgánico sí.
 		var organic := role in ["rock", "moss", "wood", "foliage", "foliage_red", "leaves", "leaves_red"]
-		var treated := MeshTools.treat(mesh, mode, organic and role not in ["leaves", "leaves_red", "wood"])
+		var treated := MeshBake.treat(mesh, MeshBake.ROUND_CREASE,
+				organic and role not in ["leaves", "leaves_red", "wood"])
 		_instance(treated, role)
 
 
@@ -191,8 +190,6 @@ func _height(p: Vector2) -> float:
 func _grid(role: String, step: float, height: Callable, color: Callable, keep: Callable) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_custom_format(0, SurfaceTool.CUSTOM_RGB_FLOAT)
-	st.set_custom_format(1, SurfaceTool.CUSTOM_RGB_FLOAT)
 	var half := 15.0
 	var n := int(half * 2.0 / step)
 	var index := 0
@@ -213,8 +210,6 @@ func _grid(role: String, step: float, height: Callable, color: Callable, keep: C
 				st.set_normal(world_normal.normalized())
 				st.set_color(color.call(p))
 				var w := at(p.x, p.y, h)
-				st.set_custom(0, Color(w.x, w.y, w.z))
-				st.set_custom(1, Color(0, 1, 0))
 				st.add_vertex(w)
 			for k: int in [0, 1, 2, 0, 2, 3]:
 				st.add_index(index + k)

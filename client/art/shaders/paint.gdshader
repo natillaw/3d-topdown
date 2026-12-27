@@ -1,0 +1,136 @@
+shader_type spatial;
+render_mode ambient_light_disabled, cull_back;
+
+// "Pintado a mano": el único material de superficie del juego. ArtKit pone los parámetros.
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform vec4 albedo2 : source_color = vec4(1.0);  // suelo: camino; agua: fondo
+uniform vec4 albedo3 : source_color = vec4(1.0);  // suelo: manchas claras; agua: espuma
+uniform int kind = 0;                             // 0 normal, 1 suelo, 2 agua
+uniform int brush_space = 0;                      // 0 mundo, 1 reposo horneado (con huesos), 2 objeto
+uniform bool ground_mask = true;                  // suelo: COLOR.r = camino, COLOR.g = orilla
+uniform vec3 light_tint = vec3(1.22, 1.06, 0.8);
+uniform vec3 shade_tint = vec3(0.3, 0.37, 0.66);
+uniform float rim = 0.0;
+uniform vec3 rim_color = vec3(1.0, 0.72, 0.4);
+uniform float spec = 0.0;
+uniform float spec_power = 30.0;
+uniform float spec_hard = 0.0;
+uniform float sheen = 0.0;       // reflejo falso del metal
+uniform float emission = 0.0;
+uniform float ground_grad = 0.0;
+uniform float top_light = 0.0;
+uniform float brush = 0.0;
+uniform float patches = 0.0;
+uniform float water_speed = 1.0;
+uniform sampler2D brush_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+
+// La pincelada va pegada a la superficie: posición y normal que no cambian al moverse.
+varying vec3 brush_pos;
+varying vec3 brush_normal;
+varying vec3 world_pos;
+varying vec3 world_normal;
+varying float stroke;
+varying float origin_y;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	origin_y = brush_space == 1 ? MODEL_MATRIX[3].y : 0.0;
+	if (brush_space == 1) {
+		brush_pos = CUSTOM0.xyz;
+		brush_normal = CUSTOM1.xyz;
+	} else if (brush_space == 2) {
+		brush_pos = VERTEX;
+		brush_normal = NORMAL;
+	} else {
+		brush_pos = world_pos;
+		brush_normal = world_normal;
+	}
+}
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+float triplanar(vec3 p, vec3 n) {
+	vec3 w = pow(abs(n), vec3(4.0));
+	w /= w.x + w.y + w.z;
+	return texture(brush_tex, p.zy).r * w.x + texture(brush_tex, p.xz).r * w.y + texture(brush_tex, p.xy).r * w.z;
+}
+
+// Borde duro pero suavizado a lo ancho de un píxel, para que no titile al mover la cámara.
+float edge_step(float threshold, float value) {
+	float w = max(fwidth(value) * 0.7, 0.0001);
+	return smoothstep(threshold - w, threshold + w, value);
+}
+
+void fragment() {
+	vec3 color = albedo.rgb;
+	if (kind == 1) {
+		float n1 = noise(world_pos.xz * 0.9);
+		float n2 = noise(world_pos.xz * 4.0);
+		if (patches > 0.0) {
+			color = mix(color, albedo3.rgb, smoothstep(0.55, 0.62, n1 * 0.75 + n2 * 0.25) * patches);
+		}
+		if (ground_mask) {
+			float ragged = (n2 - 0.5) * 0.55 + (noise(world_pos.xz * 11.0) - 0.5) * 0.25;
+			color = mix(color, albedo2.rgb, smoothstep(0.46, 0.54, COLOR.r + ragged));
+			color = mix(color, albedo2.rgb * 0.62, smoothstep(0.46, 0.54, COLOR.g + ragged * 0.6));
+		}
+	} else if (kind == 2) {
+		float edge = COLOR.r;
+		float n2 = noise(world_pos.xz * 4.0);
+		color = mix(albedo2.rgb, color, smoothstep(0.25, 0.85, edge));
+		vec2 along = vec2(world_pos.x * 1.5 + world_pos.z * 1.5, world_pos.x * 5.0 - world_pos.z * 5.0) * 0.8;
+		float flow = noise(along - vec2(TIME * water_speed * 0.9, 0.0));
+		float foam = max(edge_step(0.93, edge + (n2 - 0.5) * 0.2), edge_step(0.82, flow) * edge_step(0.62, n2) * 0.7);
+		color = mix(color, albedo3.rgb, foam);
+	}
+	stroke = 0.5;
+	if (brush > 0.0) {
+		stroke = triplanar(brush_pos * 0.85, brush_normal);
+		float fine = triplanar(brush_pos * 2.7 + vec3(0.37), brush_normal);
+		float s = (stroke - 0.5) * 1.3 + (fine - 0.5) * 0.7;
+		color *= 1.0 + s * brush;
+		color = mix(color, color * mix(vec3(0.82, 0.95, 1.2), vec3(1.2, 1.04, 0.78), stroke), brush);
+	}
+	// En los personajes la altura se mide desde sus pies, para que no cambien al saltar o subirse.
+	float height = world_pos.y - origin_y;
+	color *= 1.0 - ground_grad * (1.0 - smoothstep(-0.1, 1.7, height));
+	color += color * top_light * smoothstep(0.35, 0.95, world_normal.y);
+	if (sheen > 0.0) {
+		float up = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).y;
+		color *= 1.0 + (smoothstep(-0.5, 0.7, up) * 2.0 - 1.0) * sheen;
+	}
+	ALBEDO = color;
+	ROUGHNESS = 1.0;
+	EMISSION = color * emission;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	// LIGHT_COLOR ya trae color × energía × PI: de día es blanco (1,1,1) y de noche tiñe todo.
+	vec3 sun = LIGHT_COLOR / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		float k = smoothstep(-0.15, 0.85, ndl + (stroke - 0.5) * 0.7) * ATTENUATION;
+		DIFFUSE_LIGHT += mix(shade_tint, light_tint, k) * sun;
+		if (spec > 0.0) {
+			float h = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), spec_power);
+			h = mix(h, smoothstep(0.45, 0.55, h), spec_hard);
+			SPECULAR_LIGHT += light_tint * sun * h * spec * step(0.5, ATTENUATION);
+		}
+		if (rim > 0.0) {
+			float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+			SPECULAR_LIGHT += rim_color * sun * f * rim * clamp(ndl + 0.6, 0.0, 1.0);
+		}
+	} else {
+		DIFFUSE_LIGHT += sun * ATTENUATION * clamp(ndl * 0.7 + 0.3, 0.0, 1.0);
+	}
+}
