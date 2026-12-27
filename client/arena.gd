@@ -14,6 +14,7 @@ var hero: Fighter
 var foe: Fighter
 var camera := Camera3D.new()
 var hud := ArenaHud.new()
+var fx := CombatFx.new()
 var state: Dictionary = {}
 
 var _reticle: MeshInstance3D
@@ -40,6 +41,7 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	add_child(hud)
+	add_child(fx)
 	_reticle = _ring()
 	_foe_area = _area(Color(1.0, 0.18, 0.1))
 	_own_area = _area(Color(0.25, 0.6, 1.0))
@@ -215,18 +217,22 @@ func _on_event(event: Dictionary) -> void:
 			_own_attack = event
 			_own_left = event["windup"] + event["active"] + event["recovery"]
 			_play_skill(hero, event)
+		"strike":
+			fx.strike(event, hero)
 		"hit":
-			hero.hitstop(0.04)
+			var heavy: bool = event["slot"] in ["M2", "ULTIMATE"]
+			hero.hitstop(0.07 if heavy or event["critical"] else 0.035)
 			foe.flash()
-			_number(foe.position + Vector3.UP * 2.0, str(int(round(event["damage"]))),
-					Color(1, 0.8, 0.2) if event["critical"] else Color.WHITE)
+			fx.hit(foe, _at(event["from"], 0.0), event["damage"], event["critical"], heavy)
 		"hurt":
 			hero.flash(Color(1, 0.2, 0.15))
-			_number(hero.position + Vector3.UP * 2.0, str(int(round(event["amount"]))), Color(1, 0.35, 0.3))
+			fx.hurt(hero.position, event["amount"])
 		"parry":
 			hud.say("¡Parry!")
+			fx.parry(hero.position, _at(event["from"], 0.0))
 		"blocked":
 			hud.say("Bloqueado", 0.4)
+			fx.block(hero.position, _at(event["from"], 0.0))
 		"evaded":
 			hud.say("Fuera de alcance", 0.4)
 		"denied":
@@ -241,8 +247,7 @@ func _play_skill(fighter: Fighter, event: Dictionary) -> void:
 	var follow: float = event["active"] + event["recovery"]
 	match String(event["slot"]):
 		"M1":
-			var combo: int = fighter.get_meta("combo", 0)
-			fighter.set_meta("combo", combo + 1)
+			var combo: int = event["combo"]
 			fighter.attack(["ual2/Sword_Regular_A", "ual2/Sword_Regular_B", "ual2/Sword_Regular_C"][combo % 3],
 					0.5, windup, follow, 0.0, 0.6 if combo % 3 == 2 else 1.0)
 		"M2":
@@ -257,21 +262,9 @@ func _play_skill(fighter: Fighter, event: Dictionary) -> void:
 			fighter.attack("class/standing_melee_run_jump_attack", 0.55, windup, follow, 0.2, 0.8)
 
 
-func _number(at: Vector3, text: String, color: Color) -> void:
-	var label := Label3D.new()
-	label.text = text
-	label.modulate = color
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = true
-	label.font_size = 64
-	label.outline_size = 16
-	label.pixel_size = 0.004
-	label.position = at
-	add_child(label)
-	var tween := label.create_tween()
-	tween.tween_property(label, "position:y", at.y + 0.8, 0.7)
-	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.7)
-	tween.tween_callback(label.queue_free)
+## Punto de la simulación (array [x, y] del evento) en el mundo.
+func _at(point: Array, height: float) -> Vector3:
+	return Vector3(point[0] * PX, height * PX, point[1] * PX)
 
 
 func _process(delta: float) -> void:
@@ -289,7 +282,7 @@ func _process(delta: float) -> void:
 
 	_update_camera()
 	_own_left = maxf(0.0, _own_left - delta)
-	_telegraph(_own_area, _own_attack, _own_left, hero, me)
+	_telegraph_own(me)
 	hud.refresh(delta, me, enemy, _threat(enemy))
 
 
@@ -300,12 +293,18 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	if data["state"] != 0:
-		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), delta, 25.0)
+		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), delta, 1000.0)  # gira al instante
 	elif data["blocking"]:
 		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]), delta)
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
 		fighter.face_to(velocity, delta)
 	fighter.pose(delta, velocity.length(), data["airborne"], data["blocking"], data["alive"])
+
+
+## El básico es tan corto que su aviso solo parpadearía: se dibujan los de las habilidades.
+func _telegraph_own(me: Dictionary) -> void:
+	var basic: bool = _own_attack.get("slot", "") == "M1"
+	_telegraph(_own_area, _own_attack, 0.0 if basic else _own_left, hero, me)
 
 
 ## Área en el suelo mientras un jugador prepara su ataque.
@@ -349,6 +348,8 @@ func _threat(enemy: Dictionary) -> String:
 func _update_camera() -> void:
 	var look := Basis(Vector3.UP, CAM_YAW) * Basis(Vector3.RIGHT, CAM_PITCH)
 	camera.global_transform = Transform3D(look, hero.position + Vector3.UP * 0.8 + look.z * CAM_DISTANCE)
+	camera.h_offset = 0.0  # el temblor se aplica después de calcular el punto apuntado
+	camera.v_offset = 0.0
 	if not scripted_input.is_valid():
 		_aim_point = _ground_under(get_viewport().get_mouse_position()) / PX
 	var height := 0.0
@@ -356,6 +357,9 @@ func _update_camera() -> void:
 		if (platform["rect"] as Rect2).has_point(_aim_point):
 			height = maxf(height, platform["height"] * PX)
 	_reticle.position = Vector3(_aim_point.x * PX, height + 0.05, _aim_point.y * PX)
+	var shake := fx.shake_offset()
+	camera.h_offset = shake.x
+	camera.v_offset = shake.y
 
 
 ## Punto (x, z) bajo el cursor: la superficie más alta que toca el rayo, plataforma o suelo.

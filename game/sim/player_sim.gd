@@ -61,15 +61,15 @@ var radius: float = RADIUS
 var facing: Vector2:
 	get:
 		return aim_dir
-## Ronda de "mas lento" (13 nov 2026): 168 -> 142 px/s, arranque y frenada un poco mas pesados.
+## Combate rapido (27 dic 2026): 200 px/s (5 m/s), arranque y frenada secos.
 static var MOVE_SPEED: float = CombatTuning.value("player", "move_speed")
 ## Sigilo (mantener la tecla): mas lento, y los enemigos te notan desde mucho mas cerca. Atacar, esquivar o usar una skill lo corta.
 const SNEAK_SPEED := 0.55
 ## Casteo: desde este windup (s) una skill de clase de distancia muestra la barra de casteo.
 const CAST_BAR_MIN := 0.1
 const SNEAK_NOTICE := 0.45
-const ACCELERATION := 1350.0
-const FRICTION := 1900.0
+const ACCELERATION := 2600.0
+const FRICTION := 3200.0
 static var BASE_HEALTH: float = CombatTuning.value("player", "base_health")
 ## Regeneracion de vida fuera de combate (fraccion de la vida maxima por segundo). 0 = sin
 ## regeneracion; la fija el laboratorio de campana para medir el efecto.
@@ -209,7 +209,7 @@ var _m1_held: bool = false
 ## Clic derecho: tiempo mantenido (toque = basico, mantener = golpe cargado) y pulso de M1 tras un toque.
 static var BASIC_HOLD: float = CombatTuning.value("player", "basic_hold")
 var _basic_time: float = 0.0
-var _basic_pulse: int = 0
+var _heavy_held: bool = false
 ## Combo del basico (pasos) y ultimo tick en que se uso.
 var _combo_index: int = 0
 var _combo_tick: int = -100000
@@ -1229,7 +1229,7 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	_jump_prev = false
 	_block_queued = false
 	_basic_time = 0.0
-	_basic_pulse = 0
+	_heavy_held = false
 	vengeful_active = false
 	vengeful_until_tick = 0
 	last_combat_tick = 0
@@ -1325,18 +1325,22 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 	var aim: Vector2 = input.aim_dir
 	if aim.length_squared() > 0.0001:
 		aim_dir = aim.normalized()
-	# Basico en el clic derecho: un toque lanza el basico (M1) y mantener carga el golpe fuerte (M2).
+	# Boton basico: al pulsar sale el M1 (entra en el buffer, asi los clics seguidos encadenan) y mantener lo repite.
+	# Si al cumplir BASIC_HOLD el pesado (M2) esta disponible, se lanza y se carga mientras siga pulsado.
 	if bool(_actions.get("basic", false)):
+		if _basic_time == 0.0 and buffered_slot in ["", "M1"]:
+			buffered_slot = "M1"
+			buffer_timer = maxf(BUFFER_SECONDS, total_attack_duration(loadout.get("M1", {})) + 0.1)  # un clic al empezar el tajo no se pierde
+		var before := _basic_time
 		_basic_time += delta
-		if _basic_time >= BASIC_HOLD:
+		if before < BASIC_HOLD and _basic_time >= BASIC_HOLD:
+			_heavy_held = attack_cooldown_left("M2") <= 0.0 and _afford_reason("M2").is_empty()
+		if _heavy_held:
 			_actions["m2"] = true
-	else:
-		if _basic_time > 0.0 and _basic_time < BASIC_HOLD:
-			_basic_pulse = 3
-		_basic_time = 0.0
-	if _basic_pulse > 0:
 		_actions["m1"] = true
-		_basic_pulse -= 1
+	else:
+		_basic_time = 0.0
+		_heavy_held = false
 	_m1_held = bool(_actions.get("m1", false))
 	var dodge_pressed := bool(_actions.get("dodge", false))
 	if dodge_pressed and not _dodge_prev:
@@ -1422,7 +1426,7 @@ func _tick_timers(delta: float) -> void:
 		charges[slot] = minf(float((loadout[slot] as Dictionary)["charges"]["max"]), float(charges[slot]) + delta / recharge)
 	for slot: String in cooldowns.keys():
 		var left := maxf(0.0, float(cooldowns[slot]) - delta)
-		if left <= 0.0:
+		if left <= 0.0001:  # el resto de coma flotante no debe costar un tick entre golpes
 			cooldowns.erase(slot)
 		else:
 			cooldowns[slot] = left
@@ -2966,6 +2970,7 @@ func _apply_combo() -> void:
 	current_skill["arc"] = float(current_skill.get("arc", 90.0)) + float((combo["arc_bonus"] as Array)[index])
 	if index == int(combo["steps"]) - 1 and combo.has("last_on_hit"):
 		current_skill["on_hit"] = (current_skill.get("on_hit", []) as Array) + (combo["last_on_hit"] as Array)
+	current_skill["combo_step"] = index
 	_combo_index = (index + 1) % int(combo["steps"])
 	_combo_tick = tick
 

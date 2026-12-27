@@ -68,10 +68,23 @@ func _on_duel_event(event: Dictionary) -> void:
 		_:
 			if event.get("who", _me) == _me:
 				_on_event(event)
-			elif event["t"] == "skill":
-				_foe_attack = event
-				_foe_left = event["windup"] + event["active"] + event["recovery"]
-				_play_skill(foe, event)
+			else:
+				_on_rival_event(event)
+
+
+## Lo que hace el rival y se tiene que ver (sus golpes a nuestro personaje llegan como nuestro "hurt").
+func _on_rival_event(event: Dictionary) -> void:
+	match String(event["t"]):
+		"skill":
+			_foe_attack = event
+			_foe_left = event["windup"] + event["active"] + event["recovery"]
+			_play_skill(foe, event)
+		"strike":
+			fx.strike(event, foe)
+		"parry":
+			fx.parry(foe.position, _at(event["from"], 0.0))
+		"blocked":
+			fx.block(foe.position, _at(event["from"], 0.0))
 
 
 func _process(delta: float) -> void:
@@ -80,7 +93,7 @@ func _process(delta: float) -> void:
 	_pose_player(hero, me, delta)
 	_own_left = maxf(0.0, _own_left - delta)
 	_foe_left = maxf(0.0, _foe_left - delta)
-	_telegraph(_own_area, _own_attack, _own_left, hero, me)
+	_telegraph_own(me)
 	foe.visible = not rival.is_empty()
 	var threat := ""
 	if rival.is_empty():
