@@ -27,3 +27,5 @@ Ejecutable: `/c/Users/natha/AppData/Local/Programs/Godot/4.7.2/Godot_v4.7.2-stab
   Ejemplos en `tools/capture_*.gd` (usan la variable CAPTURE_DIR).
 - No toques `user://character.json`: es la partida del dueño. Las fugas al salir ("resources still in use") son conocidas.
 - Cierra solo los procesos que hayas abierto tú.
+- El PC del dueño llegó a 97 °C: UN solo proceso de Godot o Blender a la vez, con `nice -n 10`, `--max-fps 60` al dibujar
+  y tandas de 60 s como mucho, con descanso entre ellas.
