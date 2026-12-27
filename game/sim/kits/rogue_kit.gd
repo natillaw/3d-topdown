@@ -138,7 +138,7 @@ func enter_active(skill: Dictionary) -> bool:
 				skill["range"] = me.position.distance_to(target.position)
 			else:
 				skill["range"] = CROSS_MISS
-			_dash = {"from": me.position, "to": _landing(to), "face": target}
+			_dash = {"from": me.position, "to": _landing(_run_line(me.position, to)), "face": target}
 		"rog_anchor_dash":
 			anchor_time = 0.0
 			var to := anchor_at
@@ -149,7 +149,7 @@ func enter_active(skill: Dictionary) -> bool:
 				to += me.attack_aim * (float(target.radius) + PlayerSim.RADIUS + BACK_GAP)
 			anchor_target = null
 			skill["range"] = me.position.distance_to(to)
-			_dash = {"from": me.position, "to": _landing(to), "face": target}
+			_dash = {"from": me.position, "to": _landing(_run_line(me.position, to)), "face": target}
 	return false
 
 
@@ -255,8 +255,8 @@ func projectile_ended(projectile: ProjectileSim) -> void:
 	if String(projectile.skill.get("id", "")) != "rog_anchor" or not me.alive:
 		return
 	anchor_time = ANCHOR_TIME
-	anchor_at = anchor_target.position if anchor_target != null else projectile.position.clamp(
-			me.world.bounds.position + Vector2.ONE * PlayerSim.RADIUS, me.world.bounds.end - Vector2.ONE * PlayerSim.RADIUS)
+	anchor_at = anchor_target.position if anchor_target != null else _solid(projectile.position.clamp(
+			me.world.bounds.position + Vector2.ONE * PlayerSim.RADIUS, me.world.bounds.end - Vector2.ONE * PlayerSim.RADIUS))
 
 
 ## Está en el arco trasero del blanco.
@@ -298,14 +298,13 @@ func view(out: Dictionary) -> void:
 
 # --- Interior ----------------------------------------------------------------
 
-## Voltereta: como la esquiva de siempre, pero atravesando cuerpos.
+## Voltereta: como la esquiva de siempre, pero atravesando cuerpos (no columnas ni muros).
 func _roll(delta: float) -> void:
 	var mob := me.mobility()
 	me.velocity = me.dodge_dir * float(mob["distance"]) / float(mob["duration"])
 	var bounds: Rect2 = me.world.bounds.grow(-PlayerSim.RADIUS)
 	me.position = (me.position + me.velocity * delta).clamp(bounds.position, bounds.end)
-	if me.world.grid != null:
-		me.position = me.world.grid.push_out(me.position, PlayerSim.RADIUS)
+	me.position = _solid(me.position)
 	if me.dodge_time >= float(mob["duration"]) - 0.0001:
 		me.dodging = false
 		me.position = me.world.resolve_position(me.position, PlayerSim.RADIUS)
@@ -356,9 +355,34 @@ func _behind(target: Object) -> Vector2:
 	return target.position - (target.facing as Vector2) * (float(target.radius) + PlayerSim.RADIUS + BACK_GAP)
 
 
-## Un sitio donde se puede estar, sin muros ni cuerpos.
+## Un sitio donde se puede estar, sin muros ni cuerpos (aparecer detrás de alguien pegado a una columna incluido).
 func _landing(point: Vector2) -> Vector2:
-	return me.world.resolve_position(point, PlayerSim.RADIUS) if me.world != null else point
+	return _solid(me.world.resolve_position(point, PlayerSim.RADIUS)) if me.world != null else point
+
+
+## El punto, fuera de columnas y muros.
+func _solid(point: Vector2) -> Vector2:
+	if me.world.grid != null:
+		point = me.world.grid.push_out(point, PlayerSim.RADIUS)
+	for i in 3:  # un muro son varios círculos pegados
+		for obstacle: Dictionary in me.world.obstacles:
+			var away: Vector2 = point - (obstacle["position"] as Vector2)
+			var room := PlayerSim.RADIUS + float(obstacle["radius"])
+			if away.length_squared() < room * room - 0.01:
+				point = obstacle["position"] + (away.normalized() if away.length_squared() > 0.0001 else Vector2.RIGHT) * room
+	return point
+
+
+## Hasta dónde se llega en línea recta antes de chocar con una columna o un muro: las embestidas no los atraviesan.
+func _run_line(from: Vector2, to: Vector2) -> Vector2:
+	var steps := ceili(from.distance_to(to) / 4.0)
+	var last := from
+	for i in range(1, steps + 1):
+		var point := from.lerp(to, float(i) / steps)
+		if not _solid(point).is_equal_approx(point):
+			return last
+		last = point
+	return to
 
 
 func _face(point: Vector2) -> void:

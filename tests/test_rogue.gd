@@ -112,6 +112,7 @@ func _init() -> void:
 	_smoke()
 	_throat()
 	_dance()
+	_cover()
 	_pvp()
 	_deterministic()
 	print("%d fallos" % failures)
@@ -290,6 +291,25 @@ func _dance() -> void:
 			break
 	check(dodged_one, "intocable mientras salta")
 	check(plain > 0.0, "la danza hace daño")
+
+
+## Ni embestidas, ni voltereta, ni aparecer detrás dejan a nadie dentro de una columna o un muro.
+func _cover() -> void:
+	var column: Vector2 = LocalServer.COLUMNS[2]
+	var room := LocalServer.COLUMN_RADIUS + PlayerSim.RADIUS - 0.5
+	for action: String in ["dodge", "basic"]:
+		stage(8.0)
+		me.position = column + Vector2.DOWN * 60.0
+		var closest := 999.0
+		for i in 60:
+			run(TICK, {action: true} if i < (1 if action == "dodge" else 30) else {}, TICK, Vector2.UP)
+			closest = minf(closest, me.position.distance_to(column))
+		check(closest >= room, "%s no entra en la columna (%.0f px)" % ["la voltereta" if action == "dodge" else "el Cruce", closest])
+	stage(1.0)
+	foe.position = column + Vector2.DOWN * 34.0  # pegado a la columna, mirando hacia abajo: su espalda está dentro
+	me.position = foe.position + Vector2.DOWN * 120.0
+	run(0.4, {"s1": true})
+	check(me.position.distance_to(column) >= room, "aparecer detrás no te mete en la columna (%.0f px)" % me.position.distance_to(column))
 
 
 func _pvp() -> void:
