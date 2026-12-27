@@ -47,6 +47,7 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 
 ## 7. Arte y sonido
 - Caras planas y colores lisos, como el maniquí actual, que se puede seguir mejorando.
+- **Decidido (27 dic):** nada de proporciones chibi. El estilo se elige entre facetado, liso, anime/cel, pixel 3D y pintado a mano.
 - Escenarios: packs mezclados con piezas propias. Audio: packs gratuitos por ahora.
 
 ## 8. Multijugador
