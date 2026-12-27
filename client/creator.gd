@@ -3,6 +3,7 @@ extends "res://tools/preview_lowpoly.gd"
 ## Reutiliza la escena, el giro y el zoom del visor de modelos.
 
 const Scenery := preload("res://client/city_scenery.gd")
+const Loading := preload("res://client/art/loading.gd")
 const CITY := "res://client/city.tscn"
 const MENU := "res://client/menu.tscn"
 
@@ -76,7 +77,7 @@ func _build_panel(data: Dictionary) -> void:
 	list.add_child(HSeparator.new())
 	_button(list, "Guardar y entrar a la ciudad", func() -> void:
 		save()
-		get_tree().change_scene_to_file(CITY))
+		Loading.change_scene(get_tree(), CITY))
 	_button(list, "Volver", func() -> void: get_tree().change_scene_to_file(MENU))
 
 

@@ -3,28 +3,37 @@ extends LowpolyCharacter
 ## Personaje en escena: compone la pose a partir del estado que manda el servidor.
 ##
 ## En vez de reproducir un clip entero con el AnimationPlayer, se muestrean las pistas y se mezclan capas:
-## piernas (quieto, trote, salto) en la dirección en que se mueve; torso y brazos con el golpe, mirando
-## al cursor; y cuerpo entero en los golpes comprometidos o estando quieto.
+## piernas (quieto, carrera, pasos en guardia, salto) en la dirección en que se mueve; torso y brazos con el golpe,
+## mirando al cursor; y cuerpo entero en los golpes comprometidos o estando quieto.
+## Encima van tres correcciones (docs/MOVIMIENTO.md):
+##  - los cambios de animación se mezclan por inercia: lo que falta para llegar a la pose nueva, y la velocidad que
+##    llevaba cada hueso, se apagan en 0,1-0,2 s. Nunca hay un corte ni un fundido congelado.
+##  - los pies apoyados se clavan en el suelo; si el cuerpo se va o gira, dan un paso.
+##  - la mano izquierda no suelta el mango salvo que el clip lo pida (canal `grip` de los metadatos).
+## Nada de esto retrasa al personaje: la posición es siempre la del servidor.
 ## Los golpes son los clips propios del guerrero ("war/", ver WarriorAnims): el servidor dice cuál y desde qué
 ## segundo, y aquí corre a tiempo real, así que el contacto que se ve es el que hace daño.
 
-const JOG_SPEED := 3.6  # m/s a los que el trote no patina
-const IDLE_CLIP := "war/idle"
-const JOG_CLIP := "ual1/Jog_Fwd"
+const FOOT_DOWN := 0.025   # por debajo de esta altura el pie está apoyado
+const STEP_TIME := 0.13    # lo que tarda un paso de recolocación
 const DEATH := {"clip": "ual1/Death01", "length": 2.3, "rate": 1.35}
 const LOWER := ["root", "pelvis", "thigh_l", "calf_l", "foot_l", "ball_l", "ball_leaf_l",
 		"thigh_r", "calf_r", "foot_r", "ball_r", "ball_leaf_r"]
+const LIMB_CHAINS := {"l": ["upperarm_l", "lowerarm_l", "hand_l"], "r": ["upperarm_r", "lowerarm_r", "hand_r"]}
 ## Segundo de cada clip en que el arma está más atrás: ahí espera un enemigo mientras avisa.
 const TELLS := {"basic_1": 0.05, "basic_2": 0.05, "thrust": 0.07}
 const TELL_RAISE := 0.22  # segundos que tarda en llegar a esa pose
 
 var sword: Node3D
-## Clase del personaje: sus clips llevan prefijo y sus armas salen de WEAPONS (guerrero: sin prefijo y la espada).
+var _blade_tip := Vector3.ZERO
+## Clase del personaje: sus clips llevan prefijo y sus armas salen de WEAPONS (guerrero: sin prefijo y la espada larga).
 var class_id := "warrior"
 var _prefix := ""
 const PREFIXES := {"rogue": "rog_", "mage": "mag_", "archer": "arc_"}
 ## clase -> [[modelo en assets/models/lowpoly, mano, giro en la mano (180 = agarre inverso)], ...]
-const WEAPONS := {"rogue": [["dagger", "r", 0.0], ["dagger", "l", 180.0]], "mage": [["staff", "r", 0.0]], "archer": [["bow", "l", 0.0]]}
+const WEAPONS := {"warrior": [["longsword", "r", 0.0]], "rogue": [["dagger", "r", 0.0], ["dagger", "l", 180.0]], "mage": [["staff", "r", 0.0]], "archer": [["bow", "l", 0.0]]}
+## Armas a dos manos: dónde agarra la izquierda, medido desde la derecha a lo largo del arma. Agarra lo que pida el clip (`grip`).
+const GRIPS := {"warrior": Vector3(0, -0.20, 0)}
 
 static var _tracks := {}  # clip -> [[hueso, pista de rotación, pista de posición]]
 
@@ -44,10 +53,16 @@ var _queue: Array = []  # lo que sigue en un aviso: [segundos hasta entrar, clip
 var _weight := 0.0
 var _legs_weight := 0.0 # cuánto mandan las piernas del golpe frente a las de andar
 var _behind := 0.0      # retraso acumulado en las pausas de impacto; se recupera enseguida
-var _loco := IDLE_CLIP
+var _loco := "idle"  # "" = andando o corriendo
 var _loco_time := 0.0
+var _phase := 0.0       # ciclo de la zancada, 0-1; en 0 pisa el pie izquierdo
+var _way := 0.0         # hacia dónde se anda respecto al cuerpo, en radianes (+ = izquierda)
+var _run := 0.0         # 0 pasos en guardia, 1 carrera
+var _gesture := ""      # arranque o frenada en curso
+var _gesture_time := 0.0
 var _legs_yaw := 0.0
-var _backwards := false
+var _drift := Vector3.ZERO  # velocidad suavizada: de su diferencia con la real sale la inclinación
+var _lean := Vector3.ZERO
 var _velocity := Vector3.ZERO
 var _airborne := false
 var _height := 0.0
@@ -61,11 +76,26 @@ var _land := 1.0       # segundos desde que aterrizó
 var _reaction := ""    # "", "stagger" u "opened"
 var _reaction_time := 0.0
 var _dead := false
-var _fade_from: Array = []  # [rotaciones, posiciones] desde las que se funde
-var _fade := 0.0
-var _fade_length := 0.1
-var _rotations: Array[Quaternion] = []
+var _swing_yaw := 0.0  # lo que le falta al cuerpo para acabar un giro de golpe
+var _swing_speed := 0.0
+var _swing_half := 0.045
+var _blend := 0.0      # mezcla pedida para este cuadro (semivida en segundos)
+var _half := 0.05
+var _off: PackedVector3Array  # por hueso: giro que falta (vector de rotación) y su velocidad
+var _off_speed: PackedVector3Array
+var _slide := Vector3.ZERO    # lo mismo para el sitio de la cadera
+var _slide_speed := Vector3.ZERO
+var _hold := 1.0        # cuánto pide la pose que la izquierda agarre
+var _hold_shown := 1.0
+var _fists := {}        # lado -> sitio del puño en el hueso de la mano
+var _chains := {}       # lado -> huesos del brazo
+var _legs := {}         # lado -> huesos de la pierna
+var _soles := {}        # lado -> estado del pie (ver _plant)
+var _ball_height := 0.0
+var _rotations: Array[Quaternion] = []  # pose mezclada del último cuadro, sin las correcciones de pies y manos
 var _positions: Array[Vector3] = []
+var _past: Array[Quaternion] = []       # y la del anterior
+var _past_pelvis := Vector3.ZERO
 var _rest_rotations: Array[Quaternion] = []
 var _rest_positions: Array[Vector3] = []
 
@@ -90,6 +120,23 @@ func build() -> void:
 		relative = node.transform.basis * relative
 		node = node.get_parent() as Node3D
 	_up = relative.get_rotation_quaternion().inverse() * Vector3.UP
+	_past = _rotations.duplicate()
+	_past_pelvis = _positions[_pelvis]
+	_off.resize(_bones.size())
+	_off_speed.resize(_bones.size())
+	for side: String in ["l", "r"]:
+		_chains[side] = PackedInt32Array()
+		for bone: String in LIMB_CHAINS[side]:
+			_chains[side].append(skeleton.find_bone(bone))
+		_legs[side] = PackedInt32Array()
+		for bone: String in ["thigh_", "calf_", "foot_", "ball_"]:
+			_legs[side].append(skeleton.find_bone(bone + side))
+		_soles[side] = {"on": false, "at": Vector3.ZERO, "yaw": 0.0, "off": Vector3.ZERO, "twist": 0.0, "step": -1.0, "wait": 0.0}
+		var probe := Node3D.new()
+		var attach := attach_to_hand(probe, side)
+		_fists[side] = probe.transform
+		attach.free()
+	_ball_height = skeleton.get_bone_global_rest(_legs["l"][3]).origin.y
 
 
 ## Cambia de clase: clips con su prefijo y sus armas.
@@ -106,7 +153,8 @@ func set_class(id: String) -> void:
 			skeleton.remove_child(child)
 			child.queue_free()
 	arm()
-	_cross_fade(0.08)
+	_gesture = ""
+	_blend_in(0.05)
 
 
 ## La versión de la clase de un clip fijo ("idle", "jump_rise"...) si la tiene; si no, la del guerrero.
@@ -115,8 +163,9 @@ func _own(clip: String) -> String:
 	return own if not _prefix.is_empty() and player.has_animation(own) else "war/" + clip
 
 
-func _arm_class() -> void:
+func arm() -> void:
 	sword = null
+	_blade_tip = Vector3.ZERO
 	for spec: Array in WEAPONS[class_id]:
 		var path := "res://assets/models/lowpoly/%s.glb" % spec[0]
 		if not ResourceLoader.exists(path):
@@ -126,14 +175,6 @@ func _arm_class() -> void:
 		weapon.transform.basis = weapon.transform.basis * Basis(Vector3.BACK, deg_to_rad(spec[2]))
 		if sword == null:
 			sword = weapon
-
-
-func arm() -> void:
-	if WEAPONS.has(class_id):
-		_arm_class()
-		return
-	sword = (load("res://assets/models/lowpoly/sword.glb") as PackedScene).instantiate() as Node3D
-	attach_to_hand(sword, "r")
 
 
 ## Oscurece o tiñe las piezas de armadura (para distinguir a los enemigos).
@@ -164,14 +205,18 @@ func start_clip(clip: String, at := 0.0) -> void:
 
 
 func _enter(clip: String, at: float, rate := 1.0, freeze := -1.0) -> void:
-	_cross_fade(0.05)
+	_blend_in(0.03)
+	# Si venía corriendo hacia el golpe, el primero entra con una zancada larga que aprovecha la inercia.
+	if clip == "basic_1" and _prefix.is_empty() and _drift.length() > 2.5 and _drift.normalized().dot(global_basis.z) > 0.5 and not _airborne:
+		clip = "basic_1_run"
+	_gesture = ""
 	_clip = "war/" + clip
 	_info = WarriorAnims.clips()[clip]
 	_clip_time = at
 	_rate = rate
 	_freeze = freeze
 	_weight = 1.0
-	_legs_weight = 1.0 if not _info["upper"] or _velocity.length() < 0.4 else 0.0
+	_legs_weight = 1.0 if not _info["upper"] or _velocity.length() < 0.4 or clip == "basic_1_run" else 0.0
 
 
 ## Aviso de un enemigo: prepara el golpe, espera con el arma atrás y descarga para que el contacto caiga dentro de
@@ -211,7 +256,7 @@ func cancel_move() -> void:
 	_queue = []
 	if not _clip.is_empty() and not _dead:
 		_clip = ""
-		_cross_fade(0.1)
+		_blend_in(0.05)
 
 
 ## Cae en la dirección del golpe: se gira hacia quien pega y se desploma de espaldas.
@@ -234,7 +279,8 @@ func die(blow_from := Vector3.INF) -> void:
 	_freeze = _info["length"]
 	_weight = 1.0
 	_legs_weight = 1.0
-	_cross_fade(0.08)
+	_gesture = ""
+	_blend_in(0.05)
 
 
 func is_dead() -> bool:
@@ -249,29 +295,38 @@ func pose(_delta: float, velocity: Vector3, airborne: bool, blocking: bool, aliv
 	if _dead:
 		_dead = false
 		_clip = ""
-		_cross_fade(0.1)
+		_blend_in(0.06)
 	_velocity = Vector3(velocity.x, 0, velocity.z)
 	if _airborne and not airborne:
 		_land = 0.0
 	if airborne != _airborne:
 		_airborne = airborne
-		_cross_fade(0.06)
+		_gesture = ""
+		_blend_in(0.03)
 	if blocking != _guarding:
 		_guarding = blocking
 		if blocking:
 			cancel_move()
-		_cross_fade(0.05)
+		_gesture = ""
+		_blend_in(0.045)
 	if reaction != _reaction:
 		cancel_move()
 		_reaction = reaction
 		_reaction_time = 0.0
-		_cross_fade(0.12 if reaction == "opened" else 0.08)
+		_gesture = ""
+		_blend_in(0.06 if reaction == "opened" else 0.04)
 
 
-## Gira con suavidad hacia una dirección de la simulación (x, y) -> mundo (x, z).
-func face_to(direction: Vector2, delta: float, rate := 14.0) -> void:
+## Se orienta hacia una dirección de la simulación (x, y) -> mundo (x, z). El nodo gira en el acto y el cuerpo que se ve
+## lo acaba por inercia: deprisa en los golpes, con más calma al andar.
+func face_to(direction: Vector2, sharp := false) -> void:
 	if direction.length_squared() > 0.0001 and not _dead:
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.y), minf(1.0, rate * delta))
+		var before := rotation.y
+		rotation.y = atan2(direction.x, direction.y)
+		var turned := wrapf(before - rotation.y, -PI, PI)
+		_swing_yaw = wrapf(_swing_yaw + turned, -PI, PI)
+		if absf(turned) > 0.02:
+			_swing_half = 0.028 if sharp else 0.045
 
 
 # --- Composición de la pose ----------------------------------------------------
@@ -287,7 +342,7 @@ func _process(delta: float) -> void:
 	var extra := minf(_behind, delta * 0.7)
 	_behind -= extra
 	_advance(delta, extra)
-	_compose()
+	_compose(delta)
 
 
 func _advance(delta: float, extra := 0.0) -> void:
@@ -297,42 +352,64 @@ func _advance(delta: float, extra := 0.0) -> void:
 	_reaction_time += delta
 	_rise = (position.y - _height) / maxf(delta, 0.001)
 	_height = position.y
-	_fade = maxf(0.0, _fade - delta)
-	_guard_weight = move_toward(_guard_weight, 1.0 if _guarding else 0.0, delta * 20.0)
-
-	# Piernas: hacia donde se anda; si es hacia atrás, mirando al frente y el trote al revés.
+	_guard_weight = 1.0 if _guarding else 0.0  # el paso de una pose a otra lo suaviza la inercia
+	_advance_legs(delta)
+	_advance_clip(delta + extra)
 	var speed := _velocity.length()
-	var clip := _own("idle")
+	var lunge := _clip == "war/basic_1_run" and _clip_time < 0.2
+	# Tras el contacto las piernas salen primero, sea cual sea el golpe.
+	var leaving := speed > 0.4 and _clip_time > _contact_end()
+	var full: bool = not _airborne and (_clip.is_empty() or speed < 0.4 or lunge or (not _info["upper"] and not leaving))
+	_legs_weight = move_toward(_legs_weight, 1.0 if full else 0.0, delta * 9.0)
+
+
+## Piernas: quieto, carrera hacia donde mira o pasos en guardia en cualquier dirección, con el ritmo de la velocidad real.
+func _advance_legs(delta: float) -> void:
+	var speed := _velocity.length()
+	var cruise := _drift.length()
+	var free := _clip.is_empty() and not _guarding and _reaction.is_empty() and not _airborne
+	_gesture_time += delta
+	if not _gesture.is_empty() and _gesture_time >= player.get_animation(_own(_gesture)).length:
+		_gesture = ""
+		_blend_in(0.05)
+	if free and speed > 1.0 and (cruise < 0.8 or _velocity.dot(_drift) < -0.5 * speed * cruise) and (_gesture != "push" or _gesture_time > 0.12):
+		if _owns("push"):
+			_gesture = "push"  # arranque o media vuelta
+			_gesture_time = 0.0
+		_phase = 0.76  # el derecho acaba de empujar: el siguiente apoyo es el izquierdo
+		_blend_in(0.035)
+	elif free and speed < 0.5 and cruise > 2.5 and _gesture != "brake" and _owns("brake"):
+		_gesture = "brake"
+		_gesture_time = 0.0
+		_blend_in(0.035)
+	elif _gesture == "brake" and speed > 1.0:
+		_gesture = ""
+
+	_drift = _drift.lerp(_velocity, 1.0 - exp(-delta / 0.11))
+	_lean = _lean.lerp((_velocity - _drift).limit_length(5.0), 1.0 - exp(-delta / 0.035))
+
+	var clip := "idle"
 	var yaw := 0.0
-	var rate := 1.0
 	if _airborne:
-		clip = _own("jump_rise" if _rise > 0.0 else "jump_fall")
+		clip = "jump_rise" if _rise > 0.0 else "jump_fall"
 	elif speed > 0.3:
-		clip = JOG_CLIP
-		var angle := wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI)
-		# Histéresis para no parpadear al moverse de lado.
-		_backwards = absf(angle) > deg_to_rad(95.0 if _backwards else 115.0)
-		yaw = clampf(wrapf(angle - PI, -PI, PI) if _backwards else angle, -deg_to_rad(80.0), deg_to_rad(80.0))
-		rate = clampf(speed / JOG_SPEED, 0.45, 1.6) * (-1.0 if _backwards else 1.0)
-		var run := _prefix + ("walk_back" if _backwards else "run")
-		if not _prefix.is_empty() and WarriorAnims.clips().has(run):
-			clip = "war/" + run  # carrera propia; la de espaldas ya va hacia atrás
-			rate = clampf(speed / float(WarriorAnims.clips()[run].get("speed", 5.0)), 0.45, 1.5)
-		# De lado, si la clase tiene el paso lateral: hacia la izquierda se reproduce tal cual, a la derecha al revés.
-		var side := _prefix + "walk_side"
-		if absf(angle) > deg_to_rad(60.0) and absf(angle) < deg_to_rad(120.0) and not _prefix.is_empty() and WarriorAnims.clips().has(side):
-			clip = "war/" + side
-			_backwards = false
-			yaw = angle - signf(angle) * PI / 2.0
-			rate = clampf(speed / float(WarriorAnims.clips()[side].get("speed", 3.6)), 0.45, 1.5) * signf(angle)
+		clip = ""
+		_way = lerp_angle(_way, wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI), 1.0 if not _loco.is_empty() else 1.0 - exp(-delta / 0.04))
+		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(deg_to_rad(110.0), deg_to_rad(80.0), absf(_way))
+		_run = move_toward(_run, fast, delta * 8.0) if _loco.is_empty() else fast
+		yaw = clampf(_way, -1.2, 1.2) * _run
+		_phase = fposmod(_phase + delta * speed / _cycle(), 1.0)
 	if clip != _loco:
 		_loco = clip
-		_cross_fade(0.1)
-	_loco_time = fposmod(_loco_time + delta * rate, player.get_animation(_loco).length)  # hacia atrás también gira en bucle
+		_loco_time = 0.0
+		_blend_in(0.05)
+	_loco_time += delta
 	_legs_yaw = lerp_angle(_legs_yaw, yaw, minf(1.0, 16.0 * delta))
-	_advance_clip(delta + extra)
-	var full: bool = not _airborne and (_clip.is_empty() or not _info["upper"] or speed < 0.4)
-	_legs_weight = move_toward(_legs_weight, 1.0 if full else 0.0, delta * 8.0)
+
+
+## Segundo del golpe en curso en que acaba el contacto (el infinito si no tiene).
+func _contact_end() -> float:
+	return float(_info["contact"][1]) if _info.has("contact") and not _info["loop"] else INF
 
 
 func _advance_clip(delta: float) -> void:
@@ -343,7 +420,7 @@ func _advance_clip(delta: float) -> void:
 			var same: bool = _clip == "war/" + next[1]
 			_enter(next[1], next[2] - next[0], next[3], next[4])
 			if same:
-				_fade = 0.0
+				_blend = 0.0
 			return
 	if _clip.is_empty():
 		return
@@ -353,59 +430,185 @@ func _advance_clip(delta: float) -> void:
 		return
 	if _info["loop"]:
 		return
-	# Pasado el enlace, el resto del clip vuelve a la guardia; si se echa a andar se suelta antes.
-	if _clip_time > float(_info["chain"]) and _velocity.length() > 0.4:
-		_weight -= delta / 0.12
+	# Pasado el golpe, el resto del clip vuelve a la guardia; si se echa a andar, el torso lo suelta detrás de las piernas.
+	var chain: float = _info["chain"]
+	if _clip_time > minf(chain, lerpf(_contact_end(), chain, 0.6)) and _velocity.length() > 0.4:
+		_weight -= delta / 0.16
 	if _clip_time >= float(_info["length"]) or _weight <= 0.0:
 		var ended := _weight > 0.0
 		_clip = ""
 		if ended:
-			_cross_fade(0.08)
+			_blend_in(0.05)
 
 
-func _compose() -> void:
-	# Cada cuadro parte del reposo: un hueso que el clip no mueve no debe arrastrar (ni acumular) lo del cuadro anterior.
+# --- Mezcla por inercia ---------------------------------------------------------
+
+## La pose va a cambiar de golpe: en este cuadro se mide lo que falta y se apaga con esta semivida (segundos).
+func _blend_in(half: float) -> void:
+	_blend = half if _blend == 0.0 else minf(_blend, half)
+
+
+static func _spin_of(q: Quaternion) -> Vector3:
+	if q.w < 0.0:
+		q = -q
+	var sine := Vector3(q.x, q.y, q.z)
+	var size := sine.length()
+	return sine * (2.0 if size < 0.0001 else 2.0 * atan2(size, q.w) / size)
+
+
+static func _turn_by(spin: Vector3) -> Quaternion:
+	var angle := spin.length()
+	return Quaternion.IDENTITY if angle < 0.00001 else Quaternion(spin / angle, angle)
+
+
+## Apaga las diferencias con un muelle sin rebote y las suma a la pose pedida.
+func _inertia(delta: float, rotations: Array, positions: Array) -> void:
+	if _blend > 0.0:
+		_half = _blend
+		_blend = 0.0
+		var before_r := _rest_rotations.duplicate()
+		var before_p := _rest_positions.duplicate()
+		_target(-delta, before_r, before_p)
+		for i in _bones.size():
+			_off[i] = _spin_of(_rotations[i] * (rotations[i] as Quaternion).inverse())
+			_off_speed[i] = ((_spin_of(_rotations[i] * _past[i].inverse()) - _spin_of((rotations[i] as Quaternion) * (before_r[i] as Quaternion).inverse()))
+					/ delta).limit_length(14.0)
+		_slide = _positions[_pelvis] - positions[_pelvis]
+		_slide_speed = ((_positions[_pelvis] - _past_pelvis - positions[_pelvis] + before_p[_pelvis]) / delta).limit_length(3.0)
+	var rate := 1.386 / _half
+	var fade := exp(-rate * delta)
+	for i in _bones.size():
+		var off := _off[i]
+		var speed := _off_speed[i]
+		if off.length_squared() + speed.length_squared() < 0.000001:
+			continue
+		var push := speed + off * rate
+		off = (off + push * delta) * fade
+		_off[i] = off
+		_off_speed[i] = (speed - push * rate * delta) * fade
+		rotations[i] = _turn_by(off) * (rotations[i] as Quaternion)
+	var shove := _slide_speed + _slide * rate
+	_slide = (_slide + shove * delta) * fade
+	_slide_speed = (_slide_speed - shove * rate * delta) * fade
+	positions[_pelvis] += _slide
+
+
+# --- Pose -------------------------------------------------------------------------
+
+func _compose(delta: float) -> void:
+	delta = maxf(delta, 0.001)
 	var rotations := _rest_rotations.duplicate()
 	var positions := _rest_positions.duplicate()
-	_sample(_loco, _loco_time, rotations, positions)
-	var still := _velocity.length() < 0.4
-	if _land < 0.32 and not _airborne:
-		var dip := 1.0 - smoothstep(0.12, 0.32, _land)
-		_layer(_own("jump_land"), _land, rotations, positions, dip if still else 0.0, dip * (1.0 if still else 0.5))
-	if _guard_weight > 0.0:
-		_layer(_own("block"), 0.0, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
-		if _guard_hit < 0.3:
-			_layer(_own("block_hit"), _guard_hit, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
-	if not _reaction.is_empty():
-		_layer(_own(_reaction), _reaction_time, rotations, positions, 1.0, 1.0)
-	var legs := 0.0
-	if not _clip.is_empty():
-		legs = _legs_weight * _weight
-		_layer(_clip, _clip_time, rotations, positions, legs, _weight)
-	if _flinch < 0.3:
-		var amount := sin(PI * _flinch / 0.3) * (0.45 if not _clip.is_empty() else 0.85)
-		_layer(_flinch_clip, _flinch, rotations, positions, 0.0, amount)
-
-	if _fade > 0.0 and not _fade_from.is_empty():
-		var keep := smoothstep(0.0, 1.0, _fade / _fade_length)
-		for i in _bones.size():
-			rotations[i] = (rotations[i] as Quaternion).slerp(_fade_from[0][i], keep)
-			positions[i] = (positions[i] as Vector3).lerp(_fade_from[1][i], keep)
+	_target(0.0, rotations, positions)
+	_inertia(delta, rotations, positions)
+	_past.assign(_rotations)
+	_past_pelvis = _positions[_pelvis]
 	_rotations.assign(rotations)
 	_positions.assign(positions)
 
+	# Desde aquí solo correcciones de este cuadro: giro pendiente, inclinación, pies y mano izquierda.
+	var rate := 1.386 / _swing_half
+	var push := _swing_speed + _swing_yaw * rate
+	_swing_yaw = (_swing_yaw + push * delta) * exp(-rate * delta)
+	_swing_speed = (_swing_speed - push * rate * delta) * exp(-rate * delta)
+	if not _dead:
+		var here := (skeleton.global_basis.inverse() * _lean) * (0.4 if not _clip.is_empty() else 1.0)
+		var tilt := _turn_by(_up.cross(here) * deg_to_rad(2.6))
+		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw) * (rotations[_root_bone] as Quaternion)
+	_plant(delta, rotations, positions)
+	_hold_shown = move_toward(_hold_shown, _hold, delta * 14.0)
+	if GRIPS.has(class_id) and _hold_shown > 0.01:
+		_grip(rotations, positions)
 	for i in _bones.size():
 		skeleton.set_bone_pose_rotation(i, rotations[i])
 		skeleton.set_bone_pose_position(i, positions[i])
-	# Cadera hacia donde se anda; el torso se queda mirando al cursor.
+
+
+## Pose que piden las capas, `shift` segundos después de ahora. Parte del reposo: un hueso que el clip no mueve no debe
+## arrastrar lo del cuadro anterior. Deja en `_hold` cuánto agarra la izquierda.
+func _target(shift: float, rotations: Array, positions: Array) -> void:
+	_hold = 1.0
+	var still := _velocity.length() < 0.4
+	if not _gesture.is_empty():
+		_sample(_own(_gesture), _gesture_time + shift, rotations, positions)
+	elif _loco.is_empty():
+		_stride(fposmod(_phase + shift * _velocity.length() / _cycle(), 1.0), rotations, positions)
+	else:
+		_sample(_own(_loco), _loco_time + shift, rotations, positions)
+	if _land < 0.32 and not _airborne:
+		var dip := 1.0 - smoothstep(0.12, 0.32, _land)
+		_layer(_own("jump_land"), _land + shift, rotations, positions, dip if still else 0.0, dip * (1.0 if still else 0.5))
+	if _guard_weight > 0.0:
+		_layer(_own("block"), 0.0, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
+		if _guard_hit < 0.3:
+			_layer(_own("block_hit"), _guard_hit + shift, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
+	if not _reaction.is_empty():
+		_layer(_own(_reaction), _reaction_time + shift, rotations, positions, 1.0, 1.0)
+	var legs := 0.0
+	if not _clip.is_empty():
+		legs = _legs_weight * _weight
+		_layer(_clip, _clip_time + shift * _rate, rotations, positions, legs, _weight)
+	if _flinch < 0.3:
+		var amount := sin(PI * _flinch / 0.3) * (0.45 if not _clip.is_empty() else 0.85)
+		_layer(_flinch_clip, _flinch + shift, rotations, positions, 0.0, amount)
+	# Cadera hacia donde se corre; el torso se queda mirando al frente.
 	var turn := _legs_yaw * (1.0 - legs)
 	if absf(turn) > 0.01 and not _dead:
 		var base: Quaternion = rotations[_root_bone]
 		var pelvis: Quaternion = rotations[_pelvis]
 		var torso: Quaternion = base * pelvis * (rotations[_spine] as Quaternion)
 		var turned := base.inverse() * Quaternion(_up, turn) * base * pelvis
-		skeleton.set_bone_pose_rotation(_pelvis, turned)
-		skeleton.set_bone_pose_rotation(_spine, (base * turned).inverse() * torso)
+		rotations[_pelvis] = turned
+		rotations[_spine] = (base * turned).inverse() * torso
+
+
+## Zancada en la dirección `_way`: los cuatro pasos en guardia y la carrera comparten ciclo, así que se mezclan sin tropezar.
+func _stride(phase: float, rotations: Array, positions: Array) -> void:
+	var ahead := _step(0 if cos(_way) >= 0.0 else 2)
+	var aside := _step(1 if sin(_way) >= 0.0 else 3)
+	var run := _own("run")
+	var side := sin(_way) * sin(_way)
+	if _run < 1.0:
+		_sample(ahead, phase * player.get_animation(ahead).length, rotations, positions)
+		if side > 0.01:
+			_mix(aside, phase * player.get_animation(aside).length, rotations, positions, side)
+	if _run > 0.0:
+		_mix(run, phase * player.get_animation(run).length, rotations, positions, _run)
+
+
+## Paso en guardia hacia delante (0), izquierda (1), atrás (2) o derecha (3). Una clase puede tener solo carrera y
+## "walk_back": lo que le falte sale de esos dos antes que de los pasos del guerrero, que llevan la espada larga.
+func _step(way: int) -> String:
+	var clip := _own(["step_f", "step_l", "step_b", "step_r"][way])
+	if _prefix.is_empty() or clip.begins_with("war/" + _prefix) or not _owns("run"):
+		return clip
+	return _own("walk_back") if cos(_way) < 0.0 and _owns("walk_back") else _own("run")
+
+
+func _owns(clip: String) -> bool:
+	return WarriorAnims.clips().has(_prefix + clip)
+
+
+## Metros que avanza un ciclo entero del clip: con eso los pies no patinan.
+func _stride_of(clip: String, speed: float) -> float:
+	var info: Dictionary = WarriorAnims.clips()[clip.trim_prefix("war/")]
+	return float(info["length"]) * float(info.get("speed", speed))
+
+
+func _cycle() -> float:
+	return lerpf(_stride_of(_step(0 if cos(_way) >= 0.0 else 2), 2.6), _stride_of(_own("run"), 5.0), _run)
+
+
+func _mix(clip: String, time: float, rotations: Array, positions: Array, weight: float) -> void:
+	if weight >= 1.0:
+		_sample(clip, time, rotations, positions)
+		return
+	var other := rotations.duplicate()
+	var places := positions.duplicate()
+	_sample(clip, time, other, places)
+	for i in _bones.size():
+		rotations[i] = (rotations[i] as Quaternion).slerp(other[i], weight)
+		positions[i] = (positions[i] as Vector3).lerp(places[i], weight)
 
 
 ## Mezcla un instante de `clip` sobre la pose: `legs` para cadera y piernas, `torso` para el resto.
@@ -413,6 +616,7 @@ func _compose() -> void:
 func _layer(clip: String, time: float, rotations: Array, positions: Array, legs: float, torso: float) -> void:
 	if legs <= 0.0 and torso <= 0.0:
 		return
+	_hold = lerpf(_hold, _grip_of(clip, time), torso)
 	var other := rotations.duplicate()
 	var places := positions.duplicate()
 	_sample(clip, time, other, places)
@@ -425,8 +629,20 @@ func _layer(clip: String, time: float, rotations: Array, positions: Array, legs:
 			positions[i] = (positions[i] as Vector3).lerp(places[i], weight)
 	var hips: Quaternion = rotations[_root_bone] * rotations[_pelvis]
 	# Con las piernas andando, el torso solo se inclina a medias: los clips se agachan mucho y doblarían la cintura.
-	var lean := torso * lerpf(0.5, 1.0, clampf(legs / maxf(torso, 0.001), 0.0, 1.0))
+	var lean := torso * lerpf(0.6, 1.0, clampf(legs / maxf(torso, 0.001), 0.0, 1.0))
 	rotations[_spine] = hips.inverse() * spine_now.slerp(spine_clip, lean)
+
+
+## Cuánto agarra la izquierda en ese instante del clip: 0 la suelta.
+func _grip_of(clip: String, time: float) -> float:
+	var info: Dictionary = WarriorAnims.clips().get(clip.trim_prefix("war/"), {})
+	var grip: Variant = info.get("grip", 0.0)
+	if not grip is Array:
+		return grip
+	for i in range(1, grip.size()):
+		if time <= grip[i][0]:
+			return lerpf(grip[i - 1][1], grip[i][1], inverse_lerp(grip[i - 1][0], grip[i][0], maxf(time, 0.0)))
+	return grip[-1][1]
 
 
 func _sample(clip: String, time: float, rotations: Array, positions: Array) -> void:
@@ -450,7 +666,133 @@ func _sample(clip: String, time: float, rotations: Array, positions: Array) -> v
 			positions[entry[0]] = anim.position_track_interpolate(entry[2], at)
 
 
-func _cross_fade(length: float) -> void:
-	_fade_from = [_rotations.duplicate(), _positions.duplicate()]
-	_fade = length
-	_fade_length = length
+# --- Pies y mano izquierda ---------------------------------------------------------
+
+## Transformación de un hueso en el espacio del esqueleto, sumando los de sus padres.
+func _place_of(bone: int, rotations: Array, positions: Array) -> Transform3D:
+	var out := Transform3D(Basis(rotations[bone] as Quaternion), positions[bone])
+	var parent := _parents[bone]
+	while parent >= 0:
+		out = Transform3D(Basis(rotations[parent] as Quaternion), positions[parent]) * out
+		parent = _parents[parent]
+	return out
+
+
+## Lleva el extremo de un miembro de dos huesos a `spot` con la orientación `facing`, sin cambiar hacia dónde dobla.
+## Devuelve lo que le ha faltado para llegar.
+func _reach(chain: PackedInt32Array, spot: Vector3, facing: Basis, rotations: Array, positions: Array) -> float:
+	var trunk := _place_of(_parents[chain[0]], rotations, positions)
+	var a := trunk * Transform3D(Basis(rotations[chain[0]] as Quaternion), positions[chain[0]])
+	var b := a * Transform3D(Basis(rotations[chain[1]] as Quaternion), positions[chain[1]])
+	var c := b * (positions[chain[2]] as Vector3)
+	var upper := a.origin.distance_to(b.origin)
+	var lower := b.origin.distance_to(c)
+	var line := spot - a.origin
+	var limit := (upper + lower) * 0.999
+	var short := maxf(0.0, line.length() - limit)
+	var span := clampf(line.length(), absf(upper - lower) + 0.01, limit)
+	line = line.normalized()
+	var pole := b.origin - a.origin
+	pole -= line * pole.dot(line)
+	if pole.length_squared() < 0.000001:
+		pole = a.basis.z - line * a.basis.z.dot(line)
+	pole = pole.normalized()
+	var bend := acos(clampf((upper * upper + span * span - lower * lower) / (2.0 * upper * span), -1.0, 1.0))
+	var elbow := a.origin + (line * cos(bend) + pole * sin(bend)) * upper
+	var end := a.origin + line * span
+	var first := Basis(Quaternion((b.origin - a.origin).normalized(), (elbow - a.origin).normalized())) * a.basis
+	var middle := first * Basis(rotations[chain[1]] as Quaternion)
+	middle = Basis(Quaternion((middle * (positions[chain[2]] as Vector3)).normalized(), (end - elbow).normalized())) * middle
+	rotations[chain[0]] = (trunk.basis.inverse() * first).get_rotation_quaternion()
+	rotations[chain[1]] = (first.inverse() * middle).get_rotation_quaternion()
+	rotations[chain[2]] = (middle.inverse() * facing).get_rotation_quaternion()
+	return short
+
+
+## La izquierda vuelve al mango después de todas las mezclas. Si no llega, la derecha le acerca la espada.
+func _grip(rotations: Array, positions: Array) -> void:
+	var right: PackedInt32Array = _chains["r"]
+	var left: PackedInt32Array = _chains["l"]
+	var fist: Transform3D = _fists["l"]
+	var hand := _place_of(left[2], rotations, positions)
+	for attempt in 3:
+		var holder := _place_of(right[2], rotations, positions)
+		var weapon: Transform3D = holder * (_fists["r"] as Transform3D)
+		var palm := hand.basis * fist.basis
+		var facing := Basis(Quaternion.IDENTITY.slerp(Quaternion(palm.y.normalized(), weapon.basis.y.normalized()), _hold_shown)) * hand.basis
+		var wrist := weapon * (GRIPS[class_id] as Vector3) - facing * fist.origin
+		var short := _reach(left, hand.origin.lerp(wrist, _hold_shown), facing, rotations, positions)
+		if short < 0.002:
+			return
+		var shoulder := _place_of(left[0], rotations, positions).origin
+		_reach(right, holder.origin + (shoulder - wrist).normalized() * (short + 0.01) * _hold_shown, holder.basis, rotations, positions)
+
+
+## [mano, vector hasta la punta] del arma en la pose de este cuadro, en el mundo.
+func blade() -> Array[Vector3]:
+	if _blade_tip == Vector3.ZERO:
+		var mesh := sword as MeshInstance3D if sword is MeshInstance3D else sword.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var box := mesh.mesh.get_aabb()
+		_blade_tip = Vector3(0, maxf(box.end.y, 0.5), 0)
+	var fist: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose((_chains["r"] as PackedInt32Array)[2]) * (_fists["r"] as Transform3D)
+	return [fist.origin, fist.basis * _blade_tip]
+
+
+## Pies apoyados clavados en el suelo. Cada uno guarda dónde pisó; si el cuerpo se aleja o gira demasiado da un paso,
+## y si el clip lo levanta lo suelta sin tirón.
+func _plant(delta: float, rotations: Array, positions: Array) -> void:
+	if _dead or _airborne:
+		for side: String in _soles:
+			_soles[side].merge({"on": false, "off": Vector3.ZERO, "twist": 0.0, "step": -1.0}, true)
+		return
+	var world := skeleton.global_transform
+	var limit := 0.17 if _velocity.length() > 2.0 else 0.24
+	for side: String in ["l", "r"]:
+		var bones: PackedInt32Array = _legs[side]
+		var sole: Dictionary = _soles[side]
+		var ankle := _place_of(bones[2], rotations, positions)
+		var ball := ankle * (positions[bones[3]] as Vector3)
+		var toes := ball - ankle.origin
+		var spot := world * ball
+		var yaw := atan2((world.basis * toes).x, (world.basis * toes).z)
+		var down := ball.y < _ball_height + FOOT_DOWN
+		var off := Vector3(sole["at"].x - spot.x, 0, sole["at"].z - spot.z)
+		var twist := wrapf(sole["yaw"] - yaw, -PI, PI)
+		var lift := 0.0
+		if sole["on"]:
+			var other: Dictionary = _soles["r" if side == "l" else "l"]
+			sole["off"] = off
+			sole["twist"] = twist
+			# Parado con los pies fuera de sitio: los recoloca de uno en uno.
+			sole["wait"] = sole["wait"] + delta if _velocity.length() < 0.3 and (off.length() > 0.06 or absf(twist) > 0.25) else 0.0
+			if not down:
+				sole["on"] = false
+			elif off.length() > limit or absf(twist) > 0.6 or sole["wait"] > 0.2:
+				if other["step"] < 0.0 or off.length() > limit * 1.5 or absf(twist) > 0.9:
+					sole["twist"] = clampf(twist, -0.8, 0.8)
+					sole["on"] = false
+					sole["step"] = 0.0
+					sole["wait"] = 0.0
+		if not sole["on"]:
+			if sole["step"] >= 0.0:
+				var from: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
+				sole["step"] += delta / STEP_TIME
+				var to: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
+				sole["off"] *= to / maxf(from, 0.001)
+				sole["twist"] *= to / maxf(from, 0.001)
+				lift = 0.07 * sin(PI * minf(sole["step"], 1.0))
+				if sole["step"] >= 1.0:
+					sole["step"] = -1.0
+			else:
+				sole["off"] *= exp(-delta / 0.04)
+				sole["twist"] *= exp(-delta / 0.04)
+			if down and sole["step"] < 0.0:
+				sole["on"] = true
+				sole["at"] = spot + sole["off"]
+				sole["yaw"] = yaw + sole["twist"]
+		var moved: Vector3 = world.basis.inverse() * (sole["off"] as Vector3) + _up * lift
+		if moved.length_squared() < 0.000001 and absf(sole["twist"]) < 0.01:
+			continue
+		var turned := Basis(_up, sole["twist"]) * ankle.basis
+		var target := ball + moved - Basis(_up, sole["twist"]) * toes
+		_reach(bones.slice(0, 3), target, turned, rotations, positions)

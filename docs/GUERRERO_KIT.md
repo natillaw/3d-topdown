@@ -15,21 +15,29 @@ Tiempos en segundos (aviso / golpe / recuperación), distancias en metros (1 m =
 ## Kit base
 | Habilidad | Tiempos | Alcance | Coste / espera | Daño | Qué hace al enemigo |
 |---|---|---|---|---|---|
-| **Básico 1** revés ascendente | 0,10 / 0,05 / 0,19 | 1,9 · 110° | +8 Furia | 0,5 | Respingo |
-| **Básico 2** tajo descendente | 0,10 / 0,05 / 0,20 | 1,9 · 110° | +8 Furia | 0,5 | Respingo al otro lado |
-| **Básico 3** remate vertical | 0,14 / 0,05 / 0,23 | 2,0 · 70° | +8 Furia | 0,8 | Empuja 0,6 m y tambalea 0,3 |
-| **Pesado** (mantener clic) | 0,34 a 1,14 / 0,06 / 0,36 | 1,8 a 2,3 · 80° | 20 Furia / 3 | 2,6 a 4,9 | Empuja 1 m; a carga completa **abre** |
+| **Básico 1** revés ascendente | 0,10 / 0,05 / 0,19 | 2,05 · 110° | +8 Furia | 0,5 | Respingo |
+| **Básico 2** tajo descendente | 0,10 / 0,05 / 0,20 | 2,05 · 110° | +8 Furia | 0,5 | Respingo al otro lado |
+| **Básico 3** remate vertical | 0,14 / 0,05 / 0,23 | 2,2 · 70° | +8 Furia | 0,8 | Empuja 0,6 m y tambalea 0,3 |
+| **Pesado** (mantener clic) | 0,34 a 1,14 / 0,06 / 0,36 | 2,0 a 2,5 · 80° | 20 Furia / 3 | 2,6 a 4,9 | Empuja 1 m; a carga completa **abre** |
 | **Bloqueo / parry** (clic derecho) | parry en los primeros 0,18 | frente 160° | parar gasta 0,8 de Furia por punto de daño / 0,35 | — | El parry **abre** y da 20 de Furia |
 | **Q · Carga** | 0,14 / corre hasta 0,55 / 0,30 | 4,2 en línea | gratis / 9 | 0,9 | Choca con el primero, se para a 0,95 m y lo **abre** (empujón de 0,25 m) |
 | **Q · Contraataque** | 0,08 / postura 0,6 / 0,35 | frente 160°; corta 2,4 | 20 Furia / 10 | 1,9 | Anula el golpe; la respuesta **abre** |
 | **E · Grito de guerra** | 0,20 / 0,06 / 0,30 | 3,0 alrededor | gratis / 14 | 0 | +30 Furia y +20 % de daño 6 s; empuja 0,5 m |
 | **E · Pisotón** | 0,26 / 0,06 / 0,24 | 2,2 alrededor | 20 Furia / 9 | 1,45 | **Abre** a todos los que pisan el suelo |
 | **R · Estocada** | 0,13 / 0,07 / 0,26 | 3,1 en línea, 0,65 de ancho | 15 Furia / 6 | 1,6 | A un abierto: **+60 %** y la espera baja a la mitad |
-| **R · Torbellino** | 0,16 / 3 vueltas de 0,34 / 0,36 | 1,9 alrededor | 25 Furia / 9 | 1,3 por vuelta | Cada abierto que toca: **+1 vuelta** (máximo 3) |
+| **R · Torbellino** | 0,16 / 3 vueltas de 0,34 / 0,36 | 2,0 alrededor | 25 Furia / 9 | 1,3 por vuelta | Cada abierto que toca: **+1 vuelta** (máximo 3) |
 
 El combo completo dura 1,11 s. Durante el Torbellino se anda al 60 %; en el resto de habilidades el avance lo pone la animación.
 
 Se empieza cada pelea con 30 de Furia, para poder rematar la primera apertura.
+
+**Espada larga y distancia.** El guerrero base lleva `longsword.glb` a dos manos. Un golpe deja de avanzar a 1,45 m del rival, así que
+se pelea a la distancia de la hoja y no cuerpo con cuerpo.
+
+**Enlaces.** Un golpe nunca se corta antes del contacto. Después, pasado el 35 % de la recuperación (`recovery_cut` en `data/rules.json`):
+- Andar suelta las piernas a velocidad plena. En el combo básico, siempre; en los golpes fuertes, solo si han dado.
+- El bloqueo o una habilidad entran ya, solo si el golpe ha dado. Fallar un golpe fuerte se paga entero.
+- El siguiente tajo del combo guarda su ritmo de siempre.
 
 **Medido con bots** (`tests/sim_combat.gd`, provisional):
 - Contra el espadachín: jugar bien gana 60 de 60 (17 s, 44 % de vida perdida); aporrear el clic gana 19 de 60 y acaba casi muerto.
@@ -81,6 +89,10 @@ Lo genera `tools/build_warrior_anims.sh` desde `tools/anim/warrior_clips.gd`; no
 las piernas de andar), `travel` [[s, m]] (avance que las reglas deben aplicar para que los pies no patinen), `speed` (m/s de la carrera),
 `stop` (distancia a la que se frena) y `reach` (m hasta la punta en el contacto). Las reglas leen de aquí aviso y recuperación:
 aviso = `contact[0]`, recuperación = `chain` − `contact[1]`.
+`grip` (número o [[s, 0-1]]) dice cuánto agarra la mano izquierda; `Fighter` la pega al mango después de cada mezcla.
+Clips de andar: `run`, `step_f/b/l/r`, `push` (arranque y media vuelta) y `brake`. `basic_1_run` es solo dibujo: el mismo tajo entrando a la
+carrera. Otra clase los sustituye con su prefijo; el arma sale de `Fighter.WEAPONS` y el segundo agarre, de `Fighter.GRIPS`.
+`tools/fluidez.tscn` mide saltos, patinaje de pies y distancia de la mano al mango.
 
 ## Por decidir (dueño)
 1. ¿El bono del Grito es para el grupo o solo para uno mismo? Mientras tanto, solo uno mismo.

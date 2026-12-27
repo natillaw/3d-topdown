@@ -92,6 +92,7 @@
 	},
 	"passive_level": 8,
 	"slot_gates": true,
+	"strike_gap": 46,
 	"backstab_bonus": 0.0,
 	"can_sneak": true,
 	"dual_wield": {

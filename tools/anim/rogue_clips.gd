@@ -4,8 +4,11 @@ extends RefCounted
 ## va por delante del pecho y este del brazo.
 ## Regenerar: tools/godot.sh 100 --headless --path . -s res://tools/anim/bake_warrior.gd -- rogue
 
+const War := preload("res://tools/anim/warrior_clips.gd")
+
 const AFTER := {
-	"rog_basic_1": "rog_idle", "rog_basic_2": "rog_basic_1", "rog_basic_3": "rog_basic_2", "rog_basic_4": "rog_basic_3",
+	"rog_run": "rog_idle", "rog_step_f": "rog_idle", "rog_step_b": "rog_idle", "rog_step_l": "rog_idle", "rog_step_r": "rog_idle",
+	"rog_push": "rog_idle", "rog_brake": "rog_idle", "rog_basic_1": "rog_idle", "rog_basic_2": "rog_basic_1", "rog_basic_3": "rog_basic_2", "rog_basic_4": "rog_basic_3",
 	"rog_cross_ready": "rog_idle", "rog_cross_hold": "rog_cross_ready", "rog_cross_strike": "rog_cross_hold",
 	"rog_step": "rog_idle", "rog_anchor_throw": "rog_idle", "rog_anchor_dash": "rog_idle", "rog_venom": "rog_idle",
 	"rog_smoke": "rog_idle", "rog_throat": "rog_idle", "rog_dance_in": "rog_idle", "rog_dance_loop": "rog_dance_in",
@@ -40,6 +43,7 @@ static func all() -> Dictionary:
 	for id: String in clips:
 		var clip: Dictionary = clips[id]
 		clip["reverse_l"] = true
+		clip["tip"] = 0.56  # largo de dagger.glb
 		if AFTER.has(id):
 			clip["after"] = AFTER[id]
 		clip["tracks"] = {}
@@ -63,39 +67,29 @@ static func _move(c: Dictionary) -> void:
 				"hr": [-33, -43, 0.64], "br": [0, 2], "hl": [21, -28, 0.58], "bl": [126, -26]}],
 		[1.6, guard()],
 	]}
-	# Carrera: muy inclinado, brazos atrás con las hojas rozando el aire, zancada larga y sobre las puntas.
-	var run_base := {"hip": [0, -0.20, 0.02], "hipr": [26, 0, 0], "chest": [42, 0, 0], "head": [-8, 0, 0],
-			"hr": [-148, -40, 0.82], "br": [170, -8], "hl": [146, -36, 0.82], "bl": [-14, -18], "er": [0], "el": [0], "fist": [1]}
-	var a := run_base.merged({"hipr": [26, -14, 0], "chest": [42, 16, 0], "hr": [-122, -58, 0.80], "hl": [164, -20, 0.80],
-			"fr": [-0.09, 0.34, 0, 12, 0.001], "fl": [0.09, -0.40, 0, 60, 0.20]}, true)
-	var b := run_base.merged({"hipr": [26, 14, 0], "chest": [42, -16, 0], "hr": [-164, -20, 0.80], "hl": [122, -56, 0.80],
-			"fl": [0.09, 0.34, 0, 12, 0.001], "fr": [-0.09, -0.40, 0, 60, 0.20]}, true)
-	c["rog_run"] = {"length": 0.44, "loop": true, "speed": 5.0, "keys": [
-		[0.0, a],
-		[0.065, {"hip": [-0.01, -0.25, 0.02], "fr": [-0.09, 0.01, 0, 16, 0.001], "fl": [0.09, -0.34, 0, 74, 0.36]}],
-		[0.13, {"hip": [0, -0.19, 0.02], "fr": [-0.09, -0.31, 0, 48, 0.001], "fl": [0.09, 0.02, 0, 40, 0.30]}],
-		[0.22, b],
-		[0.285, {"hip": [0.01, -0.25, 0.02], "fl": [0.09, 0.01, 0, 16, 0.001], "fr": [-0.09, -0.34, 0, 74, 0.36]}],
-		[0.35, {"hip": [0, -0.19, 0.02], "fl": [0.09, -0.31, 0, 48, 0.001], "fr": [-0.09, 0.02, 0, 40, 0.30]}],
-		[0.44, a],
+	# Carrera: muy inclinado, brazos atrás con las hojas rozando el aire, zancada larga y sobre las puntas. Las
+	# zancadas salen de la misma receta que las del guerrero (en 0 pisa el pie izquierdo).
+	c["rog_run"] = War._gait(0.48, 5.0, 0.30, Vector2(0, 1), 0.26, guard(0, {"hip": [0, -0.20, 0.03], "hipr": [26, 0, 0], "chest": [42, 0, 0],
+			"head": [-8, 0, 0], "fl": [0.08, -0.04, 2, 0, 0], "fr": [-0.08, -0.04, -4, 0, 0], "hr": [-138, -40, 0.82], "br": [172, -8],
+			"hl": [138, -40, 0.82], "bl": [-10, -16], "er": [0], "el": [0]}), {"bob": 0.04, "twist": 16.0})
+	# Pasos en guardia: agazapado y sin cruzar los pies, cortos y rápidos.
+	for way: Array in [["rog_step_f", Vector2(0, 1)], ["rog_step_b", Vector2(0, -1)], ["rog_step_l", Vector2(1, 0)], ["rog_step_r", Vector2(-1, 0)]]:
+		c[way[0]] = War._gait(0.38, 3.2, 0.5, way[1], 0.09, guard(0, {"hip": [0.01 * way[1].x, -0.23, 0.02 * way[1].y],
+				"hipr": [10 + 5 * way[1].y, -12, -6 * way[1].x], "fl": [0.18, 0.13, 10, 0, 0], "fr": [-0.19, -0.13, -30, 0, 0]}), {"bob": 0.025, "twist": 8.0})
+	# Arranque: se dispara desde abajo.
+	c["rog_push"] = {"length": 0.18, "chain": 0.18, "upper": true, "keys": [
+		[0.0, guard(0, {"hip": [0, -0.36, 0.08], "hipr": [28, -10, 0], "chest": [46, -12, 0], "head": [-10, 4, 0], "fl": [0.10, 0.18, 4, 10, 0],
+				"fr": [-0.13, -0.44, -14, 44, 0], "hr": [-60, -46, 0.76], "br": [-120, -6], "hl": [70, -44, 0.70], "bl": [40, -20]})],
+		[0.09, {"hip": [0, -0.24, 0.09], "fr": [-0.12, -0.56, -10, 60, 0.04], "fl": [0.09, 0.28, 2, 8, 0.10], "hr": [-120, -40, 0.80], "br": [-160, -8], "hl": [120, -40, 0.78], "bl": [0, -18]}],
+		[0.18, {"hip": [0, -0.19, 0.04], "hipr": [26, 0, 0], "chest": [42, 0, 0], "fr": [-0.09, -0.26, -6, 50, 0.24], "fl": [0.08, 0.30, 2, -6, 0.0]}],
 	]}
-	# Hacia atrás: agazapado, hojas delante, pasos cortos y rápidos.
-	var back := {"hip": [0, -0.22, -0.02], "hipr": [10, -8, 0], "chest": [26, -4, 0]}
-	c["rog_walk_back"] = {"length": 0.44, "loop": true, "speed": 3.8, "keys": [
-		[0.0, guard(0, back.merged({"fr": [-0.14, -0.32, -12, 28, 0.001], "fl": [0.14, 0.18, 8, 24, 0.10]}))],
-		[0.14, {"hip": [-0.01, -0.25, -0.02], "fr": [-0.14, 0.22, -12, 10, 0.001], "fl": [0.14, -0.10, 8, 30, 0.16], "hr": [-32, -36, 0.68]}],
-		[0.22, {"fr": [-0.14, 0.18, -12, 24, 0.10], "fl": [0.14, -0.32, 8, 28, 0.001], "hip": [0, -0.21, -0.02], "hl": [22, -34, 0.60]}],
-		[0.36, {"hip": [0.01, -0.25, -0.02], "fl": [0.14, 0.22, 8, 10, 0.001], "fr": [-0.14, -0.10, -12, 30, 0.16], "hr": [-30, -42, 0.66]}],
-		[0.44, guard(0, back.merged({"fr": [-0.14, -0.32, -12, 28, 0.001], "fl": [0.14, 0.18, 8, 24, 0.10]}))],
-	]}
-	# De lado (hacia la izquierda; al revés vale para la derecha): desliza sin cruzar los pies.
-	var side := {"hip": [0, -0.23, 0], "hipr": [10, -6, 0], "chest": [26, -4, 0]}
-	c["rog_walk_side"] = {"length": 0.36, "loop": true, "speed": 3.6, "keys": [
-		[0.0, guard(0, side.merged({"fl": [0.46, 0.12, 14, 24, 0.001], "fr": [-0.08, -0.10, -24, 30, 0.10]}))],
-		[0.13, {"fl": [0.08, 0.12, 14, 24, 0.001], "fr": [-0.34, -0.10, -24, 30, 0.12], "hip": [-0.02, -0.26, 0]}],
-		[0.18, {"fr": [-0.08, -0.10, -24, 30, 0.001], "fl": [0.20, 0.12, 14, 30, 0.10], "hip": [0, -0.21, 0]}],
-		[0.31, {"fr": [-0.46, -0.10, -24, 30, 0.001], "fl": [0.44, 0.12, 14, 24, 0.12], "hip": [0.02, -0.26, 0]}],
-		[0.36, guard(0, side.merged({"fl": [0.46, 0.12, 14, 24, 0.001], "fr": [-0.08, -0.10, -24, 30, 0.10]}))],
+	# Frenada: derrapa de lado, casi sentado, con una hoja rozando el suelo.
+	c["rog_brake"] = {"length": 0.32, "chain": 0.10, "upper": true, "keys": [
+		[0.0, guard(0, {"hip": [0, -0.30, -0.14], "hipr": [-4, -52, 0], "chest": [14, -40, 6], "head": [8, 30, 0], "fl": [0.15, 0.44, -20, -10, 0],
+				"fr": [-0.20, -0.22, -70, 8, 0], "hr": [-96, -52, 0.88], "br": [-140, -30], "hl": [50, -10, 0.70], "bl": [140, -10]})],
+		[0.10, {"hip": [0, -0.42, -0.10], "chest": [24, -36, 6], "hr": [-88, -60, 0.90]}],
+		[0.20, {"hip": [0, -0.26, -0.03], "hipr": [8, -30, 0], "chest": [26, -18, 0], "fl": [0.19, 0.36, 4, 0, 0], "hr": [-44, -46, 0.74], "br": [-20, -10]}],
+		[0.32, guard()],
 	]}
 
 

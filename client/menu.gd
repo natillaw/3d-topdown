@@ -2,6 +2,8 @@ extends Control
 ## Menú de inicio. También admite argumentos: `-- --host`, `-- --join=IP`, `--lag=100`.
 
 const Duel := preload("res://client/duel.gd")
+const Quality := preload("res://client/art/quality.gd")
+const Loading := preload("res://client/art/loading.gd")
 
 var _address := LineEdit.new()
 var _lag := SpinBox.new()
@@ -9,6 +11,9 @@ static var _args_used := false
 
 
 func _ready() -> void:
+	Quality.apply(get_viewport())
+	# La ciudad se va leyendo del disco mientras el jugador está en el menú.
+	ResourceLoader.load_threaded_request("res://client/city.tscn")
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -22,7 +27,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 30)
 	box.add_child(title)
 	_button(box, "Jugar", func() -> void:
-		get_tree().change_scene_to_file("res://client/city.tscn" if CharacterSave.exists() else "res://client/creator.tscn"))
+		Loading.change_scene(get_tree(), "res://client/city.tscn" if CharacterSave.exists() else "res://client/creator.tscn"))
 	_button(box, "Personaje", func() -> void: get_tree().change_scene_to_file("res://client/creator.tscn"))
 	_button(box, "Practicar contra el bot", func() -> void: get_tree().change_scene_to_file("res://client/arena.tscn"))
 	_button(box, "Duelo: crear partida", func() -> void: _duel(""))
@@ -35,6 +40,12 @@ func _ready() -> void:
 	_lag.prefix = "Retraso simulado:"
 	_lag.suffix = "ms"
 	box.add_child(_lag)
+	var quality := OptionButton.new()
+	for name: String in Quality.LEVELS:
+		quality.add_item("Gráficos: " + name)
+	quality.selected = Quality.LEVELS.keys().find(Quality.level())
+	quality.item_selected.connect(func(i: int) -> void: Quality.set_level(Quality.LEVELS.keys()[i], get_viewport()))
+	box.add_child(quality)
 	if not _args_used:
 		_args_used = true
 		_from_args.call_deferred()
