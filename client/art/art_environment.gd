@@ -1,7 +1,8 @@
 extends Node3D
 ## Luz, cielo, brillo y acabado de color del estilo. Se crea con ArtKit.environment().
 
-const GRADE := preload("res://client/art/shaders/grade.gdshader")
+const VIGNETTE := preload("res://client/art/shaders/vignette.gdshader")
+const Quality := preload("res://client/art/quality.gd")
 ## Dirección hacia el sol vista desde la cámara fija: desde la izquierda, algo de frente y alto.
 const SUN_FROM := Vector3(-0.184, 0.68, 0.665)
 
@@ -9,6 +10,7 @@ var day := 1.0
 var environment := Environment.new()
 var sun := DirectionalLight3D.new()
 var grade := ColorRect.new()
+var day_glow := true  # false: sin brillo de día (la ciudad); el combate lo necesita
 
 
 func _init() -> void:
@@ -16,7 +18,8 @@ func _init() -> void:
 	# El material pintado ignora la luz ambiente; esto es para materiales estándar que queden.
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_energy = 0.5
-	environment.glow_enabled = true
+	environment.adjustment_enabled = true
+	environment.adjustment_contrast = 1.05
 	environment.glow_intensity = 0.4
 	environment.glow_bloom = 0.0
 	environment.glow_hdr_threshold = 1.05
@@ -39,11 +42,16 @@ func _init() -> void:
 	grade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grade.material = ShaderMaterial.new()
-	(grade.material as ShaderMaterial).shader = GRADE
+	(grade.material as ShaderMaterial).shader = VIGNETTE
 	layer.add_child(grade)
 	add_child(layer)
-	RenderingServer.directional_shadow_atlas_set_size(2048, true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+
+
+func _ready() -> void:
+	Quality.apply(get_viewport())
+	# La escala del 3D depende del alto: se recalcula al maximizar o cambiar la ventana.
+	get_viewport().size_changed.connect(func() -> void: Quality.apply(get_viewport()))
+	set_day(day)
 
 
 ## 1 = día (el aspecto de referencia), 0 = noche.
@@ -53,5 +61,6 @@ func set_day(amount: float) -> void:
 	sun.light_energy = lerpf(0.75, 1.0, day)
 	environment.background_color = Color("101428").lerp(ArtKit.PALETTE.sky, day)
 	environment.ambient_light_color = Color(0.40, 0.48, 0.75).lerp(Color(0.75, 0.8, 0.9), day)
-	(grade.material as ShaderMaterial).set_shader_parameter("saturation", lerpf(0.9, 1.05, day))
+	environment.adjustment_saturation = lerpf(0.9, 1.05, day)
+	environment.glow_enabled = Quality.values().glow and (day_glow or day < 0.7 or Quality.level() == "alta")
 	(grade.material as ShaderMaterial).set_shader_parameter("vignette", lerpf(0.4, 0.28, day))

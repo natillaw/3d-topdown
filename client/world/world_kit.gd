@@ -145,10 +145,12 @@ func ball(center: Vector3, radius: Vector3, color: Color, rough := 0.0, level :=
 
 
 ## Lámina de dos caras (hojas, briznas, pétalos, telas).
-func leaf(points: Array, normal: Vector3, color: Color, kind := Kind.PLANT) -> void:
+func leaf(points: Array, normal: Vector3, color: Color, kind := Kind.PLANT, both := true) -> void:
 	var n := normal.normalized()
 	for i in range(1, points.size() - 1):
 		tri(points[0], points[i], points[i + 1], n, n, n, color, kind)
+		if not both:  # hoja pegada a una copa: la cara de atrás nunca se ve
+			continue
 		# La cara de atrás comparte la normal (hacia la luz) para que no se vea negra.
 		var a: Vector3 = xf * (points[0] as Vector3)
 		var b: Vector3 = xf * (points[i] as Vector3)

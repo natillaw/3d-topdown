@@ -8,6 +8,7 @@ const Kit := preload("res://client/world/world_kit.gd")
 const PX := 1.0 / 40.0
 const TILE := 32.0 * PX
 const CHUNK := 16.0
+const REPEAT_CHUNK := 11.0  # más pequeño: se descarta más de lo que no se ve
 const MARGIN := 12.0  # suelo y bosque que se ven más allá del mapa
 const POND_RADIUS := 2.2
 ## Estanque del rincón de muestra (casilla): árbol rojo en su islote, hojas que caen y luciérnagas.
@@ -47,15 +48,16 @@ const STYLES := {
 	"hall": [Color("efe0bd"), Color("3f5f8a"), 2.4, "frente"],
 	"wizard": [Color("8a7cc0"), Color("3a2f6e"), 2.2, "torre"],
 }
+## Copas de un árbol: [x, y, z, radio].
+const CLUMPS := [[0.0, 2.85, 0.0, 0.95], [-0.8, 2.5, 0.2, 0.68], [0.82, 2.46, -0.15, 0.66], [0.12, 2.4, 0.74, 0.62],
+		[-0.18, 2.55, -0.74, 0.6], [0.28, 3.4, 0.12, 0.55], [-0.5, 3.1, 0.3, 0.52]]
 const WORKSHOPS := ["blacksmith", "tailor", "carpenter", "alchemist", "tavern", "guild", "merchant", "bank"]
 
 var _chunks := {}     # Vector2i -> Kit: todo lo fijo y macizo
 var _protos := {}     # nombre -> ArrayMesh repetible
 var _places := {}     # [nombre, Vector2i] -> [Transform3D]
-var _occluders: Array = []  # {box: AABB, mesh: MeshInstance3D, faded: bool}
 var _lamps: Array[OmniLight3D] = []
 var _fireflies: MultiMeshInstance3D
-var _fade: ShaderMaterial
 var _rng := RandomNumberGenerator.new()
 var _layout: FloorLayout
 var _ponds: Array[Vector2] = []
@@ -143,35 +145,18 @@ func set_day(amount: float) -> void:
 	_day = amount
 	var night := 1.0 - amount
 	ArtKit.scenery_material().set_shader_parameter("night", night)
-	if _fade:
-		_fade.set_shader_parameter("night", night)
 	for lamp in _lamps:
 		lamp.visible = night > 0.05
 		lamp.light_energy = night * 1.5
 	_fireflies.visible = night > 0.4
 
 
-## Vuelve translúcido el edificio que quede entre la cámara y el héroe.
+## Abre la ventana punteada en lo que quede entre la cámara y el héroe. Va en el material único
+## (sin variantes transparentes: compilar otra a mitad de partida congelaba el juego).
 func fade_occluders(chest: Vector3, to_camera: Vector3) -> void:
 	var material := ArtKit.scenery_material()
 	material.set_shader_parameter("reveal", Vector4(chest.x, chest.y, chest.z, 1.1))
 	material.set_shader_parameter("reveal_dir", to_camera)
-	for entry: Dictionary in _occluders:
-		var hit: bool = (entry["box"] as AABB).intersects_ray(chest, to_camera) != null
-		if hit != entry["faded"]:
-			entry["faded"] = hit
-			(entry["mesh"] as MeshInstance3D).material_override = _fade_material() if hit else ArtKit.scenery_material()
-
-
-func _fade_material() -> ShaderMaterial:
-	if _fade == null:
-		var base := ArtKit.scenery_material()
-		var shader := Shader.new()
-		shader.code = base.shader.code.replace("cull_back;", "cull_back, depth_prepass_alpha;") \
-				.replace("ROUGHNESS = 1.0;", "ROUGHNESS = 1.0;\n\tALPHA = 0.3;")
-		_fade = base.duplicate()
-		_fade.shader = shader
-	return _fade
 
 
 # ── Utilidades ───────────────────────────────────────────────────────────
@@ -205,7 +190,7 @@ func _fixed(at: Vector3, turn := 0.0, size := 1.0) -> Kit:
 
 
 func _place(proto: String, at: Vector3, turn: float, size := 1.0) -> void:
-	var key := [proto, Vector2i(floori(at.x / CHUNK), floori(at.z / CHUNK))]
+	var key := [proto, Vector2i(floori(at.x / REPEAT_CHUNK), floori(at.z / REPEAT_CHUNK))]
 	if not _places.has(key):
 		_places[key] = []
 	_places[key].append(Transform3D(Basis(Vector3.UP, turn).scaled(Vector3.ONE * size), at))
@@ -237,9 +222,23 @@ func _commit() -> void:
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = multi
 		instance.material_override = ArtKit.scenery_material()
-		if String(key[0]).begins_with("patch"):
+		var name: String = key[0]
+		if name.begins_with("patch") or name.begins_with("tree") or name.begins_with("forest"):
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(instance)
+		if name.begins_with("tree") or name.begins_with("forest"):
+			# La sombra la da una copa sin hojas: mucho más barata y casi igual.
+			var proxy := MultiMesh.new()
+			proxy.transform_format = MultiMesh.TRANSFORM_3D
+			proxy.mesh = _protos["shade"]
+			proxy.instance_count = list.size()
+			for i in list.size():
+				proxy.set_instance_transform(i, list[i])
+			var caster := MultiMeshInstance3D.new()
+			caster.multimesh = proxy
+			caster.material_override = ArtKit.scenery_material()
+			caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			add_child(caster)
 	_chunks.clear()
 
 
@@ -282,6 +281,9 @@ func _find_ponds() -> void:
 func _ground_color(p: Vector2) -> Color:
 	var dirt := 0.0
 	var paved := 0.0
+	var size := _layout.size * PX
+	if p.x < 0.0 or p.y < 0.0 or p.x > size.x or p.y > size.y:
+		return Color(0, 0, 0)  # fuera del mapa solo hay hierba
 	var u := p.x / TILE - 0.5
 	var v := p.y / TILE - 0.5
 	for dy in 2:
@@ -298,6 +300,8 @@ func _ground_color(p: Vector2) -> Color:
 				dirt += weight
 	for spec: Dictionary in _layout.buildings:  # tierra pisada delante de cada puerta
 		var foot: Vector2 = spec["foot"] * PX
+		if absf(p.x - foot.x) > 2.6 or p.y < foot.y - 1.6 or p.y > foot.y + 3.0:
+			continue
 		var reach := 1.7 if String(spec["id"]) in WORKSHOPS else 1.0
 		var front := p - foot - Vector2(-0.2, 0.3)
 		dirt = maxf(dirt, 1.0 - smoothstep(reach * 0.6, reach * 1.2, Vector2(front.x, front.y * 1.6).length()))
@@ -312,7 +316,7 @@ func _ground_color(p: Vector2) -> Color:
 
 
 func _ground() -> void:
-	const STEP := 0.4
+	const STEP := 0.5
 	var cells := int(CHUNK / STEP)
 	var size := _layout.size * PX
 	var colors := {}
@@ -405,8 +409,11 @@ func _bloom(kit: Kit, head: Vector3, size: float, petal: Color) -> void:
 		var a := TAU * i / 5.0
 		var d := Vector3(cos(a), 0.15, sin(a)) * size
 		var side := Vector3(-sin(a), 0, cos(a)) * size * 0.45
-		kit.leaf([head, head + d * 0.55 + side, head + d, head + d * 0.55 - side], Vector3.UP, petal, Kit.Kind.FLOWER)
-	kit.ball(head + Vector3(0, size * 0.2, 0), Vector3.ONE * size * 0.3, Color("f7a21c"), 0.0, 0, Kit.Kind.FLOWER)
+		kit.leaf([head, head + d * 0.55 + side, head + d, head + d * 0.55 - side], Vector3.UP, petal, Kit.Kind.FLOWER, false)
+	var heart := head + Vector3(0, size * 0.22, 0)
+	var r := size * 0.3
+	kit.leaf([heart + Vector3(r, 0, 0), heart + Vector3(0, 0, r), heart + Vector3(-r, 0, 0), heart + Vector3(0, 0, -r)],
+			Vector3.UP, Color("f7a21c"), Kit.Kind.FLOWER, false)
 
 
 func _tuft(kit: Kit, base: Vector3, size: float, color: Color) -> void:
@@ -418,6 +425,7 @@ func _tuft(kit: Kit, base: Vector3, size: float, color: Color) -> void:
 		kit.leaf([base + out * 0.03 - side, base + out * 0.03 + side, tip], out + Vector3.UP * 1.5, color)
 
 
+## Árbol completo (los de dentro de la ciudad).
 func _tree_proto(leaves: Color, core: Color, seed_value: int) -> ArrayMesh:
 	var kit := Kit.new()
 	kit.rng.seed = seed_value
@@ -427,21 +435,42 @@ func _tree_proto(leaves: Color, core: Color, seed_value: int) -> ArrayMesh:
 		var from := Vector3(0.1, 1.55, 0)
 		var dir := branch - from
 		kit.cyl(from, 0.12, 0.05, dir.length(), WOOD, 6, 0, Basis(Quaternion(Vector3.UP, dir.normalized())))
-	var clumps := [[0.0, 2.85, 0.0, 0.95], [-0.8, 2.5, 0.2, 0.68], [0.82, 2.46, -0.15, 0.66], [0.12, 2.4, 0.74, 0.62],
-			[-0.18, 2.55, -0.74, 0.6], [0.28, 3.4, 0.12, 0.55], [-0.5, 3.1, 0.3, 0.52]]
-	for clump: Array in clumps:
+	for clump: Array in CLUMPS:
 		var c := Vector3(clump[0], clump[1], clump[2])
 		var r: float = clump[3]
 		kit.ball(c, Vector3(r, r * 0.82, r), core, 0.1, 1)
-		for i in 58:
+		for i in 40:
 			var d := Vector3(kit.rng.randfn(), kit.rng.randfn(), kit.rng.randfn()).normalized()
 			if d.y < -0.4:
 				continue
 			var p := c + d * Vector3(r, r * 0.82, r) * 1.03
-			var side := d.cross(Vector3.UP).normalized().rotated(d, kit.rng.randf_range(-0.9, 0.9)) * 0.085
-			var down := d.cross(side).normalized() * 0.13
+			var side := d.cross(Vector3.UP).normalized().rotated(d, kit.rng.randf_range(-0.9, 0.9)) * 0.1
+			var down := d.cross(side).normalized() * 0.15
 			kit.leaf([p - down + d * 0.03, p - down * 0.2 + side, p + down + d * 0.08, p - down * 0.2 - side], d,
-					leaves.lerp(core, kit.rng.randf() * 0.65))
+					leaves.lerp(core, kit.rng.randf() * 0.65), Kit.Kind.PLANT, false)
+	return kit.commit()
+
+
+## Árbol barato: el bosque del borde (`leafy`) y, sin hojas, el que solo proyecta la sombra.
+func _forest_proto(leaves: Color, core: Color, seed_value: int, leafy: bool) -> ArrayMesh:
+	var kit := Kit.new()
+	kit.rng.seed = seed_value
+	kit.cyl(Vector3.ZERO, 0.38, 0.17, 1.9, WOOD, 5)
+	for i in CLUMPS.size():
+		if i >= 5 and not leafy:
+			break
+		var c := Vector3(CLUMPS[i][0], CLUMPS[i][1], CLUMPS[i][2])
+		var r: float = CLUMPS[i][3]
+		kit.ball(c, Vector3(r, r * 0.82, r) * 1.04, core, 0.1, 1 if leafy else 0)
+		if not leafy:
+			continue
+		for k in 9:  # solo hacia arriba y hacia la cámara del juego
+			var d := Vector3(kit.rng.randfn(0.4, 0.8), absf(kit.rng.randfn(0.4, 0.7)), kit.rng.randfn(0.4, 0.8)).normalized()
+			var p := c + d * Vector3(r, r * 0.82, r) * 1.06
+			var side := d.cross(Vector3.UP).normalized().rotated(d, kit.rng.randf_range(-0.9, 0.9)) * 0.14
+			var down := d.cross(side).normalized() * 0.2
+			kit.leaf([p - down, p - down * 0.2 + side, p + down + d * 0.1, p - down * 0.2 - side], d,
+					leaves.lerp(core, kit.rng.randf() * 0.5), Kit.Kind.PLANT, false)
 	return kit.commit()
 
 
@@ -449,19 +478,23 @@ func _make_protos() -> void:
 	_protos["tree0"] = _tree_proto(LEAF_LIGHT, LEAF, 3)
 	_protos["tree1"] = _tree_proto(Color("8eca37"), Color("55a032"), 11)
 	_protos["tree2"] = _tree_proto(Color("e24535"), Color("b32925"), 17)
+	_protos["forest0"] = _forest_proto(LEAF_LIGHT, LEAF, 3, true)
+	_protos["forest1"] = _forest_proto(Color("8eca37"), Color("55a032"), 11, true)
+	_protos["forest2"] = _forest_proto(Color("e24535"), Color("b32925"), 17, true)
+	_protos["shade"] = _forest_proto(LEAF, LEAF, 3, false)
 	for i in 2:  # arbustos con flores
 		var kit := Kit.new()
 		kit.rng.seed = 31 + i
 		for blob: Array in [[0.0, 0.26, 0.0, 0.34], [-0.28, 0.18, 0.08, 0.24], [0.26, 0.19, -0.06, 0.26]]:
 			var c := Vector3(blob[0], blob[1], blob[2])
 			var r: float = blob[3]
-			kit.ball(c, Vector3(r, r * 0.85, r), LEAF, 0.14, 1)
-			for k in 18:
+			kit.ball(c, Vector3(r, r * 0.85, r), LEAF, 0.14, 1 if r > 0.3 else 0)
+			for k in 12:
 				var d := Vector3(kit.rng.randfn(), absf(kit.rng.randfn()), kit.rng.randfn()).normalized()
 				var p := c + d * r * 1.02
-				var side := d.cross(Vector3.UP).normalized() * 0.07
-				var down := d.cross(side).normalized() * 0.09
-				kit.leaf([p - down, p + side, p + down + d * 0.05, p - side], d, LEAF_LIGHT)
+				var side := d.cross(Vector3.UP).normalized() * 0.085
+				var down := d.cross(side).normalized() * 0.11
+				kit.leaf([p - down, p + side, p + down + d * 0.05, p - side], d, LEAF_LIGHT, Kit.Kind.PLANT, false)
 		if i == 1:
 			for k in 6:
 				_bloom(kit, Vector3(kit.rng.randf_range(-0.3, 0.3), kit.rng.randf_range(0.42, 0.55), kit.rng.randf_range(-0.2, 0.25)), 0.07, PETALS[k % 2 * 2])
@@ -537,7 +570,7 @@ func _edges() -> void:
 			s = -MARGIN
 			while s < length + MARGIN:
 				var p := origin + along * (s + _rng.randf_range(-0.5, 0.5)) + out * (depth + _rng.randf_range(-0.5, 0.5))
-				var kind := "tree2" if _rng.randf() < 0.09 else "tree%d" % (_rng.randi() % 2)
+				var kind := "forest2" if _rng.randf() < 0.09 else "forest%d" % (_rng.randi() % 2)
 				_place(kind, Vector3(p.x, 0.0, p.y), _rng.randf() * TAU, _rng.randf_range(0.8, 1.15))
 				s += 2.3
 
@@ -739,8 +772,7 @@ func _building(spec: Dictionary) -> void:
 		_: _home(kit, id, foot, c, front, hx, hz, h, eave)
 	if id in WORKSHOPS:
 		_emblem(kit, id, Vector3(c.x - 0.1, top + 0.2, front - 0.15), top - eave)
-	var mesh := _instance(kit.commit())
-	_occluders.append({"box": AABB(c - Vector3(hx, 0, hz), Vector3(hx * 2, top, hz * 2)), "mesh": mesh, "faded": false})
+	_instance(kit.commit())
 	var label := Label3D.new()
 	label.text = String(spec["label"])
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -1185,8 +1217,7 @@ func _tower(foot: Vector3) -> void:
 		var p := foot + Vector3(x + sin(i * 1.7) * 0.2, kit.rng.randf() * kit.rng.randf() * 2.9, -0.12)
 		kit.ball(p, Vector3(0.17, 0.14, 0.07), LEAF if i % 3 else LEAF_LIGHT, 0.25, 0, Kit.Kind.PLANT)
 	_lamp(foot + Vector3(0, 2.6, 0.7), 5.0)
-	var mesh := _instance(kit.commit())
-	_occluders.append({"box": AABB(center - Vector3(6.0, 0, 4.7), Vector3(12.0, 12.0, 9.4)), "mesh": mesh, "faded": false})
+	_instance(kit.commit())
 
 
 # ── Fuente, portales y adornos ───────────────────────────────────────────
