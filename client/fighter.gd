@@ -53,9 +53,9 @@ func pose(delta: float, speed: float, airborne: bool, blocking: bool, alive: boo
 	elif blocking:
 		play("ual2/Idle_Shield", 0.08)
 	elif speed > 0.3:
-		play("ual1/Jog_Fwd", 0.15, clampf(speed / 3.6, 0.5, 1.6))
+		play("ual1/Jog_Fwd", 0.08, clampf(speed / 3.6, 0.5, 1.6))
 	else:
-		play("ual1/Sword_Idle", 0.2)
+		play("ual1/Sword_Idle", 0.1)
 
 
 ## Gira con suavidad hacia una dirección de la simulación (x, y) -> mundo (x, z).

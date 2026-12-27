@@ -7,13 +7,13 @@
 			"slot": "M1",
 			"kind": "basic",
 			"role": "Daño / presión",
-			"description": "Basico (clic derecho). Combo de 3 tajos: cada golpe da Furia y el tercero es mas ancho y empuja un poco. Se pueden encadenar sin esperar, a cambio de una carga.",
+			"description": "Basico (clic izquierdo). Combo de 3 tajos: cada golpe da Furia y el tercero es mas ancho y empuja un poco. Se pueden encadenar sin esperar, a cambio de una carga.",
 			"hud_label": "SLASH",
 			"shape": "cone",
-			"windup": 0.12,
-			"active": 0.12,
-			"recovery": 0.18,
-			"cooldown": 0.05,
+			"windup": 0.1,
+			"active": 0.08,
+			"recovery": 0.17,
+			"cooldown": 0,
 			"cost": 0,
 			"range": 78,
 			"arc": 110,
@@ -22,9 +22,9 @@
 			"resource_cap": 16,
 			"max_targets": 0,
 			"move": {
-				"windup": 0.35,
-				"active": 0.15,
-				"recovery": 0.5
+				"windup": 0.45,
+				"active": 0.35,
+				"recovery": 0.65
 			},
 			"anim": "slash",
 			"implemented": true,
@@ -32,7 +32,7 @@
 			"ult_cap": 6,
 			"charges": {
 				"max": 3,
-				"recharge": 0.9
+				"recharge": 0.3
 			},
 			"unlock_level": 1,
 			"class": "warrior",
