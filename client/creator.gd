@@ -2,6 +2,7 @@ extends "res://tools/preview_lowpoly.gd"
 ## Creador de personaje: nombre y aspecto (se empieza sin armadura). Guarda y entra en la ciudad.
 ## Reutiliza la escena, el giro y el zoom del visor de modelos.
 
+const Scenery := preload("res://client/city_scenery.gd")
 const CITY := "res://client/city.tscn"
 const MENU := "res://client/menu.tscn"
 
@@ -15,6 +16,38 @@ func _ready() -> void:
 	CharacterSave.apply(hero, data)
 	_aim()
 	_build_panel(data)
+
+
+## Escena propia en el estilo del juego (sustituye la del visor): luz cálida y jardín pintado.
+func _scene() -> void:
+	var art := ArtKit.environment(1.0)
+	add_child(art)
+	art.environment.background_color = Color("bfe3f2")
+	art.environment.fog_enabled = true
+	art.environment.fog_mode = Environment.FOG_MODE_DEPTH
+	art.environment.fog_light_color = Color("cfe8ee")
+	art.environment.fog_depth_begin = 7.0
+	art.environment.fog_depth_end = 30.0
+	art.environment.fog_density = 0.85
+	art.sun.directional_shadow_max_distance = 20.0
+	var rim := OmniLight3D.new()  # contraluz cálido que separa la figura del fondo
+	rim.position = Vector3(1.3, 1.9, -1.1)
+	rim.light_color = Color(1.0, 0.72, 0.4)
+	rim.light_energy = 0.7
+	rim.omni_range = 3.5
+	add_child(rim)
+	var scenery := Scenery.new()
+	add_child(scenery)
+	scenery.backdrop()
+	cam = Camera3D.new()
+	cam.fov = 32
+	add_child(cam)
+
+
+func _spawn(sex := "male") -> LowpolyCharacter:
+	var character := super(sex)
+	ArtKit.apply_character(character)
+	return character
 
 
 func _build_panel(data: Dictionary) -> void:

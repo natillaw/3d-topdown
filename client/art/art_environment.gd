@@ -29,8 +29,8 @@ func _init() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 45.0  # pensado para una cámara a 25-30 m
-	sun.shadow_bias = 0.06
-	sun.shadow_normal_bias = 2.0
+	sun.shadow_bias = 0.09
+	sun.shadow_normal_bias = 3.0
 	sun.shadow_blur = 1.5
 	add_child(sun)
 
@@ -42,7 +42,8 @@ func _init() -> void:
 	(grade.material as ShaderMaterial).shader = GRADE
 	layer.add_child(grade)
 	add_child(layer)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM)
+	RenderingServer.directional_shadow_atlas_set_size(2048, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 
 
 ## 1 = día (el aspecto de referencia), 0 = noche.

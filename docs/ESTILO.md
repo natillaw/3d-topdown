@@ -61,6 +61,12 @@ ArtKit.snap_camera(camera, 720.0)                                # cada vez que 
   `godot --headless --path . -s res://client/art/bake.gd`. Si falta, el juego avisa y lo calcula en marcha (lento).
   Una pieza nueva (otro set, otra arma) hay que añadirla también a `bake.gd`.
 - `apply_character` se llama una vez; sigue solo a `equip()`, `refresh()`, `dye()`, `flash()` y `arm()`.
+- El cuerpo se dibuja como **una sola malla** (más contorno): las piezas originales quedan con `layers = 0` y conservan sus materiales. Se rehace sola al cambiar de pieza o color y se comparte entre personajes iguales.
+- Pintura de cerca (`ArtKit.CHARACTER_PARAMS` y `paint.gdshader`):
+  - **Piel y cara**: casi todo degradado, pincelada grande y muy suave; cálida arriba, más fría por debajo. Nada de vetas.
+  - **Metal**: degradado limpio de arriba abajo, un brillo contenido; la sombra es gris azulado de acero, no azul vivo.
+  - **Pelo, tela y cuero**: pincelada visible.
+  - La sombra propia solo oscurece con suavidad (`shadow_floor`); la del escenario sigue cayendo sobre el personaje.
 
 ## Luz
 
@@ -85,6 +91,16 @@ Método tomado de la referencia que admira el dueño (ver `DISENO.md`); los dise
   la vegetación con `tint`, no los colores de los personajes).
 - **El golpe deja huella:** grietas, polvo, sangre; el enemigo envuelto en su elemento (`aura` con su rampa).
 - **Los efectos nunca tapan a los personajes:** cortos, a los lados o en el suelo; un color por evolución.
+
+### Cómo se construye un escenario (la ciudad es el ejemplo)
+
+- `client/world/world_kit.gd`: cajas, troncos, bolas y láminas con su color en cada vértice; todo comparte `ArtKit.scenery_material()`.
+- Lo fijo se funde por bloques de 16 m; lo repetido (árboles, matas, arbustos) va en `MultiMesh`; cada edificio es una sola malla para poder transparentarlo.
+- Lo que tape al héroe abre una ventana punteada (`reveal`); los edificios se vuelven translúcidos.
+- Cada taller lleva un emblema grande sobre el tejado y sus enseres delante, dentro de su propia colisión.
+- De noche se encienden ventanas, faroles y braseros (`set_day`).
+- El rincón de referencia es el estanque del árbol rojo (casilla 30, 37).
+- Bordes: bosque alto al norte y al oeste; al sur y al este, bajo delante, para no tapar al héroe.
 
 ## Contorno
 

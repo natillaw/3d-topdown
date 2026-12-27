@@ -11,6 +11,8 @@ const CAM_SIZE := 9.75
 const CAM_DISTANCE := 30.0
 ## Más lejos de esto (metros) un habitante no se dibuja ni se anima.
 const NPC_RANGE := 13.0
+## Distancia (metros) a la que se lee el nombre de un habitante.
+const NAME_RANGE := 7.0
 const HINT := "WASD moverse · Espacio saltar · E hablar o entrar · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
@@ -31,10 +33,9 @@ var scenery := Scenery.new()
 var scripted_input: Callable
 
 var _npcs: Array = []  # {data, node: LowpolyCharacter|null, bubble}
-var _blob := CylinderMesh.new()
+var _blobs := MultiMesh.new()  # sombra falsa de los habitantes, en una sola llamada
 var _cloth := {}
-var _sun := DirectionalLight3D.new()
-var _env := Environment.new()
+var _art: Node3D
 var _prompt: Label
 var _clock: Label
 var _dialog: PanelContainer
@@ -54,17 +55,7 @@ func _ready() -> void:
 	camera.far = 80.0
 	add_child(camera)
 	camera.make_current()
-	# Sombra falsa de los habitantes: sus sombras reales duplicaban las llamadas de dibujo.
-	_blob.top_radius = 0.32
-	_blob.bottom_radius = 0.32
-	_blob.height = 0.01
-	_blob.radial_segments = 12
-	_blob.rings = 0
-	var shade := StandardMaterial3D.new()
-	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	shade.albedo_color = Color(0, 0, 0, 0.3)
-	_blob.material = shade
+	_make_blobs()
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
 	_interface()
@@ -74,26 +65,38 @@ func _ready() -> void:
 
 
 func _lights() -> void:
-	var world_env := WorldEnvironment.new()
-	_env.background_mode = Environment.BG_COLOR
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world_env.environment = _env
-	add_child(world_env)
-	_sun.rotation_degrees = Vector3(-50, 35, 0)
-	_sun.shadow_enabled = true
-	_sun.directional_shadow_max_distance = 50.0
-	add_child(_sun)
-	_daylight()
+	_art = ArtKit.environment(GameClock.light())
+	add_child(_art)
 
 
 ## La hora del mundo solo cambia la luz.
 func _daylight() -> void:
 	var light := GameClock.light()
-	_sun.light_energy = lerpf(0.25, 1.0, light)
-	_sun.light_color = Color(0.55, 0.65, 1.0).lerp(Color(1.0, 0.96, 0.9), light)
-	_env.ambient_light_color = Color(0.40, 0.48, 0.75).lerp(Color(0.75, 0.8, 0.9), light)
-	_env.ambient_light_energy = 0.5
-	_env.background_color = Color(0.06, 0.08, 0.16).lerp(Color(0.5, 0.62, 0.75), light)
+	_art.set_day(light)
+	scenery.set_day(light)
+
+
+## Los habitantes no proyectan sombra real (duplicaba las llamadas de dibujo): un disco bajo cada uno.
+func _make_blobs() -> void:
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.32
+	disc.bottom_radius = 0.32
+	disc.height = 0.01
+	disc.radial_segments = 12
+	disc.rings = 0
+	var shade := StandardMaterial3D.new()
+	shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade.albedo_color = Color(0, 0, 0, 0.3)
+	disc.material = shade
+	_blobs.transform_format = MultiMesh.TRANSFORM_3D
+	_blobs.mesh = disc
+	_blobs.instance_count = server.layout.npcs.size()
+	_blobs.visible_instance_count = 0
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = _blobs
+	instance.custom_aabb = AABB(Vector3.ZERO, Vector3(server.layout.size.x * PX, 1.0, server.layout.size.y * PX))
+	add_child(instance)
 
 
 func _hero() -> LowpolyCharacter:
@@ -103,6 +106,7 @@ func _hero() -> LowpolyCharacter:
 	add_child(character)
 	character.build()
 	CharacterSave.apply(character, data)
+	ArtKit.apply_character(character)
 	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd", "ual1/Jump"])
 	character.play("ual1/Idle", 0.0)
 	return character
@@ -142,6 +146,7 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 		character.equip(slot, "knight")
 		var source: Array = equipment.get(wear[slot], ["", "brown"])
 		_paint(character, slot, CLOTH.get(String(source[1]), Color(0.4, 0.3, 0.2)))
+	ArtKit.apply_character(character)
 	_loop(character, ["ual1/Idle", "ual1/Walk"])
 	character.play("ual1/Idle", 0.0)
 	# Cada uno empieza en un punto distinto del ciclo para que no respiren a la vez.
@@ -277,6 +282,8 @@ func _place_hero(delta: float) -> void:
 		hero.play("ual1/Idle", 0.2)
 	var look := Basis(Vector3.UP, CAM_YAW) * Basis(Vector3.RIGHT, CAM_PITCH)
 	camera.global_transform = Transform3D(look, Vector3(hero.position.x, 0.8, hero.position.z) + look.z * CAM_DISTANCE)
+	# Cámara a píxeles enteros: si no, los contornos hierven al caminar.
+	ArtKit.snap_camera(camera, get_viewport().get_visible_rect().size.y)
 	scenery.fade_occluders(hero.position + Vector3.UP, look.z)
 
 
@@ -285,6 +292,7 @@ func _update_npcs(delta: float, budget: int) -> void:
 	_build_budget = budget
 	var folk: Dictionary = state["folk"]
 	var near_action := String((state["near"] as Dictionary).get("action", ""))
+	var blobs := 0
 	for npc: Dictionary in _npcs:
 		var data: Dictionary = npc["data"]
 		var id: String = data["id"]
@@ -306,11 +314,8 @@ func _update_npcs(delta: float, budget: int) -> void:
 			npc["node"] = node
 			for mi in node.meshes:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var blob := MeshInstance3D.new()
-			blob.mesh = _blob
-			blob.position.y = 0.04
-			node.add_child(blob)
-			node.add_child(_label3d(String(data["name"]), 2.15, 40))
+			npc["label"] = _label3d(String(data["name"]), 2.15, 40)
+			node.add_child(npc["label"])
 			if bool(data.get("bubble", false)):
 				npc["bubble"] = _label3d("…", 2.45, 72)
 				node.add_child(npc["bubble"])
@@ -320,12 +325,21 @@ func _update_npcs(delta: float, budget: int) -> void:
 		if not shown:
 			continue
 		node.position = at
+		_blobs.set_instance_transform(blobs, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * node.scale.x), at + Vector3(0, 0.04, 0)))
+		blobs += 1
+		# Los nombres, solo de cerca: menos ruido en pantalla y menos llamadas de dibujo.
+		var close := at.distance_to(hero.position) < NAME_RANGE
+		(npc["label"] as Label3D).visible = close
 		var talking := near_action == "talk:" + id.trim_prefix("res_") or near_action == "building:" + id.trim_prefix("npc_")
 		if not walking.is_empty():
-			node.rotation.y = atan2(facing.x, facing.y)
-			node.play("ual1/Walk", 0.2, clampf(float(data["wander"]["speed"]) * PX / 1.3, 0.35, 1.2))
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(facing.x, facing.y), minf(1.0, 8.0 * delta))
+			if float(walking[4]) > 0.0:
+				node.play("ual1/Walk", 0.25, float(walking[4]) * PX / 1.3)
+			else:
+				node.play("ual1/Idle", 0.3)
 		elif talking:
 			var toward := hero.position - at
 			node.rotation.y = lerp_angle(node.rotation.y, atan2(toward.x, toward.z), minf(1.0, 8.0 * delta))
 		if npc.has("bubble"):
 			(npc["bubble"] as Label3D).visible = not talking
+	_blobs.visible_instance_count = blobs

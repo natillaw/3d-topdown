@@ -24,6 +24,8 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 | **1c** | **[Guerrero](CLASES.md) completo**: kit base con variantes, animación propia por habilidad, muñeco de práctica y tres evoluciones | 🔨 | Cada habilidad y cada evolución se sienten y se ven distintas |
 | **1d** | **Todo con el estilo elegido**: personajes, arena, ciudad, habilidades, efectos e interfaz | 🔨 | Nada en pantalla desentona con `docs/ESTILO.md` |
 | **1e** | **Rediseñar el maniquí**: cuerpo, manos, caras, pelo y armadura, con el mismo esqueleto | 🔨 | El personaje desnudo ya se ve bien por sí solo |
+| **1f** | **[Movimiento fluido y espada larga a dos manos](MOVIMIENTO.md)**: arranques, frenadas, giros, enlace de moverse a atacar y vida en los PNJ | 🔨 | Correr, golpear, frenar y girar se siente como un solo movimiento |
+| **1g** | **Optimizar**: sin tirones, ligero a 1080p y calidad gráfica baja, media y alta | 🔨 | 60 FPS a pantalla completa sin tirones ni calentar el PC |
 | 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 funcionan; el aspecto final espera al 0 | Cada habilidad se reconoce por su efecto |
 | 3 | Luz cálida, agua viva y vegetación en la ciudad | ⏸️ espera al 0 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
 | 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | Se entiende sin leer la ayuda |
