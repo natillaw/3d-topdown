@@ -197,7 +197,7 @@ func _trail(index: int, path: String, time: float, _info: Dictionary) -> void:
 			figure.player.seek(t, true)
 			var at := figure.skeleton.global_transform * figure.skeleton.get_bone_global_pose(hand.bone_idx) * sword.transform
 			at.origin += forward * (WarriorAnims.travel(clip, t) - WarriorAnims.travel(clip, time))
-			for along: float in [0.45, 0.82]:
+			for along: float in [0.45, 0.82 if _options["evo"] else WarriorAnims.TIP]:
 				mesh.surface_set_color(Color(1, 1, 0.9, 0.55 * i / 8.0))
 				mesh.surface_add_vertex(at * Vector3(0, along, 0))
 		mesh.surface_end()

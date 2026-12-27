@@ -58,6 +58,8 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 	var reach := 0.0
 	var last_tip := Vector3.ZERO
 	var last_elbow := {}
+	solver.tip = Solver.SHORT_TIP if id.get_slice("_", 0) in ["ber", "muro", "cab"] else Solver.LONG_TIP
+	var grip: Array = []
 	solver.restart(_ends.get(clip.get("after", ""), {}))
 	if clip.get("loop", false):  # unas vueltas en vacío para que el final enlace con el principio
 		for f in frames * 4:
@@ -71,6 +73,7 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 		if absf(t - float(clip.get("chain", length))) < 0.5 / FPS:
 			_ends[id] = solver.rolls()
 		travel.append(c["root"][1])
+		grip.append(float(c["two"][0]))
 		for side: String in (["r", "l"] if id.begins_with("ber_") else ["r"]):
 			var elbow: Vector3 = solver.at("lowerarm_" + side)
 			solver._note("salto_codo_" + side, elbow.distance_to(last_elbow.get(side, elbow)), t)
@@ -78,7 +81,7 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 			var gap: Array = solver.clearance(side)
 			if gap[0] < near[0]:
 				near = [gap[0], gap[1] + "/" + side, t]
-			var tip: Vector3 = solver.weapon(side) * Vector3(0, Solver.BLADE_TIP, 0)
+			var tip: Vector3 = solver.weapon(side) * Vector3(0, solver.tip, 0)
 			if tip.y < floor_at[0]:
 				floor_at = [tip.y, t]
 			if side == "r":
@@ -114,9 +117,16 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 		info["reach"] = snappedf(reach, 0.01)
 	info["chain"] = clip.get("chain", length)
 	info["upper"] = clip.get("upper", false)
-	for extra: String in ["stop", "speed", "holds"]:
+	for extra: String in ["stop", "speed"]:
 		if clip.has(extra):
 			info[extra] = clip[extra]
+	# Cuánto agarra la izquierda la espada: un número si no cambia, o muestras [segundo, 0-1].
+	if grip.max() == grip.min():
+		info["grip"] = grip[0]
+	else:
+		info["grip"] = []
+		for f in range(0, frames + 1, 2):
+			info["grip"].append([snappedf(f / FPS, 0.001), snappedf(grip[f], 0.01)])
 	if absf(travel[-1]) > 0.001:
 		info["travel"] = []
 		for f in range(0, frames + 1, 2):
@@ -124,7 +134,7 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 	var line := "%-16s hoja-cuerpo %.2f %s @%.2f | punta-suelo %.2f @%.2f | vel %.0f @%.2f | alcance %.2f" % [
 			id, near[0], near[1], near[2], floor_at[0], floor_at[1], fastest[0], fastest[1], reach]
 	for key: String in solver.stats:
-		var limit: float = {"muneca_r": 57.0, "muneca_l": 57.0, "salto_codo_r": 0.17, "salto_codo_l": 0.17}.get(key, 1.0)
+		var limit: float = {"muneca_r": 57.0, "muneca_l": 87.0, "mano_izq_cm": 1.0, "salto_codo_r": 0.17, "salto_codo_l": 0.17}.get(key, 1.0)
 		if solver.stats[key][0] > limit:
 			line += " | %s %.2f @%.2f" % [key, solver.stats[key][0], solver.stats[key][1]]
 	print(line)

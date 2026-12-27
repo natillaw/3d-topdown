@@ -63,7 +63,7 @@ var obstacles: Array = []
 var platforms: Array = []
 const STEP_HEIGHT := 8.0
 ## Hueco entre dos cuerpos (px): los radios son para golpear; sin él, las mallas se meten una en otra.
-const BODY_GAP := 12.0
+const BODY_GAP := 16.0
 ## Objetos de mision/evento que no se atraviesan (circulo oculto de 16 px); notas, llaves, reliquias y almas son recogibles y se pisan.
 const SOLID_INTERACTABLES: Array[String] = ["altar", "seal", "cage", "relic_altar", "chest", "vault", "event_option", "cache", "beacon"]
 var player: PlayerSim
