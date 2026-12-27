@@ -14,6 +14,9 @@ const WORKSHOP_LINES := {
 	"tavern": "La cerveza llega mañana. Hoy solo hay conversación.",
 }
 
+## Segundos que un paseante se para en cada extremo antes de volver.
+const WANDER_REST := 2.5
+
 var world: CombatWorld
 var layout: FloorLayout
 
@@ -82,16 +85,19 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 	}
 
 
-## Ida y vuelta entre dos puntos.
+## Ida y vuelta entre dos puntos, con descanso en cada extremo: [x, y, dir x, dir y, velocidad].
 func _wander(path: Dictionary) -> Array:
 	var from: Vector2 = path["from"]
 	var to: Vector2 = path["to"]
 	var length := from.distance_to(to)
-	var walked := fmod(_time * float(path["speed"]), length * 2.0)
-	var forward := walked <= length
-	var at := from.lerp(to, (walked if forward else length * 2.0 - walked) / length)
+	var speed := float(path["speed"])
+	var leg := length / speed + WANDER_REST
+	var phase := fmod(_time, leg * 2.0)
+	var forward := phase < leg
+	var walked := fmod(phase, leg) * speed
+	var at := (from if forward else to).move_toward(to if forward else from, walked)
 	var dir := (to - from).normalized() * (1.0 if forward else -1.0)
-	return [at.x, at.y, dir.x, dir.y]
+	return [at.x, at.y, dir.x, dir.y, speed if walked < length else 0.0]
 
 
 func _apply_hours(day: bool) -> void:

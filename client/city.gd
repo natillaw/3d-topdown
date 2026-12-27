@@ -332,8 +332,11 @@ func _update_npcs(delta: float, budget: int) -> void:
 		(npc["label"] as Label3D).visible = close
 		var talking := near_action == "talk:" + id.trim_prefix("res_") or near_action == "building:" + id.trim_prefix("npc_")
 		if not walking.is_empty():
-			node.rotation.y = atan2(facing.x, facing.y)
-			node.play("ual1/Walk", 0.2, clampf(float(data["wander"]["speed"]) * PX / 1.3, 0.35, 1.2))
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(facing.x, facing.y), minf(1.0, 8.0 * delta))
+			if float(walking[4]) > 0.0:
+				node.play("ual1/Walk", 0.25, float(walking[4]) * PX / 1.3)
+			else:
+				node.play("ual1/Idle", 0.3)
 		elif talking:
 			var toward := hero.position - at
 			node.rotation.y = lerp_angle(node.rotation.y, atan2(toward.x, toward.z), minf(1.0, 8.0 * delta))
