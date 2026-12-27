@@ -15,7 +15,7 @@
 				0.2,
 				0.24
 			],
-			"reach": 0.81,
+			"reach": 1.01,
 			"chain": 0.34,
 			"upper": true,
 			"draw": [
@@ -34,7 +34,7 @@
 				0.2,
 				0.24
 			],
-			"reach": 0.81,
+			"reach": 1.01,
 			"chain": 0.34,
 			"upper": true,
 			"draw": [
@@ -53,7 +53,7 @@
 				0.22,
 				0.26
 			],
-			"reach": 0.78,
+			"reach": 0.98,
 			"chain": 0.4,
 			"upper": true,
 			"draw": [
@@ -100,7 +100,7 @@
 				0.04,
 				0.08
 			],
-			"reach": 0.79,
+			"reach": 0.99,
 			"chain": 0.34,
 			"upper": true,
 			"draw": [
@@ -119,7 +119,7 @@
 				0.04,
 				0.08
 			],
-			"reach": 0.78,
+			"reach": 0.97,
 			"chain": 0.34,
 			"upper": true,
 			"draw": [
@@ -144,7 +144,7 @@
 				0.12,
 				0.16
 			],
-			"reach": 0.72,
+			"reach": 1.02,
 			"chain": 0.46,
 			"upper": false,
 			"draw": [
@@ -163,7 +163,7 @@
 				0.12,
 				0.16
 			],
-			"reach": 0.97,
+			"reach": 1.17,
 			"chain": 0.42,
 			"upper": false,
 			"draw": [
@@ -182,7 +182,7 @@
 				0.1,
 				0.14
 			],
-			"reach": 1.34,
+			"reach": 1.52,
 			"chain": 0.3,
 			"upper": true
 		},
@@ -193,7 +193,7 @@
 				0.18,
 				0.22
 			],
-			"reach": 1.23,
+			"reach": 1.4,
 			"chain": 0.36,
 			"upper": true
 		},
@@ -204,7 +204,7 @@
 				0.3,
 				0.34
 			],
-			"reach": 0.82,
+			"reach": 1.02,
 			"chain": 0.58,
 			"upper": false,
 			"draw": [
@@ -223,7 +223,7 @@
 				0.32,
 				0.36
 			],
-			"reach": 0.72,
+			"reach": 0.91,
 			"chain": 0.56,
 			"upper": false,
 			"draw": [
@@ -255,6 +255,46 @@
 			"chain": 0.56,
 			"upper": true,
 			"speed": 3.0
+		},
+		"arc_step_f": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6
+		},
+		"arc_step_b": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6
+		},
+		"arc_step_l": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6
+		},
+		"arc_step_r": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6
+		},
+		"arc_push": {
+			"length": 0.2,
+			"loop": false,
+			"chain": 0.2,
+			"upper": true
+		},
+		"arc_brake": {
+			"length": 0.34,
+			"loop": false,
+			"chain": 0.12,
+			"upper": true
 		},
 		"arc_jump_start": {
 			"length": 0.1,

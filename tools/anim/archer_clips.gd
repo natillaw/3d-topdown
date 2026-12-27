@@ -5,6 +5,8 @@ extends RefCounted
 ## Además de lo que lleva un clip del guerrero: `draw` [desde, hasta] la mano derecha lleva la cuerda y `arrow`
 ## [desde, hasta] hay flecha a la vista (en la cuerda si cae dentro de `draw`, si no en la mano).
 
+const Gait := preload("res://tools/anim/warrior_clips.gd")
+
 ## Perfil, relajado: el arco bajo en la izquierda y la derecha suelta.
 const READY := {
 	"root": [0, 0], "hip": [0, -0.07, 0], "hipr": [3, -28, 0], "chest": [6, -34, 0], "head": [4, -4, 0],
@@ -271,6 +273,24 @@ static func _moving(c: Dictionary) -> void:
 		[0.28, {"fl": [0.16, 0.10, 10, 0, 0], "fr": [0.0, -0.08, -40, 0, 0], "hip": [0, -0.09, 0]}],
 		[0.42, {"fl": [0.30, 0.10, 10, 0, 0.12], "hip": [-0.02, -0.06, 0]}],
 		[0.56, pose({}, {"fl": [0.30, 0.10, 10, 0, 0], "fr": [-0.10, -0.08, -40, 0, 0]})],
+	]}
+	# Pasos en guardia: medio de perfil, el arco delante y bajo, listo para subir.
+	for way: Array in [["step_f", Vector2(0, 1)], ["step_b", Vector2(0, -1)], ["step_l", Vector2(1, 0)], ["step_r", Vector2(-1, 0)]]:
+		c[way[0]] = Gait._gait(0.46, 2.6, 0.52, way[1], 0.10, pose({}, {"hip": [0.01 * way[1].x, -0.14, 0.02 * way[1].y],
+				"hipr": [6 + 4 * way[1].y, -24, -4 * way[1].x], "chest": [12, -36, 0], "fl": [0.16, 0.16, 6, 0, 0], "fr": [-0.18, -0.15, -44, 0, 0],
+				"bow": [0.22, 1.06, 0.36, 1], "pull": [-0.24, 1.02, 0.16, 1]}))
+	# Salida: la pierna de atrás estira y el arco se pega al cuerpo, por delante de la cadera.
+	c["push"] = {"length": 0.20, "chain": 0.20, "upper": true, "keys": [
+		[0.0, pose(carry, {"hip": [0, -0.23, 0.05], "hipr": [18, -16, 0], "chest": [28, -22, 0], "head": [-2, 0, 0], "fl": [0.10, 0.16, 4, 0, 0], "fr": [-0.13, -0.40, -14, 34, 0]})],
+		[0.10, {"hip": [0, -0.18, 0.06], "fr": [-0.12, -0.50, -10, 52, 0.02], "fl": [0.09, 0.24, 2, 6, 0.08]}],
+		[0.20, pose(carry, {"hip": [0, -0.12, 0.02], "fr": [-0.10, -0.28, -6, 50, 0.18], "fl": [0.09, 0.30, 2, -8, 0.0]})],
+	]}
+	# Frenada: clava el pie de delante, la cadera se queda atrás y vuelve a la guardia de perfil.
+	c["brake"] = {"length": 0.34, "chain": 0.12, "upper": true, "keys": [
+		[0.0, pose({}, {"hip": [0, -0.19, -0.13], "hipr": [-6, -34, 0], "chest": [-2, -40, 0], "head": [12, 0, 0], "fl": [0.15, 0.40, 2, -12, 0], "fr": [-0.19, -0.18, -55, 6, 0],
+				"bow": [0.30, 1.16, 0.34, 1], "pull": [-0.40, 1.10, 0.02, 1]})],
+		[0.10, {"hip": [0, -0.24, -0.08], "chest": [10, -36, 0], "fl": [0.16, 0.38, 2, 0, 0]}],
+		[0.34, pose({})],
 	]}
 	c["jump_start"] = {"length": 0.10, "chain": 0.10, "keys": [
 		[0.0, pose({})],

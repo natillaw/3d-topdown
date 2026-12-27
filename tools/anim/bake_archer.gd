@@ -78,7 +78,7 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 			var gap: Array = solver.clearance(side)
 			if gap[0] < near[0]:
 				near = [gap[0], gap[1] + "/" + side, t]
-			var tip: Vector3 = solver.weapon(side) * Vector3(0, Solver.BLADE_TIP, 0)
+			var tip: Vector3 = solver.weapon(side) * Vector3(0, solver.tip, 0)
 			if tip.y < floor_at[0]:
 				floor_at = [tip.y, t]
 			if side == "r":
