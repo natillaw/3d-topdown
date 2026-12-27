@@ -22,10 +22,11 @@ func _init() -> void:
 			var face := String(mi.name).begins_with("Face_")
 			_bake(mi.mesh, ArtKit.MeshBake.ROUND_CREASE, not face, done)
 		character.free()
-	var sword := (load("res://assets/models/lowpoly/sword.glb") as PackedScene).instantiate()
-	for mi: MeshInstance3D in sword.find_children("*", "MeshInstance3D", true, false):
-		_bake(mi.mesh, ArtKit.MeshBake.SMOOTH_CREASE, false, done)
-	sword.free()
+	for file: String in ["sword", "longsword"]:
+		var sword := (load("res://assets/models/lowpoly/%s.glb" % file) as PackedScene).instantiate()
+		for mi: MeshInstance3D in sword.find_children("*", "MeshInstance3D", true, false):
+			_bake(mi.mesh, ArtKit.MeshBake.SMOOTH_CREASE, false, done)
+		sword.free()
 	var image := ArtKit.paint_strokes()
 	ResourceSaver.save(image, DIR + "/brush.res")
 	var bytes := 0
