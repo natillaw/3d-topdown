@@ -57,7 +57,7 @@ func _run() -> void:
 				wrong.append("%s>%s %.0f°" % [pair[0], pair[1], gap])
 		check(wrong.is_empty(), "%s: cada golpe empieza donde acaba el anterior %s" % [sex, wrong])
 		hero.free()
-	check(absf(WarriorAnims.travel("thrust", 9.0) - 0.8) < 0.01 and WarriorAnims.travel("thrust", 0.0) == 0.0, "avance de la estocada")
+	check(absf(WarriorAnims.travel("thrust", 9.0) - 1.02) < 0.01 and WarriorAnims.travel("thrust", 0.0) == 0.0, "avance de la estocada")
 	check(WarriorAnims.variant("basic_1", "ber") == "ber_basic_1" and WarriorAnims.variant("stomp", "ber") == "stomp", "variante por evolución")
 	quit(1 if failures else 0)
 

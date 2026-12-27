@@ -49,8 +49,15 @@ func _physics_process(delta: float) -> void:
 		if _me >= players.size():
 			continue  # el anfitrión todavía no ha registrado nuestra entrada
 		state = {"player": players[_me], "rival": players[1 - _me] if players.size() > 1 else {}, "score": packet["score"]}
+		_sync_class(hero, state["player"])
+		if not (state["rival"] as Dictionary).is_empty():
+			_sync_class(foe, state["rival"])
 		for event: Dictionary in packet["events"]:
 			_on_duel_event(event)
+		_tick_class(hero, state["player"], state["rival"], delta)
+		if not (state["rival"] as Dictionary).is_empty():
+			_tick_class(foe, state["rival"], state["player"], delta)
+		world_fx.apply(packet, {_me: _class_fx.get(hero), 1 - _me: _class_fx.get(foe)})
 
 
 func _on_duel_event(event: Dictionary) -> void:
@@ -69,10 +76,13 @@ func _on_duel_event(event: Dictionary) -> void:
 
 ## Lo que hace el rival y se tiene que ver (sus golpes a nuestro personaje llegan como nuestro "hurt").
 func _on_rival_event(event: Dictionary) -> void:
+	var own: ClassFx = _class_fx.get(foe)
+	var custom := own != null and own.event(event)
 	match String(event["t"]):
 		"clip":
 			foe.start_clip(event["clip"], event["at"])
-			fx.swing(foe, event["clip"], event["at"], event["ramp"])
+			if not custom:
+				fx.swing(foe, event["clip"], event["at"], event["ramp"])
 			if event["clip"] in ["heavy_release", "whirl_end"] or event["clip"] == "":
 				fx.stop(_warning)
 		"skill":
@@ -80,7 +90,8 @@ func _on_rival_event(event: Dictionary) -> void:
 			if event["windup"] >= 0.2 and event["slot"] != "M2":
 				_warning = fx.warn(event, foe.position, event["windup"])
 		"strike":
-			fx.strike(event, foe)
+			if not custom:
+				fx.strike(event, foe)
 		"hit":
 			_impact(foe, hero, event)
 		"hurt":

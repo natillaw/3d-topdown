@@ -63,7 +63,7 @@ var obstacles: Array = []
 var platforms: Array = []
 const STEP_HEIGHT := 8.0
 ## Hueco entre dos cuerpos (px): los radios son para golpear; sin él, las mallas se meten una en otra.
-const BODY_GAP := 12.0
+const BODY_GAP := 16.0
 ## Objetos de mision/evento que no se atraviesan (circulo oculto de 16 px); notas, llaves, reliquias y almas son recogibles y se pisan.
 const SOLID_INTERACTABLES: Array[String] = ["altar", "seal", "cage", "relic_altar", "chest", "vault", "event_option", "cache", "beacon"]
 var player: PlayerSim
@@ -179,12 +179,22 @@ func add_enemy(def_id: StringName, spawn: Vector2, level_scale: float = 1.0) -> 
 var zones: Array = []
 
 
+## Numeración de proyectiles y zonas, para que el cliente los siga de un tick a otro.
+var _spawned := 0
+
+
 func spawn_zone(zone: GroundZone) -> void:
+	_spawned += 1
+	zone.id = _spawned
+	zone.z = floor_height(zone.position)
 	zones.append(zone)
 	zone_spawned.emit(zone)
 
 
 func spawn_projectile(projectile: ProjectileSim) -> void:
+	_spawned += 1
+	projectile.id = _spawned
+	projectile.z = float(projectile.owner.get("z")) if projectile.owner != null and projectile.owner.get("z") != null else 0.0
 	projectiles.append(projectile)
 	projectile_spawned.emit(projectile)
 
@@ -556,6 +566,8 @@ func step(delta: float, tick_number: int = -1) -> void:
 		projectile.step(self, delta)
 		if not projectile.alive:
 			projectiles.erase(projectile)
+			if projectile.owner is PlayerSim:
+				projectile.owner.class_kit.projectile_ended(projectile)
 			projectile_removed.emit(projectile)
 
 	_step_loot(delta)

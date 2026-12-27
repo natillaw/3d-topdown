@@ -12,11 +12,12 @@ extends RefCounted
 ##   hr, hl [azimut, elevación, alcance 0-1]   muñeca vista desde el hombro, girando con el pecho
 ##   br, bl [azimut, elevación]      hacia dónde apunta la hoja; elevación > 90 = por detrás de la cabeza
 ##   er, el [grados]                 giro extra del codo alrededor de la línea hombro-muñeca (+ = codo hacia arriba)
-##   two   [0-1]                     mano izquierda sobre la espada, en el punto `along`
-##   along [m]                       punto del eje de la espada donde va esa mano (-0.095 = pomo; 0.45 = plano de la hoja)
+##   two   [0-1]                     mano izquierda sobre la espada, en el punto `along`; manda sobre hl
+##   along [m]                       punto del eje de la espada donde va esa mano (-0.20 = junto al pomo de la espada larga)
 ##   fist  [0-1]                     puño izquierdo cerrado
 
-const BLADE_TIP := 0.82
+const LONG_TIP := 1.02   # punta de longsword.glb, el arma del guerrero base
+const SHORT_TIP := 0.82  # y de sword.glb, la de las evoluciones
 const ROLL_MAX := deg_to_rad(105.0)   # giro máximo del antebrazo a cada lado
 const ROLL_STEP := deg_to_rad(22.0)   # y por fotograma
 const WRIST_MAX := deg_to_rad(55.0)   # flexión lateral máxima de la muñeca; más allá, la hoja no llega a donde se pide
@@ -24,7 +25,7 @@ const DEFAULTS := {
 	"root": [0.0, 0.0], "hip": [0.0, 0.0, 0.0], "hipr": [0.0, 0.0, 0.0], "chest": [0.0, 0.0, 0.0],
 	"head": [0.0, 0.0, 0.0], "fl": [0.13, 0.05, 8.0, 0.0, 0.0], "fr": [-0.13, 0.05, -8.0, 0.0, 0.0],
 	"hr": [-40.0, -50.0, 0.7], "hl": [40.0, -50.0, 0.7], "br": [0.0, 30.0], "bl": [0.0, 30.0],
-	"er": [0.0], "el": [0.0], "two": [0.0], "along": [-0.095], "fist": [0.0],
+	"er": [0.0], "el": [0.0], "two": [0.0], "along": [-0.20], "fist": [0.0],
 }
 
 var skeleton: Skeleton3D
@@ -35,10 +36,14 @@ var pose: Array[Quaternion] = []     # pose local del último solve()
 var grip := {}                       # lado -> Transform3D del arma en el hueso de la mano
 var fingers := {}                    # hueso -> [mano suelta, puño cerrado]
 var leg_scale := 1.0
+var tip := LONG_TIP                  # largo del arma del clip
 var stats := {}                      # diagnóstico acumulado del clip
 
 var _id := {}
 var _held := Vector3.UP  # hoja que agarra la segunda mano
+var _both := 0.0         # cuánto se agarra a dos manos en este fotograma
+var _miss := 0.0         # distancia de esa mano al mango
+var _excess := 0.0       # lo que le falta al último brazo para llegar
 var _frozen := false  # el primer fotograma de un clip enlazado conserva el giro tal cual
 var _roll := {}  # lado -> giro del antebrazo en el fotograma anterior; vaciar al empezar un clip
 
@@ -174,18 +179,35 @@ func solve(c: Dictionary, t := 0.0) -> void:
 	for side: String in ["l", "r"]:
 		_leg(side, c["f" + side], c["hipr"][1], root, t)
 	var yaw: float = c["chest"][1]
-	_arm("r", c["hr"], c["er"][0], yaw, chest, aim(yaw, c["br"][0], c["br"][1]), Vector3.INF, 0.0, t)
 	var two: float = c["two"][0]
 	var blade_l := Vector3.ZERO if c["free_l"] else aim(yaw, c["bl"][0], c["bl"][1])
-	var pommel := Vector3.INF
-	if two > 0.0:
-		# La segunda mano agarra justo debajo de la primera, sobre el mismo eje.
+	_both = two
+	var rolls_before := _roll.duplicate()
+	var stats_before := stats.duplicate()
+	var right := Vector3.ZERO  # correcciones de cada muñeca para que las dos manos estén de verdad en el mango
+	var left := Vector3.ZERO
+	for attempt in (24 if two > 0.0 else 1):
+		_roll = rolls_before.duplicate()
+		stats = stats_before.duplicate()
+		_arm("r", c["hr"], c["er"][0], yaw, chest, aim(yaw, c["br"][0], c["br"][1]), Vector3.INF, 0.0, t, right)
 		var held := weapon("r")
 		var twin: Transform3D = grip["l"]
-		pommel = held.origin + held.basis.y * float(c["along"][0]) - held.basis * (twin.basis.inverse() * twin.origin)
+		var spot := held * Vector3(0, c["along"][0], 0)
 		_held = held.basis.y
-	_arm("l", c["hl"], c["el"][0], yaw, chest, blade_l, pommel, two, t)
-	var fist: float = maxf(c["fist"][0], two if c["along"][0] < 0.1 else 0.0)
+		_arm("l", c["hl"], c["el"][0], yaw, chest, blade_l, spot - held.basis * (twin.basis.inverse() * twin.origin), two, t, left)
+		var miss := spot - weapon("l").origin
+		if two < 1.0:
+			break
+		_miss = miss.length()
+		if _miss < 0.003:
+			break
+		if _excess > 0.0:  # la izquierda no llega: la derecha acerca el arma
+			right += (at("upperarm_l") - spot).normalized() * minf(_excess, 0.12)
+		else:
+			left += miss * 0.75
+	if two >= 1.0:
+		_note("mano_izq_cm", _miss * 100.0, t)
+	var fist: float = maxf(c["fist"][0], two)
 	for bone: String in fingers:
 		pose[_id[bone]] = (fingers[bone][0] as Quaternion).slerp(fingers[bone][1], fist)
 	_finish()
@@ -257,7 +279,7 @@ func _leg(side: String, foot: Array, hip_yaw: float, root: Vector3, t: float) ->
 	global[ball] = Transform3D((yaw * Basis(Vector3.RIGHT, deg_to_rad(toe)) * rest[ball].basis).orthonormalized(), _joint(ball))
 
 
-func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, blade: Vector3, fixed: Vector3, fix: float, t: float) -> void:
+func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, blade: Vector3, fixed: Vector3, fix: float, t: float, nudge := Vector3.ZERO) -> void:
 	var out := 1.0 if side == "l" else -1.0
 	var upper_id: int = _id["upperarm_" + side]
 	var lower_id: int = _id["lowerarm_" + side]
@@ -275,10 +297,10 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var target := shoulder + direction * (upper + lower) * clampf(reach[2], 0.2, 0.995)
 	if fix > 0.0:
 		target = target.lerp(fixed, fix)
+	target += nudge
 	var span := shoulder.distance_to(target)
-	if span > (upper + lower) * 0.998:
-		if fix > 0.5:
-			_note("mano_izq_no_llega", span / (upper + lower), t)
+	_excess = span - (upper + lower) * 0.998
+	if _excess > 0.0:
 		span = (upper + lower) * 0.998
 	span = maxf(span, absf(upper - lower) + 0.02)
 	var line := (target - shoulder).normalized()
@@ -309,13 +331,16 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var inline := forearm.inverse() * blade
 	var wanted := atan2(inline.x, inline.z)
 	var sure := smoothstep(deg_to_rad(12.0), deg_to_rad(45.0), minf(angle, PI - angle))
+	# La mano que acompaña en el mango gira más suelta: el agarre manda sobre la muñeca.
+	var roll_max := ROLL_MAX + deg_to_rad(35.0) * fix
+	var roll_step := ROLL_STEP * (1.0 + 1.5 * maxf(fix, _both))
 	if not _roll.has(side):
-		roll = clampf(wanted, -ROLL_MAX, ROLL_MAX)
+		roll = clampf(wanted, -roll_max, roll_max)
 	elif not _frozen:
 		var near := roll + wrapf(wanted - roll, -PI, PI)
 		# Por el camino corto, salvo que deje la muñeca atascada en su tope: entonces da la vuelta.
-		wanted = clampf(near if absf(near) < ROLL_MAX + deg_to_rad(70.0) else wanted, -ROLL_MAX, ROLL_MAX)
-		roll += clampf(wanted - roll, -ROLL_STEP, ROLL_STEP) * sure
+		wanted = clampf(near if absf(near) < roll_max + deg_to_rad(70.0) else wanted, -roll_max, roll_max)
+		roll += clampf(wanted - roll, -roll_step, roll_step) * sure
 	_roll[side] = roll
 	var thumb := forearm * Vector3(sin(roll), 0, cos(roll))
 	var tilt := clampf(angle, deg_to_rad(38.0), deg_to_rad(135.0))
@@ -327,7 +352,7 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	if bent > 0.001:
 		var axis := straight.cross(blade)
 		if axis.length_squared() > 0.000001:
-			hand = Basis(axis.normalized(), minf(bent, WRIST_MAX)) * hand
+			hand = Basis(axis.normalized(), minf(bent, WRIST_MAX + deg_to_rad(30.0) * fix)) * hand
 	hand = (hand * (grip[side] as Transform3D).basis.inverse()).orthonormalized()
 	global[lower_id] = Transform3D(forearm * Basis(Vector3.UP, roll * 0.55), elbow)
 	global[hand_id] = Transform3D(hand, _joint(hand_id))
@@ -374,7 +399,7 @@ func clearance(side := "r") -> Array:
 		if part[0] == "Head":
 			a += Vector3.UP * 0.1
 			b = a + Vector3.UP * 0.02
-		var near := Geometry3D.get_closest_points_between_segments(blade * Vector3(0, 0.14, 0), blade * Vector3(0, BLADE_TIP, 0), a, b)
+		var near := Geometry3D.get_closest_points_between_segments(blade * Vector3(0, 0.14, 0), blade * Vector3(0, tip, 0), a, b)
 		var gap := near[0].distance_to(near[1]) - float(part[2])
 		if gap < worst:
 			worst = gap

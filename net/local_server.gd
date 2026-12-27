@@ -83,8 +83,34 @@ func set_practice(kind: String) -> void:
 		world.add_dummy(DUMMY_SPAWN, false).undying = true
 
 
-## Aplica el kit pedido si cambia. En un duelo solo hasta el primer golpe de la ronda.
-func _set_kit(who: int, kit: Dictionary) -> void:
+## Nivel con el que se juega cualquier clase en la arena.
+const ARENA_LEVEL := 10
+
+
+## Una clase se puede jugar cuando tiene sus animaciones y sus variantes.
+static func class_ready(id: String) -> bool:
+	return ClassCatalog.has_class(id) and FileAccess.file_exists(WarriorAnims.META % id) and not (ClassCatalog.class_def(id).get("variants", {}) as Dictionary).is_empty()
+
+
+## Cambia de clase con las mismas reglas que el kit: en reposo y, en un duelo, antes de haber atacado o recibido.
+func _set_class(who: int, id: String) -> void:
+	var player := players[who]
+	if id == player.class_id or not class_ready(id) or player.state != PlayerSim.AttackState.IDLE or player.dodging:
+		return
+	if pvp and (_committed[who] or player.health < player.max_health or player.helpless()):
+		return
+	var safe := player.safe_zone
+	player.safe_zone = true
+	player.progress[id] = {"level": ARENA_LEVEL, "xp": 0, "equipment": {}}
+	player.switch_class(id)
+	player.safe_zone = safe
+	_kits[who] = {}
+	player.choose_kit({})
+
+
+## Aplica la clase y el kit pedidos si cambian. En un duelo solo hasta el primer golpe de la ronda.
+func _set_kit(who: int, kit: Dictionary, class_id := "") -> void:
+	_set_class(who, class_id)
 	if kit.is_empty() or kit == _kits[who] or players[who].state != PlayerSim.AttackState.IDLE or (pvp and _committed[who]):
 		return
 	_kits[who] = kit.duplicate()
@@ -184,7 +210,7 @@ static func _style(skill: Dictionary) -> String:
 func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	world.pending_input = InputMessage.from_dict(input)
 	set_practice(world.pending_input.practice)
-	_set_kit(0, world.pending_input.kit)
+	_set_kit(0, world.pending_input.kit, world.pending_input.hero)
 	world.step(delta)
 	var player := world.player
 	if not player.alive:
@@ -203,10 +229,10 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 ## Un tick de duelo: `inputs` lleva la entrada de cada jugador presente.
 func tick_duel(inputs: Array, delta := 1.0 / 60.0) -> Dictionary:
 	world.pending_input = _message(inputs[0])
-	_set_kit(0, world.pending_input.kit)
+	_set_kit(0, world.pending_input.kit, world.pending_input.hero)
 	if players.size() > 1:
 		var other := _message(inputs[1])
-		_set_kit(1, other.kit)
+		_set_kit(1, other.kit, other.hero)
 		world.submit_opponent_input(players[1], other)
 	world.step(delta)
 	if players.size() > 1:
@@ -227,7 +253,8 @@ func tick_duel(inputs: Array, delta := 1.0 / 60.0) -> Dictionary:
 
 
 func duel_snapshot() -> Dictionary:
-	return {"tick": world.tick, "players": players.map(_view), "score": score.duplicate(), "events": _events.duplicate()}
+	return {"tick": world.tick, "players": players.map(_view), "score": score.duplicate(), "events": _events.duplicate(),
+		"projectiles": _projectile_views(), "zones": _zone_views()}
 
 
 ## Las entradas pueden venir de la red: se comprueba el tipo y no se admite ir más rápido.
@@ -245,7 +272,8 @@ func _view(player: PlayerSim) -> Dictionary:
 	view["opened"] = player.opening.left
 	view["reaction"] = "opened" if player.opening.helpless > 0.0 else ("stagger" if player.statuses.is_stunned() else "")
 	view["defence"] = {"name": String(player.mobility()["name"]), "cooldown": player.cooldown_dodge,
-		"note": "Gasta Furia" if player.mobility().get("hold", true) else "Parry"}
+		"note": String(player.mobility().get("note", "Gasta Furia" if player.mobility().get("hold", true) else "Parry")),
+		"cost": float(player.mobility().get("cost", 0.0)), "wait": float(player.mobility().get("cooldown", 1.0))}
 	view["evolution"] = player.evolution
 	view["charge"] = player.charge_fraction()
 	view["attack_dir"] = [player.attack_aim.x, player.attack_aim.y]
@@ -256,6 +284,8 @@ func _view(player: PlayerSim) -> Dictionary:
 		skills[slot] = {"name": String(skill.get("hud_label_es", skill.get("name", slot))),
 			"cooldown": float(player.cooldowns.get(slot, 0.0)), "wait": float(skill.get("cooldown", 0.0)), "cost": float(skill.get("cost", 0.0))}
 	view["skills"] = skills
+	view["kit"] = {}
+	player.class_kit.view(view)
 	return view
 
 
@@ -282,4 +312,18 @@ func snapshot() -> Dictionary:
 		var foe := dummy.snapshot()
 		foe.merge({"kind": "dummy", "radius": dummy.radius, "z": 0.0, "facing": [dummy.facing.x, dummy.facing.y]})
 		foes.append(foe)
-	return {"tick": world.tick, "player": me, "enemies": foes, "events": _events.duplicate()}
+	return {"tick": world.tick, "player": me, "enemies": foes, "events": _events.duplicate(),
+		"projectiles": _projectile_views(), "zones": _zone_views()}
+
+
+## Proyectiles y zonas en el suelo para dibujarlos. `owner`: índice del jugador que los puso o -1.
+func _projectile_views() -> Array:
+	return world.projectiles.map(func(p: ProjectileSim) -> Dictionary:
+		return {"id": p.id, "visual": p.visual, "position": [p.position.x, p.position.y], "z": p.z,
+			"direction": [p.direction.x, p.direction.y], "radius": p.radius, "owner": players.find(p.owner)})
+
+
+func _zone_views() -> Array:
+	return world.zones.map(func(zone: GroundZone) -> Dictionary:
+		return {"id": zone.id, "visual": zone.visual, "position": [zone.position.x, zone.position.y], "z": zone.z,
+			"radius": zone.radius, "age": zone.age, "duration": zone.duration, "owner": players.find(zone.owner)})

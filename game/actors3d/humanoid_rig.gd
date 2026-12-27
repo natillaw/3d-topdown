@@ -37,7 +37,17 @@ var _clip_post_speed: float = -1.0
 var _clip_contact: float = -1.0
 var _speed: float = 1.0
 var _hitstop: float = 0.0
-var _flash_material: StandardMaterial3D
+var _flash_material := ShaderMaterial.new()
+static var _flash_shader: Shader
+## Destello de golpe: solo ilumina el borde y tiñe un poco el resto, para que la silueta no se pierda.
+const FLASH_CODE := """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never;
+uniform vec4 tint : source_color = vec4(1.0);
+void fragment() {
+	ALBEDO = tint.rgb;
+	ALPHA = tint.a * (0.1 + 0.8 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0));
+}
+"""
 var _flash: float = 0.0
 var _flash_color: Color = Color.WHITE
 
@@ -100,11 +110,10 @@ func setup_model(p_model: Node3D) -> void:
 		if overlay != null:
 			overlay.add_animation_library("class", class_lib)
 
-	_flash_material = StandardMaterial3D.new()
-	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_flash_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	_flash_material.albedo_color = Color(1, 1, 1, 0)
+	if _flash_shader == null:
+		_flash_shader = Shader.new()
+		_flash_shader.code = FLASH_CODE
+	_flash_material.shader = _flash_shader
 
 
 static func _library(lib_name: String) -> AnimationLibrary:
@@ -243,7 +252,7 @@ func hitstop(seconds: float) -> void:
 	_apply_speed()
 
 
-func flash(color: Color = Color(1, 1, 1), seconds: float = 0.12) -> void:
+func flash(color: Color = Color(1, 1, 1), seconds: float = 0.05) -> void:
 	_flash = seconds
 	_flash_color = color
 	for mi in meshes:
@@ -283,8 +292,7 @@ func _process(delta: float) -> void:
 
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta)
-		var a := clampf(_flash / 0.12, 0.0, 1.0)
-		_flash_material.albedo_color = Color(_flash_color.r, _flash_color.g, _flash_color.b, 0.75 * a)
+		_flash_material.set_shader_parameter("tint", _flash_color)
 		if _flash <= 0.0:
 			for mi in meshes:
 				mi.material_overlay = null

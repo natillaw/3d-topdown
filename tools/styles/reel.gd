@@ -59,7 +59,7 @@ func _walk(fighter: Fighter, goal: Vector3, speed: float, delta: float) -> float
 	var step := next - flat
 	fighter.position = Vector3(next.x, fighter.position.y, next.z)
 	if step.length() > 0.001:
-		fighter.face_to(Vector2(step.x, step.z), delta)
+		fighter.face_to(Vector2(step.x, step.z))
 		return speed
 	return 0.0
 
@@ -86,8 +86,8 @@ func _reel() -> void:
 	hero.position = _at(0.2, 4.8)
 	female.position = _at(-3.0, -0.4)
 	enemy.position = _at(1.7, 0.45)
-	hero.face_to(Vector2(1, 0), 1.0, 100.0)
-	female.face_to(Vector2(0.7, 0.7), 1.0, 100.0)
+	hero.face_to(Vector2(1, 0), true)
+	female.face_to(Vector2(0.7, 0.7), true)
 	var delta := 1.0 / FPS
 	var front := enemy.position + (_at(-1.0, 0.2) - _at(0, 0)) * 1.25  # donde se planta el héroe
 	var starts := [2.3, 2.75, 3.2]  # los tres golpes
@@ -100,9 +100,9 @@ func _reel() -> void:
 			speed = _walk(hero, _at(1.8, 4.2), 3.4, delta)
 		if speed == 0.0 and t > 1.0 and t < 6.0:
 			var to := enemy.position - hero.position
-			hero.face_to(Vector2(to.x, to.z), delta)
+			hero.face_to(Vector2(to.x, to.z))
 		var to_hero := hero.position - enemy.position
-		enemy.face_to(Vector2(to_hero.x, to_hero.z), delta, 6.0)
+		enemy.face_to(Vector2(to_hero.x, to_hero.z))
 		for i in 3:
 			if t >= starts[i] and not combo_done.has(i):
 				combo_done[i] = 0.0
@@ -122,8 +122,8 @@ func _reel() -> void:
 		hero.position.y = 4.0 * jump * (1.0 - jump) * 1.3 if airborne else 0.0
 		if speed > 0.0 and not airborne and frame % 7 == 0:
 			fx.dust(hero.position, 0.5, "dust", 1)
-		hero.pose(delta, speed, airborne, false, true)
-		enemy.pose(delta, 0.0, false, false, true)
+		hero.pose(delta, hero.global_basis.z * speed, airborne, false, true)
+		enemy.pose(delta, Vector3.ZERO, false, false, true)
 		# El personaje femenino espera y después corre detrás del héroe.
 		var run := _walk(female, _at(-1.8, 1.6), 3.0, delta) if t >= 5.2 and t < 7.0 else 0.0
 		if t >= 7.0:

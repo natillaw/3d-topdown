@@ -17,6 +17,8 @@ var camera := Camera3D.new()
 var hud := ArenaHud.new()
 var fx := CombatFx.new()
 var state: Dictionary = {}
+var world_fx := WorldFx.new()  # proyectiles y zonas
+var _class_fx := {}            # Fighter -> ClassFx de su clase (o null)
 
 var _reticle: MeshInstance3D
 var _guard_area: MeshInstance3D
@@ -29,6 +31,7 @@ var _warning := 0  # aviso en el suelo del ataque del rival
 var _was_charged := false
 var _aim_point := Vector2(480, 300)
 var _foe_state := -1
+var _hero_gear: Array = []
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
 var scripted_input: Callable
 
@@ -36,6 +39,7 @@ var scripted_input: Callable
 func _ready() -> void:
 	_build_arena()
 	var saved := CharacterSave.load_character()
+	_hero_gear = (saved["gear"] as Array).duplicate()
 	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], saved["gear"])
 	CharacterSave.apply(hero, saved)
 	foe = _fighter("male", "duro", "peinado", "corta", ["chest", "hands", "legs", "boots"])
@@ -49,6 +53,7 @@ func _ready() -> void:
 	camera.make_current()
 	add_child(hud)
 	add_child(fx)
+	add_child(world_fx)
 	_reticle = _ring()
 	_guard_area = _sector(0.85, 150.0)
 	state = _initial_state()
@@ -179,6 +184,7 @@ func _read_input() -> Dictionary:
 	message.target_pos = _aim_point
 	message.kit = KitPanel.chosen()
 	message.practice = KitPanel.practice
+	message.hero = KitPanel.hero_class
 	if scripted_input.is_valid():
 		scripted_input.call(message)
 		_aim_point = feet + message.aim_dir * 120.0
@@ -202,9 +208,12 @@ func _read_input() -> Dictionary:
 
 func _physics_process(delta: float) -> void:
 	state = server.tick(_read_input(), delta)
+	_sync_class(hero, state["player"])
 	for event: Dictionary in state["events"]:
 		_on_event(event)
 	var enemy: Dictionary = state["enemies"][0]
+	_tick_class(hero, state["player"], enemy, delta)
+	world_fx.apply(state, {0: _class_fx.get(hero)})
 	_track_foe(enemy, delta)
 	if enemy["kind"] != "dummy" and enemy["state"] != _foe_state:
 		_on_foe_phase(enemy)
@@ -254,18 +263,55 @@ func _impact(attacker: Fighter, victim: Node3D, event: Dictionary) -> void:
 		(victim as TrainingDummy).hit(attacker.position, 1.6 if stop != LIGHT_STOP else 0.9)
 
 
+## El personaje toma la clase que dice el servidor, con sus armas, su ropa y sus efectos.
+func _sync_class(fighter: Fighter, view: Dictionary) -> void:
+	var id := String(view.get("class", "warrior"))
+	if id == fighter.class_id:
+		return
+	_dress(fighter, id)
+	fighter.set_class(id)
+	var old: ClassFx = _class_fx.get(fighter)
+	if old != null:
+		old.queue_free()
+	var own := ClassFx.create(id, fighter, fx)
+	_class_fx[fighter] = own
+	if own != null:
+		add_child(own)
+
+
+func _tick_class(fighter: Fighter, view: Dictionary, rival: Dictionary, delta: float) -> void:
+	var own: ClassFx = _class_fx.get(fighter)
+	if own != null:
+		own.tick(view, rival, delta)
+
+
+## Ropa de cada clase: `gear` = piezas puestas y `dye` su color. Sin ello, el guerrero: la del personaje.
+func _dress(fighter: Fighter, id: String) -> void:
+	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
+	var gear: Array = look.get("gear", _hero_gear if fighter == hero else ["chest", "hands", "legs", "boots"])
+	for slot: String in LowpolyCharacter.SLOTS:
+		fighter.equip(slot, "knight" if slot in gear else "")
+	if look.has("dye"):
+		fighter.dye(Color(look["dye"]))
+
+
 func _on_event(event: Dictionary) -> void:
+	var own: ClassFx = _class_fx.get(hero)
+	var custom := own != null and own.event(event)
 	match String(event["t"]):
 		"clip":
 			hero.start_clip(event["clip"], event["at"])
-			fx.swing(hero, event["clip"], event["at"], event["ramp"])
+			if not custom:
+				fx.swing(hero, event["clip"], event["at"], event["ramp"])
 		"strike":
-			fx.strike(event, hero)
+			if not custom:
+				fx.strike(event, hero)
 		"hit":
 			_impact(hero, _target(), event)
 			if event["reaction"] == "interrupt":
 				fx.note(_target().position, "¡Interrumpido!")
-			fx.hit(_target(), _at(event["from"], 0.0), event)
+			if not custom:
+				fx.hit(_target(), _at(event["from"], 0.0), event)
 		"hurt":
 			hero.flash(Color(1, 0.2, 0.15))
 			hero.flinch(_at(event["from"], 0.0))
@@ -290,7 +336,8 @@ func _on_event(event: Dictionary) -> void:
 		"evaded":
 			hud.say("Fuera de alcance", 0.4)
 		"denied":
-			hud.say({"cooldown": "Aún no está lista", "cost": "Falta Furia", "resource": "Falta Furia"}.get(event["reason"], "No disponible"), 0.6)
+			var lacking := "Falta " + ClassCatalog.resource_display(hero.class_id)
+			hud.say({"cooldown": "Aún no está lista", "cost": lacking, "resource": lacking}.get(event["reason"], "No disponible"), 0.6)
 		"enemy_died":
 			hud.say("Enemigo abatido", 1.5)
 			foe.die(_at(event["from"], 0.0))
@@ -319,7 +366,7 @@ func _process(delta: float) -> void:
 		var facing: Array = enemy["facing"]
 		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
 			facing = enemy["attack"]["dir"]
-		foe.face_to(Vector2(facing[0], facing[1]), delta, 16.0)
+		foe.face_to(Vector2(facing[0], facing[1]))
 		var floor_z: float = server.world.floor_height(Vector2(enemy["position"][0], enemy["position"][1]))
 		foe.pose(delta, _foe_velocity, enemy["z"] > floor_z + 1.0, false, enemy["alive"], enemy["reaction"])
 	fx.opened(target, enemy["opened"] if enemy["alive"] else 0.0)
@@ -334,12 +381,14 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	fighter.position = Vector3(data["position"][0] * PX, data["z"] * PX, data["position"][1] * PX)
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
-	if data["state"] != 0:
-		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), delta, 1000.0)  # gira al instante
+	# Tras el contacto, si se echa a andar, las piernas mandan y el cuerpo se gira hacia donde va.
+	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6
+	if data["state"] != 0 and not leaving:
+		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), true)
 	elif data["blocking"]:
-		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]), delta)
+		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]))
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
-		fighter.face_to(velocity, delta)
+		fighter.face_to(velocity)
 	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"])
 	if fighter == hero:
 		_guard_area.visible = data["blocking"]
@@ -361,7 +410,7 @@ func _on_foe_phase(enemy: Dictionary) -> void:
 		var at := _at(attack["at"], attack["at_z"]) if attack["leap"] else _at(enemy["position"], enemy["z"])
 		_warning = fx.warn(attack, at, attack["windup"] + flight)
 	elif phase == EnemySim.State.ACTIVE and not enemy["attack"]["leap"]:
-		fx.art.sword_trail(foe, "hurt", 0.14, 1.05)
+		fx.trail(foe, "hurt", 0.14)
 	elif _foe_state == EnemySim.State.TELEGRAPH and phase != EnemySim.State.ACTIVE:
 		fx.stop(_warning)
 		foe.cancel_move()

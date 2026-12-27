@@ -163,6 +163,7 @@ func _defence() -> void:
 	run(0.05, {"dodge": true}, 9.0)
 	check(me.health == health and foe.opening.left > 0.0 and foe.state == EnemySim.State.STUN, "el parry anula el golpe y abre")
 	check(not me.blocking, "tras el parry se puede contestar ya")
+	check(gap() > 1.4, "el parry lo aparta a la distancia de la espada (%.2f m)" % gap())
 	stage(1.3, {}, true)
 	run(0.4, {"dodge": true}, 9.0)
 	me.take_damage(50.0, foe.position)
@@ -323,10 +324,14 @@ func _bodies() -> void:
 		server.tick_duel([input({}, Vector2.UP), towards.to_dict()])
 		closest = minf(closest, gap())
 	check(closest > 0.94, "dos jugadores tampoco (%.2f m)" % closest)
-	stage(1.4)
+	stage(2.6)
 	run(0.7, {"basic": true})
 	var advanced := AT.distance_to(me.position) / M
 	check(near(advanced, WarriorAnims.travel("basic_1", 1.0), 0.03), "el paso del tajo es el del clip (%.2f m)" % advanced)
+	stage(1.55)
+	run(0.7, {"basic": true})
+	check(gap() > 1.4, "el tajo no se echa encima del rival: se queda a %.2f m" % gap())
+	_test_links()
 
 
 func _fairness() -> void:
@@ -391,3 +396,39 @@ func _evolution() -> void:
 	check(me.blocking, "la defensa de una evolución puede ser solo parry: la ventana existe")
 	run(0.2, {"dodge": true}, 9.0)
 	check(not me.blocking, "y al pasar se baja sola")
+
+
+## Enlaces tras el contacto: moverse, defender o una habilidad cortan la recuperación si el golpe ha dado.
+func _test_links() -> void:
+	var recovery: float = _after_heavy(1.5, {})
+	check(_after_heavy(1.5, {"s2": true}) < recovery - 0.1, "una habilidad corta la recuperación de un golpe que da")
+	check(_after_heavy(1.5, {"dodge": true}) < recovery - 0.1, "el bloqueo también")
+	check(near(_after_heavy(6.0, {"s2": true}), recovery, 0.03), "si el golpe falla, la recuperación se paga entera")
+	# Andar libera las piernas pero el siguiente tajo guarda su ritmo.
+	stage(1.5)
+	server.tick(input({"basic": true}))
+	var starts := 0
+	var fast := false
+	for i in 40:
+		var state: Dictionary = server.tick(input({"basic": true} if i % 6 < 3 else {}, Vector2.RIGHT))
+		for event: Dictionary in state["events"]:
+			if event["t"] == "clip" and event["clip"] == "basic_2":
+				starts = i + 2
+		fast = fast or (me.state == PlayerSim.AttackState.RECOVERY and me.velocity.length() > 190.0)
+	check(fast, "tras el contacto se sale corriendo a velocidad plena")
+	check(absf(starts * TICK - float(WarriorAnims.clips()["basic_1"]["chain"])) < 0.05, "y el segundo tajo no se adelanta (%.2f s)" % (starts * TICK))
+
+
+## Segundos desde el contacto del pesado hasta que deja de recuperarse, con `then` pulsado desde el contacto.
+func _after_heavy(distance: float, then: Dictionary) -> float:
+	stage(distance)
+	me.buffered_slot = "M2"
+	me.buffer_timer = 0.3
+	var contact := -1
+	for i in 120:
+		server.tick(input(then if contact >= 0 else {}))
+		if contact < 0 and me.state == PlayerSim.AttackState.RECOVERY:
+			contact = i
+		elif contact >= 0 and (me.state != PlayerSim.AttackState.RECOVERY or String(me.current_skill["slot"]) != "M2"):
+			return (i - contact) * TICK
+	return INF
