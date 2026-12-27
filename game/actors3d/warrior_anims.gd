@@ -6,6 +6,8 @@ extends RefCounted
 const CLASSES := ["warrior", "rogue", "mage", "archer"]
 const LIBRARY := "res://assets/models/anims/%s_%s.res"  # clase, sexo
 const META := "res://data/anims/%s.json"
+const LONGSWORD := "res://assets/models/lowpoly/longsword.glb"
+const TIP := 1.02  # punta de la espada larga desde la mano derecha, en metros
 const EVOLUTIONS := {"": "Base", "ber": "Berserker", "muro": "Muro", "cab": "Caballero"}
 
 static var _meta := {}
@@ -52,9 +54,9 @@ static func travel(clip: String, t: float) -> float:
 	return samples[-1][1] if not samples.is_empty() else 0.0
 
 
-## Armas de cada evolución: espada; segunda espada (Berserker) o escudo (Muro) en la izquierda.
+## Armas: espada larga a dos manos en la base; en las evoluciones, espada corta; segunda espada (Berserker) o escudo (Muro) en la izquierda.
 static func arm(character: LowpolyCharacter, evolution := "") -> void:
-	var sword := load("res://assets/models/lowpoly/sword.glb") as PackedScene
+	var sword := load(LONGSWORD if evolution.is_empty() else "res://assets/models/lowpoly/sword.glb") as PackedScene
 	character.attach_to_hand(sword.instantiate() as Node3D, "r")
 	if evolution == "ber":
 		character.attach_to_hand(sword.instantiate() as Node3D, "l")

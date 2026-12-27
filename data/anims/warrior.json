@@ -6,7 +6,8 @@
 			"length": 1.8,
 			"loop": true,
 			"chain": 1.8,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"basic_1": {
 			"length": 0.66,
@@ -15,9 +16,10 @@
 				0.09,
 				0.14
 			],
-			"reach": 1.46,
+			"reach": 1.61,
 			"chain": 0.34,
 			"upper": true,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -25,19 +27,19 @@
 				],
 				[
 					0.033,
-					0.02
+					0.027
 				],
 				[
 					0.067,
-					0.063
+					0.084
 				],
 				[
 					0.1,
-					0.166
+					0.188
 				],
 				[
 					0.133,
-					0.271
+					0.272
 				],
 				[
 					0.167,
@@ -105,6 +107,104 @@
 				]
 			]
 		},
+		"basic_1_run": {
+			"length": 0.66,
+			"loop": false,
+			"contact": [
+				0.09,
+				0.14
+			],
+			"reach": 1.64,
+			"chain": 0.34,
+			"upper": true,
+			"grip": 1.0,
+			"travel": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.033,
+					0.06
+				],
+				[
+					0.067,
+					0.187
+				],
+				[
+					0.1,
+					0.301
+				],
+				[
+					0.133,
+					0.402
+				],
+				[
+					0.167,
+					0.495
+				],
+				[
+					0.2,
+					0.56
+				],
+				[
+					0.233,
+					0.584
+				],
+				[
+					0.267,
+					0.602
+				],
+				[
+					0.3,
+					0.615
+				],
+				[
+					0.333,
+					0.62
+				],
+				[
+					0.367,
+					0.62
+				],
+				[
+					0.4,
+					0.62
+				],
+				[
+					0.433,
+					0.62
+				],
+				[
+					0.467,
+					0.62
+				],
+				[
+					0.5,
+					0.62
+				],
+				[
+					0.533,
+					0.62
+				],
+				[
+					0.567,
+					0.62
+				],
+				[
+					0.6,
+					0.62
+				],
+				[
+					0.633,
+					0.62
+				],
+				[
+					0.667,
+					0.62
+				]
+			]
+		},
 		"basic_2": {
 			"length": 0.68,
 			"loop": false,
@@ -112,9 +212,10 @@
 				0.09,
 				0.14
 			],
-			"reach": 1.44,
+			"reach": 1.38,
 			"chain": 0.35,
 			"upper": true,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -209,9 +310,10 @@
 				0.13,
 				0.18
 			],
-			"reach": 1.45,
+			"reach": 1.72,
 			"chain": 0.42,
 			"upper": true,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -219,23 +321,23 @@
 				],
 				[
 					0.033,
-					0.029
+					0.038
 				],
 				[
 					0.067,
-					0.092
+					0.111
 				],
 				[
 					0.1,
-					0.182
+					0.23
 				],
 				[
 					0.133,
-					0.33
+					0.366
 				],
 				[
 					0.167,
-					0.434
+					0.439
 				],
 				[
 					0.2,
@@ -319,13 +421,15 @@
 			"length": 0.26,
 			"loop": false,
 			"chain": 0.26,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"heavy_hold": {
 			"length": 0.32,
 			"loop": true,
 			"chain": 0.32,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"heavy_release": {
 			"length": 0.86,
@@ -334,9 +438,10 @@
 				0.08,
 				0.14
 			],
-			"reach": 1.38,
+			"reach": 1.54,
 			"chain": 0.5,
 			"upper": false,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -452,14 +557,16 @@
 			"length": 0.14,
 			"loop": false,
 			"chain": 0.14,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"charge_run": {
 			"length": 0.36,
 			"loop": true,
 			"chain": 0.36,
 			"upper": false,
-			"speed": 7.5
+			"speed": 7.5,
+			"grip": 1.0
 		},
 		"charge_hit": {
 			"length": 0.62,
@@ -468,10 +575,11 @@
 				0.05,
 				0.12
 			],
-			"reach": 1.1,
+			"reach": 0.96,
 			"chain": 0.36,
 			"upper": false,
 			"stop": 0.95,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -555,7 +663,8 @@
 			"length": 1.0,
 			"loop": true,
 			"chain": 1.0,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"counter_hit": {
 			"length": 0.74,
@@ -564,9 +673,10 @@
 				0.1,
 				0.16
 			],
-			"reach": 1.37,
+			"reach": 1.56,
 			"chain": 0.42,
 			"upper": false,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -574,23 +684,23 @@
 				],
 				[
 					0.033,
-					0.056
+					0.05
 				],
 				[
 					0.067,
-					0.186
+					0.171
 				],
 				[
 					0.1,
-					0.339
+					0.318
 				],
 				[
 					0.133,
-					0.522
+					0.494
 				],
 				[
 					0.167,
-					0.582
+					0.578
 				],
 				[
 					0.2,
@@ -669,9 +779,119 @@
 				0.2,
 				0.26
 			],
-			"reach": 0.78,
+			"reach": 0.83,
 			"chain": 0.56,
-			"upper": false
+			"upper": false,
+			"grip": [
+				[
+					0.0,
+					1.0
+				],
+				[
+					0.033,
+					1.0
+				],
+				[
+					0.067,
+					1.0
+				],
+				[
+					0.1,
+					1.0
+				],
+				[
+					0.133,
+					0.42
+				],
+				[
+					0.167,
+					0.0
+				],
+				[
+					0.2,
+					0.0
+				],
+				[
+					0.233,
+					0.0
+				],
+				[
+					0.267,
+					0.0
+				],
+				[
+					0.3,
+					0.0
+				],
+				[
+					0.333,
+					0.0
+				],
+				[
+					0.367,
+					0.0
+				],
+				[
+					0.4,
+					0.0
+				],
+				[
+					0.433,
+					0.0
+				],
+				[
+					0.467,
+					0.0
+				],
+				[
+					0.5,
+					0.0
+				],
+				[
+					0.533,
+					0.0
+				],
+				[
+					0.567,
+					0.0
+				],
+				[
+					0.6,
+					0.13
+				],
+				[
+					0.633,
+					0.36
+				],
+				[
+					0.667,
+					0.64
+				],
+				[
+					0.7,
+					0.87
+				],
+				[
+					0.733,
+					1.0
+				],
+				[
+					0.767,
+					1.0
+				],
+				[
+					0.8,
+					1.0
+				],
+				[
+					0.833,
+					1.0
+				],
+				[
+					0.867,
+					1.0
+				]
+			]
 		},
 		"stomp": {
 			"length": 0.86,
@@ -680,9 +900,10 @@
 				0.26,
 				0.32
 			],
-			"reach": 1.61,
+			"reach": 1.54,
 			"chain": 0.56,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"thrust": {
 			"length": 0.8,
@@ -691,9 +912,10 @@
 				0.13,
 				0.2
 			],
-			"reach": 1.67,
+			"reach": 1.82,
 			"chain": 0.46,
 			"upper": false,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -709,91 +931,91 @@
 				],
 				[
 					0.1,
-					0.189
+					0.247
 				],
 				[
 					0.133,
-					0.554
+					0.722
 				],
 				[
 					0.167,
-					0.782
+					0.993
 				],
 				[
 					0.2,
-					0.8
+					1.02
 				],
 				[
 					0.233,
-					0.8
+					1.02
 				],
 				[
 					0.267,
-					0.8
+					1.02
 				],
 				[
 					0.3,
-					0.8
+					1.02
 				],
 				[
 					0.333,
-					0.8
+					1.02
 				],
 				[
 					0.367,
-					0.8
+					1.02
 				],
 				[
 					0.4,
-					0.8
+					1.02
 				],
 				[
 					0.433,
-					0.8
+					1.02
 				],
 				[
 					0.467,
-					0.8
+					1.02
 				],
 				[
 					0.5,
-					0.8
+					1.02
 				],
 				[
 					0.533,
-					0.8
+					1.02
 				],
 				[
 					0.567,
-					0.8
+					1.02
 				],
 				[
 					0.6,
-					0.8
+					1.02
 				],
 				[
 					0.633,
-					0.8
+					1.02
 				],
 				[
 					0.667,
-					0.8
+					1.02
 				],
 				[
 					0.7,
-					0.8
+					1.02
 				],
 				[
 					0.733,
-					0.8
+					1.02
 				],
 				[
 					0.767,
-					0.8
+					1.02
 				],
 				[
 					0.8,
-					0.8
+					1.02
 				]
 			]
 		},
@@ -801,7 +1023,8 @@
 			"length": 0.16,
 			"loop": false,
 			"chain": 0.16,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"whirl_loop": {
 			"length": 0.34,
@@ -810,27 +1033,31 @@
 				0.0,
 				0.34
 			],
-			"reach": 1.49,
+			"reach": 1.52,
 			"chain": 0.34,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"whirl_end": {
 			"length": 0.66,
 			"loop": false,
 			"chain": 0.36,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"block": {
 			"length": 1.2,
 			"loop": true,
 			"chain": 1.2,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"block_hit": {
 			"length": 0.3,
 			"loop": false,
 			"chain": 0.18,
 			"upper": true,
+			"grip": 1.0,
 			"travel": [
 				[
 					0.0,
@@ -881,51 +1108,190 @@
 				0.04,
 				0.1
 			],
-			"reach": 0.96,
+			"reach": 1.17,
 			"chain": 0.24,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"jump_start": {
 			"length": 0.14,
 			"loop": false,
 			"chain": 0.14,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"jump_rise": {
 			"length": 0.5,
 			"loop": true,
 			"chain": 0.5,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"jump_fall": {
 			"length": 0.4,
 			"loop": true,
 			"chain": 0.4,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"jump_land": {
 			"length": 0.32,
 			"loop": false,
 			"chain": 0.12,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
+		},
+		"run": {
+			"length": 0.54,
+			"loop": true,
+			"chain": 0.54,
+			"upper": true,
+			"speed": 5.0,
+			"grip": 1.0
+		},
+		"step_f": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6,
+			"grip": 1.0
+		},
+		"step_b": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6,
+			"grip": 1.0
+		},
+		"step_l": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6,
+			"grip": 1.0
+		},
+		"step_r": {
+			"length": 0.46,
+			"loop": true,
+			"chain": 0.46,
+			"upper": true,
+			"speed": 2.6,
+			"grip": 1.0
+		},
+		"push": {
+			"length": 0.2,
+			"loop": false,
+			"chain": 0.2,
+			"upper": true,
+			"grip": 1.0
+		},
+		"brake": {
+			"length": 0.34,
+			"loop": false,
+			"chain": 0.12,
+			"upper": true,
+			"grip": 1.0
 		},
 		"flinch_l": {
 			"length": 0.3,
 			"loop": false,
 			"chain": 0.0,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"flinch_r": {
 			"length": 0.3,
 			"loop": false,
 			"chain": 0.0,
-			"upper": true
+			"upper": true,
+			"grip": 1.0
 		},
 		"stagger": {
 			"length": 0.6,
 			"loop": false,
 			"chain": 0.6,
 			"upper": false,
+			"grip": [
+				[
+					0.0,
+					1.0
+				],
+				[
+					0.033,
+					0.26
+				],
+				[
+					0.067,
+					0.0
+				],
+				[
+					0.1,
+					0.0
+				],
+				[
+					0.133,
+					0.0
+				],
+				[
+					0.167,
+					0.0
+				],
+				[
+					0.2,
+					0.0
+				],
+				[
+					0.233,
+					0.0
+				],
+				[
+					0.267,
+					0.03
+				],
+				[
+					0.3,
+					0.14
+				],
+				[
+					0.333,
+					0.29
+				],
+				[
+					0.367,
+					0.48
+				],
+				[
+					0.4,
+					0.67
+				],
+				[
+					0.433,
+					0.84
+				],
+				[
+					0.467,
+					0.95
+				],
+				[
+					0.5,
+					1.0
+				],
+				[
+					0.533,
+					1.0
+				],
+				[
+					0.567,
+					1.0
+				],
+				[
+					0.6,
+					1.0
+				]
+			],
 			"travel": [
 				[
 					0.0,
@@ -1009,13 +1375,15 @@
 			"length": 1.0,
 			"loop": true,
 			"chain": 1.0,
-			"upper": false
+			"upper": false,
+			"grip": 1.0
 		},
 		"ber_idle": {
 			"length": 1.0,
 			"loop": true,
 			"chain": 1.0,
-			"upper": true
+			"upper": true,
+			"grip": 0.0
 		},
 		"ber_basic_1": {
 			"length": 0.56,
@@ -1027,6 +1395,7 @@
 			"reach": 1.63,
 			"chain": 0.28,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1112,6 +1481,7 @@
 			"reach": 1.5,
 			"chain": 0.28,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1197,6 +1567,7 @@
 			"reach": 1.54,
 			"chain": 0.4,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1305,14 +1676,16 @@
 			],
 			"reach": 1.53,
 			"chain": 0.27,
-			"upper": false
+			"upper": false,
+			"grip": 0.0
 		},
 		"ber_charge_run": {
 			"length": 0.36,
 			"loop": true,
 			"chain": 0.36,
 			"upper": false,
-			"speed": 7.5
+			"speed": 7.5,
+			"grip": 0.0
 		},
 		"ber_charge_hit": {
 			"length": 0.64,
@@ -1325,6 +1698,7 @@
 			"chain": 0.36,
 			"upper": false,
 			"stop": 1.05,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1417,13 +1791,15 @@
 			],
 			"reach": 1.46,
 			"chain": 0.52,
-			"upper": false
+			"upper": false,
+			"grip": 0.0
 		},
 		"muro_idle": {
 			"length": 2.0,
 			"loop": true,
 			"chain": 2.0,
-			"upper": true
+			"upper": true,
+			"grip": 0.0
 		},
 		"muro_basic_1": {
 			"length": 0.66,
@@ -1435,6 +1811,7 @@
 			"reach": 0.95,
 			"chain": 0.36,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1532,6 +1909,7 @@
 			"reach": 1.53,
 			"chain": 0.38,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1629,6 +2007,7 @@
 			"reach": 1.48,
 			"chain": 0.48,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1748,13 +2127,15 @@
 			"length": 1.4,
 			"loop": true,
 			"chain": 1.4,
-			"upper": true
+			"upper": true,
+			"grip": 0.0
 		},
 		"muro_block_hit": {
 			"length": 0.26,
 			"loop": false,
 			"chain": 0.14,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1799,7 +2180,8 @@
 			"loop": true,
 			"chain": 0.4,
 			"upper": false,
-			"speed": 6.0
+			"speed": 6.0,
+			"grip": 0.0
 		},
 		"muro_charge_hit": {
 			"length": 0.7,
@@ -1812,6 +2194,7 @@
 			"chain": 0.4,
 			"upper": false,
 			"stop": 1.0,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -1907,7 +2290,8 @@
 			"length": 2.0,
 			"loop": true,
 			"chain": 2.0,
-			"upper": true
+			"upper": true,
+			"grip": 0.0
 		},
 		"cab_basic_1": {
 			"length": 0.56,
@@ -1919,6 +2303,7 @@
 			"reach": 1.5,
 			"chain": 0.31,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -2004,6 +2389,7 @@
 			"reach": 1.47,
 			"chain": 0.31,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -2089,6 +2475,7 @@
 			"reach": 1.65,
 			"chain": 0.4,
 			"upper": true,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -2190,6 +2577,7 @@
 			"reach": 1.71,
 			"chain": 0.5,
 			"upper": false,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,
@@ -2301,7 +2689,8 @@
 			"length": 1.0,
 			"loop": true,
 			"chain": 1.0,
-			"upper": false
+			"upper": false,
+			"grip": 0.0
 		},
 		"cab_counter_hit": {
 			"length": 0.66,
@@ -2313,6 +2702,7 @@
 			"reach": 1.65,
 			"chain": 0.36,
 			"upper": false,
+			"grip": 0.0,
 			"travel": [
 				[
 					0.0,

@@ -507,7 +507,7 @@ func _step_duel(delta: float, warrior: Object, distance: float) -> void:
 			and distance >= 70.0 and (_plan == "lunge" or passive):
 		_start_telegraph(_attack("lunge"))
 		return
-	var wanted := 95.0 if _plan == "lunge" and _ready_attack("lunge") else 40.0
+	var wanted := 95.0 if _plan == "lunge" and _ready_attack("lunge") else float(_attack("slash").get("trigger_range", 44.0)) - 4.0
 	if not _ready_attack("slash") and not _ready_attack("lunge"):
 		wanted = 80.0
 	var closing := clampf((distance - wanted) / 20.0, -0.7, 1.0)

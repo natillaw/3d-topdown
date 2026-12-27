@@ -94,6 +94,9 @@ const GEAR_SWAP_QUIET_TICKS := 240
 static var RAGE_TAKEN_CAP: float = CombatTuning.value("player", "rage_taken_cap")
 static var RAGE_TAKEN_MIN: float = CombatTuning.value("player", "rage_taken_min")
 
+## Parte de la recuperación que hay que cumplir antes de cortarla, y distancia (px) a la que un golpe deja de acercarse.
+static var RECOVERY_CUT: float = CombatTuning.value("player", "recovery_cut")
+const STRIKE_GAP := 58.0
 static var BUFFER_SECONDS: float = CombatTuning.value("player", "buffer_seconds")
 const SKILL_SLOTS := ["S1", "S2", "S3", "S4", "S5"]
 ## Slots que se lanzan al pulsar (M1 se lanza manteniendo el boton).
@@ -134,6 +137,7 @@ var _pending: Array = []    # golpes de este tick, a la espera de que se muevan 
 var _clip: String = ""      # animación en curso y su segundo: de ella sale el avance
 var _clip_time: float = 0.0
 var _released: bool = false # el golpe cargado ya se soltó
+var _touched: bool = false  # el golpe en curso ha dado en alguien: su recuperación se puede cortar
 var move_input: Vector2 = Vector2.ZERO
 var sneaking: bool = false
 ## Objetos unicos: dano recibido en este piso, golpes seguidos sin recibir dano, pasivas ya usadas en el piso y su enfriamiento.
@@ -1637,7 +1641,7 @@ func _update_attack(delta: float) -> void:
 		state_time -= float(current_skill["active"])
 		_set_clip("end")
 		attack_state_changed.emit(state)
-	elif state == AttackState.RECOVERY and state_time >= float(current_skill["recovery"]):
+	elif state == AttackState.RECOVERY and (state_time >= float(current_skill["recovery"]) or _skill_waits()):
 		var finished := current_skill
 		state = AttackState.IDLE
 		state_time = 0.0
@@ -1646,6 +1650,23 @@ func _update_attack(delta: float) -> void:
 		attack_state_changed.emit(state)
 		attack_finished.emit(finished)
 		_try_start_attack()  # lo que espera en el buffer entra en este mismo tick
+
+
+## Pasado el contacto, y un poco más, la recuperación se puede cortar: andando si es del combo, y con lo que sea si el
+## golpe ha dado. Fallar un golpe fuerte se sigue pagando entero. El siguiente tajo del combo guarda siempre su ritmo.
+func _can_cut(touched := true) -> bool:
+	return state == AttackState.RECOVERY and current_skill.has("clips") and state_time >= float(current_skill["recovery"]) * RECOVERY_CUT \
+			and (_touched or not touched)
+
+
+func _legs_free() -> bool:
+	return _can_cut(String(current_skill.get("slot", "")) != "M1")
+
+
+## Hay una habilidad pulsada que puede entrar ya.
+func _skill_waits() -> bool:
+	return buffered_slot not in ["", "M1"] and _can_cut() and loadout.has(buffered_slot) \
+			and attack_cooldown_left(buffered_slot) <= 0.0 and _afford_reason(buffered_slot).is_empty()
 
 
 ## Pasa a la animación de ese papel (ver SkillForm); nada si la habilidad no lo tiene.
@@ -1922,6 +1943,7 @@ func _start_attack(slot: String) -> void:
 		charges[slot] = maxf(0.0, float(charges.get(slot, 0.0)) - 1.0)
 	hold_time = 0.0
 	_released = false
+	_touched = false
 	_range_mult = 1.0
 	_stance_spent = false
 	var charge := float(current_skill.get("charge", 0.0))
@@ -2134,6 +2156,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	var dealt: float = target.take_damage(damage, position) if target is PlayerSim else target.take_damage(damage)
 	if dealt <= 0.0:
 		return                                      # parado, esquivado o inmune: quien lo recibe ya ha avisado
+	_touched = true
 	var guarded: bool = target is PlayerSim and target.last_guard != ""
 	dealt += _offhand_strike(target, damage, skill)
 	_heal_on_hit(dealt)
@@ -2349,9 +2372,21 @@ func _clip_travel(delta: float) -> Vector2:
 		return Vector2.ZERO
 	var before := WarriorAnims.travel(_clip, _clip_time)
 	_clip_time += delta
-	if bool(WarriorAnims.clips()[_clip]["upper"]) and move_input.length_squared() > 0.01:
+	if move_input.length_squared() > 0.01 and (bool(WarriorAnims.clips()[_clip]["upper"]) or _legs_free()):
 		return Vector2.ZERO
-	return attack_aim * (WarriorAnims.travel(_clip, _clip_time) - before) * PX_PER_METER
+	var step := (WarriorAnims.travel(_clip, _clip_time) - before) * PX_PER_METER
+	return attack_aim * minf(step, _room_ahead()) if step > 0.0 else attack_aim * step
+
+
+## Lo que un golpe puede avanzar sin echarse encima del rival de delante: se pelea a la distancia de la espada larga.
+func _room_ahead() -> float:
+	var room := INF
+	if world != null:
+		for target: Object in world.get_living_targets(self):
+			var to: Vector2 = target.position - position
+			if absf(attack_aim.angle_to(to)) < deg_to_rad(40.0) and _same_height(target):
+				room = minf(room, maxf(0.0, to.length() - STRIKE_GAP))
+	return room
 
 
 ## Descanso en una hoguera: cura `fraction` de la vida maxima (y vuelve el recurso de clase a la mitad).
@@ -2432,7 +2467,7 @@ func _cast_move_cap() -> float:
 
 
 func _movement_factor() -> float:
-	if state == AttackState.IDLE or current_skill.is_empty():
+	if state == AttackState.IDLE or current_skill.is_empty() or _legs_free():
 		return 1.0
 	var move: Dictionary = current_skill["move"]
 	if state == AttackState.WINDUP:
@@ -3129,9 +3164,11 @@ func _update_block(delta: float, mob: Dictionary) -> void:
 		_block_queued = true
 	if not _block_queued or cooldown_dodge > 0.0 or not alive or helpless():
 		return
-	# Diseño 3D: los ataques no se cancelan; el bloqueo espera a que terminen.
-	if state != AttackState.IDLE or airborne():
+	# Diseño 3D: los ataques no se cancelan; el bloqueo espera a que terminen o a que se pueda cortar la recuperación.
+	if airborne() or (state != AttackState.IDLE and not _can_cut()):
 		return
+	if state != AttackState.IDLE:
+		_cancel_attack()
 	dodge_buffer_timer = 0.0
 	_block_queued = false
 	blocking = true
@@ -3185,6 +3222,9 @@ func _on_parry(source_position: Vector2) -> void:
 			nearest = target
 	if nearest != null:
 		_open_target(nearest, true)
+		# Lo aparta hasta la distancia de la espada: cae de rodillas delante, no encima.
+		if nearest.has_method("push_from"):
+			nearest.push_from(position, maxf(0.0, STRIKE_GAP - nearest.position.distance_to(position)))
 	_gain_ultimate(float(_ult_cfg().get("on_parry", 12.0)))
 	_gain_resource(PARRY_RAGE)
 	_trigger_vengeful()
