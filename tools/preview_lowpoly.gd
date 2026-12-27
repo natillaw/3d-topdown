@@ -1,6 +1,7 @@
 extends Node3D
 ## Selector de apariencia del personaje low poly. Arrastra con el ratón para girarlo, rueda = zoom.
-## Con CAPTURE_DIR=... guarda hojas de caras, pelos y piezas, y sale.
+## Con CAPTURE_DIR=... guarda hojas de revisión y sale. CAPTURE_SET=hombre,mujer,caras,poses,juego,piezas elige cuáles;
+## CAPTURE_TAG=antes_ antepone un prefijo. Si existe client/art (estilo pintado), se ve con él.
 
 const SKINS := {"Clara": Color(0.91, 0.75, 0.64), "Media": Color(0.81, 0.63, 0.51),
 	"Morena": Color(0.62, 0.43, 0.30), "Oscura": Color(0.38, 0.25, 0.18)}
@@ -158,46 +159,199 @@ func _choice(list: VBoxContainer, title: String, values: Array, current: String,
 
 
 # ── Hojas de captura ─────────────────────────────────────────────────────
+# Se dibujan en un SubViewport de tamaño fijo, así no dependen de la ventana.
+
+const ART := "res://client/art/art_kit.gd"
+const VIEWS := [0.0, 40.0, 90.0, 180.0]
+## [animación, fracción del clip, piezas]
+const POSES := [
+	["ual1/Idle", 0.0], ["ual1/Jog_Fwd", 0.25], ["ual1/Sprint", 0.55], ["ual2/ClimbUp_1m", 0.20],
+	["ual1/Sword_Attack", 0.47], ["ual2/Sword_Dash", 0.30], ["ual1/Crouch_Idle", 0.0], ["ual1/Roll", 0.30],
+	["ual2/Sword_Heavy_Combo", 0.71], ["class/standing_melee_run_jump_attack", 0.56], ["ual2/Sword_Block", 0.5],
+	["arriba", 0.0],
+]
+
+var _view: SubViewport
+var _cam: Camera3D
+
 
 func _capture(dir: String) -> void:
 	hero.queue_free()
-	var bodies: Array = []
+	_stage()
+	var tag := OS.get_environment("CAPTURE_TAG")
+	var sets := OS.get_environment("CAPTURE_SET")
+	var wanted: PackedStringArray = (sets if sets else "hombre,mujer,caras,poses,juego").split(",")
 	for sex: String in ["male", "female"]:
-		var hair := "corto" if sex == "male" else "largo"
-		for gear: Array in [[], ["chest"], ["legs", "boots"], LowpolyCharacter.SLOTS]:
-			bodies.append({"sex": sex, "hair": hair, "gear": gear})
-	await _sheet(dir + "/cuerpos.png", bodies, 4, false)
-	var faces: Array = []
-	for i in LowpolyCharacter.FACES.size():
-		faces.append({"sex": "female", "face": LowpolyCharacter.FACES[i],
-			"hair": ["largo", "coleta", "media", "mono"][i], "hair_color": HAIR_COLORS.values()[i]})
-	await _sheet(dir + "/caras_mujer.png", faces, 4, true)
+		var name := "hombre" if sex == "male" else "mujer"
+		if name in wanted:
+			var cells: Array = []
+			for gear: Array in [[], LowpolyCharacter.SLOTS]:
+				for turn: float in VIEWS:
+					cells.append({"sex": sex, "gear": gear, "turn": turn, "sword": not gear.is_empty()})
+			await _sheet("%s/%s%s.png" % [dir, tag, name], cells, 4, Vector2i(360, 600), "body")
+	if "caras" in wanted:
+		var cells: Array = []
+		for sex: String in ["male", "female"]:
+			for face: String in LowpolyCharacter.FACES:
+				for turn: float in [0.0, 40.0]:
+					cells.append({"sex": sex, "face": face, "hair": "calvo" if sex == "male" else "mono", "turn": turn})
+		for sex: String in ["male", "female"]:
+			for i in range(1, LowpolyCharacter.HAIRS.size()):
+				cells.append({"sex": sex, "hair": LowpolyCharacter.HAIRS[i], "turn": 40.0, "hair_color": HAIR_COLORS.values()[i % 5]})
+			cells.append({"sex": sex, "hair": "calvo", "turn": 40.0})
+		for beard: String in ["bigote", "corta", "larga"]:
+			cells.append({"sex": "male", "beard": beard, "turn": 40.0})
+			cells.append({"sex": "male", "beard": beard, "turn": 0.0, "hair": "peinado"})
+		await _sheet("%s/%scaras_y_pelos.png" % [dir, tag], cells, 8, Vector2i(240, 270), "head")
+	if "poses" in wanted:
+		for sex: String in ["male", "female"]:
+			var cells: Array = []
+			for gear: Array in [[], LowpolyCharacter.SLOTS]:
+				for pose: Array in POSES:
+					cells.append({"sex": sex, "gear": gear, "turn": 40.0, "sword": true, "anim": pose[0], "at": pose[1]})
+			await _sheet("%s/%sposes_%s.png" % [dir, tag, "h" if sex == "male" else "m"], cells, 6, Vector2i(320, 360), "pose")
+	if "piezas" in wanted:  # cada pieza sola sobre el cuerpo, y el set sin una de ellas
+		var cells: Array = []
+		for sex: String in ["male", "female"]:
+			for slot: String in LowpolyCharacter.SLOTS:
+				cells.append({"sex": sex, "gear": [slot], "turn": 30.0})
+			for slot: String in LowpolyCharacter.SLOTS:
+				var rest: Array = LowpolyCharacter.SLOTS.duplicate()
+				rest.erase(slot)
+				cells.append({"sex": sex, "gear": rest, "turn": 30.0})
+		await _sheet("%s/%spiezas.png" % [dir, tag], cells, 6, Vector2i(300, 500), "body")
+	if "juego" in wanted:
+		await _game("%s/%sjuego.png" % [dir, tag])
 	get_tree().quit()
 
 
-## Una casilla por configuración; se captura una a una y se montan en rejilla.
-func _sheet(path: String, configs: Array, columns: int, close: bool) -> void:
-	var cell := Vector2i(320, 360) if close else Vector2i(320, 500)
-	var rows := ceili(configs.size() / float(columns))
-	var sheet := Image.create_empty(cell.x * columns, cell.y * rows, false, Image.FORMAT_RGB8)
-	zoom = 1.0 if close else 0.0
-	_aim()
-	for i in configs.size():
-		var c := _spawn(configs[i].get("sex", "male"))
-		for key: String in configs[i]:
-			if key == "gear":
-				for slot: String in configs[i][key]:
-					c.equip(slot, "knight")
-			elif key != "sex":
-				c.set(key, configs[i][key])
-		c.refresh()
-		c.player.speed_scale = 0.0
-		await get_tree().create_timer(0.3).timeout
-		var shot := get_viewport().get_texture().get_image()
-		shot.convert(Image.FORMAT_RGB8)
-		var w := shot.get_height() * cell.x / cell.y
-		var crop := shot.get_region(Rect2i((shot.get_width() - w) / 2, 0, w, shot.get_height()))
-		crop.resize(cell.x, cell.y, Image.INTERPOLATE_LANCZOS)
-		sheet.blit_rect(crop, Rect2i(Vector2i.ZERO, cell), Vector2i(i % columns, i / columns) * cell)
+func _stage() -> void:
+	_view = SubViewport.new()
+	_view.own_world_3d = true
+	_view.msaa_3d = Viewport.MSAA_4X
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_view)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color(0.45, 0.5, 0.56)
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.75, 0.8, 0.9)
+	env.environment.ambient_light_energy = 0.55
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, 30, 0)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 30.0
+	if ResourceLoader.exists(ART):
+		_view.add_child(load(ART).environment(1.0))
+	else:
+		_view.add_child(env)
+		_view.add_child(sun)
+	var ground := MeshInstance3D.new()
+	ground.mesh = PlaneMesh.new()
+	(ground.mesh as PlaneMesh).size = Vector2(60, 60)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.25, 0.32, 0.2)
+	ground.material_override = mat
+	_view.add_child(ground)
+	_cam = Camera3D.new()
+	_view.add_child(_cam)
+
+
+func _make(config: Dictionary) -> LowpolyCharacter:
+	var c := LowpolyCharacter.new()
+	c.sex = config.get("sex", "male")
+	c.hair = "corto" if c.sex == "male" else "largo"
+	for key: String in ["face", "hair", "beard", "hair_color", "skin"]:
+		if config.has(key):
+			c.set(key, config[key])
+	_view.add_child(c)
+	c.build()
+	for slot: String in config.get("gear", []):
+		c.equip(slot, "knight")
+	if config.get("sword", false):
+		c.attach_to_hand((load("res://assets/models/lowpoly/sword.glb") as PackedScene).instantiate() as Node3D, "r")
+	c.rotation_degrees.y = config.get("turn", 0.0)
+	var anim: String = config.get("anim", "ual1/Idle")
+	var overhead := anim == "arriba"  # brazos en alto a mano: ningún clip los sube del todo
+	if overhead:
+		anim = "ual1/A_TPose"
+	c.player.play(anim, 0.0)
+	c.player.seek(c.length_of(anim) * float(config.get("at", 0.0)), true)
+	c.player.speed_scale = 0.0
+	if overhead:
+		c.player.stop(true)
+		var bones := c.skeleton
+		for side: String in ["l", "r"]:
+			var arm := bones.find_bone("upperarm_" + side)
+			var parent := bones.get_bone_global_pose(bones.get_bone_parent(arm)).basis.get_rotation_quaternion()
+			var turn := Quaternion(Vector3.BACK, deg_to_rad(75.0 if side == "l" else -75.0))
+			var now := bones.get_bone_global_pose(arm).basis.get_rotation_quaternion()
+			bones.set_bone_pose_rotation(arm, parent.inverse() * turn * now)
+	if ResourceLoader.exists(ART):
+		load(ART).apply_character(c)
+	return c
+
+
+func _shot() -> Image:
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	var shot := _view.get_texture().get_image()
+	shot.convert(Image.FORMAT_RGB8)
+	return shot
+
+
+func _sheet(path: String, cells: Array, columns: int, cell: Vector2i, framing: String) -> void:
+	_view.size = cell
+	var sheet := Image.create_empty(cell.x * columns, cell.y * ceili(cells.size() / float(columns)), false, Image.FORMAT_RGB8)
+	for i in cells.size():
+		var c := _make(cells[i])
+		await get_tree().process_frame
+		match framing:
+			"body":
+				_cam.fov = 20
+				_cam.look_at_from_position(Vector3(0, 1.55, 6.0), Vector3(0, 0.95, 0))
+			"head":
+				var head := c.bone_position("Head") + Vector3(0, 0.07, 0)
+				_cam.fov = 18
+				_cam.look_at_from_position(head + Vector3(0, 0.08, 1.7), head)
+			"pose":
+				var hip := c.bone_position("pelvis")
+				var at := Vector3(hip.x, 0.9, hip.z)
+				_cam.fov = 19
+				_cam.look_at_from_position(at + Vector3(0, 1.7, 5.8), at)
+		sheet.blit_rect(await _shot(), Rect2i(Vector2i.ZERO, cell), Vector2i(i % columns, i / columns) * cell)
 		c.free()
 	sheet.save_png(path)
+
+
+## La cámara real del juego (ortogonal, 9.75 m de alto a 1280x720) y debajo un recorte ampliado x3.
+func _game(path: String) -> void:
+	_view.size = Vector2i(1280, 720)
+	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_cam.size = 9.75
+	_cam.rotation_degrees = Vector3(-35.264, 45, 0)
+	_cam.position = _cam.basis.z * 20.0 + Vector3(0, 0.9, 0)
+	var right := _cam.basis.x
+	var down := Vector3(1, 0, 1).normalized()
+	var made: Array = []
+	var configs := [
+		{"sex": "male", "turn": 45.0}, {"sex": "female", "turn": 30.0, "hair": "coleta"},
+		{"sex": "male", "turn": 70.0, "gear": LowpolyCharacter.SLOTS, "sword": true, "anim": "ual1/Sword_Idle"},
+		{"sex": "female", "turn": 0.0, "gear": LowpolyCharacter.SLOTS, "sword": true, "anim": "ual1/Sword_Idle"},
+		{"sex": "male", "turn": 135.0, "beard": "corta", "hair": "peinado", "sword": true, "anim": "ual1/Jog_Fwd", "at": 0.25},
+		{"sex": "male", "turn": 20.0, "gear": ["chest", "legs", "boots"], "sword": true, "anim": "ual1/Sword_Attack", "at": 0.47},
+	]
+	for i in configs.size():
+		var c := _make(configs[i])
+		c.position = right * (i - 2.5) * 1.35 + down * (0.5 if i % 2 else -0.5)
+		made.append(c)
+	var shot := await _shot()
+	var zoom_in := shot.get_region(Rect2i(320, 240, 640, 240))
+	zoom_in.resize(1280, 480, Image.INTERPOLATE_NEAREST)
+	var out := Image.create_empty(1280, 1200, false, Image.FORMAT_RGB8)
+	out.blit_rect(shot, Rect2i(0, 0, 1280, 720), Vector2i.ZERO)
+	out.blit_rect(zoom_in, Rect2i(0, 0, 1280, 480), Vector2i(0, 720))
+	out.save_png(path)
+	for c: Node in made:
+		c.free()
