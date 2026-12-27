@@ -67,6 +67,7 @@ func _ready() -> void:
 
 func _lights() -> void:
 	_art = ArtKit.environment(GameClock.light())
+	_art.day_glow = false  # en la ciudad de día casi no se ve y cuesta lo mismo
 	add_child(_art)
 
 

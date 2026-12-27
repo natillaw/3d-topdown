@@ -10,6 +10,7 @@ var day := 1.0
 var environment := Environment.new()
 var sun := DirectionalLight3D.new()
 var grade := ColorRect.new()
+var day_glow := true  # false: sin brillo de día (la ciudad); el combate lo necesita
 
 
 func _init() -> void:
@@ -61,6 +62,5 @@ func set_day(amount: float) -> void:
 	environment.background_color = Color("101428").lerp(ArtKit.PALETTE.sky, day)
 	environment.ambient_light_color = Color(0.40, 0.48, 0.75).lerp(Color(0.75, 0.8, 0.9), day)
 	environment.adjustment_saturation = lerpf(0.9, 1.05, day)
-	# El brillo se nota de noche (ventanas y faroles); de día casi no, y cuesta lo mismo.
-	environment.glow_enabled = Quality.values().glow and (day < 0.7 or Quality.level() == "alta")
+	environment.glow_enabled = Quality.values().glow and (day_glow or day < 0.7 or Quality.level() == "alta")
 	(grade.material as ShaderMaterial).set_shader_parameter("vignette", lerpf(0.4, 0.28, day))
