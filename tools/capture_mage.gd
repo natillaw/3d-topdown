@@ -22,6 +22,8 @@ func _ready() -> void:
 		"cadena": {"dist": 180.0, "kit": KB, "press": {4: "s3"}, "shots": [4, 3, 15]},
 		"destello": {"dist": 210.0, "move": "side", "press": {20: "dodge"}, "shots": [18, 3, 15]},
 		"copia": {"dist": 50.0, "enemy": true, "parry": true, "event": "telegraph", "shots": [0, 4, 25]},
+		"andar": {"dist": 220.0, "move": "", "walk": [[4, 40, Vector2(1, 0)], [40, 76, Vector2(-1, 0)], [96, 130, Vector2(0, 1)]],
+				"press": {110: "basic"}, "shots": [6, 4, 35]},
 		"clip": {"dist": 200.0, "hold": [[262, 330, "m2"]],
 				"press": {4: "basic", 26: "basic", 48: "basic", 620: "basic", 642: "basic", 664: "basic", 96: "s2", 140: "s3", 366: "dodge", 388: "s1"}, "shots": [2, 4, 180]},
 		"clip_b": {"dist": 200.0, "kit": KB, "cursor": 0.5, "press": {4: "s1", 100: "s2", 200: "s3"}, "shots": [2, 4, 80]},
@@ -63,6 +65,11 @@ func _drive(message: InputMessage) -> void:
 		player.class_kit.reset()
 		for i in int(setup.get("orbs", 0)):
 			player.class_kit._gain_orb()
+	if setup.has("walk"):
+		message.move_dir = Vector2.ZERO
+		for step: Array in setup["walk"]:
+			if tick >= step[0] and tick < step[1]:
+				message.move_dir = step[2]
 	enemy.health = enemy.max_health
 
 

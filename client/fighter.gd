@@ -33,7 +33,7 @@ const PREFIXES := {"rogue": "rog_", "mage": "mag_", "archer": "arc_"}
 ## clase -> [[modelo en assets/models/lowpoly, mano, giro en la mano (180 = agarre inverso)], ...]
 const WEAPONS := {"warrior": [["longsword", "r", 0.0]], "rogue": [["dagger", "r", 0.0], ["dagger", "l", 180.0]], "mage": [["staff", "r", 0.0]], "archer": [["bow", "l", 0.0]]}
 ## Armas a dos manos: dónde agarra la izquierda, medido desde la derecha a lo largo del arma. Agarra lo que pida el clip (`grip`).
-const GRIPS := {"warrior": Vector3(0, -0.20, 0)}
+const GRIPS := {"warrior": Vector3(0, -0.20, 0), "mage": Vector3(0, 0.28, 0)}
 
 static var _tracks := {}  # clip -> [[hueso, pista de rotación, pista de posición]]
 

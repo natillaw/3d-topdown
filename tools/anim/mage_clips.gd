@@ -8,7 +8,10 @@ extends RefCounted
 ## bajar el cielo (meteoro) y latigazo recto (cadena).
 ## Solo tambaleo, abierto y muerte mueven la raíz: lanzar no desplaza al personaje.
 
+const Gait := preload("res://tools/anim/warrior_clips.gd")
 const AFTER := {
+	"mag_run": "mag_idle", "mag_step_f": "mag_idle", "mag_step_b": "mag_idle", "mag_step_l": "mag_idle", "mag_step_r": "mag_idle",
+	"mag_push": "mag_idle", "mag_brake": "mag_idle",
 	"mag_bolt_1": "mag_idle", "mag_bolt_2": "mag_bolt_1", "mag_bolt_3": "mag_bolt_2", "mag_ray_raise": "mag_idle",
 	"mag_ray_hold": "mag_ray_raise", "mag_ray_release": "mag_ray_hold", "mag_blink": "mag_idle", "mag_nova": "mag_idle",
 	"mag_wall": "mag_idle", "mag_vortex": "mag_idle", "mag_shield": "mag_idle", "mag_meteor": "mag_idle",
@@ -59,49 +62,30 @@ static func _moving(c: Dictionary) -> void:
 		[2.3, {"hl": [28, -30, 0.64], "head": [7, 10, 0], "chest": [3, -14, 0], "hip": [-0.004, -0.06, 0]}],
 		[3.2, guard()],
 	]}
-	# Trote erguido: el bastón por delante y la mano libre atrás, como si apartara el aire.
-	var base := {"root": [0, 0], "hip": [0, -0.11, 0], "hipr": [10, -8, 0], "chest": [15, -10, 0], "head": [2, 0, 0],
-			"hr": [-50, -48, 0.70], "br": [-6, 58], "hl": [70, -48, 0.82], "two": [0], "fist": [0.2]}
-	var t := 0.44
-	c["mag_run"] = {"length": t, "loop": true, "upper": false, "speed": 3.6, "keys": [
-		[0.0, base.merged({"fl": [0.09, 0.40, 2, -10, 0], "fr": [-0.09, -0.40, -8, 46, 0.10]})],
-		[t * 0.25, {"hip": [0.012, -0.15, 0], "fl": [0.09, 0.0, 2, 0, 0.001], "fr": [-0.10, -0.14, -6, 60, 0.26],
-				"hr": [-50, -52, 0.70], "br": [-6, 54]}],
-		[t * 0.375, {"fr": [-0.10, 0.20, -4, 14, 0.16]}],
-		[t * 0.5, base.merged({"fr": [-0.09, 0.40, -4, -10, 0], "fl": [0.09, -0.40, 6, 46, 0.10], "hipr": [10, 8, 0],
-				"chest": [15, -22, 0], "hr": [-52, -46, 0.72], "hl": [44, -52, 0.82]}, true)],
-		[t * 0.75, {"hip": [-0.012, -0.15, 0], "fr": [-0.09, 0.0, -4, 0, 0.001], "fl": [0.10, -0.14, 4, 60, 0.26],
-				"hr": [-50, -52, 0.70], "br": [-6, 54]}],
-		[t * 0.875, {"fl": [0.10, 0.20, 2, 14, 0.16]}],
-		[t, base.merged({"fl": [0.09, 0.40, 2, -10, 0], "fr": [-0.09, -0.40, -8, 46, 0.10]})],
+	# Carrera erguida y larga: el bastón bajo por delante, como una antorcha, y la mano libre atrás apartando el aire.
+	c["mag_run"] = Gait._gait(0.52, 4.6, 0.33, Vector2(0, 1), 0.22, guard({"hip": [0, -0.09, 0.02], "hipr": [14, -8, 0], "chest": [20, -12, 0],
+			"head": [2, 0, 0], "fl": [0.09, -0.04, 2, 0, 0], "fr": [-0.09, -0.04, -6, 0, 0], "hr": [-48, -50, 0.70], "br": [-6, 56],
+			"hl": [76, -46, 0.84], "fist": [0.2]}), {"bob": 0.03, "twist": 10.0})
+	# Pasos en guardia en las cuatro direcciones: cortos, el torso quieto y el pecho al rival.
+	for way: Array in [["mag_step_f", Vector2(0, 1)], ["mag_step_b", Vector2(0, -1)], ["mag_step_l", Vector2(1, 0)], ["mag_step_r", Vector2(-1, 0)]]:
+		c[way[0]] = Gait._gait(0.46, 2.6, 0.52, way[1], 0.09, guard({"hip": [0.01 * way[1].x, -0.11, 0.02 * way[1].y],
+				"hipr": [4 + 3 * way[1].y, -12, -4 * way[1].x], "chest": [6, -12, 0], "fl": [0.15, 0.12, 10, 0, 0], "fr": [-0.16, -0.12, -28, 0, 0]}),
+				{"bob": 0.015, "twist": 4.0})
+	# Arranque (y media vuelta): se deja caer hacia delante y la capa de magia queda atrás.
+	c["mag_push"] = {"length": 0.20, "chain": 0.20, "upper": true, "keys": [
+		[0.0, guard({"hip": [0, -0.18, 0.05], "hipr": [14, -12, 0], "chest": [20, -14, 0], "fl": [0.11, 0.16, 4, 0, 0], "fr": [-0.13, -0.38, -14, 34, 0],
+				"hr": [-52, -46, 0.72], "br": [-12, 62], "hl": [68, -44, 0.82]})],
+		[0.10, {"hip": [0, -0.13, 0.06], "fr": [-0.11, -0.46, -10, 50, 0.02], "fl": [0.10, 0.24, 2, 6, 0.08]}],
+		[0.20, {"hip": [0, -0.10, 0.02], "chest": [20, -12, 0], "fr": [-0.10, -0.26, -6, 46, 0.18], "fl": [0.09, 0.30, 2, -8, 0.0],
+				"br": [-6, 56], "hl": [76, -46, 0.84]}],
 	]}
-	# De lado (hacia su izquierda): pasos sin cruzar, el pecho siempre al frente.
-	var side := guard({"hip": [0, -0.12, 0], "hipr": [4, 0, 0], "chest": [5, -8, 0]})
-	side.erase("fl")
-	side.erase("fr")
-	var s := 0.44
-	c["mag_walk_side"] = {"length": s, "loop": true, "upper": false, "speed": 1.8, "keys": [
-		[0.0, side.merged({"fl": [0.46, 0.04, 14, 0, 0.001], "fr": [-0.34, -0.04, -20, 0, 0.001]})],
-		[s * 0.25, {"hip": [0.03, -0.10, 0], "fl": [0.26, 0.04, 14, 0, 0.001], "fr": [-0.18, -0.04, -20, 0, 0.09],
-				"hl": [50, -52, 0.78]}],
-		[s * 0.5, side.merged({"fl": [0.06, 0.04, 14, 0, 0.001], "fr": [-0.02, -0.04, -20, 0, 0.001]})],
-		[s * 0.75, {"hip": [-0.03, -0.10, 0], "fr": [-0.18, -0.04, -20, 0, 0.001], "fl": [0.26, 0.04, 14, 0, 0.09],
-				"hl": [40, -56, 0.80]}],
-		[s, side.merged({"fl": [0.46, 0.04, 14, 0, 0.001], "fr": [-0.34, -0.04, -20, 0, 0.001]})],
-	]}
-	# Hacia atrás: sin perder de vista al rival, apoyando la punta.
-	var back := guard({"hip": [0, -0.11, -0.02], "hipr": [4, -10, 0], "chest": [8, -12, 0]})
-	back.erase("fl")
-	back.erase("fr")
-	var b := 0.50
-	c["mag_walk_back"] = {"length": b, "loop": true, "upper": false, "speed": 2.4, "keys": [
-		[0.0, back.merged({"fl": [0.13, -0.30, 8, 0, 0.001], "fr": [-0.14, 0.30, -14, 0, 0.001]})],
-		[b * 0.25, {"hip": [0.01, -0.09, -0.02], "fl": [0.13, 0.0, 8, 0, 0.001], "fr": [-0.14, 0.0, -14, 20, 0.12],
-				"hl": [52, -50, 0.78]}],
-		[b * 0.5, back.merged({"fl": [0.13, 0.30, 8, 0, 0.001], "fr": [-0.14, -0.30, -14, 0, 0.001]})],
-		[b * 0.75, {"hip": [-0.01, -0.09, -0.02], "fr": [-0.14, 0.0, -14, 0, 0.001], "fl": [0.13, 0.0, 8, 20, 0.12],
-				"hl": [38, -58, 0.80]}],
-		[b, back.merged({"fl": [0.13, -0.30, 8, 0, 0.001], "fr": [-0.14, 0.30, -14, 0, 0.001]})],
+	# Frenada: planta el bastón delante, se echa atrás y la mano libre compensa abierta.
+	c["mag_brake"] = {"length": 0.34, "chain": 0.12, "upper": true, "keys": [
+		[0.0, guard({"hip": [0, -0.13, -0.11], "hipr": [-4, -16, 0], "chest": [-6, -18, 0], "head": [8, 0, 0], "fl": [0.14, 0.36, 8, -12, 0],
+				"fr": [-0.17, -0.18, -36, 6, 0], "hr": [-30, -34, 0.82], "br": [6, 78], "hl": [74, -22, 0.84]})],
+		[0.09, {"hip": [0, -0.18, -0.08], "chest": [8, -16, 0], "fl": [0.15, 0.36, 8, 0, 0]}],
+		[0.20, {"hip": [0, -0.09, -0.02], "chest": [4, -14, 0], "hl": [50, -50, 0.80]}],
+		[0.34, guard()],
 	]}
 
 
