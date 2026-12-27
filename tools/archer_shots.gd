@@ -20,7 +20,6 @@ var plays := {
 	"cepo": {"dist": 230.0, "kit": {"S2": "arc_snare"}, "enemy": true, "at": Vector2(100, -50), "press": {4: "s2"}, "shots": [6, 4, 36]},
 	"perforante": {"dist": 160.0, "press": {6: "s3"}, "shots": [6, 3, 24]},
 	"lluvia": {"dist": 170.0, "kit": {"S3": "arc_rain"}, "press": {6: "s3"}, "shots": [6, 5, 30]},
-	"salto": {"dist": 200.0, "move": "side", "press": {20: "jump"}, "hold": [[24, 45, "basic"]], "shots": [18, 3, 24]},
 	"golpe_muerte": {"dist": 50.0, "enemy": true, "die": true, "shots": [20, 6, 36]},
 	"demo": {"dist": 200.0, "enemy": true, "kit": {"S2": "arc_snare"}, "shots": [4, 4, 180],
 		"hold": [[10, 48, "basic"], [200, 238, "basic"], [470, 508, "basic"], [640, 676, "basic"]],

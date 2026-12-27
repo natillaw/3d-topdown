@@ -19,7 +19,7 @@ var _class := "warrior"
 var _resource := "Furia"
 
 const RESOURCE_COLORS := {"rage": "d9822b", "energy": "c9b23a", "mana": "3f7fd6", "focus": "5bae39"}
-const HELP := "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. bloquear (justo a tiempo: parry)\nEspacio saltar · Q E R habilidades · Tab cambiar kit · Esc menú"
+const HELP := "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. bloquear (justo a tiempo: parry)\nQ E R habilidades · Tab cambiar kit · Esc menú"
 
 
 func _ready() -> void:
