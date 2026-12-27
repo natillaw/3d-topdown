@@ -220,6 +220,40 @@ func _capture(dir: String) -> void:
 				rest.erase(slot)
 				cells.append({"sex": sex, "gear": rest, "turn": 30.0})
 		await _sheet("%s/%spiezas.png" % [dir, tag], cells, 6, Vector2i(300, 500), "body")
+	if "cerca" in wanted:  # primeros planos de torso, espalda, manos y pies, para ambos sexos
+		var cells: Array = []
+		for sex: String in ["male", "female"]:
+			for gear: Array in [[], ["chest"], LowpolyCharacter.SLOTS]:
+				for turn: float in [0.0, 180.0, 40.0]:
+					cells.append({"sex": sex, "gear": gear, "turn": turn, "sword": true, "anim": "ual1/Sword_Idle"})
+		await _sheet("%s/%scerca.png" % [dir, tag], cells, 9, Vector2i(320, 420), "torso")
+		await _sheet("%s/%smanos.png" % [dir, tag], cells, 9, Vector2i(320, 320), "hand")
+		await _sheet("%s/%spies.png" % [dir, tag], cells, 9, Vector2i(320, 240), "feet")
+	if "guerrero" in wanted:  # las posturas más forzadas del guerrero, desnudo y con armadura
+		var cells: Array = []
+		var moves := [["war/basic_3", 0.1], ["war/basic_1", 0.14], ["war/heavy_hold", 0.0], ["war/heavy_release", 0.3],
+				["war/charge_hit", 0.3], ["war/whirl_loop", 0.3], ["war/jump_fall", 0.5], ["war/block", 0.0]]
+		for sex: String in ["male", "female"]:
+			for gear: Array in [[], LowpolyCharacter.SLOTS]:
+				for move: Array in moves:
+					cells.append({"sex": sex, "gear": gear, "anim": move[0], "at": move[1], "turn": 35.0})
+			for move: Array in moves:
+				cells.append({"sex": sex, "gear": LowpolyCharacter.SLOTS, "anim": move[0], "at": move[1], "turn": 200.0})
+		await _sheet("%s/%sguerrero.png" % [dir, tag], cells, 8, Vector2i(360, 440), "pose")
+	if "melena" in wanted:  # pelo largo contra las hombreras, sin casco
+		var cells: Array = []
+		for sex: String in ["male", "female"]:
+			for turn: float in [20.0, 160.0]:
+				for move: Array in [["war/idle", 0.0], ["war/basic_1", 0.14], ["war/block", 0.0], ["war/whirl_loop", 0.3]]:
+					cells.append({"sex": sex, "gear": ["shoulders", "chest", "legs"], "hair": "largo", "anim": move[0],
+							"at": move[1], "turn": turn})
+		await _sheet("%s/%smelena.png" % [dir, tag], cells, 8, Vector2i(360, 440), "torso")
+	if "diag" in wanted:
+		var cells: Array = []
+		for sex: String in ["male", "female"]:
+			for turn: float in [90.0, 0.0, -45.0]:
+				cells.append({"sex": sex, "anim": "ual1/A_TPose", "turn": turn})
+		await _sheet("%s/%sdiag.png" % [dir, tag], cells, 3, Vector2i(640, 360), "diag")
 	if "juego" in wanted:
 		await _game("%s/%sjuego.png" % [dir, tag])
 	get_tree().quit()
@@ -276,6 +310,9 @@ func _make(config: Dictionary) -> LowpolyCharacter:
 	var overhead := anim == "arriba"  # brazos en alto a mano: ningún clip los sube del todo
 	if overhead:
 		anim = "ual1/A_TPose"
+	if anim.begins_with("war/"):  # clips del guerrero: trae su propia espada
+		WarriorAnims.install(c)
+		WarriorAnims.arm(c, "")
 	c.player.play(anim, 0.0)
 	c.player.seek(c.length_of(anim) * float(config.get("at", 0.0)), true)
 	c.player.speed_scale = 0.0
@@ -315,6 +352,20 @@ func _sheet(path: String, cells: Array, columns: int, cell: Vector2i, framing: S
 				var head := c.bone_position("Head") + Vector3(0, 0.07, 0)
 				_cam.fov = 18
 				_cam.look_at_from_position(head + Vector3(0, 0.08, 1.7), head)
+			"torso":
+				_cam.fov = 14
+				_cam.look_at_from_position(Vector3(0, 1.55, 4.2), Vector3(0, 1.15, 0))
+			"hand":
+				var hand := c.bone_position("middle_01_r")
+				_cam.fov = 16
+				_cam.look_at_from_position(hand + Vector3(-0.25, 0.35, 1.0), hand)
+			"feet":
+				_cam.fov = 16
+				_cam.look_at_from_position(Vector3(0, 0.7, 2.2), Vector3(0, 0.07, 0))
+			"diag":
+				var toe := c.bone_position("ball_l")
+				_cam.fov = 12
+				_cam.look_at_from_position(toe + Vector3(0, 0.45, 1.5), toe)
 			"pose":
 				var hip := c.bone_position("pelvis")
 				var at := Vector3(hip.x, 0.9, hip.z)
