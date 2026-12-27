@@ -16,7 +16,7 @@ const WALL_CRASH_SPEED := 100.0  # px/s hacia el muro para quedar abierto
 const DEFAULT_REACH := 160.0   # sin cursor (bots, pruebas) se lanza a esta distancia
 const FX_SECONDS := 0.4
 const EMBERS := {"id": "meteor_embers", "slot": "S", "kind": "skill", "damage_type": "magic", "resource_gain": 0,
-		"resource_cap": 0}
+		"resource_cap": 0, "ramp": "fire"}
 
 
 ## Lo que miran los golpes de un rival para saber si le habrían dado a la copia.
