@@ -120,7 +120,6 @@ func _new_round() -> void:
 	for i in players.size():
 		players[i].reset(DUEL_SPAWNS[i])
 		players[i].ultimate_charge = 0.0
-		players[i].resource.consume_all()
 	_events.append({"t": "round"})
 
 

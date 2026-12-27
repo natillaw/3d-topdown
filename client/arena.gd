@@ -94,7 +94,7 @@ func _fighter(sex: String, face: String, hair: String, beard: String, gear: Arra
 func _build_arena() -> void:
 	add_child(ArtKit.environment(1.0))
 	var size := LocalServer.ARENA.size * PX
-	_box(Vector3(size.x / 2, -0.25, size.y / 2), Vector3(size.x, 0.5, size.y), "grass_flat")
+	_box(Vector3(size.x / 2, -0.25, size.y / 2), Vector3(size.x + 40.0, 0.5, size.y + 40.0), "grass_flat")  # sigue más allá de los muros
 	for side: Array in [[Vector3(size.x / 2, 0.6, -0.25), Vector3(size.x + 1, 1.2, 0.5)],
 			[Vector3(size.x / 2, 0.6, size.y + 0.25), Vector3(size.x + 1, 1.2, 0.5)],
 			[Vector3(-0.25, 0.6, size.y / 2), Vector3(0.5, 1.2, size.y)],
@@ -105,7 +105,7 @@ func _build_arena() -> void:
 		var height: float = platform["height"] * PX
 		var center := rect.get_center() * PX
 		_box(Vector3(center.x, height / 2, center.y), Vector3(rect.size.x * PX, height, rect.size.y * PX), "stone")
-		_box(Vector3(center.x, height + 0.01, center.y), Vector3(rect.size.x * PX - 0.2, 0.02, rect.size.y * PX - 0.2), "dirt")
+		_box(Vector3(center.x, height + 0.01, center.y), Vector3(rect.size.x * PX - 0.2, 0.02, rect.size.y * PX - 0.2), "wall")
 
 
 func _box(at: Vector3, size: Vector3, role: String) -> void:

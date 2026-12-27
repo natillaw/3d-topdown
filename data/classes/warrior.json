@@ -9,7 +9,7 @@
 		"name": "Rage",
 		"kind": "rage",
 		"max": 100,
-		"start": 0,
+		"start": 30,
 		"regen_per_second": 0,
 		"display_name": "Furia"
 	},

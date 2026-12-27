@@ -231,7 +231,7 @@ func _finishers() -> void:
 	stage(2.6)
 	foe.open(0.9, 4.0)
 	run(0.7, {"s3": true})
-	check(hits("S3")[0]["finisher"] and near(damage(hits("S3")[0]) / weapon(), 2.88, 0.7), "a un abierto, +80 %")
+	check(hits("S3")[0]["finisher"] and near(damage(hits("S3")[0]) / weapon(), 2.56, 0.45), "a un abierto, +60 %")
 	check(me.attack_cooldown_left("S3") < 2.8 and foe.opening.left == 0.0, "y vuelve en la mitad; el estado se gasta")
 	stage(2.6)
 	foe.position += Vector2(0.75 * M, 0)

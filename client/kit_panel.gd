@@ -53,6 +53,13 @@ func _ready() -> void:
 	go.text = "Empezar" if with_rival else "Listo"
 	go.custom_minimum_size.y = 42
 	go.focus_mode = Control.FOCUS_NONE
+	var gold := StyleBoxFlat.new()
+	gold.bg_color = Color("ffc85e")
+	gold.set_corner_radius_all(6)
+	for state: String in ["normal", "hover", "pressed"]:
+		go.add_theme_stylebox_override(state, gold)
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		go.add_theme_color_override(state, Color("17151e"))
 	go.pressed.connect(close)
 	box.add_child(go)
 	_text(box, "Tab: volver a esta pantalla · Esc: menú", 13, Color("a9a3b3"))

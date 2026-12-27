@@ -1,5 +1,6 @@
 extends SceneTree
-## godot --headless --path . -s res://tests/sim_combat.gd -- [semillas] [variantes]
+## godot --headless --path . -s res://tests/sim_combat.gd -- [semillas] [variantes] [base]
+## Con `base` solo mide duelos iguales desde esa semilla.
 ## "variantes": qué juegos de KITS se miden ("1", "1,4"...); sin eso, el informe general.
 ## Simulación de equilibrio (no es una prueba): un jugador que pelea bien y uno que solo aporrea
 ## el clic contra el espadachín de la arena, y duelos entre dos que pelean bien.
@@ -16,6 +17,9 @@ class Bot:
 	var plan := ""    # respuesta elegida para este aviso
 	var hold := 0     # ticks que quedan con el clic mantenido (golpe pesado)
 	var kit := {}
+	var pause := 0
+	var strafe := 0.0
+	var rhythm := 10  # ticks entre clics
 	var rng := RandomNumberGenerator.new()
 
 	## foe: {pos, z, windup_left (-1 si no avisa), shape, reach, dir, open (no puede responder), id}
@@ -27,7 +31,7 @@ class Bot:
 		message.aim_dir = to.normalized()
 		var actions := {}
 		clicks += 1
-		var click := clicks % 10 < 4
+		var click := clicks % rhythm < 4
 		if not skilled:
 			if distance > 55.0:
 				message.move_dir = to.normalized()
@@ -42,7 +46,7 @@ class Bot:
 			seen = 0.0
 			plan = ""
 		if threatened and seen >= REACTION:
-			if plan == "" and kit["S1"] == "iron_counter" and me.attack_cooldown_left("S1") <= 0.0 and me.resource.get_current() >= 20.0:
+			if plan == "" and seen < REACTION + delta * 1.5 and kit["S1"] == "iron_counter" and rng.randf() < 0.6 and me.attack_cooldown_left("S1") <= 0.0 and me.resource.get_current() >= 20.0:
 				plan = "counter"
 			if plan == "":
 				var roll := rng.randf()
@@ -73,6 +77,15 @@ class Bot:
 			return message.to_dict()
 		if distance > 52.0:
 			message.move_dir = to.normalized()
+		# No es una máquina: a ratos respira o se mueve de lado en vez de pegar.
+		if clicks % 45 == 0:
+			var mood := rng.randf()
+			pause = 0 if mood < 0.6 else rng.randi_range(8, 24)
+			strafe = 0.0 if mood < 0.8 else (1.0 if rng.randf() < 0.5 else -1.0)
+		if pause > 0:
+			pause -= 1
+			message.move_dir = to.normalized().orthogonal() * strafe if strafe != 0.0 else -to.normalized()
+			return message.to_dict()
 		var open: bool = foe["open"]
 		var opened: float = foe["opened"]
 		var fury := me.resource.get_current()
@@ -141,15 +154,19 @@ func _bot(skilled: bool, seed_value: int, kit := 0) -> Bot:
 	bot.kit = _kit(kit)
 	bot.skilled = skilled
 	bot.rng.seed = seed_value
+	bot.rhythm = bot.rng.randi_range(8, 13)
 	return bot
 
 
 ## Una pelea contra el espadachín: {win, time, taken, events}.
-func fight(seed_value: int, skilled: bool, stats: Dictionary, kit := 0) -> Dictionary:
+## `life`: vida con la que empieza el bandido (1 = entera). Cada semilla cambia sitio y ritmo del clic.
+func fight(seed_value: int, skilled: bool, stats: Dictionary, kit := 0, life := 1.0) -> Dictionary:
 	var server := LocalServer.new(seed_value)
 	var me := server.world.player
 	var enemy: EnemySim = server.world.enemies[0]
 	var bot := _bot(skilled, seed_value, kit)
+	enemy.health *= life
+	enemy.position += Vector2.from_angle(bot.rng.randf() * TAU) * bot.rng.randf_range(0.0, 90.0)
 	var taken := 0.0
 	var last := me.health
 	for tick in int(LIMIT * 60.0):
@@ -168,9 +185,10 @@ func duel(seed_value: int, stats: Dictionary, kit_a := 0, kit_b := 0, swap := fa
 	server.join_rival()
 	var a := server.players[0]
 	var b := server.players[1]
-	a.position = Vector2(560 if swap else 400, 650)
-	b.position = Vector2(400 if swap else 560, 650)
 	var bots := [_bot(true, seed_value, kit_a), _bot(true, seed_value + 991, kit_b)]
+	var apart: float = bots[0].rng.randf_range(50.0, 130.0)
+	a.position = Vector2(480 + (apart if swap else -apart), 650)
+	b.position = Vector2(480 - (apart if swap else -apart), 650)
 	for tick in int(LIMIT * 60.0):
 		var state := server.tick_duel([bots[0].act(a, _rival_view(b, a), 1.0 / 60.0), bots[1].act(b, _rival_view(a, b), 1.0 / 60.0)])
 		_count(stats, state["events"], a)
@@ -231,37 +249,58 @@ func report(title: String, results: Array, stats: Dictionary) -> void:
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var seeds := int(args[0]) if args else 30
-	for spec: Array in [["Pelea bien contra el espadachín", true], ["Solo aporrea el clic", false]]:
+	if args.size() > 2:
+		_mirror(seeds, int(args[2]))
+		quit()
+		return
+	if args.size() > 1:
+		for kit in args[1].split(","):
+			_variant(int(kit), seeds)
+		quit()
+		return
+	for spec: Array in [["Pelea bien contra el espadachín", true, 1.0], ["Solo aporrea el clic", false, 1.0],
+			["Aporrea y el bandido empieza al 70 %", false, 0.7], ["Aporrea y el bandido empieza al 40 %", false, 0.4]]:
 		var stats := {}
 		var results: Array = []
 		for i in seeds:
 			_rage = 0.0
-			results.append(fight(100 + i, spec[1], stats))
+			results.append(fight(100 + i, spec[1], stats, 0, spec[2]))
 		report(spec[0], results, stats)
+	_mirror(seeds, 500)
+	quit()
+
+
+## Dos guerreros iguales, cada semilla con los dos sitios: el primero de la lista no debe tener ventaja.
+func _mirror(seeds: int, base: int) -> void:
 	var stats := {}
 	var results: Array = []
 	for i in seeds * 2:
 		_rage = 0.0
-		results.append(duel(500 + i / 2, stats, 0, 0, i % 2 == 1))
+		results.append(duel(base + i / 2, stats, 0, 0, i % 2 == 1))
 	report("Duelo igualado", results, stats)
-	print("   empates %d" % results.filter(func(r: Dictionary) -> bool: return r.get("draw", false)).size())
-	if args.size() > 1:
-		_variants(seeds)
-	quit()
+	var draws := results.filter(func(r: Dictionary) -> bool: return r.get("draw", false)).size()
+	var won := results.filter(func(r: Dictionary) -> bool: return r["win"]).size()
+	print("   gana el primero %d %% de %d decididos, %d empates" % [roundi(100.0 * won / (seeds * 2 - draws)), seeds * 2 - draws, draws])
 
 
-## Cada juego de variantes: contra el espadachín y contra el kit 0, por los dos lados.
-func _variants(seeds: int) -> void:
-	for kit in KITS.size():
-		var stats := {}
-		var results: Array = []
-		for i in seeds:
-			_rage = 0.0
-			results.append(fight(100 + i, true, stats, kit))
-		report("PvE " + " + ".join(KITS[kit]), results, stats)
-		var won := 0
-		for i in seeds:
-			won += 1 if duel(900 + i, {}, kit, 0, i % 2 == 1)["win"] else 0
-			var other := duel(1900 + i, {}, 0, kit, i % 2 == 1)
-			won += 1 if not other["win"] and other["over"] and not other["draw"] else 0
-		print("   PvP contra el kit 0: %d/%d" % [won, seeds * 2])
+## Un juego de variantes: contra el espadachín y contra el kit 0, por los dos lados.
+func _variant(kit: int, seeds: int) -> void:
+	var stats := {}
+	var results: Array = []
+	for i in seeds:
+		_rage = 0.0
+		results.append(fight(100 + i, true, stats, kit))
+	report("PvE " + " + ".join(KITS[kit]), results, stats)
+	var won := 0
+	var lost := 0
+	var used := {}
+	for i in seeds * 2:
+		var first := i % 2 == 0
+		var got := duel(7000 + i / 2, used if first else {}, kit if first else 0, 0 if first else kit, i % 4 > 1)
+		if not got["over"] or got["draw"]:
+			continue
+		if got["win"] == first:
+			won += 1
+		else:
+			lost += 1
+	print("   PvP contra el kit 0: %d %% de %d decididos, %d empates · %s" % [roundi(100.0 * won / maxi(1, won + lost)), won + lost, seeds * 2 - won - lost, used])

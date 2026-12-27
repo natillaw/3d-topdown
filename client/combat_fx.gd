@@ -223,7 +223,7 @@ func _process(delta: float) -> void:
 		var since := COMBO_RESET - _combo_left
 		_combo.visible = _combo_left > 0.0 and is_instance_valid(_combo_target) and _combo_target.visible
 		if _combo.visible:
-			_combo.position = _combo_target.position + Vector3.UP * 3.0
+			_combo.position = _combo_target.position + Vector3.UP * 3.25
 			_combo.scale = Vector3.ONE * (1.0 + 0.3 * maxf(0.0, 1.0 - since / 0.14))
 			_combo.modulate.a = clampf(_combo_left / 0.35, 0.0, 1.0)
 			_combo.outline_modulate.a = _combo.modulate.a
