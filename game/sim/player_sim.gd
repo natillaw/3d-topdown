@@ -205,6 +205,8 @@ var _swing_tracker: Dictionary = {"resource": 0.0, "ult": 0.0}
 ## guardan por clase en `progress` al cambiar de clase.
 var class_id: String = "warrior"
 var class_def: Dictionary = {}
+## Reglas propias de la clase (ver ClassKit).
+var class_kit: ClassKit
 var resource_kind: String = "rage"
 var progress: Dictionary = {}
 ## Mochila compartida por todas las clases (items concretos, ver ItemGen).
@@ -282,6 +284,7 @@ func _set_class_data(new_class_id: String) -> void:
 	class_id = new_class_id
 	class_def = ClassCatalog.class_def(class_id)
 	resource_kind = String(class_def["resource"]["kind"])
+	class_kit = ClassKit.create(self)
 
 
 ## Elige una variante por hueco ({"S1": id, ...}); lo que falte o no valga se queda con la de siempre.
@@ -1284,6 +1287,7 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	_refill_charges()
 	ultimate_charge = 0.0
 	opening.clear()
+	class_kit.reset()
 	last_guard = ""
 	_pending = []
 	_clip = ""
@@ -1312,6 +1316,7 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 		buffered_slot = ""  # en el aire no se empiezan ataques
 		buffer_timer = 0.0
 	_update_attack(delta)
+	class_kit.step(delta)
 	_update_movement(delta)
 	_update_height(delta)
 	_update_resource(delta)
@@ -1582,6 +1587,7 @@ func _start_dodge(delta_for_start: float) -> void:
 		# Teletransporte de verdad: salta de golpe al punto libre mas lejano del trayecto, por encima de agua y obstaculos.
 		position = world.blink_destination(position, dodge_dir, float(mob["distance"]), RADIUS) if world != null else position + dodge_dir * float(mob["distance"])
 	_gain_ultimate(float(_ult_cfg().get("on_dodge", 0.0)))
+	class_kit.dodged()
 	dodge_started.emit(dodge_dir)
 
 
@@ -1702,6 +1708,8 @@ func _same_height(target: Object) -> bool:
 ## postura, aplicar la mejora, lanzar proyectiles, empezar los golpes multiples o
 ## resolver el golpe.
 func _enter_active() -> void:
+	if class_kit.enter_active(current_skill):
+		return
 	if current_skill.has("stance"):
 		_stance_spent = false
 		return
@@ -1913,7 +1921,8 @@ func _start_attack(slot: String) -> void:
 	if state != AttackState.IDLE or not loadout.has(slot):
 		return
 
-	current_skill = (loadout[slot] as Dictionary).duplicate(true)
+	var recast := class_kit.recast(slot)
+	current_skill = (loadout[slot] if recast.is_empty() else recast).duplicate(true)
 	if current_skill.has("stealth_toggle") and is_hidden():
 		# Volver a usar Stealth/Vanish estando oculto lo rompe (sin gastar).
 		current_skill = {}
@@ -1980,6 +1989,7 @@ func _start_attack(slot: String) -> void:
 		var base_cooldown := float(SkillCatalog.skill(StringName(String(current_skill["id"]))).get("cooldown", current_skill["cooldown"]))
 		cooldowns[cooldown_key] = maxf(float(current_skill["cooldown"]) * _talent_mult("cooldown_pct", 0.5), base_cooldown * 0.4)
 
+	class_kit.started(current_skill)
 	attack_state_changed.emit(state)
 	attack_started.emit(current_skill, attack_aim)
 	for role: String in ["ready", "stance", "strike"]:
@@ -2107,8 +2117,11 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 		if skill.has("push") and target.has_method("push_from"):
 			target.push_from(position, float(skill["push"]))
 		return
-	var critical: bool = _rng.randf() < stats.get_crit_chance() or _force_crit
+	var rolled := {"mult": mult, "critical": _rng.randf() < stats.get_crit_chance() or _force_crit}
 	_force_crit = false
+	class_kit.roll_hit(target, skill, rolled)
+	mult = rolled["mult"]
+	var critical: bool = rolled["critical"]
 	var roll: float = stats.roll_spell_damage(_rng) if String(skill.get("damage_type", "physical")) == "magic" else stats.roll_weapon_damage(_rng)
 	var damage: float = roll * mult * (1.0 + statuses.strength("might") + statuses.strength("warcry")) * pvp_tuning("damage")
 	var marked: Variant = target.get("marked_until")
@@ -2190,6 +2203,8 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 		tracker["ult"] = float(tracker["ult"]) + ult_gain
 		_gain_ultimate(ult_gain)
 	_ult_extras_on_hit(cfg, target, skill, critical)
+	skill["guarded"] = guarded
+	class_kit.after_hit(target, skill, dealt, critical)
 
 	last_combat_tick = tick
 	attack_hit.emit(skill, target, dealt, critical, target.position)
@@ -2326,6 +2341,8 @@ func _targets_in_shape(candidates: Array, skill: Dictionary, range_mult: float, 
 func _update_movement(delta: float) -> void:
 	if not alive:
 		velocity = Vector2.ZERO
+		return
+	if class_kit.move(delta):
 		return
 	if dodging:
 		_move_dodge(delta)
@@ -2522,6 +2539,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 	last_guard = ""
 	if is_invulnerable() and not is_dot:
 		last_guard = "evade"
+		class_kit.evaded(source_position)
 		attack_evaded.emit(source_position)
 		_gain_ultimate(float(_ult_cfg().get("on_evade", 0.0)))
 		return 0.0
@@ -2578,6 +2596,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 		kill_streak = 0                                  # recibir un golpe corta la racha
 		streak_left = 0.0
 	damage_taken.emit(dealt, source_position, is_dot)
+	class_kit.damaged(dealt, is_dot)
 
 	if health <= 0.0:
 		health = 0.0
@@ -3383,7 +3402,7 @@ func total_attack_duration(skill: Dictionary) -> float:
 
 
 func attack_cooldown_left(slot: String) -> float:
-	if not loadout.has(slot):
+	if not loadout.has(slot) or not class_kit.recast(slot).is_empty():
 		return 0.0
 	if (loadout[slot] as Dictionary).has("stealth_toggle") and is_hidden():
 		return 0.0

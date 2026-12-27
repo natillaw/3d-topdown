@@ -14,6 +14,12 @@ var _message: Label
 var _message_left := 0.0
 var _threat: Label
 var _enemy_bar: ProgressBar
+var _help: Label
+var _class := "warrior"
+var _resource := "Furia"
+
+const RESOURCE_COLORS := {"rage": "d9822b", "energy": "c9b23a", "mana": "3f7fd6", "focus": "5bae39"}
+const HELP := "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. bloquear (justo a tiempo: parry)\nEspacio saltar · Q E R habilidades · Tab cambiar kit · Esc menú"
 
 
 func _ready() -> void:
@@ -32,12 +38,12 @@ func _ready() -> void:
 	for spec: Array in SLOTS:
 		_slots[spec[0]] = _slot(row, spec[1])
 
-	var help := Label.new()
-	help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. bloquear (justo a tiempo: parry)\nEspacio saltar · Q E R habilidades · Tab cambiar kit · Esc menú"
-	help.position = Vector2(14, 10)
-	help.add_theme_font_size_override("font_size", 13)
-	_outlined(help)
-	add_child(help)
+	_help = Label.new()
+	_help.text = HELP
+	_help.position = Vector2(14, 10)
+	_help.add_theme_font_size_override("font_size", 13)
+	_outlined(_help)
+	add_child(_help)
 
 	_enemy_bar = _bar(self, Color("b8322b"), Vector2(320, 12), "")
 	_enemy_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -122,6 +128,8 @@ func say(text: String, seconds := 0.8) -> void:
 
 
 func refresh(delta: float, me: Dictionary, foe: Dictionary, threat: String) -> void:
+	if String(me.get("class", "warrior")) != _class:
+		_set_class(me["class"])
 	_set_bar("health", me["health"], me["max_health"])
 	_set_bar("rage", me["resource"], me["max_resource"])
 	for slot: String in _slots:
@@ -135,11 +143,11 @@ func refresh(delta: float, me: Dictionary, foe: Dictionary, threat: String) -> v
 		if cooldown > 0.05:
 			parts["note"].text = "%.1f s" % cooldown
 		elif slot == "defence":
-			parts["note"].text = String(data["note"])
+			parts["note"].text = String(data["note"]) if not short else "Falta " + _resource
 		elif slot == "M2" and me["charge"] > 0.0:
 			parts["note"].text = "¡Lleno!" if me["charge"] >= 1.0 else "%d %%" % roundi(me["charge"] * 100.0)
 		else:
-			parts["note"].text = "%d Furia" % roundi(cost) if cost > 0.0 else "Gratis"
+			parts["note"].text = "%d %s" % [roundi(cost), _resource] if cost > 0.0 else "Gratis"
 		parts["panel"].modulate.a = 0.55 if cooldown > 0.05 or short else 1.0
 	_enemy_bar.visible = not foe.is_empty() and bool(foe["alive"]) and String(foe.get("kind", "")) != "dummy"
 	if _enemy_bar.visible:
@@ -148,6 +156,17 @@ func refresh(delta: float, me: Dictionary, foe: Dictionary, threat: String) -> v
 	_message_left = maxf(0.0, _message_left - delta)
 	_message.visible = _message_left > 0.0
 	_threat.text = threat
+
+
+## Nombre y color del recurso y la línea de ayuda, de los datos de la clase (`help_es` y `resource`).
+func _set_class(id: String) -> void:
+	_class = id
+	var def := ClassCatalog.class_def(id)
+	_resource = ClassCatalog.resource_display(id)
+	var bar: ProgressBar = _bars["rage"]
+	bar.get_child(0).set_meta("title", _resource)
+	bar.add_theme_stylebox_override("fill", _box(Color(RESOURCE_COLORS.get(def["resource"]["kind"], "d9822b"))))
+	_help.text = String(def.get("help_es", HELP))
 
 
 func _set_bar(id: String, value: float, maximum: float) -> void:

@@ -57,6 +57,7 @@ const NO_OUTLINE := ["skin_shadow", "lip", "iris", "pupil", "eye_white"]
 static var _materials := {}
 static var _meshes := {}  # malla original -> redondeada
 static var _brush: Texture2D
+static var _textures := {}
 static var _outline: ShaderMaterial
 static var _outlined := true
 static var _dapple := 0.0
@@ -83,12 +84,13 @@ static func scenery_material() -> ShaderMaterial:
 
 ## Pinta un personaje ya construido (build()). Vale para cambios posteriores de equipo, aspecto,
 ## dye() y flash(). Llamarlo una sola vez basta; repetirlo no hace daño.
-static func apply_character(character: LowpolyCharacter) -> void:
+static func apply_character(character: LowpolyCharacter, detail := true) -> void:
 	var paint := character.get_node_or_null("ArtPaint")
 	if paint == null:
 		paint = CharacterPaint.new()
 		paint.name = "ArtPaint"
 		paint.character = character
+		paint.detail = detail
 		character.add_child(paint)
 	if paint.is_inside_tree():
 		paint.update()
@@ -133,7 +135,8 @@ static func snap_camera(camera: Camera3D, viewport_height: float) -> void:
 static func rounded(source: Mesh, crease := MeshBake.ROUND_CREASE, subdivide := true) -> ArrayMesh:
 	if source.has_meta("art"):
 		return source
-	if not _meshes.has(source):
+	var key := [source, crease, subdivide]
+	if not _meshes.has(key):
 		var id := bake_id(source, crease, subdivide)
 		var baked: ArrayMesh
 		if ResourceLoader.exists(BAKED % id):
@@ -145,8 +148,8 @@ static func rounded(source: Mesh, crease := MeshBake.ROUND_CREASE, subdivide := 
 		# Se conservan los materiales originales: dye() y _paint() los leen.
 		for s in source.get_surface_count():
 			baked.surface_set_material(s, source.surface_get_material(s))
-		_meshes[source] = baked
-	return _meshes[source]
+		_meshes[key] = baked
+	return _meshes[key]
 
 
 ## Identifica una malla por su geometría, así un modelo cambiado no reutiliza un horneado viejo.
@@ -187,9 +190,9 @@ static var _painted := {}   # brush_space -> material de personajes
 
 
 ## Uso interno: pone en `target` la malla fundida de las piezas `shown`.
-static func merge_body(character: LowpolyCharacter, shown: Array[MeshInstance3D], target: MeshInstance3D) -> void:
+static func merge_body(character: LowpolyCharacter, shown: Array[MeshInstance3D], target: MeshInstance3D, detail := true) -> void:
 	var pieces: Array = []
-	var key: Array = []
+	var key: Array = [detail]
 	for mi in shown:
 		var looks := _looks(character, mi)
 		if looks.is_empty():
@@ -201,7 +204,7 @@ static func merge_body(character: LowpolyCharacter, shown: Array[MeshInstance3D]
 		target.mesh = null
 		return
 	if not _bodies.has(key):
-		_bodies[key] = _merge(pieces)
+		_bodies[key] = _merge(pieces, detail)
 	target.mesh = _bodies[key][0]
 	target.skin = _bodies[key][1]
 
@@ -259,11 +262,11 @@ static func _looks(character: LowpolyCharacter, mi: MeshInstance3D) -> Array:
 	return out
 
 
-static func _source_arrays(mi: MeshInstance3D) -> Array:
+static func _source_arrays(mi: MeshInstance3D, detail: bool) -> Array:
 	var held := mi.skin == null
 	# La cara no se subdivide: los rasgos flotan a milímetros de la piel.
 	var mesh := rounded(mi.mesh, MeshBake.SMOOTH_CREASE if held else MeshBake.ROUND_CREASE,
-			not held and not String(mi.name).begins_with("Face_"))
+			detail and not held and not String(mi.name).begins_with("Face_"))
 	if not _arrays.has(mesh):
 		var all: Array = []
 		for s in mesh.get_surface_count():
@@ -273,7 +276,7 @@ static func _source_arrays(mi: MeshInstance3D) -> Array:
 
 
 ## Une las superficies de varias piezas en una. Devuelve [malla, skin].
-static func _merge(pieces: Array) -> Array:
+static func _merge(pieces: Array, detail := true) -> Array:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var tangents := PackedFloat32Array()
@@ -288,7 +291,7 @@ static func _merge(pieces: Array) -> Array:
 	var sources: Array = []
 	var per := 0
 	for piece: Array in pieces:
-		var arrays := _source_arrays(piece[0])
+		var arrays := _source_arrays(piece[0], detail)
 		sources.append(arrays)
 		for surface: Array in arrays:
 			if surface[Mesh.ARRAY_BONES] != null:
@@ -442,6 +445,8 @@ static func _material(role: String, color: Color, face: bool, brush_space: int, 
 		params.merge({"ground_grad": 0.0, "top_light": 0.0}, true)
 	params.albedo = color
 	params.brush_tex = _brush_texture()
+	params.noise_tex = _baked_texture("noise", paint_noise)
+	params.cobble_tex = _baked_texture("cobbles", paint_cobbles)
 	var result := ShaderMaterial.new()
 	result.shader = PAINT
 	if brush_space != 1 and not face and not outline and role != "glow":
@@ -465,6 +470,83 @@ static func _brush_texture() -> Texture2D:
 	else:
 		_brush = ImageTexture.create_from_image(paint_strokes())
 	return _brush
+
+
+static func _baked_texture(name: String, paint: Callable) -> Texture2D:
+	if not _textures.has(name):
+		var image: Image = load(BAKED % name) if ResourceLoader.exists(BAKED % name) else paint.call()
+		_textures[name] = ImageTexture.create_from_image(image)
+	return _textures[name]
+
+
+## Valor interpolado en una rejilla que se repite cada `period` celdas.
+static func _lattice(values: PackedFloat32Array, period: int, x: float, y: float) -> float:
+	var ix := int(x) % period
+	var iy := int(y) % period
+	var fx := x - floorf(x)
+	var fy := y - floorf(y)
+	fx = fx * fx * (3.0 - 2.0 * fx)
+	fy = fy * fy * (3.0 - 2.0 * fy)
+	var jx := (ix + 1) % period
+	var jy := (iy + 1) % period
+	return lerpf(lerpf(values[iy * period + ix], values[iy * period + jx], fx),
+			lerpf(values[jy * period + ix], values[jy * period + jx], fx), fy)
+
+
+## Ruido del suelo y de la sombra moteada: r = 32 celdas, g = 96, b = mezcla de dos tamaños.
+static func paint_noise() -> Image:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	var coarse := PackedFloat32Array()
+	var fine := PackedFloat32Array()
+	for i in 32 * 32:
+		coarse.append(rng.randf())
+	for i in 96 * 96:
+		fine.append(rng.randf())
+	var size := 512
+	var image := Image.create_empty(size, size, false, Image.FORMAT_RGB8)
+	for y in size:
+		for x in size:
+			var a := _lattice(coarse, 32, x * 32.0 / size, y * 32.0 / size)
+			var b := _lattice(fine, 96, x * 96.0 / size, y * 96.0 / size)
+			image.set_pixel(x, y, Color(a, b, a * 0.65 + b * 0.35))
+	image.generate_mipmaps()
+	return image
+
+
+## Empedrado de 16x16 piedras que se repite: r = distancia al centro, g = hasta la junta, b = tono.
+static func paint_cobbles() -> Image:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 29
+	const STONES := 16
+	var points: Array[Vector2] = []
+	var tones: Array[float] = []
+	for i in STONES * STONES:
+		points.append(Vector2(0.15 + 0.7 * rng.randf(), 0.15 + 0.7 * rng.randf()))
+		tones.append(rng.randf())
+	var size := 512
+	var image := Image.create_empty(size, size, false, Image.FORMAT_RGB8)
+	for y in size:
+		for x in size:
+			var p := Vector2(x + 0.5, y + 0.5) * STONES / size
+			var cell := Vector2i(p)
+			var near := 8.0
+			var next := 8.0
+			var tone := 0.0
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var other := cell + Vector2i(dx, dy)
+					var id := posmod(other.y, STONES) * STONES + posmod(other.x, STONES)
+					var d := p.distance_squared_to(Vector2(other) + points[id])
+					if d < near:
+						next = near
+						near = d
+						tone = tones[id]
+					elif d < next:
+						next = d
+			image.set_pixel(x, y, Color(sqrt(near), sqrt(next) - sqrt(near), tone))
+	image.generate_mipmaps()
+	return image
 
 
 static func paint_strokes() -> Image:

@@ -14,6 +14,8 @@ class_name ProjectileSim
 extends RefCounted
 
 var owner: Object = null
+var id := 0
+var z := 0.0  # altura a la que vuela (px)
 var skill: Dictionary = {}
 var position: Vector2 = Vector2.ZERO
 var direction: Vector2 = Vector2.RIGHT

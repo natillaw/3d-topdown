@@ -60,7 +60,7 @@ func _ready() -> void:
 func swing(fighter: Fighter, clip: String, at: float, ramp: String) -> void:
 	_spinning.erase(fighter)
 	var info: Dictionary = WarriorAnims.clips().get(clip, {})
-	if fighter.sword == null or info.get("contact", []).is_empty() or info["loop"] or clip in ["war_cry", "stomp"]:
+	if fighter.sword == null or info.get("contact", []).is_empty() or info["loop"] or clip in ["war_cry", "stomp", "thrust"]:
 		return
 	var start := maxf(0.0, float(info["contact"][0]) - at - TRAIL_BEFORE)
 	var length: float = float(info["contact"][1]) - at - start + 0.05
@@ -270,7 +270,7 @@ func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	var side := _view.x * _rng.randf_range(-0.45, 0.45)
 	entry.node.text = text
 	entry.from = _free_spot(at + side, entry)
-	entry.drift = Vector3.UP * 0.6
+	entry.drift = Vector3.UP * 0.3
 	entry.color = color
 	entry.size = size
 	entry.age = 0.0
@@ -285,10 +285,10 @@ func _free_spot(at: Vector3, entry: Text) -> Vector3:
 		var free := true
 		for other in _texts:
 			var gap := (other.node.position - at) * _view if other != entry and other.life > 0.0 else Vector3.INF
-			free = free and (absf(gap.x) > 0.75 or absf(gap.y) > 0.32)
+			free = free and (absf(gap.x) > 0.95 or absf(gap.y) > 0.45)
 		if free:
 			break
-		at += _view.y * 0.34
+		at += _view.y * 0.46
 	return at
 
 

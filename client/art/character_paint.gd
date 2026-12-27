@@ -4,6 +4,7 @@ extends Node
 ## originales siguen ahí, con sus materiales, pero no se dibujan (layers = 0). Corre al final del cuadro.
 
 var character: LowpolyCharacter
+var detail := true  # false: sin subdividir (habitantes y figuras secundarias)
 var merged := MeshInstance3D.new()
 var _signature: Array = []
 
@@ -37,7 +38,7 @@ func update() -> void:
 				signature.append(override.get_instance_id() if override != null else 0)
 	if signature != _signature:
 		_signature = signature
-		ArtKit.merge_body(character, shown, merged)
+		ArtKit.merge_body(character, shown, merged, detail)
 	if not shown.is_empty():
 		merged.material_overlay = shown[0].material_overlay  # el destello de flash()
 		merged.cast_shadow = shown[0].cast_shadow
