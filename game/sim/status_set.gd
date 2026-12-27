@@ -104,6 +104,11 @@ func is_stunned() -> bool:
 	return _active.has("stun") or _active.has("stagger")
 
 
+## Olvida la inmunidad a un control: el parry siempre abre al atacante.
+func clear_immunity(id: String) -> void:
+	_immune.erase(id)
+
+
 ## Quita un estado (p. ej. el backstab al usarlo). No inicia inmunidad.
 func remove(id: String) -> void:
 	if _active.erase(id):

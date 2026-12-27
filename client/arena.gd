@@ -20,6 +20,11 @@ var state: Dictionary = {}
 var _reticle: MeshInstance3D
 var _foe_area: MeshInstance3D
 var _own_area: MeshInstance3D
+var _guard_area: MeshInstance3D
+var _foe_velocity := Vector3.ZERO
+var _foe_slide := Vector3.ZERO  # el empujón se ve como un deslizamiento, no como un salto
+var _foe_spot := Vector3.INF
+var _foe_move := ""
 var _own_attack: Dictionary = {}
 var _own_left := 0.0
 var _aim_point := Vector2(480, 300)
@@ -45,6 +50,7 @@ func _ready() -> void:
 	_reticle = _ring()
 	_foe_area = _area(Color(1.0, 0.18, 0.1))
 	_own_area = _area(Color(0.25, 0.6, 1.0))
+	_guard_area = _area(Color(0.25, 0.6, 1.0))
 	state = _initial_state()
 	var me: Dictionary = state["player"]
 	hero.position = Vector3(me["position"][0] * PX, 0, me["position"][1] * PX)
@@ -66,8 +72,6 @@ func _fighter(sex: String, face: String, hair: String, beard: String, gear: Arra
 	for slot: String in gear:
 		fighter.equip(slot, "knight")
 	fighter.arm()
-	fighter.player.get_animation("ual1/Jump").loop_mode = Animation.LOOP_LINEAR
-	fighter.player.get_animation("ual2/Idle_Shield").loop_mode = Animation.LOOP_LINEAR
 	return fighter
 
 
@@ -209,6 +213,28 @@ func _physics_process(delta: float) -> void:
 	state = server.tick(_read_input(), delta)
 	for event: Dictionary in state["events"]:
 		_on_event(event)
+	_track_foe(state["enemies"][0], delta)
+
+
+## Velocidad del rival (para sus piernas) y empujones, medidos tick a tick.
+func _track_foe(enemy: Dictionary, delta: float) -> void:
+	var spot := Vector3(enemy["position"][0] * PX, enemy["z"] * PX, enemy["position"][1] * PX)
+	if _foe_spot != Vector3.INF:
+		var step := spot - _foe_spot
+		step.y = 0.0
+		if step.length() > 1.0:  # revive en otro sitio
+			step = Vector3.ZERO
+			_foe_velocity = Vector3.ZERO
+		elif step.length() > 0.12 and enemy["state"] != EnemySim.State.ACTIVE:
+			_foe_slide -= step
+			step = Vector3.ZERO
+		_foe_velocity = _foe_velocity.lerp(step / delta, 0.35)
+	_foe_spot = spot
+
+
+## Pausa del golpe [quien pega, quien recibe] según el golpe: corta en los ligeros, larga en los pesados.
+const HITSTOPS := {"M1": [0.03, 0.05], "M1_2": [0.07, 0.1], "M2": [0.09, 0.13], "S1": [0.05, 0.08],
+		"S3": [0.05, 0.09], "ULTIMATE": [0.1, 0.14]}
 
 
 func _on_event(event: Dictionary) -> void:
@@ -218,20 +244,36 @@ func _on_event(event: Dictionary) -> void:
 			_own_left = event["windup"] + event["active"] + event["recovery"]
 			_play_skill(hero, event)
 		"strike":
+			hero.release()
 			fx.strike(event, hero)
 		"hit":
+			var finisher: bool = event["slot"] == "M1" and event["combo"] == 2
 			var heavy: bool = event["slot"] in ["M2", "ULTIMATE"]
-			hero.hitstop(0.07 if heavy or event["critical"] else 0.035)
+			var stop: Array = HITSTOPS.get("M1_2" if finisher else event["slot"], HITSTOPS["M1"])
+			var extra := 0.025 if event["critical"] else 0.0
+			hero.hitstop(stop[0] + extra)
+			foe.hitstop(stop[1] + extra)
 			foe.flash()
-			fx.hit(foe, _at(event["from"], 0.0), event["damage"], event["critical"], heavy)
+			foe.flinch()
+			if event["reaction"] == "interrupt":
+				fx.note(foe.position, "¡Interrumpido!")
+			fx.hit(foe, _at(event["from"], 0.0), event["damage"], event["critical"], heavy or finisher)
 		"hurt":
 			hero.flash(Color(1, 0.2, 0.15))
+			hero.flinch()
+			hero.hitstop(0.06)
 			fx.hurt(hero.position, event["amount"])
+			if not state["player"]["alive"]:
+				hero.die(_at(event["from"], 0.0))
 		"parry":
 			hud.say("¡Parry!")
+			hero.hitstop(0.1)
+			foe.hitstop(0.14)
 			fx.parry(hero.position, _at(event["from"], 0.0))
 		"blocked":
 			hud.say("Bloqueado", 0.4)
+			hero.hitstop(0.05)
+			foe.hitstop(0.05)
 			fx.block(hero.position, _at(event["from"], 0.0))
 		"evaded":
 			hud.say("Fuera de alcance", 0.4)
@@ -239,27 +281,15 @@ func _on_event(event: Dictionary) -> void:
 			hud.say({"cooldown": "Aún no está lista", "cost": "Falta Furia", "resource": "Falta Furia"}.get(event["reason"], "No disponible"), 0.6)
 		"enemy_died":
 			hud.say("Enemigo abatido", 1.5)
+			foe.die(_at(event["from"], 0.0))
 
 
 ## Animación de una habilidad; vale para el propio personaje y para el rival.
 func _play_skill(fighter: Fighter, event: Dictionary) -> void:
-	var windup: float = event["windup"]
-	var follow: float = event["active"] + event["recovery"]
-	match String(event["slot"]):
-		"M1":
-			var combo: int = event["combo"]
-			fighter.attack(["ual2/Sword_Regular_A", "ual2/Sword_Regular_B", "ual2/Sword_Regular_C"][combo % 3],
-					0.5, windup, follow, 0.0, 0.6 if combo % 3 == 2 else 1.0)
-		"M2":
-			fighter.attack("ual1/Sword_Attack", 0.45, windup, follow)
-		"S1":
-			fighter.attack("ual2/Shield_Dash", 0.6, windup + event["active"], event["recovery"])
-		"S2":
-			fighter.attack("ual2/Idle_Shield_Break", 0.4, windup, follow)
-		"S3":
-			fighter.attack("ual2/Sword_Regular_C", 0.35, windup, follow, 0.0, 0.7)
-		_:
-			fighter.attack("class/standing_melee_run_jump_attack", 0.55, windup, follow, 0.2, 0.8)
+	var id: String = "M1_%d" % (int(event["combo"]) % 3) if event["slot"] == "M1" else event["id"]
+	if event["slot"] == "M2":
+		id = "M2"
+	fighter.act(id, event["windup"], event["active"] + event["recovery"])
 
 
 ## Punto de la simulación (array [x, y] del evento) en el mundo.
@@ -272,13 +302,15 @@ func _process(delta: float) -> void:
 	_pose_player(hero, me, delta)
 
 	var enemy: Dictionary = state["enemies"][0]
-	var spot := Vector2(enemy["position"][0], enemy["position"][1])
-	var foe_before := foe.position
-	foe.position = Vector3(spot.x * PX, 0, spot.y * PX)
-	var foe_speed := foe_before.distance_to(foe.position) / maxf(delta, 0.001)
-	foe.face_to(Vector2(enemy["facing"][0], enemy["facing"][1]), delta, 10.0)
+	_foe_slide = _foe_slide.lerp(Vector3.ZERO, minf(1.0, 14.0 * delta))
+	foe.position = Vector3(enemy["position"][0] * PX, enemy["z"] * PX, enemy["position"][1] * PX) + _foe_slide
+	var facing: Array = enemy["facing"]
+	if enemy.has("attack") and enemy["state"] != EnemySim.State.CHASE:
+		facing = enemy["attack"]["dir"]
+	foe.face_to(Vector2(facing[0], facing[1]), delta, 16.0)
 	_update_foe_attack(enemy)
-	foe.pose(delta, foe_speed, false, false, enemy["alive"])
+	var floor_z: float = server.world.floor_height(Vector2(enemy["position"][0], enemy["position"][1]))
+	foe.pose(delta, _foe_velocity, enemy["z"] > floor_z + 1.0, false, enemy["alive"], enemy["state"] == EnemySim.State.STUN)
 
 	_update_camera()
 	_own_left = maxf(0.0, _own_left - delta)
@@ -291,6 +323,7 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var before := fighter.position
 	fighter.position = Vector3(data["position"][0] * PX, data["z"] * PX, data["position"][1] * PX)
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
+	fighter.charging(data["heavy_held"])
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	if data["state"] != 0:
 		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), delta, 1000.0)  # gira al instante
@@ -298,7 +331,17 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]), delta)
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
 		fighter.face_to(velocity, delta)
-	fighter.pose(delta, velocity.length(), data["airborne"], data["blocking"], data["alive"])
+	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["stunned"])
+	if fighter == hero:
+		_draw_guard(data)
+
+
+## Hacia dónde protege el bloqueo: un arco corto en el suelo.
+func _draw_guard(data: Dictionary) -> void:
+	if data["blocking"]:
+		_draw_area(_guard_area, {"shape": "cone", "range": 34.0, "arc": 150.0, "dir": data["aim"]}, hero.position, 1.0)
+	else:
+		(_guard_area.mesh as ImmediateMesh).clear_surfaces()
 
 
 ## El básico es tan corto que su aviso solo parpadearía: se dibujan los de las habilidades.
@@ -324,12 +367,19 @@ func _update_foe_attack(enemy: Dictionary) -> void:
 	if enemy.has("attack") and phase == EnemySim.State.TELEGRAPH:
 		var attack: Dictionary = enemy["attack"]
 		if _foe_state != EnemySim.State.TELEGRAPH:
-			var lunge: bool = attack["shape"] == "line"
-			foe.attack("ual2/Sword_Dash" if lunge else "ual1/Sword_Attack", 0.45, attack["windup"],
-					attack["active"] + attack["recovery"])
-		_draw_area(_foe_area, attack, foe.position, enemy["telegraph"])
+			_foe_move = attack["id"]
+			# El salto cae al final del vuelo; los demás, al acabar el aviso.
+			var flight: float = attack["active"] if attack["leap"] else 0.0
+			foe.act(_foe_move, attack["windup"] + flight, attack["recovery"] + (0.0 if attack["leap"] else attack["active"]))
+		var origin := _at(attack["at"], attack["at_z"]) if attack["leap"] else foe.position
+		_draw_area(_foe_area, attack, origin, enemy["telegraph"])
+	elif enemy.has("attack") and enemy["attack"]["leap"] and phase == EnemySim.State.ACTIVE:
+		_draw_area(_foe_area, enemy["attack"], _at(enemy["attack"]["at"], enemy["attack"]["at_z"]), 1.0)
 	else:
 		(_foe_area.mesh as ImmediateMesh).clear_surfaces()
+	if _foe_state == EnemySim.State.TELEGRAPH and phase != EnemySim.State.TELEGRAPH and phase != EnemySim.State.STUN \
+			and enemy.has("attack") and not enemy["attack"]["leap"]:
+		foe.release()
 	_foe_state = phase
 
 

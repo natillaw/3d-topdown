@@ -1,72 +1,112 @@
 extends Node
-## CAPTURE_DIR=... godot --path . --fixed-fps 60 --position 12000,12000 res://tools/capture_arena.tscn
-## Prepara cada jugada, pulsa los botones y guarda la imagen en el cuadro en que se ve mejor el efecto.
+## CAPTURE_DIR=... godot --path . --fixed-fps 60 --position 12000,12000 res://tools/capture_arena.tscn [-- nombres...]
+## Prepara cada jugada, pulsa los botones y guarda una hoja de cuadros seguidos (para juzgar el movimiento).
+## CLOSE=1 acerca la cámara (solo para depurar; el juego usa siempre la suya).
 
-## Cada jugada: distancia al enemigo (px), botones por tick y capturas [evento, cuadros después, nombre].
-var plays := [
-	{"dist": 62.0, "length": 110, "press": {20: "basic", 44: "basic", 68: "basic"},
-		"shots": [["strike", 3, "m1_tajo"], ["strike", 3, "m1_reves"], ["strike", 4, "m1_remate"]]},
-	{"dist": 62.0, "length": 60, "crit": true, "press": {10: "basic"}, "shots": [["hit", 5, "critico"]]},
-	{"dist": 62.0, "length": 150, "hold": [10, 100, "basic"], "heavy": true,
-		"shots": [["M2", 4, "pesado"], ["M2", 14, "pesado_numeros"]]},
-	{"dist": 150.0, "length": 80, "press": {10: "s1"}, "shots": [["strike", 4, "carga"]]},
-	{"dist": 62.0, "length": 100, "press": {10: "s2"}, "shots": [["strike", 9, "grito"], ["strike", 50, "grito_aura"]]},
-	{"dist": 150.0, "length": 90, "press": {10: "s3"}, "shots": [["strike", 6, "onda_sale"], ["strike", 13, "onda"]]},
-	{"dist": 120.0, "length": 200, "press": {10: "ultimate"},
-		"shots": [["strike", 5, "definitiva"], ["strike", 50, "definitiva_fuego"]]},
-	{"dist": 50.0, "length": 400, "enemy": true, "shots": [["telegraph", 0, "aviso"], ["hurt", 5, "dano"]]},
-	{"dist": 50.0, "length": 400, "enemy": true, "hold": [0, 400, "dodge"], "shots": [["blocked", 5, "bloqueo"]]},
-	{"dist": 50.0, "length": 400, "enemy": true, "parry": true, "shots": [["parry", 5, "parry"]]},
-]
+const CROP := Vector2i(460, 360)
+const COLUMNS := 6
+
+## dist al enemigo (px); press {tick: botón}; hold [desde, hasta, botón]; move: hacia dónde anda respecto
+## al cursor ("forward", "side", "back"); shots [desde, cada cuántos ticks, cuántos]; enemy: el rival pelea.
+var plays := {
+	"combo": {"dist": 62.0, "press": {4: "basic", 16: "basic", 34: "basic"}, "shots": [4, 3, 24]},
+	"combo_lado": {"dist": 120.0, "move": "side", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
+	"combo_atras": {"dist": 90.0, "move": "back", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
+	"trote": {"dist": 200.0, "move": "side", "shots": [2, 3, 12]},
+	"pesado": {"dist": 62.0, "hold": [4, 50, "basic"], "shots": [20, 3, 18]},
+	"carga": {"dist": 150.0, "press": {4: "s1"}, "shots": [4, 3, 12]},
+	"grito": {"dist": 80.0, "press": {4: "s2"}, "shots": [4, 4, 12]},
+	"onda": {"dist": 110.0, "press": {4: "s3"}, "shots": [4, 3, 18]},
+	"definitiva": {"dist": 120.0, "press": {4: "ultimate"}, "shots": [4, 4, 24]},
+	"salto": {"dist": 200.0, "move": "side", "press": {20: "jump"}, "shots": [18, 3, 18]},
+	"bloqueo": {"dist": 50.0, "enemy": true, "hold": [0, 400, "dodge"], "event": "blocked", "shots": [0, 3, 12]},
+	"parry": {"dist": 50.0, "enemy": true, "parry": true, "event": "parry", "shots": [0, 4, 18]},
+	"tajo_rival": {"dist": 50.0, "enemy": true, "event": "telegraph", "shots": [0, 4, 24]},
+	"estocada_rival": {"dist": 110.0, "enemy": true, "lunge": true, "event": "telegraph", "shots": [0, 4, 18]},
+	"salto_rival": {"dist": 130.0, "enemy": true, "platform": true, "event": "telegraph", "shots": [0, 4, 24]},
+	"muerte": {"dist": 62.0, "kill": true, "press": {4: "basic"}, "shots": [4, 6, 18]},
+}
 
 var arena: Node
 var dir := OS.get_environment("CAPTURE_DIR")
-var play := -1
+var queue: Array = []
+var current := ""
 var tick := 0
-var waiting := 0  # índice de la próxima captura de la jugada
-var countdown := -1
+var start := -1
+var taken := 0
+var frames: Array[Image] = []
 
 
 func _ready() -> void:
+	queue = Array(OS.get_cmdline_user_args())
+	if queue.is_empty():
+		queue = plays.keys()
 	arena = load("res://client/arena.tscn").instantiate()
 	arena.scripted_input = _drive
 	add_child(arena)
+	if OS.get_environment("CLOSE") == "1":
+		arena.camera.size = 5.0
 
 
 func _next_play() -> void:
-	play += 1
-	tick = 0
-	waiting = 0
-	countdown = -1
-	if play >= plays.size():
+	if queue.is_empty():
+		current = ""
 		get_tree().quit()
 		return
+	current = queue.pop_front()
+	var setup: Dictionary = plays[current]
+	tick = 0
+	start = -1
+	taken = 0
+	frames = []
 	var server: LocalServer = arena.server
 	var player: PlayerSim = server.world.player
 	var enemy: EnemySim = server.world.enemies[0]
-	player.reset(Vector2(520, 640))
+	player.reset(Vector2(520, 700))
 	player.resource.generate(100.0)
 	player.ultimate_charge = 100.0
 	enemy.revive()
-	enemy.position = player.position + Vector2(0.7, -0.7).normalized() * float(plays[play]["dist"])
+	arena.fx._combo_left = 0.0
+	arena.fx._combo.visible = false
+	enemy.position = player.position + Vector2(0.9, -0.45).normalized() * float(setup["dist"])
+	if setup.get("platform", false):
+		player.position = Vector2(690, 330)
+		player.z = 40.0
+		enemy.position = Vector2(690, 470)
 	enemy.facing = (player.position - enemy.position).normalized()
+	if setup.get("lunge", false):
+		enemy._attack_cooldowns["slash"] = 99.0
+		enemy._plan = "lunge"
+	if setup.get("kill", false):
+		enemy.health = 5.0
 
 
 func _drive(message: InputMessage) -> void:
-	if play < 0 or tick >= int(plays[play]["length"]):
+	if current == "" or taken >= int(plays[current]["shots"][2]) or tick > 900:
+		if current != "":
+			_save()
 		_next_play()
-		if play >= plays.size():
+		if current == "":
 			return
 	tick += 1
-	var setup: Dictionary = plays[play]
+	var setup: Dictionary = plays[current]
 	var player: PlayerSim = arena.server.world.player
 	var enemy: EnemySim = arena.server.world.enemies[0]
 	player.health = player.max_health
-	enemy.health = enemy.max_health
 	if not setup.get("enemy", false):
-		enemy.apply_status("stun", 0.5, 0.0)
-	message.aim_dir = (enemy.position - player.position).normalized()
+		enemy._pause = 1.0
+		enemy._attack_cooldowns = {"slash": 9.0, "lunge": 9.0, "leap": 9.0}
+		enemy.position = enemy.position if enemy.state != EnemySim.State.CHASE else enemy.spawn_position
+		if tick == 1:
+			enemy.spawn_position = enemy.position
+	var aim := (enemy.position - player.position).normalized()
+	message.aim_dir = aim
 	message.target_pos = enemy.position
+	match String(setup.get("move", "")):
+		"side":
+			message.move_dir = aim.orthogonal()
+		"back":
+			message.move_dir = -aim
 	var actions := {}
 	var press: Dictionary = setup.get("press", {})
 	for at: int in press:
@@ -77,40 +117,53 @@ func _drive(message: InputMessage) -> void:
 		if tick >= hold[0] and tick < hold[1]:
 			actions[hold[2]] = true
 	if setup.get("parry", false):
-		actions["dodge"] = enemy.state == EnemySim.State.TELEGRAPH and enemy.telegraph_progress() > 0.85 \
+		actions["dodge"] = enemy.state == EnemySim.State.TELEGRAPH and enemy.telegraph_progress() > 0.8 \
 				or enemy.state == EnemySim.State.ACTIVE
-	if setup.get("crit", false):
-		player._force_crit = true
 	message.actions = actions
 	_watch(setup, enemy)
 
 
-## Espera el evento de la siguiente captura, cuenta los cuadros y la guarda.
+## Desde el tick pedido (o desde el evento), guarda un cuadro cada tantos ticks.
 func _watch(setup: Dictionary, enemy: EnemySim) -> void:
 	var shots: Array = setup["shots"]
-	if waiting >= shots.size():
-		return
-	var shot: Array = shots[waiting]
-	if countdown < 0:
-		var found: bool = shot[0] == "telegraph" and enemy.state == EnemySim.State.TELEGRAPH and enemy.telegraph_progress() > 0.6
-		for event: Dictionary in arena.state["events"]:
-			found = found or event["t"] == shot[0] or (event["t"] == "strike" and event["slot"] == shot[0])
-		# Dos capturas seguidas pueden colgar del mismo golpe: la segunda se cuenta desde la primera.
-		found = found or (waiting > 0 and shots[waiting - 1][2] in ["pesado", "grito", "onda_sale", "definitiva"])
+	if start < 0:
+		var event: String = setup.get("event", "")
+		var found := event == "" and tick >= int(shots[0])
+		if event == "telegraph":
+			found = enemy.state == EnemySim.State.TELEGRAPH
+		for happened: Dictionary in arena.state["events"]:
+			found = found or happened["t"] == event
 		if not found:
 			return
-		countdown = shot[1]
-		if waiting > 0 and shots[waiting - 1][2] in ["pesado", "grito", "onda_sale", "definitiva"]:
-			countdown = shot[1] - shots[waiting - 1][1]
-	if countdown == 0:
-		waiting += 1
-		countdown = -1
-		_shot(shot[2])
-	else:
-		countdown -= 1
+		start = tick
+	if (tick - start) % int(shots[1]) == 0 and taken < int(shots[2]):
+		taken += 1
+		_shot()
 
 
-func _shot(id: String) -> void:
+func _shot() -> void:
+	var into := frames
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("%s/arena_%s.png" % [dir, id])
-	print("captura ", id)
+	var image := get_viewport().get_texture().get_image()
+	var camera: Camera3D = arena.camera
+	var middle: Vector3 = arena.hero.position.lerp(arena.foe.position, 0.0 if plays[current].has("move") else 0.4) + Vector3.UP * 1.3
+	var size := Vector2(CROP) * (image.get_height() / 720.0)
+	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
+	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
+	cut.blit_rect(image, Rect2i(Vector2i(at), Vector2i(size)), Vector2i.ZERO)
+	cut.resize(360, 282)
+	into.append(cut)
+
+
+func _save() -> void:
+	if frames.is_empty():
+		print("sin cuadros: ", current)
+		return
+	var rows := ceili(frames.size() / float(COLUMNS))
+	var sheet := Image.create(360 * COLUMNS, 282 * rows, false, frames[0].get_format())
+	sheet.fill(Color.BLACK)
+	for i in frames.size():
+		sheet.blit_rect(frames[i], Rect2i(0, 0, 358, 280), Vector2i(i % COLUMNS, i / COLUMNS) * Vector2i(360, 282))
+	var suffix := "_cerca" if OS.get_environment("CLOSE") == "1" else ""
+	sheet.save_png("%s/%s%s.png" % [dir, current, suffix])
+	print("hoja ", current)

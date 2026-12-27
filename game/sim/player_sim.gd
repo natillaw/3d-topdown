@@ -103,8 +103,18 @@ var z: float = 0.0
 var vz: float = 0.0
 var _jump_prev: bool = false
 var _block_queued: bool = false  # pulsado durante un ataque: entra al acabar
-const JUMP_SPEED := 323.0
-const GRAVITY := 900.0
+## Salto seco: sube en 0,31 s (cima 61 px) y cae en 0,27 s.
+const JUMP_SPEED := 400.0
+const GRAVITY := 1300.0
+const FALL_GRAVITY := 1700.0
+## Pulsar salto durante un ataque o justo antes de aterrizar no se pierde (s).
+const JUMP_BUFFER := 0.18
+var _jump_buffer: float = 0.0
+## Ajustes del bloqueo en data/rules.json (combat.player), por encima de los de la clase.
+static var BLOCK_PARRY_WINDOW: float = CombatTuning.value("player", "block_parry_window")
+static var BLOCK_COOLDOWN: float = CombatTuning.value("player", "block_cooldown")
+static var BLOCK_WEAK_REDUCTION: float = CombatTuning.value("player", "block_weak_reduction")
+static var PARRY_STUN: float = CombatTuning.value("player", "parry_stun")
 ## Por encima de esta altura los golpes cuerpo a cuerpo del suelo no alcanzan, ni los del jugador al suelo.
 const MELEE_REACH_Z := 36.0
 var velocity: Vector2 = Vector2.ZERO
@@ -1283,12 +1293,12 @@ func _update_height(delta: float) -> void:
 		return
 	position = world.push_from_platforms(position, z, RADIUS)
 	var ground: float = world.floor_height(position)
-	var pressed := bool(_actions.get("jump", false))
-	if pressed and not _jump_prev and alive and z <= ground + 0.5 and state == AttackState.IDLE \
+	if _jump_buffer > 0.0 and alive and z <= ground + 0.5 and state == AttackState.IDLE \
 			and not blocking and not statuses.is_stunned():
 		vz = JUMP_SPEED
-	_jump_prev = pressed
-	vz -= GRAVITY * delta
+		_jump_buffer = 0.0
+	_jump_buffer = maxf(0.0, _jump_buffer - delta)
+	vz -= (GRAVITY if vz > 0.0 else FALL_GRAVITY) * delta
 	z += vz * delta
 	if z <= ground:
 		z = ground
@@ -1322,6 +1332,10 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 		return
 	move_input = (input.move_dir as Vector2).limit_length(1.0)
 	_update_sneak()
+	var jump_pressed := bool(_actions.get("jump", false))
+	if jump_pressed and not _jump_prev:
+		_jump_buffer = JUMP_BUFFER
+	_jump_prev = jump_pressed
 	var aim: Vector2 = input.aim_dir
 	if aim.length_squared() > 0.0001:
 		aim_dir = aim.normalized()
@@ -1715,6 +1729,8 @@ func charges_max(slot: String) -> float:
 func _try_start_attack() -> void:
 	if not alive or dodging or blocking or statuses.is_stunned():
 		return
+	if _jump_buffer > 0.0 and world != null and z <= world.floor_height(position) + 0.5:
+		return  # el salto pedido va antes que el siguiente tajo
 	if buffered_slot != "":
 		var slot := buffered_slot
 		if not loadout.has(slot):
@@ -1967,6 +1983,9 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 			target.apply_status("poison", 3.0, 3.0, position)
 	_unique_passives_on_hit(target, dealt)
 	_hit_twists(target, skill, dealt)
+	skill["last_reaction"] = ""
+	var winding: bool = target is EnemySim and target.state == EnemySim.State.TELEGRAPH
+	var stunned_before: bool = target.statuses.is_stunned() if target.get("statuses") != null else false
 	if not target.alive and target.has_method("xp_reward"):
 		grant_kill_xp(target)
 		_talent_on_kill()
@@ -1974,6 +1993,13 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	elif dealt > 0.0 and skill.has("on_hit") and target.has_method("apply_status"):
 		for effect: Dictionary in skill["on_hit"]:
 			target.apply_status(String(effect["id"]), float(effect["duration"]), float(effect.get("strength", 0.0)), position)
+	if target.alive and dealt > 0.0:
+		if skill.has("push") and target.has_method("push_from"):
+			target.push_from(position, float(skill["push"]))
+		if skill.has("reel") and target.has_method("reel"):
+			target.reel(float(skill["reel"]))
+		if target.get("statuses") != null and not stunned_before and target.statuses.is_stunned():
+			skill["last_reaction"] = "interrupt" if winding else "stagger"
 
 	var resource_left: float = float(skill["resource_cap"]) - float(tracker["resource"])
 	var resource_gain := minf(float(skill["resource_gain"]), maxf(resource_left, 0.0))
@@ -2866,14 +2892,6 @@ func _update_block(delta: float, mob: Dictionary) -> void:
 	var held := bool(_actions.get("dodge", false))
 	if blocking:
 		block_time += delta
-		# Mantener el escudo gasta Rage cada segundo; sin Rage se baja solo.
-		var drain := float(mob.get("block_drain", 0.0)) * delta
-		if drain > 0.0 and block_time > float(mob["parry_window"]):
-			resource.consume(drain)
-			resource_changed.emit(resource.get_current(), resource.max_amount)
-			if resource.get_current() <= 0.0:
-				_end_block(mob)
-				return
 		if not held or not alive or statuses.is_stunned():
 			_end_block(mob)
 		return
@@ -2895,7 +2913,7 @@ func _update_block(delta: float, mob: Dictionary) -> void:
 
 func _end_block(mob: Dictionary) -> void:
 	blocking = false
-	cooldown_dodge = float(mob["cooldown"]) * _talent_mult("mobility_cooldown_pct", 0.2)
+	cooldown_dodge = BLOCK_COOLDOWN * _talent_mult("mobility_cooldown_pct", 0.2)
 	block_ended.emit()
 
 
@@ -2912,21 +2930,19 @@ func _block_covers(source_position: Vector2) -> bool:
 ## Devuelve el dano que aun pasa (>= 0) o -1 si el golpe se anula del todo (parry perfecto).
 func _resolve_block(amount: float, source_position: Vector2) -> float:
 	var mob := mobility()
-	if block_time <= float(mob["parry_window"]):
+	if block_time <= BLOCK_PARRY_WINDOW:
 		block_time = 1.0
 		_on_parry(source_position)
 		return -1.0
+	# Aguantar el escudo es gratis; parar un golpe gasta Furia. Si no alcanza, la guardia es débil.
 	var cost := amount * float(mob["block_cost"])
-	if resource.get_current() >= cost:
-		resource.consume(cost)
-		resource_changed.emit(resource.get_current(), resource.max_amount)
+	var strong: bool = resource.get_current() >= cost
+	resource.consume(minf(cost, resource.get_current()))
+	resource_changed.emit(resource.get_current(), resource.max_amount)
+	if strong:
 		_trigger_vengeful()
-		attack_blocked.emit(source_position)
-		return amount * (1.0 - float(mob["block_reduction"]))
-	# Sin Rage el escudo se rompe: el golpe entra entero y quedas aturdido.
-	_end_block(mob)
-	apply_status("stun", 1.0)
-	return amount
+	attack_blocked.emit(source_position)
+	return amount * (1.0 - (float(mob["block_reduction"]) if strong else BLOCK_WEAK_REDUCTION))
 
 
 func _on_parry(source_position: Vector2) -> void:
@@ -2944,9 +2960,10 @@ func _on_parry(source_position: Vector2) -> void:
 		if nearest.is_boss():
 			nearest.apply_status("stagger", 0.5)
 		else:
-			nearest.apply_status("stun", 0.8)
+			nearest.statuses.clear_immunity("stun")  # el parry siempre abre
+			nearest.apply_status("stun", PARRY_STUN)
 	_gain_ultimate(float(_ult_cfg().get("on_parry", 12.0)))
-	_gain_resource(10.0)
+	_gain_resource(20.0)
 	_trigger_vengeful()
 	last_combat_tick = tick
 
@@ -2968,8 +2985,10 @@ func _apply_combo() -> void:
 	var index := _combo_index
 	current_skill["damage_mult"] = float(current_skill["damage_mult"]) * float((combo["mults"] as Array)[index])
 	current_skill["arc"] = float(current_skill.get("arc", 90.0)) + float((combo["arc_bonus"] as Array)[index])
-	if index == int(combo["steps"]) - 1 and combo.has("last_on_hit"):
-		current_skill["on_hit"] = (current_skill.get("on_hit", []) as Array) + (combo["last_on_hit"] as Array)
+	if index == int(combo["steps"]) - 1:
+		# El remate empuja más y hace tambalear.
+		current_skill["push"] = float(combo.get("last_push", current_skill.get("push", 0.0)))
+		current_skill["reel"] = float(combo.get("last_reel", 0.0))
 	current_skill["combo_step"] = index
 	_combo_index = (index + 1) % int(combo["steps"])
 	_combo_tick = tick

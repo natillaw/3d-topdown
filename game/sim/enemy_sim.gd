@@ -101,6 +101,17 @@ var _spawned: Array = []
 ## Estados alterados activos (stun, slow, veneno).
 var statuses: StatusSet = StatusSet.new()
 
+## Altura (px) y salto del enemigo a una plataforma.
+var z: float = 0.0
+var leap_target: Vector2 = Vector2.ZERO
+var _leap_from: Vector2 = Vector2.ZERO
+var _leap_z: float = 0.0
+## Duelista (`ai.duelist`): ronda, elige distancia y castiga la pasividad.
+var _plan: String = "slash"
+var _pause: float = 0.0
+var _side: float = 1.0
+var _side_left: float = 1.0
+var _quiet: float = 0.0  # segundos sin que el jugador le pegue
 var current_attack: Dictionary = {}
 var attack_direction: Vector2 = Vector2.RIGHT
 var _attack_cooldowns: Dictionary = {}
@@ -234,6 +245,8 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 			revive()
 		return
 
+	_update_height(delta)
+	_quiet += delta
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
 	for attack_id: String in _attack_cooldowns.keys():
@@ -279,15 +292,19 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 		State.ACTIVE:
 			state_time += delta
 			_step_dash(delta)
+			if current_attack.has("leap"):
+				_step_leap(warrior)
 			if state_time >= float(current_attack["active"]):
 				state = State.RECOVER
 				state_time = 0.0
+				_maybe_chain(warrior)
 		State.RECOVER:
 			state_time += delta
 			if state_time >= float(current_attack["recovery"]):
 				state = State.CHASE
 				state_time = 0.0
 				current_attack = {}
+				_new_plan()
 		State.PHASE:
 			state_time += delta
 			if state_time >= phase_pause():
@@ -362,6 +379,9 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	if distance > 0.001:
 		facing = to_target / distance
 
+	if bool(data["ai"].get("duelist", false)):
+		_step_duel(delta, warrior, distance)
+		return
 	var sees_target: bool = world == null or world.line_of_sight(position, warrior.position)
 	var attack := _pick_attack(distance) if sees_target else {}
 	var circling := false
@@ -404,6 +424,127 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	position = world.resolve_position(desired, radius, self) if world != null else desired
 
 
+## Gravedad y bordes de las plataformas (andando no se sube; saltando sí).
+func _update_height(delta: float) -> void:
+	if world == null or world.platforms.is_empty() or (state == State.ACTIVE and current_attack.has("leap")):
+		return
+	var ground: float = world.floor_height(position)
+	z = maxf(ground, z - 300.0 * delta)  # los bordes los resuelve el mundo (push_from_platforms)
+
+
+func _attack(id: String) -> Dictionary:
+	for attack: Dictionary in data["attacks"]:
+		if String(attack["id"]) == id:
+			return attack
+	return {}
+
+
+func _ready_attack(id: String) -> bool:
+	return not _attack_cooldowns.has(id) and not _attack(id).is_empty() and not statuses.has("disarm")
+
+
+func _new_plan() -> void:
+	_plan = "slash" if _rng.randf() < 0.6 else "lunge"
+	_pause = _rng.randf_range(0.3, 0.9)
+	_side = 1.0 if _rng.randf() < 0.5 else -1.0
+
+
+func _walk(heading: Vector2, speed: float, delta: float) -> void:
+	if world == null or heading.length_squared() < 0.0001:
+		return
+	var before := position
+	position = world.resolve_position(position + heading.normalized() * speed * delta, radius, self)
+	if position.distance_to(before) < speed * delta * 0.3:
+		_side = -_side  # pared o plataforma: rodea por el otro lado
+
+
+## Duelista: mide la distancia, ronda, alterna tajo y estocada, y si el jugador no hace nada va a por él.
+func _step_duel(delta: float, warrior: Object, distance: float) -> void:
+	var speed := float(data["stats"]["speed"]) * _speed_mult() * statuses.speed_mult() * speed_boost
+	var to := facing
+	var around := to.orthogonal() * _side
+	_side_left -= delta
+	if _side_left <= 0.0:
+		_side_left = _rng.randf_range(0.7, 1.8)
+		_side = -_side
+	var player_height: float = world.floor_height(warrior.position) if world != null else 0.0
+	if player_height - z > PlayerSim.MELEE_REACH_Z:
+		# El jugador está subido: o salta a por él (con aviso) o espera fuera de su alcance.
+		if _ready_attack("leap") and distance <= float(_attack("leap")["trigger_range"]):
+			leap_target = _landing(warrior.position)
+			_start_telegraph(_attack("leap"))
+		else:
+			_walk(to * clampf((distance - 150.0) / 30.0, -1.0, 1.0) + around * 0.6, speed * 0.8, delta)
+		return
+	var passive := _quiet > 3.0
+	if passive:
+		_pause = 0.0
+		speed *= 1.2
+	# Si el jugador carga algo grande cerca, se aparta.
+	if distance < 110.0 and warrior is PlayerSim and warrior.state == PlayerSim.AttackState.WINDUP \
+			and String(warrior.current_skill.get("slot", "")) in ["M2", "ULTIMATE"]:
+		_walk(-to + around * 0.5, speed, delta)
+		return
+	_pause -= delta
+	if _pause > 0.0:
+		_walk(around + to * clampf((distance - 85.0) / 30.0, -1.0, 1.0), speed * 0.65, delta)
+		return
+	if distance <= float(_attack("slash").get("trigger_range", 44.0)) and _ready_attack("slash"):
+		_start_telegraph(_attack("slash"))
+		return
+	if _ready_attack("lunge") and distance <= float(_attack("lunge")["trigger_range"]) \
+			and distance >= 70.0 and (_plan == "lunge" or passive):
+		_start_telegraph(_attack("lunge"))
+		return
+	var wanted := 95.0 if _plan == "lunge" and _ready_attack("lunge") else 40.0
+	if not _ready_attack("slash") and not _ready_attack("lunge"):
+		wanted = 80.0
+	var closing := clampf((distance - wanted) / 20.0, -0.7, 1.0)
+	_walk(to * closing + around * (0.45 if distance > 60.0 else 0.15), speed, delta)
+
+
+## Cae al lado del jugador (no encima) y dentro de la plataforma, para quedarse arriba.
+func _landing(aim: Vector2) -> Vector2:
+	var spot := aim - (aim - position).normalized() * (radius + WARRIOR_RADIUS + 4.0)
+	for platform: Dictionary in world.platforms:
+		var rect: Rect2 = platform["rect"]
+		if rect.has_point(aim):
+			var inner := rect.grow(-radius)
+			spot = spot.clamp(inner.position, inner.end)
+	return spot
+
+
+## Segundo tajo encadenado (con su propio aviso, más corto).
+func _maybe_chain(warrior: Object) -> void:
+	if not current_attack.has("chain") or warrior == null or not warrior.alive:
+		return
+	if _rng.randf() > float(current_attack.get("chain_chance", 0.0)) or position.distance_to(warrior.position) > 90.0:
+		return
+	facing = (warrior.position - position).normalized()
+	_start_telegraph(_attack(String(current_attack["chain"])))
+
+
+func _step_leap(warrior: Object) -> void:
+	var active := float(current_attack["active"])
+	var progress := clampf(state_time / active, 0.0, 1.0)
+	position = _leap_from.lerp(leap_target, progress)
+	z = lerpf(_leap_z, world.floor_height(leap_target), progress) + sin(PI * progress) * float(current_attack["leap"])
+	if state_time >= active:
+		position = leap_target
+		z = world.floor_height(leap_target)
+		_resolve_hit(warrior)
+
+
+## Tambaleo de un remate o un golpe pesado: nunca corta un aviso ni un golpe en curso, y tiene inmunidad.
+func reel(duration: float) -> void:
+	if not alive or state not in [State.IDLE, State.CHASE, State.RECOVER]:
+		return
+	if statuses.apply("stagger", duration):
+		state = State.STUN
+		state_time = 0.0
+		current_attack = {}
+
+
 ## Un ataque cuerpo a cuerpo no puede empezar si ya hay max_melee_attackers() compañeros de su campamento atacando.
 func _melee_slots_full(attack: Dictionary) -> bool:
 	if group == "" or world == null or summoned or String(attack["shape"]) == "projectile" or String(attack["shape"]) == "buff":
@@ -426,7 +567,7 @@ func _pick_attack(distance: float) -> Dictionary:
 	for attack: Dictionary in data["attacks"]:
 		if not allowed.is_empty() and not allowed.has(String(attack["id"])):
 			continue
-		if _attack_cooldowns.has(String(attack["id"])):
+		if _attack_cooldowns.has(String(attack["id"])) or bool(attack.get("special", false)):
 			continue
 		if distance > float(attack["trigger_range"]):
 			continue
@@ -458,6 +599,10 @@ func _activate(warrior: Object) -> void:
 	_dash_origin = position
 	_attack_cooldowns[String(current_attack["id"])] = float(current_attack["cooldown"])
 	attack_active.emit(current_attack, attack_direction)
+	if current_attack.has("leap"):
+		_leap_from = position
+		_leap_z = z
+		return
 	if String(current_attack["shape"]) == "projectile":
 		_launch_projectiles()
 		_spawn_zone()
@@ -515,6 +660,8 @@ func _in_zone(point: Vector2) -> bool:
 	if String(current_attack["shape"]) == "projectile":
 		return _in_projectile_lane(to_target)
 	var reach := float(current_attack["range"]) + WARRIOR_RADIUS
+	if current_attack.has("leap"):
+		return point.distance_to(leap_target) <= reach
 	match String(current_attack["shape"]):
 		"circle":
 			return distance <= reach
@@ -624,6 +771,9 @@ func take_damage(amount: float) -> float:
 	if not alive or amount <= 0.0 or state == State.PHASE or invulnerable:
 		return 0.0
 	var armor := float(data["stats"].get("armor", 0.0))
+	if bool(data["ai"].get("duelist", false)):
+		# Castigar un hueco se paga: aturdido o tambaleado +50 %, recuperándose de su ataque +25 %.
+		amount *= 1.5 if state == State.STUN else (1.25 if state == State.RECOVER else 1.0)
 	var reduced := statuses.absorb(amount * (1.0 - armor / (armor + 100.0)))
 	if reduced <= 0.0:
 		hit_flash_ticks = 3
@@ -631,6 +781,7 @@ func take_damage(amount: float) -> float:
 	var dealt := minf(reduced, health)
 	health -= dealt
 	hit_flash_ticks = 6
+	_quiet = 0.0
 	if state == State.IDLE:
 		_aggro()
 	health_changed.emit(health, max_health)
@@ -653,6 +804,9 @@ func revive() -> void:
 	alive = true
 	health = max_health
 	position = spawn_position
+	z = 0.0
+	_pause = 0.5
+	_quiet = 0.0
 	state = State.IDLE
 	state_time = 0.0
 	current_attack = {}

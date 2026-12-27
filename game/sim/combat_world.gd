@@ -542,7 +542,7 @@ func step(delta: float, tick_number: int = -1) -> void:
 		dummy.step(tick, delta, player)
 	for enemy: EnemySim in enemies.duplicate():
 		enemy.step(tick, delta, player)
-		enemy.position = push_from_platforms(enemy.position, 0.0, enemy.radius)
+		enemy.position = push_from_platforms(enemy.position, enemy.z, enemy.radius)
 	for zone: GroundZone in zones.duplicate():
 		zone.step(delta, player)
 		if not zone.alive:
