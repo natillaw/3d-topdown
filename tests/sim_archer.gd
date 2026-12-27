@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s res://tests/sim_archer.gd -- [duelos] [pve,mash,warrior,pvp] [semilla]
+## godot --headless --path . -s res://tests/sim_archer.gd -- [duelos] [pve,mash,warrior,pvp] [semilla] [habilidades, p. ej. arc_blast,arc_rain]
 ## Balance del arquero con bots. El arquero guarda 5-7 m, se mueve de lado, adelanta el tiro y suelta el tensado
 ## con un error de ±0,08 s (una persona no acierta siempre el punto). El guerrero es el bot de tests/sim_combat.gd,
 ## que además ve venir las flechas como cualquier otro aviso.
@@ -7,6 +7,8 @@ extends SceneTree
 const Warrior := preload("res://tests/sim_combat.gd")
 const LIMIT := 90.0
 const DT := 1.0 / 60.0
+
+var swaps := PackedStringArray()  # variantes que sustituyen a las de gancho, marca y perforante
 
 
 class Archer:
@@ -99,6 +101,8 @@ func _archer(seed_value: int, mash := false) -> Archer:
 	bot.rng.seed = seed_value + 17
 	bot.mash = mash
 	bot.kit = {"S1": "arc_grapple", "S2": "arc_mark", "S3": "arc_pierce"}
+	for id: String in swaps:
+		bot.kit[{"arc_blast": "S1", "arc_snare": "S2", "arc_rain": "S3"}[id]] = id
 	return bot
 
 
@@ -244,6 +248,8 @@ func _initialize() -> void:
 	var count := int(args[0]) if args else 30
 	var modes: PackedStringArray = (args[1] if args.size() > 1 else "pve,mash,warrior,pvp").split(",")
 	var base := int(args[2]) if args.size() > 2 else 100
+	if args.size() > 3:
+		swaps = args[3].split(",")
 	for mode: String in modes:
 		var stats := {}
 		var results: Array = []
