@@ -1320,6 +1320,11 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 	_update_still(delta)
 
 
+## false = no se le puede apuntar (humo).
+func aimable() -> bool:
+	return class_kit.aimable()
+
+
 ## Aturdido, tambaleado o abierto: no puede hacer nada.
 func helpless() -> bool:
 	return statuses.is_stunned() or opening.helpless > 0.0
@@ -1885,6 +1890,9 @@ func _afford_reason(slot: String) -> String:
 	if not loadout.has(slot):
 		return "slot"
 	var skill: Dictionary = loadout[slot]
+	var why := class_kit.deny(slot)
+	if not why.is_empty():
+		return why
 	if statuses.has("silence") and slot != "M1" and slot != "M2":
 		return "silenced"
 	if resource.get_current() < float(skill.get("cost", 0.0)) and not skill.has("spark_mult"):
@@ -2502,7 +2510,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 	if not alive or amount <= 0.0:
 		return 0.0
 	last_guard = ""
-	if is_invulnerable() and not is_dot:
+	if (is_invulnerable() or class_kit.untouchable()) and not is_dot:
 		last_guard = "evade"
 		class_kit.evaded(source_position)
 		attack_evaded.emit(source_position)

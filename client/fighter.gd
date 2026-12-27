@@ -318,6 +318,13 @@ func _advance(delta: float, extra := 0.0) -> void:
 		if not _prefix.is_empty() and WarriorAnims.clips().has(run):
 			clip = "war/" + run  # carrera propia; la de espaldas ya va hacia atrás
 			rate = clampf(speed / float(WarriorAnims.clips()[run].get("speed", 5.0)), 0.45, 1.5)
+		# De lado, si la clase tiene el paso lateral: hacia la izquierda se reproduce tal cual, a la derecha al revés.
+		var side := _prefix + "walk_side"
+		if absf(angle) > deg_to_rad(60.0) and absf(angle) < deg_to_rad(120.0) and not _prefix.is_empty() and WarriorAnims.clips().has(side):
+			clip = "war/" + side
+			_backwards = false
+			yaw = angle - signf(angle) * PI / 2.0
+			rate = clampf(speed / float(WarriorAnims.clips()[side].get("speed", 3.6)), 0.45, 1.5) * signf(angle)
 	if clip != _loco:
 		_loco = clip
 		_cross_fade(0.1)

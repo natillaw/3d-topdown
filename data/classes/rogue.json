@@ -3,35 +3,34 @@
 	"order": 2,
 	"name": "Rogue",
 	"role": "Asesino / escaramuza",
-	"description": "Frágil pero veloz y letal: entra, ejecuta una combinación y se retira. Energia se regenera sola.",
+	"description": "Frágil, veloz y letal: entra, corta y ya no está. Por la espalda todo es crítico.",
 	"main_stat": "agility",
 	"resource": {
 		"name": "Energy",
 		"kind": "energy",
 		"max": 100,
 		"start": 100,
-		"regen_per_second": 12,
-		"display_name": "Energia"
+		"regen_per_second": 14,
+		"display_name": "Energía"
 	},
 	"stats": {
 		"strength": 10,
 		"agility": 20,
-		"stamina": 14,
+		"stamina": 17,
 		"intellect": 5,
 		"armor": 20,
 		"crit_chance": 0.15,
-		"weapon_min": 9,
-		"weapon_max": 13,
+		"weapon_min": 14,
+		"weapon_max": 20,
 		"weapon_speed": 1.8
 	},
-	"passive": "shadow_venom",
+	"passive": "",
 	"default_loadout": {
-		"M1": "twin_fang",
-		"M2": "cross_cut",
-		"S1": "fan_of_knives",
-		"S2": "shadow_step",
-		"S3": "stealth",
-		"ULTIMATE": "death_sentence"
+		"M1": "rog_m1",
+		"M2": "rog_m2",
+		"S1": "rog_shadow_step",
+		"S2": "rog_venom",
+		"S3": "rog_throat"
 	},
 	"look": {
 		"body": "male",
@@ -70,18 +69,19 @@
 	},
 	"planned": [],
 	"mobility": {
-		"name": "Roll",
+		"name": "Voltereta",
+		"display_name": "Voltereta",
 		"kind": "roll",
-		"description": "Rodar con invulnerabilidad al inicio (cuesta 5 de Energia). Una esquiva perfecta carga la ultimate.",
 		"dir": "move",
-		"duration": 0.25,
+		"description": "Voltereta que atraviesa cuerpos. Esquivar en el último instante abre al atacante.",
 		"distance": 104,
+		"duration": 0.3,
 		"iframe_start": 0.0,
 		"iframe_end": 0.2,
-		"cooldown": 3.5,
-		"cost": 5,
-		"icon": "dodge",
-		"display_name": "Voltereta"
+		"cooldown": 0.8,
+		"cost": 25,
+		"note": "25 Energía",
+		"icon": "dodge"
 	},
 	"ult_charge": {
 		"hit_scale": 0.4,
@@ -92,11 +92,37 @@
 	},
 	"passive_level": 8,
 	"slot_gates": true,
-	"backstab_bonus": 0.25,
+	"backstab_bonus": 0.0,
 	"can_sneak": true,
 	"dual_wield": {
 		"hit_mult": 0.05,
 		"starter": "hunting_knife"
 	},
-	"display_name": "Pícaro"
+	"display_name": "Pícaro",
+	"variants": {
+		"S1": [
+			"rog_shadow_step",
+			"rog_anchor"
+		],
+		"S2": [
+			"rog_venom",
+			"rog_smoke"
+		],
+		"S3": [
+			"rog_throat",
+			"rog_dance"
+		]
+	},
+	"rear_arc": 140,
+	"rear_energy": 6,
+	"arena_look": {
+		"gear": [
+			"chest",
+			"legs",
+			"boots",
+			"hands"
+		],
+		"dye": "#4a3566"
+	},
+	"help_es": "WASD moverse · cursor apuntar · clic: cuatro colmillos (mantener: Cruce) · clic der.: voltereta\nEspacio saltar · Q E R habilidades · por la espalda todo es crítico · Tab cambiar · Esc menú"
 }

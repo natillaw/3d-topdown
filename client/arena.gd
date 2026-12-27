@@ -334,10 +334,11 @@ func _on_event(event: Dictionary) -> void:
 			foe.hitstop(0.035)
 			fx.block(hero.position, _at(event["from"], 0.0))
 		"evaded":
-			hud.say("Fuera de alcance", 0.4)
+			if not custom:
+				hud.say("Fuera de alcance", 0.4)
 		"denied":
 			var lacking := "Falta " + ClassCatalog.resource_display(hero.class_id)
-			hud.say({"cooldown": "Aún no está lista", "cost": lacking, "resource": lacking}.get(event["reason"], "No disponible"), 0.6)
+			hud.say({"cooldown": "Aún no está lista", "cost": lacking, "resource": lacking, "target": "Sin blanco"}.get(event["reason"], "No disponible"), 0.6)
 		"enemy_died":
 			hud.say("Enemigo abatido", 1.5)
 			foe.die(_at(event["from"], 0.0))

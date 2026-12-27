@@ -62,7 +62,7 @@ func step(tick_number: int, delta: float, warrior: Object) -> void:
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
 
-	if warrior != null and warrior.alive:
+	if warrior != null and warrior.alive and not undying:  # el de práctica no se gira: se le puede buscar la espalda
 		facing = (warrior.position - position).normalized()
 
 	cooldown = maxf(0.0, cooldown - delta)

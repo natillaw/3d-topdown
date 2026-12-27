@@ -80,7 +80,9 @@ func set_practice(kind: String) -> void:
 	if kind == "bandit":
 		_place_bandit()
 	else:
-		world.add_dummy(DUMMY_SPAWN, false).undying = true
+		var dummy := world.add_dummy(DUMMY_SPAWN, false)
+		dummy.undying = true
+		dummy.facing = Vector2.DOWN  # hacia donde aparece el jugador
 
 
 ## Nivel con el que se juega cualquier clase en la arena.
@@ -282,7 +284,7 @@ func _view(player: PlayerSim) -> Dictionary:
 	for slot: String in player.loadout:
 		var skill: Dictionary = player.loadout[slot]
 		skills[slot] = {"name": String(skill.get("hud_label_es", skill.get("name", slot))),
-			"cooldown": float(player.cooldowns.get(slot, 0.0)), "wait": float(skill.get("cooldown", 0.0)), "cost": float(skill.get("cost", 0.0))}
+			"cooldown": player.attack_cooldown_left(slot), "wait": float(skill.get("cooldown", 0.0)), "cost": float(skill.get("cost", 0.0))}
 	view["skills"] = skills
 	view["kit"] = {}
 	player.class_kit.view(view)
