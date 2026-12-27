@@ -21,6 +21,7 @@ func _init() -> void:
 		for mi in character.meshes:
 			var face := String(mi.name).begins_with("Face_")
 			_bake(mi.mesh, ArtKit.MeshBake.ROUND_CREASE, not face, done)
+			_bake(mi.mesh, ArtKit.MeshBake.ROUND_CREASE, false, done)  # versión ligera (habitantes)
 		character.free()
 	# Armas: todos los modelos sueltos de la carpeta que no son un cuerpo.
 	for file in DirAccess.get_files_at("res://assets/models/lowpoly"):
@@ -32,6 +33,8 @@ func _init() -> void:
 		sword.free()
 	var image := ArtKit.paint_strokes()
 	ResourceSaver.save(image, DIR + "/brush.res")
+	ResourceSaver.save(ArtKit.paint_noise(), DIR + "/noise.res", ResourceSaver.FLAG_COMPRESS)
+	ResourceSaver.save(ArtKit.paint_cobbles(), DIR + "/cobbles.res", ResourceSaver.FLAG_COMPRESS)
 	var bytes := 0
 	for file in DirAccess.get_files_at(DIR):
 		bytes += FileAccess.get_file_as_bytes(DIR + "/" + file).size()
