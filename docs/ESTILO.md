@@ -92,6 +92,16 @@ Método tomado de la referencia que admira el dueño (ver `DISENO.md`); los dise
 - **El golpe deja huella:** grietas, polvo, sangre; el enemigo envuelto en su elemento (`aura` con su rampa).
 - **Los efectos nunca tapan a los personajes:** cortos, a los lados o en el suelo; un color por evolución.
 
+### Cómo se construye un escenario (la ciudad es el ejemplo)
+
+- `client/world/world_kit.gd`: cajas, troncos, bolas y láminas con su color en cada vértice; todo comparte `ArtKit.scenery_material()`.
+- Lo fijo se funde por bloques de 16 m; lo repetido (árboles, matas, arbustos) va en `MultiMesh`; cada edificio es una sola malla para poder transparentarlo.
+- Lo que tape al héroe abre una ventana punteada (`reveal`); los edificios se vuelven translúcidos.
+- Cada taller lleva un emblema grande sobre el tejado y sus enseres delante, dentro de su propia colisión.
+- De noche se encienden ventanas, faroles y braseros (`set_day`).
+- El rincón de referencia es el estanque del árbol rojo (casilla 30, 37).
+- Bordes: bosque alto al norte y al oeste; al sur y al este, bajo delante, para no tapar al héroe.
+
 ## Contorno
 
 - Solo personajes: cuerpo, cara, pelo, barba, armadura y **arma en la mano**; héroe, habitantes y enemigos.
