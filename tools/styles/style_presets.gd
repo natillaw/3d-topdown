@@ -51,7 +51,7 @@ const STYLES := [
 		"outline": {"width": 1.5, "close": 2.6, "color": "2a1430"},
 		"override": {"skin": "ffc59c", "skin_shadow": "d9806a", "hair": "8a4422", "eye_white": "ffffff",
 			"grass": "57a82a", "grass_light": "7cc234"},
-		"sun": Vector3(-0.6, 0.7, 0.4), "msaa": 3, "glow": 0.3,
+		"sun": Vector3(-0.6, 0.7, 0.4), "msaa": 2, "glow": 0.3,
 	},
 	{
 		"name": "Pixel 3D", "note": "Render a 427×240, paleta limitada, trama ordenada y contornos de 1 píxel.",
