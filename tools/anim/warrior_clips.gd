@@ -13,6 +13,7 @@ const AFTER := {
 	"counter_hit": "counter_hold", "war_cry": "idle", "stomp": "idle", "thrust": "idle", "whirl_start": "idle",
 	"whirl_loop": "whirl_start", "whirl_end": "whirl_loop", "block_hit": "block", "parry": "block", "flinch_l": "idle", "flinch_r": "idle",
 	"stagger": "idle", "opened": "stagger", "jump_start": "idle", "jump_rise": "jump_start", "jump_fall": "jump_rise", "jump_land": "jump_fall",
+	"run": "idle", "step_f": "idle", "step_b": "idle", "step_l": "idle", "step_r": "idle", "push": "idle", "brake": "idle",
 	"ber_basic_1": "ber_idle", "ber_basic_2": "ber_basic_1", "ber_basic_3": "ber_basic_2", "ber_charge_hit": "ber_charge_run", "ber_war_cry": "ber_idle",
 	"muro_basic_1": "muro_idle", "muro_basic_2": "muro_basic_1", "muro_basic_3": "muro_basic_2", "muro_block_hit": "muro_block",
 	"muro_charge_hit": "muro_charge_run", "cab_basic_1": "cab_idle", "cab_basic_2": "cab_basic_1", "cab_basic_3": "cab_basic_2",
@@ -20,9 +21,9 @@ const AFTER := {
 }
 
 const GUARD := {
-	"root": [0, 0], "hip": [0, -0.12, 0], "hipr": [6, -28, 0], "chest": [12, -20, 0], "head": [6, 0, 0],
+	"root": [0, 0], "hip": [0, -0.12, 0], "hipr": [6, -30, 0], "chest": [11, -26, 0], "head": [6, 0, 0],
 	"fl": [0.19, 0.28, 14, 0, 0], "fr": [-0.22, -0.24, -46, 4, 0],
-	"hr": [-46, -42, 0.72], "br": [-8, 26], "hl": [42, -34, 0.62], "er": [0], "el": [0], "two": [0], "fist": [0.4],
+	"hr": [12, -42, 0.70], "br": [28, 48], "hl": [42, -34, 0.62], "er": [0], "el": [0], "two": [1], "fist": [1],
 }
 
 
@@ -42,6 +43,7 @@ static func all() -> Dictionary:
 	_heavy(clips)
 	_skills(clips)
 	_defence(clips)
+	_locomotion(clips)
 	_reactions(clips)
 	_berserker(clips)
 	_wall(clips)
@@ -60,94 +62,94 @@ static func all() -> Dictionary:
 
 
 static func _basics(c: Dictionary) -> void:
-	# Quieto en guardia: respira y mece la punta.
+	# Quieto en guardia: espada a dos manos delante de la cadera derecha; respira y mece la punta.
 	c["idle"] = {"length": 1.8, "loop": true, "upper": true, "keys": [
 		[0.0, guard()],
-		[0.9, {"hip": [0.005, -0.135, 0.005], "chest": [14, -21, 0], "hr": [-46, -45, 0.72], "br": [-6, 21], "hl": [42, -38, 0.62]}],
+		[0.9, {"hip": [0.008, -0.135, 0.005], "chest": [12, -27, 0], "hr": [12, -44, 0.70], "br": [26, 51]}],
 		[1.8, guard()],
 	]}
-	# 1. Revés ascendente: de la cadera izquierda al hombro derecho.
+	# 1. Del hombro derecho a la cadera izquierda: la cadera abre, el pecho la sigue y la hoja llega la última.
 	c["basic_1"] = {"length": 0.66, "contact": [0.09, 0.14], "chain": 0.34, "upper": true, "keys": [
 		[0.0, guard()],
-		[0.05, {"hipr": [8, 30, 0], "hip": [0.03, -0.18, 0.02]}],
-		[0.065, {"chest": [16, 46, 0], "head": [8, 8, 0], "hr": [44, -46, 0.62], "br": [105, -4], "hl": [20, -40, 0.5], "root": [0, 0.06]}],
-		[0.095, {"hipr": [6, -12, 0], "fl": [0.19, 0.28, 14, 0, 0]}],
-		[0.105, {"chest": [10, 6, 0], "hr": [4, -14, 0.94], "br": [16, 4], "fr": [-0.16, 0.66, -8, 0, 0]}],
-		[0.14, {"hipr": [4, -38, 0], "hip": [-0.02, -0.19, 0.06], "chest": [2, -40, -5], "hr": [-50, 14, 0.95], "br": [-52, 30], "root": [0, 0.28], "hl": [64, -30, 0.75]}],
-		[0.20, {"chest": [-2, -58, -8], "hr": [-64, 26, 0.92], "br": [-84, 48], "head": [2, -8, 0], "root": [0, 0.31], "hl": [78, -24, 0.82]}],
-		[0.34, {"hipr": [4, -46, 0], "hip": [-0.04, -0.15, 0.02], "chest": [0, -56, -5], "hr": [-60, 24, 0.76], "br": [-124, 54],
-				"fl": [0.19, 0.28, 30, 16, 0], "fr": [-0.16, 0.66, -8, 0, 0], "hl": [62, -20, 0.74], "root": [0, 0.31], "head": [2, -4, 0]}],
+		[0.035, {"hipr": [4, -46, 0], "hip": [-0.04, -0.13, -0.05]}],
+		[0.05, {"chest": [-2, -58, -7], "head": [6, -4, 0], "hr": [-6, 30, 0.62], "br": [24, 122], "root": [0, 0.05]}],
+		[0.075, {"hipr": [8, 4, 0], "hip": [0, -0.19, 0.05]}],
+		[0.09, {"chest": [8, -16, 0], "hr": [16, 12, 0.88], "br": [10, 74], "fr": [-0.16, 0.66, -8, 0, 0], "fl": [0.19, 0.28, 14, 0, 0]}],
+		[0.115, {"chest": [15, 12, 3], "hr": [24, -12, 0.96], "br": [12, 8]}],
+		[0.14, {"hipr": [10, 26, 0], "chest": [18, 32, 6], "hr": [36, -32, 0.94], "br": [44, -22], "root": [0, 0.28], "head": [8, 8, 0]}],
+		[0.20, {"hipr": [10, 32, 0], "hip": [0.03, -0.24, 0.07], "chest": [20, 46, 8], "hr": [46, -44, 0.84], "br": [80, -30], "root": [0, 0.31]}],
+		[0.34, {"hipr": [8, 30, 0], "hip": [0.03, -0.21, 0.04], "chest": [17, 45, 6], "hr": [50, -42, 0.72], "br": [104, -16], "root": [0, 0.31],
+				"fl": [0.19, 0.28, 30, 16, 0], "fr": [-0.16, 0.66, -8, 0, 0], "head": [6, 4, 0]}],
 		[0.66, guard(0.31)],
 	]}
-	# 2. Tajo descendente: del hombro derecho a la cadera izquierda, con el torso erguido.
+	# 2. Vuelve por donde ha venido: revés ascendente de la cadera izquierda al hombro derecho.
 	c["basic_2"] = {"length": 0.68, "contact": [0.09, 0.14], "chain": 0.35, "upper": true, "keys": [
-		[0.0, {"root": [0, 0], "hipr": [4, -46, 0], "hip": [-0.04, -0.15, 0.02], "chest": [0, -56, -5], "head": [2, -4, 0], "hr": [-60, 24, 0.76],
-				"br": [-124, 54], "hl": [62, -20, 0.74], "fr": [-0.16, 0.35, -8, 0, 0], "fl": [0.19, -0.03, 30, 16, 0], "two": [0], "fist": [0.4]}],
-		[0.05, {"hipr": [4, -30, 0], "chest": [-4, -66, -8], "hr": [-58, 36, 0.72], "br": [-146, 58], "root": [0, 0.05]}],
-		[0.09, {"hipr": [6, 14, 0], "hip": [0, -0.17, 0.05]}],
-		[0.105, {"chest": [8, 2, 0], "hr": [-10, -2, 0.94], "br": [-16, 8], "fl": [0.18, 0.66, 14, 0, 0], "hl": [40, -40, 0.62]}],
-		[0.14, {"hipr": [6, 34, 0], "chest": [10, 40, 5], "hr": [30, -34, 0.94], "br": [40, -14], "root": [0, 0.28], "head": [6, 6, 0]}],
-		[0.20, {"chest": [11, 50, 7], "hr": [42, -44, 0.90], "br": [60, -26], "root": [0, 0.31], "hl": [52, -48, 0.8], "hip": [0.03, -0.20, 0.06]}],
-		[0.27, {"chest": [7, 44, 5], "hr": [48, -16, 0.72], "br": [84, 34]}],
-		[0.35, {"hipr": [0, 18, 0], "hip": [0.02, -0.08, 0], "chest": [-4, 22, 0], "head": [4, 0, 0], "hr": [14, 48, 0.64], "br": [66, 104],
-				"fl": [0.18, 0.66, 14, 0, 0], "fr": [-0.16, 0.35, -20, 16, 0], "hl": [22, 20, 0.6], "root": [0, 0.31]}],
+		[0.0, {"root": [0, 0], "hipr": [8, 30, 0], "hip": [0.03, -0.21, 0.04], "chest": [17, 45, 6], "head": [6, 4, 0], "hr": [50, -42, 0.72],
+				"br": [104, -16], "hl": [42, -34, 0.62], "fr": [-0.16, 0.35, -8, 0, 0], "fl": [0.19, -0.03, 30, 16, 0], "two": [1], "fist": [1]}],
+		[0.05, {"hipr": [8, 6, 0], "hip": [0.02, -0.24, 0.05], "chest": [18, 50, 6], "hr": [52, -40, 0.72], "br": [112, -20], "root": [0, 0.05]}],
+		[0.085, {"hipr": [4, -14, 0], "chest": [12, 26, 0], "hr": [40, -28, 0.90], "br": [66, 2], "fl": [0.18, 0.66, 14, 0, 0]}],
+		[0.115, {"chest": [5, -2, -2], "hr": [14, -6, 0.96], "br": [16, 19]}],
+		[0.14, {"hipr": [0, -36, 0], "hip": [-0.02, -0.17, 0.07], "chest": [0, -26, -5], "hr": [0, 14, 0.94], "br": [-16, 40], "root": [0, 0.28], "head": [4, -4, 0]}],
+		[0.20, {"hipr": [0, -42, 0], "chest": [-6, -46, -8], "hr": [-14, 32, 0.80], "br": [-74, 56], "root": [0, 0.31], "head": [2, -6, 0]}],
+		[0.35, {"hipr": [0, -40, 0], "hip": [-0.03, -0.12, 0.0], "chest": [-7, -46, -7], "hr": [-12, 40, 0.62], "br": [-140, 58],
+				"fl": [0.18, 0.66, 14, 0, 0], "fr": [-0.16, 0.35, -34, 18, 0], "root": [0, 0.31]}],
 		[0.68, guard(0.31)],
 	]}
-	# 3. Remate a dos manos por encima de la cabeza: se estira entero y cae con todo el peso.
+	# 3. Remate por encima de la cabeza: se estira entero y cae con todo el peso detrás de la hoja.
 	c["basic_3"] = {"length": 0.82, "contact": [0.13, 0.18], "chain": 0.42, "upper": true, "keys": [
-		[0.0, {"root": [0, 0], "hipr": [0, 18, 0], "hip": [0.02, -0.08, 0], "chest": [-4, 22, 0], "head": [4, 0, 0], "hr": [14, 48, 0.64], "br": [66, 104],
-				"hl": [22, 20, 0.6], "fl": [0.18, 0.35, 14, 0, 0], "fr": [-0.16, 0.04, -20, 16, 0], "two": [0.0], "fist": [0.6]}],
-		[0.08, {"hipr": [-6, -6, 0], "hip": [0, 0.02, 0.02], "chest": [-16, -6, 0], "hr": [20, 74, 0.72], "br": [8, 142], "two": [1], "root": [0, 0.12], "fl": [0.18, 0.35, 14, 10, 0]}],
-		[0.12, {"hipr": [8, 0, 0], "hip": [0, -0.08, 0.08]}],
-		[0.14, {"chest": [14, 4, 0], "hr": [20, 14, 0.90], "br": [6, 34], "fr": [-0.18, 0.86, -10, 0, 0]}],
-		[0.175, {"hipr": [14, 6, 0], "hip": [0, -0.28, 0.10], "chest": [28, 6, 0], "head": [8, 0, 0], "hr": [22, -42, 0.93], "br": [2, -14], "root": [0, 0.44]}],
-		[0.22, {"hip": [0, -0.31, 0.10], "chest": [31, 6, 0], "hr": [22, -46, 0.92], "br": [2, -20]}],
-		[0.32, {"hip": [0, -0.29, 0.09], "hipr": [12, 6, 0], "chest": [27, 6, 0], "hr": [22, -44, 0.91], "br": [2, -16], "two": [1], "root": [0, 0.44], "head": [2, 0, 0]}],
-		[0.42, {"fl": [0.18, 0.35, 24, 24, 0], "fr": [-0.18, 0.86, -10, 0, 0], "hip": [0, -0.20, 0.04], "chest": [20, 0, 0], "hr": [8, -46, 0.8], "br": [6, 8]}],
-		[0.56, {"two": [0]}],
+		[0.0, {"root": [0, 0], "hipr": [0, -40, 0], "hip": [-0.03, -0.12, 0.0], "chest": [-7, -46, -7], "head": [2, -6, 0], "hr": [-12, 40, 0.62], "br": [40, 122],
+				"hl": [42, -34, 0.62], "fl": [0.18, 0.35, 14, 0, 0], "fr": [-0.16, 0.04, -34, 18, 0], "two": [1], "fist": [1]}],
+		[0.07, {"hipr": [-8, -16, 0], "hip": [0, 0.02, 0.0], "chest": [-18, -14, 0], "hr": [16, 72, 0.74], "br": [16, 148], "root": [0, 0.10], "fl": [0.18, 0.35, 14, 10, 0]}],
+		[0.105, {"hipr": [8, 0, 0], "hip": [0, -0.06, 0.09], "chest": [-10, -6, 0], "hr": [20, 62, 0.84], "br": [12, 132]}],
+		[0.14, {"chest": [10, 2, 0], "hr": [21, 26, 0.94], "br": [8, 62], "fr": [-0.18, 0.86, -10, 0, 0]}],
+		[0.165, {"chest": [22, 4, 0], "hr": [22, -10, 0.96], "br": [4, 10], "hipr": [14, 6, 0], "hip": [0, -0.24, 0.10]}],
+		[0.19, {"chest": [29, 5, 0], "head": [2, 0, 0], "hr": [23, -34, 0.94], "br": [2, -14], "root": [0, 0.44]}],
+		[0.23, {"hip": [0, -0.32, 0.10], "chest": [33, 5, 0], "hr": [23, -40, 0.92], "br": [2, -19]}],
+		[0.33, {"hip": [0, -0.29, 0.09], "hipr": [12, 6, 0], "chest": [28, 5, 0], "hr": [23, -38, 0.91], "br": [2, -14], "root": [0, 0.44], "head": [2, 0, 0]}],
+		[0.42, {"fl": [0.18, 0.35, 24, 24, 0], "fr": [-0.18, 0.86, -10, 0, 0], "hip": [0, -0.21, 0.04], "chest": [20, -2, 0], "hr": [20, -44, 0.80], "br": [12, 8]}],
 		[0.82, guard(0.44)],
 	]}
 
 
 static func _heavy(c: Dictionary) -> void:
-	# Carga: a dos manos sobre el hombro derecho, peso en la pierna de atrás. El bucle tiembla de tensión.
-	var wound := {"root": [0, 0], "hip": [-0.06, -0.17, -0.10], "hipr": [0, -52, 0], "chest": [-4, -74, -6], "head": [6, -10, 0],
-			"fl": [0.17, 0.32, 4, 0, 0], "fr": [-0.20, -0.24, -62, 0, 0], "hr": [6, 6, 0.55], "br": [-120, 46],
+	# Carga: hoja sobre el hombro derecho, peso en la pierna de atrás. El bucle tiembla de tensión.
+	var wound := {"root": [0, 0], "hip": [-0.06, -0.18, -0.11], "hipr": [0, -54, 0], "chest": [-5, -74, -6], "head": [6, -10, 0],
+			"fl": [0.17, 0.32, 4, 0, 0], "fr": [-0.20, -0.24, -62, 0, 0], "hr": [4, 14, 0.56], "br": [-128, 40],
 			"hl": [20, 0, 0.6], "two": [1], "fist": [1], "er": [10], "el": [0]}
 	c["heavy_raise"] = {"length": 0.26, "chain": 0.26, "keys": [
 		[0.0, guard()],
-		[0.12, {"hipr": [4, -46, 0], "hip": [-0.03, -0.14, -0.06], "two": [1], "hr": [0, -20, 0.55], "br": [-40, 60]}],
-		[0.26, wound],
+		[0.10, {"hipr": [4, -46, 0], "hip": [-0.03, -0.12, -0.06], "hr": [6, -12, 0.55], "br": [10, 80]}],
+		[0.18, {"chest": [-2, -62, -4], "br": [40, 120]}],
+		[0.26, wound.merged({"br": [52, 140]}, true)],
 	]}
 	c["heavy_hold"] = {"length": 0.32, "loop": true, "keys": [
 		[0.0, wound],
-		[0.08, {"hr": [7, 7, 0.55], "br": [-122, 47], "hip": [-0.06, -0.175, -0.10]}],
-		[0.16, {"hr": [5, 5, 0.55], "br": [-118, 44], "chest": [-5, -76, -6], "hip": [-0.065, -0.18, -0.105]}],
-		[0.24, {"hr": [7, 7, 0.55], "br": [-122, 47], "hip": [-0.06, -0.175, -0.10]}],
+		[0.08, {"hr": [5, 15, 0.56], "br": [-130, 41], "hip": [-0.06, -0.185, -0.11]}],
+		[0.16, {"hr": [3, 13, 0.56], "br": [-126, 38], "chest": [-6, -76, -6], "hip": [-0.065, -0.19, -0.115]}],
+		[0.24, {"hr": [5, 15, 0.56], "br": [-130, 41], "hip": [-0.06, -0.185, -0.11]}],
 		[0.32, wound],
 	]}
 	# Suelta: tajo horizontal enorme con paso de la pierna derecha; la espada arrastra el cuerpo hasta el otro lado.
 	c["heavy_release"] = {"length": 0.86, "contact": [0.08, 0.14], "chain": 0.50, "keys": [
 		[0.0, wound],
-		[0.045, {"hipr": [4, 6, 0], "hip": [-0.02, -0.16, 0.02], "chest": [2, -62, -4], "br": [-128, 24], "hr": [4, 2, 0.6]}],
-		[0.085, {"hipr": [8, 30, 0], "chest": [10, -8, 0], "hr": [14, -8, 0.90], "br": [-4, 2], "root": [0, 0.30], "fr": [-0.18, 0.86, 0, 0, 0]}],
-		[0.125, {"hipr": [9, 48, 0], "hip": [0.04, -0.24, 0.08], "chest": [16, 46, 6], "hr": [36, -24, 0.93], "br": [44, -14], "root": [0, 0.46], "head": [8, 8, 0]}],
-		[0.19, {"chest": [20, 50, 9], "hr": [34, -36, 0.95], "br": [36, -28], "root": [0, 0.52], "two": [1]}],
-		[0.24, {"chest": [30, 50, 9], "hipr": [14, 48, 0], "hr": [36, -38, 0.94], "br": [42, -31], "hip": [0.05, -0.37, 0.10], "two": [1]}],
-		[0.38, {"chest": [27, 47, 8], "hipr": [13, 45, 0], "hr": [34, -38, 0.93], "br": [38, -27], "hip": [0.05, -0.34, 0.09], "fl": [0.17, 0.32, 40, 26, 0], "fr": [-0.18, 0.86, 0, 0, 0], "head": [6, 6, 0]}],
-		[0.50, {"two": [0.6], "root": [0, 0.52], "hip": [0.03, -0.27, 0.05], "chest": [22, 26, 4], "hr": [10, -44, 0.84], "br": [22, -10]}],
-		[0.64, {"two": [0], "chest": [16, -2, 0], "hipr": [9, 4, 0], "hr": [-24, -46, 0.76], "br": [4, 12]}],
+		[0.045, {"hipr": [4, 4, 0], "hip": [-0.02, -0.17, 0.02], "chest": [2, -60, -4], "br": [-126, 20], "hr": [6, 6, 0.62]}],
+		[0.085, {"hipr": [8, 32, 0], "chest": [10, -10, 0], "hr": [16, -4, 0.90], "br": [-30, 24], "root": [0, 0.30], "fr": [-0.18, 0.86, 0, 0, 0]}],
+		[0.125, {"hipr": [9, 50, 0], "hip": [0.04, -0.24, 0.08], "chest": [16, 42, 6], "hr": [34, -20, 0.94], "br": [34, 12], "root": [0, 0.46], "head": [8, 8, 0]}],
+		[0.19, {"chest": [22, 56, 9], "hr": [44, -32, 0.93], "br": [66, -8], "root": [0, 0.52]}],
+		[0.25, {"chest": [27, 60, 9], "hipr": [13, 52, 0], "hr": [48, -36, 0.90], "br": [82, -22], "hip": [0.05, -0.35, 0.10]}],
+		[0.38, {"chest": [25, 56, 8], "hipr": [12, 48, 0], "hr": [46, -36, 0.88], "br": [78, -17], "hip": [0.05, -0.32, 0.09], "root": [0, 0.52], "fl": [0.17, 0.32, 40, 26, 0], "fr": [-0.18, 0.86, 0, 0, 0], "head": [6, 6, 0]}],
+		[0.50, {"hip": [0.03, -0.26, 0.05], "chest": [20, 34, 4], "hr": [36, -44, 0.80], "br": [60, 0]}],
 		[0.86, guard(0.52)],
 	]}
 
 
 static func _skills(c: Dictionary) -> void:
-	# --- Carga ---
-	var low := {"hip": [0, -0.20, 0], "hipr": [26, -30, 0], "chest": [40, -44, 0], "head": [2, 0, 0], "hr": [-72, -52, 0.92], "br": [-120, -8],
-			"hl": [22, -28, 0.45], "bl": [-50, 40], "fist": [1], "root": [0, 0]}
+	# --- Carga: hombro izquierdo por delante y la espada larga arrastrada atrás, a dos manos ---
+	var low := {"hip": [0, -0.20, 0], "hipr": [26, -30, 0], "chest": [40, -44, 0], "head": [2, 0, 0], "hr": [-14, -58, 0.86], "br": [-128, -4],
+			"hl": [22, -28, 0.45], "bl": [-50, 40], "fist": [1], "two": [1], "root": [0, 0]}
 	c["charge_start"] = {"length": 0.14, "chain": 0.14, "keys": [
 		[0.0, guard(0, {"bl": [0, 50]})],
-		[0.07, {"hip": [0, -0.24, -0.08], "hipr": [18, -40, 0]}],
+		[0.07, {"hip": [0, -0.24, -0.08], "hipr": [18, -40, 0], "br": [-70, 40]}],
 		[0.14, low.merged({"fl": [0.10, 0.34, 0, 0, 0], "fr": [-0.10, -0.42, -10, 44, 0.02]})],
 	]}
 	var run := {"length": 0.36, "loop": true, "speed": 7.5, "keys": [
@@ -163,96 +165,99 @@ static func _skills(c: Dictionary) -> void:
 	# Impacto: el hombro izquierdo entra desde abajo y todo el cuerpo se estira detrás.
 	c["charge_hit"] = {"length": 0.62, "contact": [0.05, 0.12], "chain": 0.36, "stop": 0.95, "keys": [
 		[0.0, low.merged({"fl": [0.10, 0.36, 0, 0, 0], "fr": [-0.10, -0.40, -10, 44, 0.02]})],
-		[0.05, {"hipr": [16, -52, 0], "chest": [24, -74, -14], "hip": [0.02, -0.18, 0.16], "root": [0, 0.12], "hl": [74, 14, 0.42], "bl": [-20, 74], "head": [8, -10, 0]}],
-		[0.09, {"hipr": [10, -58, 0], "chest": [10, -86, -22], "hip": [0.02, -0.15, 0.22], "hr": [-60, -40, 0.95], "br": [-90, -14], "root": [0, 0.16], "fl": [0.10, 0.42, -20, 0, 0]}],
-		[0.20, {"hipr": [12, -56, 0], "chest": [11, -83, -19], "hip": [0.02, -0.16, 0.21], "hl": [74, 12, 0.42], "root": [0, 0.16], "fr": [-0.10, -0.40, -40, 40, 0]}],
-		[0.36, {"hip": [0, -0.12, 0.04], "chest": [10, -50, -4], "hr": [-40, -46, 0.8], "br": [-40, 10], "hl": [40, -20, 0.5]}],
+		[0.05, {"hipr": [16, -52, 0], "chest": [24, -74, -14], "hip": [0.02, -0.18, 0.16], "root": [0, 0.12], "head": [8, -10, 0]}],
+		[0.09, {"hipr": [10, -58, 0], "chest": [10, -86, -22], "hip": [0.02, -0.15, 0.22], "hr": [6, -40, 0.72], "br": [-104, -2], "root": [0, 0.16], "fl": [0.10, 0.42, -20, 0, 0]}],
+		[0.20, {"hipr": [12, -56, 0], "chest": [11, -83, -19], "hip": [0.02, -0.16, 0.21], "hr": [6, -42, 0.72], "root": [0, 0.16], "fr": [-0.10, -0.40, -40, 40, 0]}],
+		[0.36, {"hip": [0, -0.12, 0.04], "chest": [10, -50, -4], "hr": [10, -46, 0.66], "br": [-40, 40]}],
 		[0.62, guard(0.16, {"bl": [0, 50]})],
 	]}
 
-	# --- Contraataque: de lado, espada atrás y la mano izquierda abierta que invita a pegar ---
-	var bait := {"root": [0, 0], "hip": [-0.05, -0.20, -0.10], "hipr": [2, -58, 0], "chest": [4, -66, 0], "head": [4, -6, 0],
-			"fl": [0.10, 0.36, 4, 0, 0], "fr": [-0.18, -0.26, -76, 0, 0], "hr": [-62, -46, 0.86], "br": [-112, -14], "hl": [62, 6, 0.90],
-			"bl": [60, 84], "er": [0], "el": [0], "fist": [0], "two": [0]}
+	# --- Contraataque: de lado, hoja escondida atrás y el pecho descubierto que invita a pegar ---
+	var bait := {"root": [0, 0], "hip": [-0.05, -0.20, -0.10], "hipr": [2, -58, 0], "chest": [2, -66, 0], "head": [4, -6, 0],
+			"fl": [0.10, 0.36, 4, 0, 0], "fr": [-0.18, -0.26, -76, 0, 0], "hr": [2, -54, 0.76], "br": [-104, -14], "hl": [30, -40, 0.7],
+			"bl": [60, 84], "er": [0], "el": [0], "fist": [1], "two": [1]}
 	c["counter_hold"] = {"length": 1.0, "loop": true, "keys": [
 		[0.0, bait],
-		[0.5, {"hip": [-0.05, -0.215, -0.10], "hl": [62, 10, 0.87], "br": [-112, -18], "chest": [5, -68, 0]}],
+		[0.5, {"hip": [-0.05, -0.215, -0.10], "br": [-104, -18], "chest": [3, -68, 0]}],
 		[1.0, bait],
 	]}
-	# Respuesta: desvía con un giro y corta de abajo arriba atravesando al rival.
+	# Respuesta: sale por debajo y corta de abajo arriba atravesando al rival.
 	c["counter_hit"] = {"length": 0.74, "contact": [0.10, 0.16], "chain": 0.42, "keys": [
 		[0.0, bait],
-		[0.05, {"hipr": [8, -30, 0], "hip": [-0.02, -0.26, 0.0], "chest": [16, -70, 4], "hr": [-34, -52, 0.86], "br": [-70, -24], "hl": [40, 0, 0.6]}],
+		[0.05, {"hipr": [8, -30, 0], "hip": [-0.02, -0.26, 0.0], "chest": [14, -70, 4], "hr": [2, -54, 0.84], "br": [-84, -24]}],
 		[0.09, {"hipr": [4, 20, 0]}],
-		[0.105, {"chest": [6, -4, 0], "hr": [-2, -22, 0.97], "br": [2, -4], "root": [0, 0.36], "fr": [-0.16, 0.98, 0, 0, 0], "hip": [0, -0.20, 0.08]}],
-		[0.145, {"hipr": [-4, 44, 0], "chest": [-8, 40, 6], "hr": [22, 34, 0.98], "br": [30, 58], "root": [0, 0.56], "hl": [80, -36, 0.8]}],
-		[0.21, {"hip": [0.02, -0.08, 0.12], "chest": [-14, 52, 9], "hr": [26, 54, 0.96], "br": [44, 84], "root": [0, 0.60], "head": [-4, 14, 0], "hl": [96, -38, 0.85]}],
-		[0.34, {"hip": [0.02, -0.10, 0.10], "hipr": [-2, 44, 0], "chest": [-12, 50, 8], "hr": [26, 50, 0.92], "br": [48, 90], "fl": [0.10, 0.36, 30, 30, 0], "fr": [-0.16, 0.98, 0, 0, 0], "root": [0, 0.60]}],
+		[0.11, {"chest": [8, -4, 0], "hr": [18, -24, 0.97], "br": [0, -4], "root": [0, 0.36], "fr": [-0.16, 0.98, 0, 0, 0], "hip": [0, -0.20, 0.08]}],
+		[0.15, {"hipr": [-4, 44, 0], "chest": [-6, 36, 6], "hr": [28, 28, 0.96], "br": [28, 52], "root": [0, 0.56]}],
+		[0.21, {"hip": [0.02, -0.08, 0.12], "chest": [-13, 48, 9], "hr": [30, 52, 0.88], "br": [44, 92], "root": [0, 0.60], "head": [-4, 14, 0]}],
+		[0.34, {"hip": [0.02, -0.10, 0.10], "hipr": [-2, 44, 0], "chest": [-11, 46, 8], "hr": [30, 48, 0.84], "br": [48, 98], "fl": [0.10, 0.36, 30, 30, 0], "fr": [-0.16, 0.98, 0, 0, 0], "root": [0, 0.60]}],
 		[0.74, guard(0.60, {"bl": [0, 50]})],
 	]}
 
-	# --- Grito de guerra: se encoge y estalla, pecho fuera, espada al cielo ---
+	# --- Grito de guerra: se encoge y estalla; suelta la izquierda para alzar la espada al cielo con una mano ---
 	c["war_cry"] = {"length": 0.86, "contact": [0.20, 0.26], "chain": 0.56, "keys": [
 		[0.0, guard()],
-		[0.12, {"hip": [0, -0.26, -0.02], "hipr": [18, 0, 0], "chest": [36, 6, 0], "head": [32, 4, 0], "hr": [30, -34, 0.45], "br": [60, 70], "hl": [-20, -34, 0.45],
-				"fl": [0.24, 0.14, 20, 0, 0], "fist": [1]}],
+		[0.10, {"two": [1]}],
+		[0.12, {"hip": [0, -0.26, -0.02], "hipr": [18, 0, 0], "chest": [36, 6, 0], "head": [32, 4, 0], "hr": [30, -34, 0.50], "br": [40, 76], "hl": [-10, -34, 0.45],
+				"fl": [0.24, 0.14, 20, 0, 0]}],
+		[0.16, {"two": [0]}],
 		[0.20, {"hip": [0, -0.06, 0.05], "hipr": [-6, -4, 0], "chest": [-18, -4, 0], "head": [-24, 0, 0], "hr": [-72, 48, 0.97], "br": [-66, 72], "hl": [82, -18, 0.86], "fr": [-0.24, -0.16, -36, 0, 0]}],
 		[0.27, {"hip": [0, -0.09, 0.06], "chest": [-24, -6, 0], "head": [-30, 0, 0], "hr": [-74, 52, 0.98], "br": [-70, 78], "hl": [88, -14, 0.9]}],
 		[0.33, {"chest": [-21, -4, 0], "head": [-26, 3, 0], "hr": [-74, 50, 0.97]}],
 		[0.39, {"chest": [-24, -6, 0], "head": [-29, -3, 0], "hr": [-74, 52, 0.98]}],
 		[0.45, {"chest": [-21, -4, 0], "head": [-26, 2, 0], "hr": [-74, 50, 0.97], "hl": [88, -14, 0.9]}],
 		[0.56, {"hip": [0, -0.09, 0.05], "hipr": [-4, -6, 0], "chest": [-18, -6, 0], "head": [-16, 0, 0], "hr": [-72, 46, 0.94], "br": [-66, 72], "hl": [80, -18, 0.86],
-				"fl": [0.24, 0.14, 20, 0, 0], "fr": [-0.24, -0.16, -36, 0, 0], "fist": [1]}],
+				"fl": [0.24, 0.14, 20, 0, 0], "fr": [-0.24, -0.16, -36, 0, 0], "two": [0]}],
+		[0.74, {"two": [1]}],
 		[0.86, guard()],
 	]}
 
-	# --- Pisotón: rodilla al pecho y todo el cuerpo cae sobre ese pie ---
+	# --- Pisotón: rodilla al pecho con la espada en alto y todo el cuerpo cae sobre ese pie ---
 	c["stomp"] = {"length": 0.86, "contact": [0.26, 0.32], "chain": 0.56, "keys": [
 		[0.0, guard()],
 		[0.06, {"hip": [0.04, -0.15, 0.02], "chest": [16, -10, 0], "fr": [-0.14, -0.06, -20, 30, 0.06]}],
 		[0.17, {"hip": [0.10, 0.03, 0.04], "hipr": [-14, 4, 8], "chest": [-12, 6, 10], "head": [14, 0, 0], "fr": [-0.16, 0.30, -8, 10, 0.60], "fl": [0.17, 0.12, 14, 8, 0],
-				"hr": [-60, 46, 0.86], "br": [-50, 96], "hl": [66, 36, 0.86], "fist": [1]}],
-		[0.215, {"hip": [0.09, 0.03, 0.05], "fl": [0.17, 0.12, 14, 8, 0], "fr": [-0.18, 0.33, -8, 4, 0.62], "chest": [-14, 6, 10], "hr": [-60, 50, 0.86], "hl": [66, 40, 0.86]}],
+				"hr": [6, 56, 0.74], "br": [-70, 84]}],
+		[0.215, {"hip": [0.09, 0.03, 0.05], "fl": [0.17, 0.12, 14, 8, 0], "fr": [-0.18, 0.33, -8, 4, 0.62], "chest": [-14, 6, 10], "hr": [6, 60, 0.74]}],
 		[0.26, {"hip": [-0.02, -0.24, 0.10], "hipr": [14, 0, 0], "fr": [-0.32, 0.34, -26, 0, 0.0], "fl": [0.28, 0.02, 24, 0, 0], "chest": [20, 0, 0]}],
-		[0.30, {"hip": [-0.03, -0.31, 0.12], "hipr": [18, 0, 0], "chest": [32, 0, 0], "head": [16, 0, 0], "hr": [-66, -26, 0.95], "br": [-74, -2], "hl": [70, -24, 0.93]}],
-		[0.42, {"hip": [-0.03, -0.28, 0.11], "hipr": [16, 0, 0], "chest": [28, 0, 0], "head": [6, 0, 0], "hr": [-62, -26, 0.94], "br": [-70, 0], "hl": [66, -22, 0.92], "fl": [0.28, 0.02, 30, 14, 0]}],
-		[0.56, {"hip": [-0.01, -0.18, 0.05], "chest": [18, -6, 0], "fr": [-0.32, 0.34, -26, 0, 0], "fl": [0.28, 0.02, 30, 14, 0]}],
+		[0.30, {"hip": [-0.03, -0.31, 0.12], "hipr": [18, 0, 0], "chest": [32, 0, 0], "head": [16, 0, 0], "hr": [2, -36, 0.78], "br": [-66, 24]}],
+		[0.42, {"hip": [-0.03, -0.28, 0.11], "hipr": [16, 0, 0], "chest": [28, 0, 0], "head": [6, 0, 0], "hr": [2, -36, 0.77], "br": [-62, 28], "fl": [0.28, 0.02, 30, 14, 0]}],
+		[0.56, {"hip": [-0.01, -0.18, 0.05], "chest": [18, -6, 0], "hr": [6, -42, 0.70], "br": [-20, 46], "fr": [-0.32, 0.34, -26, 0, 0], "fl": [0.28, 0.02, 30, 14, 0]}],
 		[0.86, guard()],
 	]}
 
-	# --- Estocada: recoge a la cadera y se tira a fondo con la pierna derecha ---
+	# --- Estocada: recoge la espada a la cadera y se tira a fondo con las dos manos detrás de la punta ---
 	c["thrust"] = {"length": 0.80, "contact": [0.13, 0.20], "chain": 0.46, "keys": [
 		[0.0, guard()],
-		[0.08, {"hip": [-0.04, -0.18, -0.12], "hipr": [6, -52, 0], "chest": [10, -64, 0], "hr": [-52, -48, 0.55], "br": [62, 2], "hl": [62, -8, 0.8], "head": [4, 0, 0], "root": [0, 0.06]}],
-		[0.115, {"hipr": [8, 10, 0], "hip": [0, -0.22, 0.02], "root": [0, 0.34], "fl": [0.12, 0.28, 30, 0, 0]}],
-		[0.14, {"chest": [14, 44, 0], "hr": [-42, -8, 0.97], "br": [-43, 3], "root": [0, 0.62], "fr": [-0.06, 1.24, 0, 0, 0]}],
-		[0.165, {"hipr": [10, 52, 0], "hip": [0.0, -0.33, 0.10], "chest": [16, 66, 0], "hr": [-62, -4, 0.99], "br": [-66, 2], "root": [0, 0.78], "hl": [104, -14, 0.92], "head": [6, 4, 0]}],
-		[0.20, {"hip": [0, -0.36, 0.12], "chest": [18, 70, 0], "root": [0, 0.80], "hr": [-66, -4, 0.99], "br": [-70, 2]}],
-		[0.32, {"hip": [0, -0.34, 0.10], "hipr": [10, 50, 0], "chest": [16, 66, 0], "hr": [-62, -4, 0.97], "br": [-66, 4], "fl": [0.12, 0.28, 50, 34, 0], "fr": [-0.06, 1.24, 0, 0, 0], "hl": [104, -14, 0.92], "root": [0, 0.80]}],
-		[0.46, {"hip": [0, -0.20, 0.0], "chest": [10, 20, 0], "hr": [-30, -30, 0.66], "br": [-14, 24]}],
+		[0.08, {"hip": [-0.04, -0.18, -0.12], "hipr": [6, -52, 0], "chest": [8, -66, 0], "hr": [10, -36, 0.46], "br": [64, 4], "head": [4, 0, 0], "root": [0, 0.06]}],
+		[0.115, {"hipr": [8, 4, 0], "hip": [0, -0.22, 0.02], "root": [0, 0.34], "fl": [0.12, 0.28, 30, 0, 0]}],
+		[0.14, {"chest": [16, -8, 0], "hr": [18, -14, 0.92], "br": [8, 4], "root": [0, 0.62], "fr": [-0.06, 1.24, 0, 0, 0]}],
+		[0.165, {"hipr": [12, 26, 0], "hip": [0.0, -0.33, 0.10], "chest": [24, 16, 0], "hr": [16, -8, 0.985], "br": [-16, 2], "root": [0, 0.78], "head": [2, 0, 0]}],
+		[0.20, {"hip": [0, -0.36, 0.13], "chest": [27, 20, 0], "root": [0, 0.80], "hr": [15, -8, 0.985], "br": [-20, 1]}],
+		[0.32, {"hip": [0, -0.34, 0.11], "hipr": [12, 24, 0], "chest": [25, 18, 0], "hr": [15, -9, 0.97], "br": [-18, 3], "fl": [0.12, 0.28, 50, 34, 0], "fr": [-0.06, 1.24, 0, 0, 0], "root": [0, 0.80]}],
+		[0.46, {"hip": [0, -0.20, 0.0], "chest": [12, 0, 0], "hr": [16, -36, 0.68], "br": [4, 30]}],
 		[0.80, guard(0.80)],
 	]}
 
-	# --- Torbellino: el cuerpo se echa hacia atrás contra el peso de la espada ---
+	# --- Torbellino: brazos estirados y el cuerpo echado hacia atrás contra el peso de la espada ---
 	c["whirl_start"] = {"length": 0.16, "chain": 0.16, "keys": [
 		[0.0, guard()],
-		[0.09, {"hip": [-0.03, -0.18, 0], "hipr": [4, -50, 0], "chest": [6, -84, 0], "hr": [-50, -14, 0.8], "br": [-110, 6], "hl": [0, -14, 0.6]}],
+		[0.09, {"hip": [-0.03, -0.18, 0], "hipr": [4, -50, 0], "chest": [6, -84, 0], "hr": [0, -22, 0.8], "br": [-90, 6]}],
 		[0.16, _spin(0.0)],
 	]}
 	c["whirl_loop"] = {"length": 0.34, "loop": true, "contact": [0.0, 0.34], "keys": _spin_keys(0.34)}
 	c["whirl_end"] = {"length": 0.66, "chain": 0.36, "keys": [
 		[0.0, _spin(0.0)],
-		[0.10, {"hipr": [6, 66, 0], "chest": [8, 58, 0], "hr": [-30, -24, 0.94], "br": [-40, -14], "hip": [0, -0.24, 0], "head": [6, 34, 0], "fl": [0.06, -0.16, 70, 10, 0]}],
-		[0.19, {"hipr": [8, 72, 0], "chest": [16, 80, 5], "hr": [8, -36, 0.95], "br": [14, -26], "hip": [0, -0.29, 0.03], "head": [6, 30, 0], "fr": [0.04, 0.46, 34, 0, 0]}],
-		[0.32, {"hipr": [8, 68, 0], "chest": [16, 77, 5], "hr": [8, -36, 0.94], "br": [16, -22], "hip": [0, -0.28, 0.03], "head": [4, 20, 0], "fr": [0.04, 0.46, 34, 0, 0], "fl": [0.06, -0.16, 70, 10, 0]}],
+		[0.10, {"hipr": [6, 66, 0], "chest": [8, 52, 0], "hr": [16, -22, 0.93], "br": [-14, 12], "hip": [0, -0.24, 0], "head": [6, 34, 0], "fl": [0.06, -0.16, 70, 10, 0]}],
+		[0.19, {"hipr": [8, 72, 0], "chest": [18, 74, 5], "hr": [32, -34, 0.92], "br": [40, -8], "hip": [0, -0.29, 0.03], "head": [6, 30, 0], "fr": [0.04, 0.46, 34, 0, 0]}],
+		[0.32, {"hipr": [8, 68, 0], "chest": [18, 71, 5], "hr": [32, -35, 0.90], "br": [42, -16], "hip": [0, -0.28, 0.03], "head": [4, 20, 0], "fr": [0.04, 0.46, 34, 0, 0], "fl": [0.06, -0.16, 70, 10, 0]}],
 		[0.66, guard()],
 	]}
 
 
 ## Postura del torbellino con el cuerpo girado `yaw` grados.
 static func _spin(yaw: float) -> Dictionary:
-	return {"root": [0, 0], "hip": [0, -0.21, 0], "hipr": [0, yaw + 14, 0], "chest": [0, yaw - 8, -10], "head": [4, yaw + 24, 0],
-			"hr": [-58, -8, 0.98], "br": [-74, -4], "hl": [74, 4, 0.9], "two": [0], "fist": [1],
+	return {"root": [0, 0], "hip": [0, -0.21, 0], "hipr": [0, yaw + 14, 0], "chest": [-6, yaw - 8, -6], "head": [4, yaw + 24, 0],
+			"hr": [10, -10, 0.97], "br": [-44, -4], "hl": [74, 4, 0.9], "two": [1], "fist": [1],
 			"fl": _orbit(0.27, 0.15, yaw, 20.0), "fr": _orbit(-0.27, -0.12, yaw, -10.0)}
 
 
@@ -282,46 +287,125 @@ static func _spin_keys(length: float) -> Array:
 
 
 static func _defence(c: Dictionary) -> void:
-	# Bloqueo: hoja cruzada delante del pecho, la izquierda apoyada en el plano, rodillas flexionadas.
-	var block := {"root": [0, 0], "hip": [0, -0.20, -0.04], "hipr": [8, -12, 0], "chest": [14, -4, 0], "head": [12, 0, 0],
-			"fl": [0.18, 0.20, 10, 0, 0], "fr": [-0.19, -0.18, -36, 4, 0], "hr": [-26, -6, 0.66], "br": [92, 18],
-			"hl": [10, 0, 0.6], "two": [1], "along": [0.44], "fist": [0], "er": [0], "el": [0]}
+	# Bloqueo: empuñadura a la derecha y la hoja cruzada en alto delante de la cara, rodillas flexionadas.
+	var block := {"root": [0, 0], "hip": [0, -0.20, -0.04], "hipr": [8, -14, 0], "chest": [12, -8, 0], "head": [12, 0, 0],
+			"fl": [0.18, 0.20, 10, 0, 0], "fr": [-0.19, -0.18, -36, 4, 0], "hr": [6, -4, 0.66], "br": [88, 32],
+			"hl": [10, 0, 0.6], "two": [1], "fist": [1], "er": [0], "el": [0]}
 	c["block"] = {"length": 1.2, "loop": true, "upper": true, "keys": [
 		[0.0, block],
-		[0.6, {"hip": [0, -0.215, -0.04], "hr": [-26, -9, 0.65], "chest": [15, -4, 0]}],
+		[0.6, {"hip": [0, -0.215, -0.04], "hr": [6, -7, 0.65], "chest": [13, -8, 0]}],
 		[1.2, block],
 	]}
 	c["block_hit"] = {"length": 0.30, "chain": 0.18, "upper": true, "keys": [
 		[0.0, block],
-		[0.05, {"hip": [0, -0.27, -0.16], "hipr": [2, -18, 0], "chest": [-8, -12, 0], "head": [14, 0, 0], "hr": [-26, 4, 0.48], "br": [92, 30], "root": [0, -0.06], "fr": [-0.19, -0.18, -36, 0, 0]}],
-		[0.12, {"hip": [0, -0.25, -0.10], "chest": [4, -8, 0], "hr": [-26, -2, 0.56], "root": [0, -0.10]}],
+		[0.05, {"hip": [0, -0.27, -0.16], "hipr": [2, -18, 0], "chest": [-8, -14, 0], "head": [14, 0, 0], "hr": [8, 6, 0.50], "br": [92, 44], "root": [0, -0.06], "fr": [-0.19, -0.18, -36, 0, 0]}],
+		[0.12, {"hip": [0, -0.25, -0.10], "chest": [4, -10, 0], "hr": [7, 0, 0.57], "root": [0, -0.10]}],
 		[0.30, block.merged({"root": [0, -0.10], "fl": [0.18, 0.10, 10, 0, 0], "fr": [-0.19, -0.28, -36, 4, 0]}, true)],
 	]}
-	# Parry: golpe seco con la hoja hacia fuera que deja el pecho del rival descubierto.
+	# Parry: palanca seca de las dos manos que barre la hoja hacia fuera y descubre el pecho del rival.
 	c["parry"] = {"length": 0.46, "contact": [0.04, 0.10], "chain": 0.24, "upper": true, "keys": [
 		[0.0, block],
-		[0.045, {"two": [0], "chest": [2, -20, 0], "hipr": [2, -28, 0], "hr": [-20, 14, 0.9], "br": [10, 74], "hip": [0, -0.12, 0.05]}],
-		[0.09, {"chest": [-6, -50, -6], "hr": [-46, 32, 0.96], "br": [-58, 62], "hl": [56, -8, 0.8], "head": [2, -4, 0]}],
-		[0.18, {"chest": [-5, -48, -6], "hr": [-46, 30, 0.93], "br": [-64, 64], "hip": [0, -0.11, 0.04], "hipr": [2, -30, 0], "two": [0]}],
+		[0.045, {"chest": [2, -18, 0], "hipr": [2, -28, 0], "hr": [14, 8, 0.86], "br": [22, 62], "hip": [0, -0.12, 0.05]}],
+		[0.09, {"chest": [-4, -44, -6], "hr": [-4, 18, 0.90], "br": [-48, 46], "head": [2, -4, 0]}],
+		[0.18, {"chest": [-3, -44, -6], "hr": [-4, 16, 0.86], "br": [-56, 50], "hip": [0, -0.11, 0.04], "hipr": [2, -32, 0]}],
 		[0.46, guard()],
 	]}
-	# Salto.
-	var tuck := {"root": [0, 0], "hip": [0, 0.0, 0], "hipr": [10, -14, 0], "chest": [16, -14, 0], "head": [6, 0, 0], "fl": [0.13, 0.14, 8, 30, 0.42],
-			"fr": [-0.13, -0.10, -10, 46, 0.24], "hr": [-52, -30, 0.78], "br": [-40, 26], "hl": [62, -40, 0.74], "fist": [0.4], "two": [0]}
-	var fall := {"root": [0, 0], "hip": [0, 0, 0], "hipr": [2, -14, 0], "chest": [10, -14, 0], "head": [16, 0, 0], "fl": [0.15, 0.10, 8, 26, 0.10],
-			"fr": [-0.15, -0.12, -10, 34, 0.05], "hr": [-60, -12, 0.82], "br": [-50, 40], "hl": [72, -12, 0.8], "fist": [0.2], "two": [0]}
+	# Salto: la espada recogida junto a la cadera al subir y en alto al caer.
+	var tuck := {"root": [0, 0], "hip": [0, 0.0, 0], "hipr": [10, -14, 0], "chest": [18, -20, 0], "head": [6, 0, 0], "fl": [0.13, 0.14, 8, 30, 0.42],
+			"fr": [-0.13, -0.10, -10, 46, 0.24], "hr": [6, -40, 0.66], "br": [-30, 40], "hl": [62, -40, 0.74], "fist": [1], "two": [1]}
+	var fall := {"root": [0, 0], "hip": [0, 0, 0], "hipr": [2, -14, 0], "chest": [8, -16, 0], "head": [16, 0, 0], "fl": [0.15, 0.10, 8, 26, 0.10],
+			"fr": [-0.15, -0.12, -10, 34, 0.05], "hr": [6, -8, 0.68], "br": [-10, 78], "hl": [72, -12, 0.8], "fist": [1], "two": [1]}
 	c["jump_start"] = {"length": 0.14, "chain": 0.14, "keys": [
-		[0.0, guard(0, {"hip": [0, -0.20, 0], "chest": [22, -14, 0], "hr": [-30, -56, 0.8], "br": [-10, 10], "hl": [50, -60, 0.8]})],
-		[0.06, {"hip": [0, 0.02, 0], "chest": [2, -14, 0], "fl": [0.13, 0.10, 8, 44, 0.05], "fr": [-0.13, -0.14, -10, 50, 0.05], "hr": [-50, 20, 0.86], "hl": [60, 40, 0.86]}],
+		[0.0, guard(0, {"hip": [0, -0.20, 0], "chest": [22, -20, 0], "hr": [10, -56, 0.74], "br": [10, 30]})],
+		[0.06, {"hip": [0, 0.02, 0], "chest": [2, -18, 0], "fl": [0.13, 0.10, 8, 44, 0.05], "fr": [-0.13, -0.14, -10, 50, 0.05], "hr": [8, -10, 0.70], "br": [0, 70]}],
 		[0.14, tuck],
 	]}
-	c["jump_rise"] = {"length": 0.5, "loop": true, "upper": true, "keys": [[0.0, tuck], [0.25, {"hl": [62, -34, 0.74], "hr": [-52, -28, 0.78]}], [0.5, tuck]]}
-	c["jump_fall"] = {"length": 0.4, "loop": true, "upper": true, "keys": [[0.0, fall], [0.2, {"hl": [72, -8, 0.8], "hr": [-60, -8, 0.82], "br": [-50, 44]}], [0.4, fall]]}
+	c["jump_rise"] = {"length": 0.5, "loop": true, "upper": true, "keys": [[0.0, tuck], [0.25, {"hr": [6, -37, 0.66], "br": [-30, 44]}], [0.5, tuck]]}
+	c["jump_fall"] = {"length": 0.4, "loop": true, "upper": true, "keys": [[0.0, fall], [0.2, {"hr": [6, -4, 0.68], "br": [-10, 82]}], [0.4, fall]]}
 	c["jump_land"] = {"length": 0.32, "chain": 0.12, "upper": true, "keys": [
 		[0.0, fall.merged({"fl": [0.17, 0.16, 12, 0, 0], "fr": [-0.18, -0.12, -30, 0, 0], "hip": [0, -0.06, 0]}, true)],
-		[0.07, {"hip": [0, -0.32, 0.02], "hipr": [16, -14, 0], "chest": [32, -12, 0], "head": [6, 0, 0], "hr": [-46, -40, 0.86], "br": [-40, 0], "hl": [52, -44, 0.84]}],
+		[0.07, {"hip": [0, -0.32, 0.02], "hipr": [16, -14, 0], "chest": [32, -12, 0], "head": [6, 0, 0], "hr": [18, -44, 0.80], "br": [10, 16]}],
 		[0.12, {"hip": [0, -0.30, 0.02], "chest": [30, -12, 0]}],
 		[0.32, guard()],
+	]}
+
+
+## Zancada en la dirección `to` (x izquierda, z frente) a `speed` m/s: apoyo lineal, así el pie no patina; pies en
+## contrafase, el izquierdo pisa en 0. `home` = dónde cae cada pie parado.
+static func _gait(length: float, speed: float, duty: float, to: Vector2, lift: float, upper: Dictionary, extra := {}) -> Dictionary:
+	var keys := {}
+	var reach := speed * length * duty
+	for side: String in ["l", "r"]:
+		var home: Array = upper["f" + side]
+		var shift := 0.0 if side == "l" else 0.5
+		for step: Array in [[0.0, 0.5, -10.0, 0.0], [0.25, 0.25, 0.0, 0.0], [0.5, 0.0, 0.0, 0.0], [0.75, -0.25, 8.0, 0.0], [1.0, -0.5, 34.0, 0.0],
+				[1.28, -0.42, 48.0, 0.75], [1.62, 0.12, 24.0, 1.0], [1.88, 0.55, -4.0, 0.35]]:
+			var phase: float = step[0] * duty if step[0] <= 1.0 else duty + (step[0] - 1.0) * (1.0 - duty)
+			var at := fposmod(phase + shift, 1.0)
+			var spot := to * float(step[1]) * reach
+			var heel: float = step[2] * (to.y if absf(to.y) > 0.5 else 0.4)
+			if to.y < 0.0:  # hacia atrás pisa con la punta y levanta el talón al llegar
+				heel = [16.0, 6.0, 0.0, 0.0, -6.0, 10.0, 24.0, 22.0][[0.0, 0.25, 0.5, 0.75, 1.0, 1.28, 1.62, 1.88].find(step[0])]
+			keys.get_or_add(snappedf(at, 0.0001), {})["f" + side] = [home[0] + spot.x, home[1] + spot.y, home[2], heel, step[3] * lift + (0.001 if step[0] < 1.0 else 0.0)]
+	for i in 5:
+		var at := i * 0.25
+		var row: Dictionary = keys.get_or_add(at, {})
+		var body := upper.duplicate(true)
+		body.erase("fl")
+		body.erase("fr")
+		var swing := cos(TAU * at)
+		var bob := cos(2.0 * TAU * (at - duty * 0.5))  # más bajo a mitad del apoyo
+		var up: float = extra.get("bob", 0.02)
+		var twist: float = extra.get("twist", 5.0)
+		body["hip"] = [body["hip"][0] - 0.012 * swing, body["hip"][1] - up * bob, body["hip"][2]]
+		body["hipr"] = [body["hipr"][0], body["hipr"][1] - twist * swing, body["hipr"][2]]
+		body["chest"] = [body["chest"][0], body["chest"][1] + twist * 0.8 * swing, body["chest"][2]]
+		body["hr"] = [body["hr"][0], body["hr"][1] - 60.0 * up * bob, body["hr"][2]]
+		for id: String in body:
+			if not row.has(id):
+				row[id] = body[id]
+	for side: String in ["fl", "fr"]:  # el bucle cierra donde empieza
+		if keys[0.0].has(side):
+			keys.get_or_add(1.0, {})[side] = keys[0.0][side]
+	var times := keys.keys()
+	times.sort()
+	# Los pies no siempre tienen clave en 0 y 1: se saca de la curva de los vecinos.
+	for side: String in ["fl", "fr"]:
+		if not keys[0.0].has(side):
+			var own := times.filter(func(t: float) -> bool: return keys[t].has(side))
+			var a: float = own[-1]
+			var b: float = own[0] + 1.0
+			var mix := []
+			for i in 5:
+				mix.append(lerpf(keys[a][side][i], keys[own[0]][side][i], (1.0 - a) / (b - a)))
+			keys[0.0][side] = mix
+			keys[1.0][side] = mix
+	return {"length": length, "loop": true, "upper": true, "speed": speed, "keys": times.map(func(t: float) -> Array: return [t * length, keys[t]])}
+
+
+## Locomoción a dos manos. El ritmo real lo pone la velocidad (Fighter); aquí va el de cada clip.
+static func _locomotion(c: Dictionary) -> void:
+	# Carrera: inclinado, hombros que contragiran y la hoja baja y atrás, lista para subir por encima del hombro.
+	c["run"] = _gait(0.54, 5.0, 0.32, Vector2(0, 1), 0.24, guard(0, {"hip": [0, -0.13, 0.02], "hipr": [22, -8, 0], "chest": [34, -24, 0], "head": [6, 0, 0],
+			"fl": [0.08, -0.04, 2, 0, 0], "fr": [-0.08, -0.04, -4, 0, 0], "hr": [-10, -56, 0.80], "br": [-134, -8]}), {"bob": 0.035, "twist": 13.0})
+	# Pasos en guardia, para atacar y bloquear en movimiento.
+	for way: Array in [["step_f", Vector2(0, 1)], ["step_b", Vector2(0, -1)], ["step_l", Vector2(1, 0)], ["step_r", Vector2(-1, 0)]]:
+		c[way[0]] = _gait(0.46, 2.6, 0.52, way[1], 0.10, guard(0, {"hip": [0.01 * way[1].x, -0.17, 0.02 * way[1].y], "hipr": [6 + 4 * way[1].y, -20, -5 * way[1].x],
+				"fl": [0.17, 0.14, 12, 0, 0], "fr": [-0.18, -0.14, -34, 0, 0]}))
+	# Empujón de salida (y de media vuelta): la pierna de atrás estira y el cuerpo ya va por delante.
+	c["push"] = {"length": 0.20, "chain": 0.20, "upper": true, "keys": [
+		[0.0, guard(0, {"hip": [0, -0.25, 0.06], "hipr": [20, -16, 0], "chest": [32, -26, 0], "head": [-2, 0, 0], "fl": [0.10, 0.16, 4, 0, 0], "fr": [-0.13, -0.42, -14, 34, 0],
+				"hr": [0, -52, 0.72], "br": [-70, 20]})],
+		[0.10, {"hip": [0, -0.19, 0.07], "fr": [-0.12, -0.52, -10, 52, 0.02], "fl": [0.09, 0.24, 2, 6, 0.08], "hr": [-8, -54, 0.74], "br": [-124, -4]}],
+		[0.20, {"hip": [0, -0.13, 0.03], "hipr": [22, -8, 0], "chest": [34, -24, 0], "fr": [-0.10, -0.30, -6, 50, 0.20], "fl": [0.08, 0.30, 2, -8, 0.0], "br": [-134, -8]}],
+	]}
+	# Frenada: clava el pie izquierdo por delante, la cadera se queda atrás y la espada sigue un poco.
+	c["brake"] = {"length": 0.34, "chain": 0.12, "upper": true, "keys": [
+		[0.0, guard(0, {"hip": [0, -0.20, -0.14], "hipr": [-6, -30, 0], "chest": [2, -34, 0], "head": [12, 0, 0], "fl": [0.15, 0.40, 8, -12, 0], "fr": [-0.18, -0.20, -40, 6, 0],
+				"hr": [2, -46, 0.72], "br": [-60, 14]})],
+		[0.09, {"hip": [0, -0.27, -0.10], "hipr": [2, -32, 0], "chest": [14, -30, 0], "fl": [0.16, 0.40, 10, 0, 0], "hr": [10, -50, 0.78], "br": [0, 18]}],
+		[0.20, {"hip": [0, -0.17, -0.02], "chest": [15, -26, 0], "fl": [0.17, 0.40, 12, 0, 0], "br": [22, 42]}],
+		[0.34, guard()],
 	]}
 
 
@@ -330,35 +414,37 @@ static func _reactions(c: Dictionary) -> void:
 	for side: float in [1.0, -1.0]:
 		c["flinch_l" if side > 0.0 else "flinch_r"] = {"length": 0.30, "chain": 0.0, "upper": true, "keys": [
 			[0.0, guard()],
-			[0.04, {"chest": [-14, -16 - 44 * side, 18 * side], "hip": [-0.05 * side, -0.10, -0.05], "hr": [-34, -34, 0.7], "br": [-10, 40], "hl": [52, -30, 0.66]}],
+			[0.04, {"chest": [-14, -16 - 44 * side, 18 * side], "hip": [-0.05 * side, -0.10, -0.05], "hr": [8, -30, 0.56], "br": [20, 66]}],
 			[0.07, {"head": [-20, -46 * side, 28 * side], "hipr": [0, -24 - 12 * side, 4 * side]}],
 			[0.12, {"chest": [-8, -16 - 34 * side, 14 * side], "hip": [-0.04 * side, -0.10, -0.04]}],
 			[0.30, guard()],
 		]}
-	# Tambaleo: pierde la guardia, brazos volando y dos pasos atrás.
+	# Tambaleo: la izquierda pierde el mango, los brazos vuelan, dos pasos atrás y acaba clavando la espada para no caer.
 	c["stagger"] = {"length": 0.60, "chain": 0.60, "keys": [
 		[0.0, guard()],
+		[0.05, {"two": [0]}],
 		[0.07, {"hipr": [-10, -10, 0], "chest": [-26, -4, 6], "head": [-34, 6, 8], "hip": [0, -0.10, -0.14], "hr": [-60, 30, 0.9], "br": [-70, 40], "hl": [70, 40, 0.88], "fist": [0], "root": [0, -0.10], "fr": [-0.16, -0.18, -40, 0, 0]}],
 		[0.18, {"fr": [-0.22, -0.56, -44, 0, 0], "fl": [0.14, 0.20, 12, -16, 0], "hip": [-0.02, -0.18, -0.10], "root": [0, -0.28]}],
-		[0.24, {"chest": [-14, 8, -4], "head": [-6, 10, -6], "hr": [-66, -10, 0.92], "br": [-80, -10], "hl": [76, 4, 0.9]}],
-		[0.36, {"fl": [0.20, -0.20, 24, 0, 0], "hip": [0.03, -0.22, -0.02], "root": [0, -0.40], "chest": [16, -20, 6], "head": [24, -6, 6], "hr": [-54, -14, 0.86], "br": [-50, -34]}],
-		[0.47, {"hr": [-34, -14, 0.82], "br": [-20, -58], "hl": [58, -40, 0.92]}],
+		[0.24, {"chest": [-14, 8, -4], "head": [-6, 10, -6], "hr": [-66, -10, 0.92], "br": [-80, -4], "hl": [76, 4, 0.9], "two": [0]}],
+		[0.36, {"fl": [0.20, -0.20, 24, 0, 0], "hip": [0.03, -0.22, -0.02], "root": [0, -0.40], "chest": [16, -20, 6], "head": [24, -6, 6], "hr": [-34, -8, 0.86], "br": [-34, 14]}],
+		[0.47, {"hr": [0, -4, 0.80], "br": [-4, -40], "hl": [40, -24, 0.80]}],
+		[0.54, {"two": [1]}],
 		[0.60, opened(-0.40)],
 	]}
 	c["opened"] = {"length": 1.0, "loop": true, "keys": [
 		[0.0, opened()],
-		[0.25, {"chest": [40, 0, 9], "head": [50, 10, 14], "hl": [30, -76, 0.95], "hip": [0.02, -0.43, 0.0]}],
-		[0.5, {"chest": [36, -8, 0], "head": [44, -2, 0], "hip": [0, -0.42, 0.0]}],
-		[0.75, {"chest": [40, -14, -7], "head": [50, -12, -14], "hl": [46, -70, 0.93], "hip": [-0.02, -0.43, 0.0]}],
+		[0.25, {"chest": [36, 2, 6], "head": [50, 10, 14], "hip": [0.02, -0.43, 0.0]}],
+		[0.5, {"chest": [33, -4, 0], "head": [44, -2, 0], "hip": [0, -0.42, 0.0]}],
+		[0.75, {"chest": [36, -8, -5], "head": [50, -12, -14], "hip": [-0.02, -0.43, 0.0]}],
 		[1.0, opened()],
 	]}
 
 
-## Abierto: una rodilla en tierra, colgado de la espada clavada y la cabeza caída. Baja media altura: se lee de lejos.
+## Abierto: una rodilla en tierra, colgado con las dos manos de la espada clavada y la cabeza caída. Se lee de lejos.
 static func opened(z := 0.0) -> Dictionary:
-	return {"root": [0, z], "hip": [0, -0.42, 0], "hipr": [18, -10, 0], "chest": [36, -4, 0], "head": [44, 2, 0],
-			"fl": [0.20, z + 0.30, 16, 0, 0], "fr": [-0.16, z - 0.34, -8, 62, 0], "hr": [-14, -12, 0.80], "br": [10, -76],
-			"hl": [38, -72, 0.94], "fist": [0], "two": [0], "er": [0], "el": [0]}
+	return {"root": [0, z], "hip": [0, -0.42, 0], "hipr": [18, -10, 0], "chest": [33, -2, 0], "head": [44, 2, 0],
+			"fl": [0.20, z + 0.30, 16, 0, 0], "fr": [-0.16, z - 0.34, -8, 62, 0], "hr": [18, 0, 0.84], "br": [2, -62],
+			"hl": [38, -20, 0.8], "fist": [1], "two": [1], "er": [0], "el": [0]}
 
 
 # --- Evoluciones: solo los clips donde el arma o la actitud cambian el movimiento ---
@@ -417,12 +503,12 @@ static func _berserker(c: Dictionary) -> void:
 	for row: Array in spin:
 		var yaw: float = row[1]["chest"][1] + 8.0
 		row[1].merge({"hip": [0, -0.27, 0], "hipr": [10, yaw + 10, 0], "chest": [20, yaw, 0], "head": [10, yaw + 24, 0], "hr": [-78, -14, 0.96], "br": [-96, -8],
-				"hl": [78, -4, 0.96], "bl": [62, 2]}, true)
+				"hl": [78, -4, 0.96], "bl": [62, 2], "two": [0]}, true)
 	c["ber_whirl_loop"] = {"length": 0.27, "loop": true, "contact": [0.0, 0.27], "keys": spin}
 	# Carrera con las espadas atrás, como alas.
 	var run: Dictionary = c["charge_run"].duplicate(true)
 	for row: Array in run["keys"]:
-		row[1].merge({"hr": [-78, -30, 0.92], "br": [-150, 4], "hl": [78, -30, 0.92], "bl": [150, 4]}, true)
+		row[1].merge({"hr": [-78, -30, 0.92], "br": [-150, 4], "hl": [78, -30, 0.92], "bl": [150, 4], "two": [0]}, true)
 		if row[1].has("chest"):
 			row[1]["chest"] = [48, row[1]["chest"][1] * 0.0, 0]
 			row[1]["hipr"] = [32, row[1]["hipr"][1] + 22.0, 0]
@@ -512,7 +598,7 @@ static func _wall(c: Dictionary) -> void:
 	# Carga: el escudo va delante y no se mueve; todo lo demás empuja.
 	var run: Dictionary = c["charge_run"].duplicate(true)
 	for row: Array in run["keys"]:
-		row[1].merge({"hl": [26, -6, 0.62], "bl": [50, 80], "hr": [-70, -44, 0.66], "br": [30, 10]}, true)
+		row[1].merge({"hl": [26, -6, 0.62], "bl": [50, 80], "hr": [-70, -44, 0.66], "br": [30, 10], "two": [0]}, true)
 		if row[1].has("chest"):
 			row[1]["chest"] = [34, -34, 0]
 	run["speed"] = 6.0
