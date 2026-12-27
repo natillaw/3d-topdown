@@ -30,6 +30,16 @@ func step(_delta: float) -> void:
 	pass
 
 
+## La entrada de este tick antes de leerla: se puede cambiar `actions` (p. ej. otro trato para el clic).
+func input(_message: Object, _actions: Dictionary, _delta: float) -> void:
+	pass
+
+
+## Se suelta una habilidad de mantener. Devuelve el segundo por el que entra su clip de golpe.
+func released() -> float:
+	return 0.0
+
+
 ## Otra habilidad que sale ahora en ese hueco en vez de la equipada (un segundo toque), sin mirar su espera. {} = la de siempre.
 func recast(_slot: String) -> Dictionary:
 	return {}

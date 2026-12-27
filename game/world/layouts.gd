@@ -366,7 +366,8 @@ static func _building(layout: FloorLayout, grid: TileGrid, spec: Dictionary) -> 
 	var id := String(spec["id"])
 	if NPCS.has(id):
 		var npc: Dictionary = NPCS[id]
-		var spot := foot + Vector2(-34.0, 40.0)
+		# El herrero trabaja en su yunque (a un lado de la puerta); los demás esperan delante del taller.
+		var spot := foot + (Vector2(19.0, -9.0) if id == "blacksmith" else Vector2(-34.0, 40.0))
 		layout.npcs.append({"id": "npc_" + id, "name": String(npc["name"]), "station": id, "position": spot, "look": npc["look"], "equipment": npc["equipment"]})
 		layout.obstacles.append({"position": spot, "radius": 13.0, "hidden": true})
 		layout.portals.append({"id": "door_" + id, "position": spot, "radius": 46.0, "label": "Hablar con " + String(npc["name"]), "action": String(spec["action"]), "requires_complete": false})

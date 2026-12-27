@@ -29,7 +29,7 @@ y esas mismas habilidades cambian. Primero el guerrero, hasta que quede muy puli
 | 2 | Grito de guerra: más daño y Furia | Pisotón: aturde alrededor y abre |
 | 3 | Estocada: rápida y lejana, castiga a uno abierto | Torbellino: golpea a todos, dura más con enemigos abiertos |
 
-El salto va aparte, para todos.
+**Sin salto** (decidido el 27 dic): el juego es isométrico y plano. Espacio queda libre, reservado para la definitiva.
 
 ## Evoluciones (nivel 10, se elige una)
 Cambian cómo funcionan, se mueven y se ven las habilidades base. No las quitan.

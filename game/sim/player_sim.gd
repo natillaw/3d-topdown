@@ -1414,6 +1414,7 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 	var aim: Vector2 = input.aim_dir
 	if aim.length_squared() > 0.0001:
 		aim_dir = aim.normalized()
+	class_kit.input(input, _actions, delta)
 	# Boton basico: al pulsar sale el M1 (entra en el buffer, asi los clics seguidos encadenan) y mantener lo repite.
 	# Si al cumplir BASIC_HOLD el pesado (M2) esta disponible, se lanza y se carga mientras siga pulsado.
 	if bool(_actions.get("basic", false)):
@@ -1826,7 +1827,7 @@ func _is_charging(delta: float) -> bool:
 		state_time = at
 		return true
 	_released = true
-	_set_clip("strike")
+	_set_clip("strike", class_kit.released())
 	return false
 
 
@@ -2156,7 +2157,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	if critical:
 		damage *= CRIT_MULTIPLIER + float(_talent_bonus.get("crit_damage_pct", 0.0))
 	# Un rival (PvP) recibe el golpe con su origen, para que el bloqueo y la esquiva funcionen como siempre.
-	var dealt: float = target.take_damage(damage, position) if target is PlayerSim else target.take_damage(damage)
+	var dealt: float = target.take_damage(damage, skill.get("from", position)) if target is PlayerSim else target.take_damage(damage)
 	if dealt <= 0.0:
 		return                                      # parado, esquivado o inmune: quien lo recibe ya ha avisado
 	_touched = true
@@ -2514,6 +2515,8 @@ func _update_resource(delta: float) -> void:
 	if empower_mult > 1.0 and tick >= empower_until_tick:
 		_consume_empower()
 
+	if resource_kind == "focus":
+		return  # la concentración solo se mueve con las reglas de la clase
 	if resource_kind == "rage":
 		if resource.get_current() <= 0.0:
 			return
