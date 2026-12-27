@@ -1,0 +1,299 @@
+class_name ArtKit
+extends RefCounted
+## Estilo "pintado a mano" del juego. Guía completa: docs/ESTILO.md.
+##
+##   ArtKit.material(role, tint)          material compartido para escenario y objetos (sin contorno)
+##   ArtKit.apply_character(character)    pinta un LowpolyCharacter/Fighter y le pone contorno
+##   ArtKit.environment(day_amount)       sol, cielo, brillo y acabado de color (1 = día, 0 = noche)
+##   ArtKit.set_dapple(amount)            opcional: sombra moteada de hojas en el escenario (0..1)
+
+const MeshBake := preload("res://client/art/mesh_bake.gd")
+const Environment3D := preload("res://client/art/art_environment.gd")
+const CharacterPaint := preload("res://client/art/character_paint.gd")
+const PAINT := preload("res://client/art/shaders/paint.gdshader")
+const OUTLINE := preload("res://client/art/shaders/outline.gdshader")
+const BAKED := "res://client/art/baked/%s.res"
+
+const OUTLINE_WIDTH := 1.5  # píxeles a 720 de alto
+const OUTLINE_COLOR := Color("2e141c")
+
+## Paleta por rol (sRGB). Es la única fuente de color del juego.
+const PALETTE := {
+	# personajes
+	"skin": Color("e8a77a"), "skin_shadow": Color("b96e53"), "lip": Color("b35951"), "hair": Color("6b391d"),
+	"hair_blonde": Color("dbad52"), "iris": Color("2c78a9"), "pupil": Color("17121a"), "eye_white": Color("f1ece2"),
+	"cloth": Color("2e4378"), "underwear": Color("8c485d"), "leather": Color("7a4829"), "metal": Color("a9b5c8"),
+	"metal_dark": Color("5c6780"), "accent": Color("c22b26"), "gold": Color("e8b136"),
+	# mundo
+	"grass": Color("5ca82f"), "grass_light": Color("8eca37"), "dirt": Color("c4995b"), "tuft": Color("72bd30"),
+	"rock": Color("8a919c"), "stone": Color("8a919c"), "moss": Color("7eae26"), "foliage": Color("3c8a37"),
+	"leaves": Color("5bae39"), "foliage_red": Color("b32925"), "leaves_red": Color("e24535"),
+	"wood": Color("6f4227"), "wall": Color("e6d2a6"), "roof": Color("b4462b"), "water": Color("37d3ce"),
+	"water_deep": Color("10709e"), "foam": Color("e4fbf7"), "glow": Color("ffc65b"),
+	"flower_red": Color("e83f3a"), "flower_white": Color("f4f1e6"), "flower_yellow": Color("f7c429"),
+	# efectos y cielo
+	"fx": Color("ffaf35"), "fx_core": Color("fff6d7"), "sky": Color("8ec7e8"),
+	# solo efectos
+	"blood": Color("a3161c"), "blood_dark": Color("4e0a14"), "holy": Color("a9dcff"), "holy_deep": Color("4b86c9"),
+}
+
+## Nombre del material en las mallas de Blender -> rol.
+const ROLES := {"piel": "skin", "sombra": "skin_shadow", "labio": "lip", "pelo": "hair", "iris": "iris",
+	"ojo": "pupil", "blanco": "eye_white", "tela": "cloth", "ropa": "underwear", "cuero": "leather",
+	"acero": "metal", "acero_osc": "metal_dark", "rojo": "accent", "oro": "gold"}
+
+## Colores por defecto de LowpolyCharacter: con ellos se pinta exactamente la paleta.
+const DEFAULTS := {"piel": Color(0.81, 0.63, 0.51), "pelo": Color(0.30, 0.20, 0.12), "iris": Color(0.25, 0.37, 0.45)}
+
+const PARAMS := {
+	"light_tint": Vector3(1.22, 1.06, 0.8), "shade_tint": Vector3(0.3, 0.37, 0.66), "brush": 0.46,
+	"ground_grad": 0.42, "top_light": 0.42, "rim": 0.3, "patches": 0.9,
+}
+const METAL := {"spec": 0.5, "spec_power": 22.0, "sheen": 0.34, "brush": 0.32, "patches": 0.0}
+const PLANTS := ["tuft", "leaves", "leaves_red", "flower_red", "flower_white", "flower_yellow"]
+## Rasgos pequeños de la cara: sin contorno, para no ensuciarla.
+const NO_OUTLINE := ["skin_shadow", "lip", "iris", "pupil", "eye_white"]
+
+static var _materials := {}
+static var _meshes := {}  # malla original -> redondeada
+static var _brush: Texture2D
+static var _outline: ShaderMaterial
+static var _outlined := true
+static var _dapple := 0.0
+
+
+## Material compartido de escenario u objeto. Roles: claves de PALETTE; además "grass" (suelo con
+## camino y orilla según COLOR), "grass_flat" (hierba lisa) y "water" (COLOR.r = distancia al centro).
+## `moving`: la pincelada viaja con el objeto en vez de quedarse fija en el mundo.
+static func material(role: String, tint := Color.WHITE, moving := false) -> ShaderMaterial:
+	return _material(role, PALETTE.get("grass" if role == "grass_flat" else role, Color.MAGENTA) * tint,
+			false, 2 if moving else 0, false)
+
+
+## Pinta un personaje ya construido (build()). Vale para cambios posteriores de equipo, aspecto,
+## dye() y flash(). Llamarlo una sola vez basta; repetirlo no hace daño.
+static func apply_character(character: LowpolyCharacter) -> void:
+	var paint := character.get_node_or_null("ArtPaint")
+	if paint == null:
+		paint = CharacterPaint.new()
+		paint.name = "ArtPaint"
+		paint.character = character
+		character.add_child(paint)
+	if paint.is_inside_tree():
+		paint.update()
+
+
+## Sol, ambiente, brillo y acabado. Añádelo a la escena; después, `set_day(cantidad)`.
+static func environment(day_amount := 1.0) -> Node3D:
+	var node: Node3D = Environment3D.new()
+	node.set_day(day_amount)
+	return node
+
+
+## Enciende o apaga el contorno de todos los personajes, o cambia su grosor.
+static func set_outline(enabled: bool, width := OUTLINE_WIDTH) -> void:
+	_outlined = enabled
+	_outline_material().set_shader_parameter("width", width)
+	for key: String in _materials:
+		if _materials[key].get_meta("outline", false):
+			_materials[key].next_pass = _outline_material() if enabled else null
+
+
+## Sombra moteada de hojas y claros de sol sobre el escenario (no en los personajes). 0 la quita;
+## 0.55 es un bosque luminoso. Vale para los materiales ya creados y los que se creen después.
+static func set_dapple(amount: float) -> void:
+	_dapple = clampf(amount, 0.0, 1.0)
+	for key: String in _materials:
+		if _materials[key].get_meta("world", false):
+			_materials[key].set_shader_parameter("dapple", _dapple)
+
+
+## Ajusta una cámara ortogonal a píxeles enteros: sin esto los bordes finos hierven al desplazarse.
+static func snap_camera(camera: Camera3D, viewport_height: float) -> void:
+	var step := camera.size / viewport_height
+	var basis := camera.global_transform.basis
+	var local := basis.inverse() * camera.global_position
+	local.x = snappedf(local.x, step)
+	local.y = snappedf(local.y, step)
+	camera.global_position = basis * local
+
+
+## Malla redondeada: de memoria, de client/art/baked/ o, si falta, calculada ahora (lento).
+static func rounded(source: Mesh, crease := MeshBake.ROUND_CREASE, subdivide := true) -> ArrayMesh:
+	if source.has_meta("art"):
+		return source
+	if not _meshes.has(source):
+		var id := bake_id(source, crease, subdivide)
+		var baked: ArrayMesh
+		if ResourceLoader.exists(BAKED % id):
+			baked = load(BAKED % id)
+		else:
+			push_warning("ArtKit: falta la malla horneada %s (ejecuta client/art/bake.gd)" % id)
+			baked = MeshBake.treat(source, crease, subdivide)
+		baked.set_meta("art", true)
+		# Se conservan los materiales originales: dye() y _paint() los leen.
+		for s in source.get_surface_count():
+			baked.surface_set_material(s, source.surface_get_material(s))
+		_meshes[source] = baked
+	return _meshes[source]
+
+
+## Identifica una malla por su geometría, así un modelo cambiado no reutiliza un horneado viejo.
+static func bake_id(source: Mesh, crease: float, subdivide: bool) -> String:
+	var parts: Array = [crease, subdivide]
+	for s in source.get_surface_count():
+		var arrays := source.surface_get_arrays(s)
+		var material := source.surface_get_material(s)
+		parts.append(hash([arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_BONES], arrays[Mesh.ARRAY_WEIGHTS],
+				material.resource_name if material else ""]))
+	return "%08x" % hash(parts)
+
+
+## Textura de pinceladas compartida (la usan los materiales y los efectos).
+static func brush_texture() -> Texture2D:
+	return _brush_texture()
+
+
+## Uso interno: redondea la malla de un personaje y sustituye sus materiales por los pintados.
+static func paint_mesh(character: LowpolyCharacter, mi: MeshInstance3D) -> void:
+	var part := String(mi.name)
+	var face := part.begins_with("Face_")
+	if not mi.mesh.has_meta("art"):
+		if part.begins_with("Sword"):
+			mi.mesh = rounded(mi.mesh, MeshBake.SMOOTH_CREASE, false)
+		else:
+			# La cara no se subdivide: los rasgos flotan a milímetros de la piel.
+			mi.mesh = rounded(mi.mesh, MeshBake.ROUND_CREASE, not face)
+	var skinned := not part.begins_with("Sword")
+	for s in mi.mesh.get_surface_count():
+		var current := mi.get_surface_override_material(s)
+		if current is ShaderMaterial:
+			continue
+		var source := mi.mesh.surface_get_material(s) as StandardMaterial3D
+		if source == null:
+			continue
+		var role: String = ROLES.get(source.resource_name, "metal")
+		var color: Color = PALETTE[role]
+		var changed := current as StandardMaterial3D
+		if changed != null:
+			var id := changed.resource_name
+			if id in ["piel", "sombra", "labio", "pelo", "iris"]:  # color elegido del personaje
+				color = _character_color(role, changed.albedo_color)
+			elif id.is_empty():  # repintado con un color exacto (tela de los habitantes)
+				color = changed.albedo_color
+			else:  # dye(): copia del original oscurecida
+				var from := source.albedo_color
+				var to := changed.albedo_color
+				color *= Color(to.r / maxf(from.r, 0.01), to.g / maxf(from.g, 0.01), to.b / maxf(from.b, 0.01))
+		var brows := face and role == "hair"
+		mi.set_surface_override_material(s, _material(role, color, face, 1 if skinned else 2, not (brows or role in NO_OUTLINE)))
+
+
+## Lleva un color de personaje (piel, pelo, ojos) al tono pintado: el color por defecto cae
+## exactamente en la paleta y los demás se desplazan lo mismo en tono, saturación y brillo.
+static func _character_color(role: String, chosen: Color) -> Color:
+	var base: Color = DEFAULTS["pelo" if role == "hair" else "iris" if role == "iris" else "piel"]
+	if role == "skin_shadow":
+		base = base.darkened(0.22)
+	elif role == "lip":
+		base = base.lerp(Color(0.55, 0.22, 0.2), 0.45)
+	var target: Color = PALETTE[role]
+	var boost := lerpf(target.v / base.v, 1.0, smoothstep(base.v, 0.95, chosen.v))
+	return Color.from_hsv(fposmod(chosen.h + target.h - base.h, 1.0),
+			clampf(chosen.s * target.s / base.s, 0.0, 1.0), clampf(chosen.v * boost, 0.0, 1.0))
+
+
+static func _outline_material() -> ShaderMaterial:
+	if _outline == null:
+		_outline = ShaderMaterial.new()
+		_outline.shader = OUTLINE
+		_outline.set_shader_parameter("color", OUTLINE_COLOR)
+		_outline.set_shader_parameter("width", OUTLINE_WIDTH)
+	return _outline
+
+
+static func _material(role: String, color: Color, face: bool, brush_space: int, outline: bool) -> ShaderMaterial:
+	var key := "%s|%s|%s|%d|%s" % [role, color.to_html(), face, brush_space, outline]
+	if _materials.has(key):
+		return _materials[key]
+	var params := PARAMS.duplicate()
+	params.brush_space = brush_space
+	if role == "grass" or role == "grass_flat":
+		params.merge({"kind": 1, "ground_mask": role == "grass", "albedo2": PALETTE.dirt,
+				"albedo3": PALETTE.grass_light, "rim": 0.0}, true)
+	elif role == "water":
+		params.merge({"kind": 2, "albedo2": PALETTE.water_deep, "albedo3": PALETTE.foam, "spec": 0.7,
+				"spec_power": 60.0, "spec_hard": 1.0, "emission": 0.08, "brush": 0.184, "rim": 0.0}, true)
+	if role in ["metal", "metal_dark", "gold"]:
+		params.merge(METAL, true)
+	if face or role == "skin":
+		params.merge({"brush": 0.08, "ground_grad": 0.0}, true)
+	if face:  # menos contraste y sin degradados: se lee mejor
+		params.merge({"shade_tint": (params.shade_tint as Vector3).lerp(params.light_tint, 0.42), "rim": 0.0,
+				"spec": 0.0, "top_light": 0.0, "ground_grad": 0.0}, true)
+		if role in ["iris", "eye_white"]:
+			params.emission = 0.16
+	if role in PLANTS:
+		params.merge({"shade_tint": (params.shade_tint as Vector3).lerp(params.light_tint, 0.3), "rim": 0.0,
+				"ground_grad": 0.0, "brush": 0.23}, true)
+	if role == "glow":
+		params.merge({"emission": 1.25, "brush": 0.0}, true)
+	if role.begins_with("flower"):
+		params.emission = 0.1
+	# El degradado hacia el suelo y la luz de arriba no se aplican a suelo ni agua.
+	if params.get("kind", 0) != 0:
+		params.merge({"ground_grad": 0.0, "top_light": 0.0}, true)
+	params.albedo = color
+	params.brush_tex = _brush_texture()
+	var result := ShaderMaterial.new()
+	result.shader = PAINT
+	if brush_space != 1 and not face and not outline and role != "glow":
+		result.set_meta("world", true)
+		params.dapple = _dapple
+	for name: String in params:
+		result.set_shader_parameter(name, params[name])
+	if outline:
+		result.set_meta("outline", true)
+		result.next_pass = _outline_material() if _outlined else null
+	_materials[key] = result
+	return result
+
+
+## Textura de pinceladas en mosaico (siempre la misma).
+static func _brush_texture() -> Texture2D:
+	if _brush:
+		return _brush
+	if ResourceLoader.exists(BAKED % "brush"):
+		_brush = ImageTexture.create_from_image(load(BAKED % "brush"))
+	else:
+		_brush = ImageTexture.create_from_image(paint_strokes())
+	return _brush
+
+
+static func paint_strokes() -> Image:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var size := 256
+	var data := PackedFloat32Array()
+	data.resize(size * size)
+	data.fill(0.5)
+	for stroke in 1500:
+		var center := Vector2(rng.randf() * size, rng.randf() * size)
+		var dir := Vector2.from_angle(rng.randf_range(-0.5, 0.5) - 0.9)
+		var long := rng.randf_range(9.0, 24.0)
+		var wide := rng.randf_range(2.5, 6.0)
+		var value := rng.randf_range(0.05, 0.95)
+		for y in range(-int(long), int(long) + 1):
+			for x in range(-int(long), int(long) + 1):
+				var p := Vector2(x, y)
+				var d := Vector2(p.dot(dir) / long, p.dot(dir.orthogonal()) / wide).length()
+				if d < 1.0:
+					var at := Vector2i(posmod(int(center.x) + x, size), posmod(int(center.y) + y, size))
+					var i := at.y * size + at.x
+					data[i] = lerpf(data[i], value, (1.0 - d * d * d) * 0.75)
+	var image := Image.create_empty(size, size, false, Image.FORMAT_L8)
+	for y in size:
+		for x in size:
+			image.set_pixel(x, y, Color(data[y * size + x], 0, 0))
+	image.generate_mipmaps()
+	return image
