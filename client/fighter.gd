@@ -527,7 +527,7 @@ func _compose(delta: float) -> void:
 ## Pose que piden las capas, `shift` segundos después de ahora. Parte del reposo: un hueso que el clip no mueve no debe
 ## arrastrar lo del cuadro anterior. Deja en `_hold` cuánto agarra la izquierda.
 func _target(shift: float, rotations: Array, positions: Array) -> void:
-	_hold = 1.0
+	_hold = 0.0 if class_id == "mage" else 1.0  # el mago solo agarra a dos manos si su clip lo pide
 	var still := _velocity.length() < 0.4
 	if not _gesture.is_empty():
 		_sample(_own(_gesture), _gesture_time + shift, rotations, positions)

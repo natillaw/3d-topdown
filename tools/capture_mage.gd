@@ -24,6 +24,9 @@ func _ready() -> void:
 		"copia": {"dist": 50.0, "enemy": true, "parry": true, "event": "telegraph", "shots": [0, 4, 25]},
 		"andar": {"dist": 220.0, "move": "", "walk": [[4, 40, Vector2(1, 0)], [40, 76, Vector2(-1, 0)], [96, 130, Vector2(0, 1)]],
 				"press": {110: "basic"}, "shots": [6, 4, 35]},
+		"sin_mana": {"dist": 180.0, "move": "", "mana": 12.0, "press": {20: "s3", 40: "basic"}, "shots": [6, 6, 10]},
+		"reposo": {"dist": 400.0, "move": "", "shots": [10, 23, 15]},
+		"gestos": {"dist": 200.0, "move": "", "press": {4: "basic", 26: "basic", 48: "basic"}, "shots": [4, 3, 30]},
 		"clip": {"dist": 200.0, "hold": [[262, 330, "m2"]],
 				"press": {4: "basic", 26: "basic", 48: "basic", 620: "basic", 642: "basic", 664: "basic", 96: "s2", 140: "s3", 366: "dodge", 388: "s1"}, "shots": [2, 4, 180]},
 		"clip_b": {"dist": 200.0, "kit": KB, "cursor": 0.5, "press": {4: "s1", 100: "s2", 200: "s3"}, "shots": [2, 4, 80]},
@@ -61,7 +64,7 @@ func _drive(message: InputMessage) -> void:
 	if tick == 2:
 		player.cooldowns.clear()
 		player.cooldown_dodge = 0.0
-		player.resource.current_amount = 100.0
+		player.resource.current_amount = float(setup.get("mana", 100.0))
 		player.class_kit.reset()
 		for i in int(setup.get("orbs", 0)):
 			player.class_kit._gain_orb()

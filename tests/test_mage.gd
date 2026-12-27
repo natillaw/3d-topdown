@@ -232,16 +232,17 @@ func _initialize() -> void:
 	check(foe.position.distance_to(point) < gap - 20.0, "atrae al que está dentro")
 	run(0.8)
 	check(hits("arcane_vortex").size() == 1 and (foe.opening.left > 0.0 or foe.opening.immune > 0.0), "al cerrarse abre a quien sigue dentro")
-	for escape: String in ["jump", "dodge"]:
+	for escape: String in ["andando", "dodge"]:
 		duel(5.0)
 		point = foe.position
-		run(0.5, {"s2": true})
-		run(0.15, {}, 0.0, Vector2.ZERO, {escape: true} if escape == "jump" else {}, Vector2.ZERO)
+		run(0.5 if escape == "dodge" else 0.35, {"s2": true})
+		if escape == "andando":
+			run(1.0, {}, 0.0, Vector2.ZERO, {}, Vector2.UP)
 		if escape == "dodge":
 			foe.dodging = true
 			foe.dodge_time = 0.0
 		run(1.2)
-		check(hits("arcane_vortex").is_empty(), "se escapa con " + ("un salto" if escape == "jump" else "la movilidad"))
+		check(hits("arcane_vortex").is_empty(), "se escapa con " + ("la movilidad" if escape == "dodge" else "salir a tiempo"))
 	duel(5.0)
 	point = foe.position
 	run(1.8, {"s2": true})
@@ -250,7 +251,7 @@ func _initialize() -> void:
 	print("-- escudo")
 	duel(5.0, B)
 	run(0.45, {"s2": true})
-	var cap := me.max_health * 0.2
+	var cap := me.max_health * 0.12
 	check(absf(me.statuses.strength("shield") - cap) < 1.0, "absorbe el 20 %% de la vida (%.0f)" % me.statuses.strength("shield"))
 	var health := me.health
 	me.take_damage(cap * 0.5, foe.position)
@@ -308,7 +309,7 @@ func _initialize() -> void:
 	check(me.resource.get_current() < 70.0, "los hechizos gastan")
 	var low := me.resource.get_current()
 	run(2.0)
-	check(absf(me.resource.get_current() - low - 16.0) < 1.5, "recupera 8/s (%.1f)" % (me.resource.get_current() - low))
+	check(absf(me.resource.get_current() - low - 10.0) < 1.5, "recupera 5/s (%.1f)" % (me.resource.get_current() - low))
 	me.resource.current_amount = 0.0
 	me.cooldowns.clear()
 	events = []
@@ -319,6 +320,18 @@ func _initialize() -> void:
 	var from := me.position
 	run(0.2, {}, 0.0, Vector2.RIGHT)
 	check(absf(me.position.distance_to(from) / 0.2 - 90.0) < 20.0, "lanzando anda al 45 %% (%.0f px/s)" % (me.position.distance_to(from) / 0.2))
+
+	print("-- el maná se acaba")
+	stage(5.0)
+	me.cooldowns.clear()
+	var dry := -1.0
+	for i in 200:  # 20 s lanzando todo en cuanto vuelve
+		point = foe.position
+		run(0.1, {["s1", "s2", "s3", "m2"][i % 4]: i % 8 < 4})
+		for slot: String in ["S1", "S2", "S3"]:
+			if dry < 0.0 and me.attack_cooldown_left(slot) <= 0.0 and me._afford_reason(slot) != "":
+				dry = i * 0.1
+	check(dry >= 7.0 and dry <= 13.0, "gastando todo, falta maná hacia los 10 s (%.1f)" % dry)
 
 	print("-- determinismo")
 	var first := _script()

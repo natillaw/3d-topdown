@@ -10,7 +10,7 @@
 		"kind": "mana",
 		"max": 100,
 		"start": 100,
-		"regen_per_second": 8,
+		"regen_per_second": 5,
 		"display_name": "Maná"
 	},
 	"stats": {
@@ -103,7 +103,7 @@
 			"chain_lightning"
 		]
 	},
-	"help_es": "WASD moverse · cursor apuntar · clic dardos (mantener: rayo de orbes) · clic der. destello\nEspacio saltar · Q E R hechizos (donde apunta el cursor) · Tab cambiar clase · Esc menú",
+	"help_es": "WASD moverse · cursor apuntar · clic dardos (mantener: rayo de orbes) · clic der. destello\nQ E R hechizos (donde apunta el cursor) · Tab cambiar clase · Esc menú",
 	"arena_look": {
 		"gear": [
 			"chest",

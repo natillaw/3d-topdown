@@ -11,6 +11,7 @@ const GHOST_WINDOW := 0.15     # el golpe tiene que caer así de justo para que 
 const GHOST_SECONDS := 1.0     # lo que se ve la copia
 const ARRIVE_MARGIN := 0.2     # aparecer junto a alguien deja este margen antes de poder pegar
 const ARRIVE_NEAR := 60.0
+const COMBO_MANA := 6.0
 const WALL_TOUCH := 10.0
 const WALL_CRASH_SPEED := 100.0  # px/s hacia el muro para quedar abierto
 const DEFAULT_REACH := 160.0   # sin cursor (bots, pruebas) se lanza a esta distancia
@@ -114,6 +115,7 @@ func after_hit(target: Object, skill: Dictionary, _dealt: float, _critical: bool
 			elif step == 2 and _darts_hit == 2:
 				_darts_hit = 0
 				_gain_orb()
+				me._gain_resource(COMBO_MANA)  # apuntar bien devuelve algo de maná
 		"rime_nova":
 			var key := target.get_instance_id()
 			if target.alive and target.has_method("apply_status") and me.tick >= int(_chill.get(key, 0)):
@@ -291,8 +293,8 @@ func _step_vortices(delta: float) -> void:
 		var closing: bool = vortex["age"] >= vortex["duration"]
 		for target: Object in _foes():
 			var key := target.get_instance_id()
-			# Saltar o usar la movilidad lo saca del remolino para siempre.
-			if (target.has_method("airborne") and target.airborne()) or target.get("dodging") == true:
+			# Se sale andando a tiempo; usar la movilidad lo saca del remolino para siempre.
+			if target.get("dodging") == true:
 				vortex["escaped"][key] = true
 			var distance: float = target.position.distance_to(centre)
 			if vortex["escaped"].has(key) or distance > float(vortex["radius"]):

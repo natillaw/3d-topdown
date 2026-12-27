@@ -16,8 +16,7 @@ const AFTER := {
 	"mag_ray_hold": "mag_ray_raise", "mag_ray_release": "mag_ray_hold", "mag_blink": "mag_idle", "mag_nova": "mag_idle",
 	"mag_wall": "mag_idle", "mag_vortex": "mag_idle", "mag_shield": "mag_idle", "mag_meteor": "mag_idle",
 	"mag_chain": "mag_idle", "mag_block_hit": "mag_block", "mag_flinch_l": "mag_idle", "mag_flinch_r": "mag_idle",
-	"mag_stagger": "mag_idle", "mag_opened": "mag_stagger", "mag_jump_start": "mag_idle", "mag_jump_rise": "mag_jump_start",
-	"mag_jump_fall": "mag_jump_rise", "mag_jump_land": "mag_jump_fall", "mag_death": "mag_idle",
+	"mag_stagger": "mag_idle", "mag_opened": "mag_stagger", "mag_death": "mag_idle",
 }
 
 const GUARD := {
@@ -54,18 +53,31 @@ static func all() -> Dictionary:
 
 
 static func _moving(c: Dictionary) -> void:
-	# Quieto: respira despacio, el bastón oscila y la mano libre juega con la magia, palma arriba.
-	c["mag_idle"] = {"length": 3.2, "loop": true, "upper": true, "keys": [
+	# Quieto: descansa en una cadera, juega con la magia en la palma, gira el bastón y da un golpecito con el pie.
+	c["mag_idle"] = {"length": 5.6, "loop": true, "upper": true, "keys": [
 		[0.0, guard()],
-		[0.8, {"hip": [0.006, -0.062, 0.0], "chest": [4, -15, 0], "br": [-14, 78], "hl": [40, -52, 0.76]}],
-		[1.6, {"hip": [0, -0.05, 0], "chest": [1, -13, 0], "hl": [22, -34, 0.66], "head": [8, 14, 0], "br": [-10, 81]}],
-		[2.3, {"hl": [28, -30, 0.64], "head": [7, 10, 0], "chest": [3, -14, 0], "hip": [-0.004, -0.06, 0]}],
-		[3.2, guard()],
+		[0.9, {"hip": [-0.075, -0.08, 0.0], "hipr": [0, -12, 7], "chest": [3, -20, -5], "head": [4, -8, 4], "br": [-14, 76], "hl": [60, -46, 0.76],
+				"fl": [0.19, 0.20, 16, 14, 0]}],
+		[1.6, {"hip": [-0.08, -0.075, 0], "chest": [0, -10, -4], "hl": [62, -6, 0.74], "head": [14, 24, 0], "br": [-6, 84], "fl": [0.19, 0.20, 16, 0, 0]}],
+		[2.2, {"hl": [74, 12, 0.82], "head": [2, 20, -6], "chest": [-3, -8, -3], "fist": [0]}],
+		[2.8, {"hip": [0.0, -0.05, 0.0], "hipr": [0, -20, 0], "hl": [60, -24, 0.66], "fist": [0.8], "head": [8, 6, 0], "fl": [0.15, 0.15, 8, 0, 0]}],
+		[3.5, {"hip": [0.07, -0.08, 0.0], "hipr": [0, -24, -7], "chest": [4, -8, 5], "head": [0, -28, -3], "br": [28, 70], "hr": [-66, -34, 0.72],
+				"hl": [60, -54, 0.80], "fist": [0], "fr": [-0.19, -0.02, -30, 0, 0]}],
+		[3.9, {"br": [-46, 68], "hr": [-52, -40, 0.76], "fr": [-0.19, -0.02, -30, -22, 0]}],
+		[4.2, {"br": [-16, 82], "fr": [-0.19, -0.02, -30, 0, 0]}],
+		[4.5, {"fr": [-0.19, -0.02, -30, -20, 0]}],
+		[4.8, {"hip": [0.05, -0.06, 0.0], "fr": [-0.19, -0.04, -30, 0, 0]}],
+		[5.6, guard()],
 	]}
 	# Carrera erguida y larga: el bastón bajo por delante, como una antorcha, y la mano libre atrás apartando el aire.
 	c["mag_run"] = Gait._gait(0.52, 4.6, 0.33, Vector2(0, 1), 0.22, guard({"hip": [0, -0.09, 0.02], "hipr": [14, -8, 0], "chest": [20, -12, 0],
 			"head": [2, 0, 0], "fl": [0.09, -0.04, 2, 0, 0], "fr": [-0.09, -0.04, -6, 0, 0], "hr": [-48, -50, 0.70], "br": [-6, 56],
 			"hl": [76, -46, 0.84], "fist": [0.2]}), {"bob": 0.03, "twist": 10.0})
+	for row: Array in c["mag_run"]["keys"]:
+		if (row[1] as Dictionary).has("hip"):
+			var swing := cos(TAU * float(row[0]) / 0.52)
+			row[1]["hl"] = [72.0 + 14.0 * swing, -40.0 - 18.0 * swing, 0.86]
+			row[1]["head"] = [0, 5.0 * swing, 0]
 	# Pasos en guardia en las cuatro direcciones: cortos, el torso quieto y el pecho al rival.
 	for way: Array in [["mag_step_f", Vector2(0, 1)], ["mag_step_b", Vector2(0, -1)], ["mag_step_l", Vector2(1, 0)], ["mag_step_r", Vector2(-1, 0)]]:
 		c[way[0]] = Gait._gait(0.46, 2.6, 0.52, way[1], 0.09, guard({"hip": [0.01 * way[1].x, -0.11, 0.02 * way[1].y],
@@ -105,10 +117,10 @@ static func _bolts(c: Dictionary) -> void:
 	c["mag_bolt_2"] = {"length": 0.66, "contact": [0.13, 0.17], "chain": 0.36, "upper": true, "keys": [
 		[0.0, guard({"hipr": [2, -24, 0], "chest": [4, -28, 0], "hl": [44, -18, 0.80], "br": [-14, 76], "fl": [0.15, 0.32, 8, 0, 0]})],
 		[0.07, {"hipr": [0, -40, 0], "chest": [-2, -58, 0], "hr": [-66, -22, 0.50], "br": [20, 40], "hl": [24, -6, 0.72],
-				"hip": [-0.03, -0.09, -0.06]}],
+				"hip": [-0.03, -0.09, -0.06], "fr": [-0.17, 0.10, -24, 20, 0.14]}],
 		[0.13, {"hipr": [6, 12, 0], "chest": [12, 26, 0], "hr": [-30, -2, 0.98], "br": [-24, 14], "hl": [104, -34, 0.90],
-				"hip": [0.02, -0.17, 0.10], "fr": [-0.16, 0.12, -24, 14, 0]}],
-		[0.22, {"chest": [13, 30, 0], "hr": [-30, 0, 0.99], "br": [-26, 12], "hl": [112, -32, 0.92]}],
+				"hip": [0.02, -0.19, 0.14], "fr": [-0.14, 0.50, -10, 0, 0], "fl": [0.17, 0.02, 30, 26, 0]}],
+		[0.22, {"chest": [13, 30, 0], "hr": [-30, 0, 0.99], "br": [-26, 12], "hl": [112, -32, 0.92], "fr": [-0.14, 0.50, -10, 0, 0]}],
 		[0.36, {"hipr": [2, -4, 0], "chest": [4, 2, 0], "hr": [-44, -26, 0.78], "br": [-10, 52], "hl": [64, -36, 0.80],
 				"hip": [0, -0.11, 0.02], "fr": [-0.16, -0.10, -30, 0, 0], "fl": [0.15, 0.32, 8, 0, 0]}],
 		[0.66, guard()],
@@ -118,9 +130,9 @@ static func _bolts(c: Dictionary) -> void:
 		[0.0, guard({"hipr": [2, -4, 0], "chest": [4, 2, 0], "hr": [-44, -26, 0.78], "br": [-10, 52], "hl": [64, -36, 0.80]})],
 		[0.09, {"hip": [0, -0.14, -0.04], "chest": [10, -6, 0], "hr": [-60, -10, 0.60], "hl": [60, -10, 0.55], "br": [-10, 70]}],
 		[0.18, {"hipr": [-6, -8, 0], "hip": [0, -0.01, -0.08], "chest": [-20, -8, 0], "head": [-10, 0, 0], "hr": [-34, 66, 0.82],
-				"br": [-10, 118], "hl": [34, 66, 0.82], "fl": [0.15, 0.15, 8, 10, 0], "fist": [0.6]}],
+				"br": [-10, 118], "hl": [34, 66, 0.82], "fl": [0.15, 0.02, 8, 28, 0.12], "fr": [-0.19, -0.34, -40, 24, 0.02], "fist": [0.6]}],
 		[0.25, {"hipr": [12, -6, 0], "hip": [0, -0.24, 0.12], "chest": [24, -6, 0], "head": [4, 0, 0], "hr": [-18, -4, 0.97],
-				"br": [4, 10], "hl": [14, -2, 0.97], "fl": [0.18, 0.46, 8, 0, 0], "fist": [0]}],
+				"br": [4, 10], "hl": [14, -2, 0.97], "fl": [0.20, 0.56, 8, 0, 0], "fr": [-0.19, -0.34, -40, 30, 0], "fist": [0]}],
 		[0.34, {"hip": [0, -0.26, 0.12], "chest": [26, -6, 0], "hr": [-18, -10, 0.96], "br": [4, 6], "hl": [16, -6, 0.96]}],
 		[0.48, {"hipr": [8, -10, 0], "hip": [0, -0.18, 0.06], "chest": [16, -10, 0], "hr": [-36, -30, 0.80], "br": [-6, 40],
 				"hl": [30, -30, 0.75], "fl": [0.18, 0.46, 8, 0, 0]}],
@@ -215,11 +227,12 @@ static func _spells(c: Dictionary) -> void:
 	c["mag_shield"] = {"length": 0.78, "contact": [0.16, 0.22], "chain": 0.42, "upper": true, "keys": [
 		[0.0, guard()],
 		[0.08, {"hip": [0, -0.15, 0], "chest": [16, -4, 0], "head": [14, 0, 0], "hr": [6, -16, 0.52], "br": [0, 90], "hl": [-10, -16, 0.55],
-				"fist": [1]}],
+				"fist": [1], "fl": [0.11, 0.12, 4, 22, 0.02], "fr": [-0.11, -0.08, -16, 22, 0.02]}],
 		[0.16, {"hip": [0, -0.06, 0], "hipr": [-4, -6, 0], "chest": [-12, -4, 0], "head": [-12, 0, 0], "hr": [-84, 10, 0.94],
-				"br": [-44, 74], "hl": [86, 12, 0.97], "fist": [0]}],
+				"br": [-44, 74], "hl": [86, 12, 0.97], "fist": [0],
+				"fl": [0.33, 0.22, 30, 0, 0], "fr": [-0.34, -0.14, -50, 0, 0]}],
 		[0.28, {"chest": [-14, -4, 0], "hr": [-86, 14, 0.96], "hl": [88, 18, 0.98]}],
-		[0.42, {"hip": [0, -0.07, 0], "chest": [-6, -8, 0], "head": [-4, 0, 0], "hr": [-72, -14, 0.86], "br": [-26, 78], "hl": [72, -18, 0.84]}],
+		[0.42, {"fl": [0.33, 0.22, 30, 0, 0], "fr": [-0.34, -0.14, -50, 0, 0], "hip": [0, -0.11, 0], "chest": [-6, -8, 0], "head": [-4, 0, 0], "hr": [-72, -14, 0.86], "br": [-26, 78], "hl": [72, -18, 0.84]}],
 		[0.78, guard()],
 	]}
 	# Meteoro: brazo al cielo, agarra algo allá arriba y lo BAJA de golpe hasta señalar el suelo.
@@ -241,9 +254,9 @@ static func _spells(c: Dictionary) -> void:
 	c["mag_chain"] = {"length": 0.78, "contact": [0.14, 0.20], "chain": 0.44, "upper": true, "keys": [
 		[0.0, guard()],
 		[0.08, {"hipr": [0, 8, 0], "chest": [-8, 30, 0], "head": [0, 0, 0], "hl": [86, 30, 0.44], "br": [-20, 80], "hip": [-0.03, -0.10, -0.06],
-				"fist": [1], "el": [20]}],
+				"fist": [1], "el": [20], "fl": [0.14, 0.10, 6, 24, 0.14]}],
 		[0.14, {"hipr": [6, -44, 0], "chest": [10, -62, 0], "hl": [62, 6, 0.99], "hr": [-72, -46, 0.84], "br": [-30, 72],
-				"hip": [0.02, -0.19, 0.10], "fist": [0], "el": [0], "fl": [0.15, 0.40, 8, 0, 0]}],
+				"hip": [0.02, -0.19, 0.10], "fist": [0], "el": [0], "fl": [0.15, 0.48, 8, 0, 0], "fr": [-0.20, -0.24, -62, 30, 0]}],
 		[0.19, {"hl": [60, 10, 0.99], "chest": [9, -65, 0]}],
 		[0.24, {"hl": [65, 4, 0.99], "chest": [11, -61, 0]}],
 		[0.29, {"hl": [61, 9, 0.99], "chest": [9, -64, 0]}],
@@ -287,24 +300,6 @@ static func _reactions(c: Dictionary) -> void:
 		[0.75, {"chest": [38, -16, -7], "head": [48, -12, -14], "hl": [48, -70, 0.93], "hip": [-0.02, -0.43, 0.0]}],
 		[1.0, opened()],
 	]}
-	var tuck := {"root": [0, 0], "hip": [0, 0.0, 0], "hipr": [8, -12, 0], "chest": [12, -12, 0], "head": [6, 0, 0], "fl": [0.13, 0.14, 8, 30, 0.38],
-			"fr": [-0.13, -0.10, -10, 46, 0.22], "hr": [-66, -24, 0.80], "br": [-20, 66], "hl": [70, -20, 0.80], "fist": [0], "two": [0]}
-	var fall := {"root": [0, 0], "hip": [0, 0, 0], "hipr": [0, -12, 0], "chest": [6, -12, 0], "head": [14, 0, 0], "fl": [0.15, 0.10, 8, 26, 0.10],
-			"fr": [-0.15, -0.12, -10, 34, 0.05], "hr": [-72, -4, 0.82], "br": [-28, 72], "hl": [78, 4, 0.86], "fist": [0], "two": [0]}
-	c["mag_jump_start"] = {"length": 0.14, "chain": 0.14, "upper": false, "keys": [
-		[0.0, guard({"hip": [0, -0.22, 0], "chest": [22, -14, 0], "hl": [50, -64, 0.8]})],
-		[0.06, {"hip": [0, 0.02, 0], "chest": [0, -12, 0], "fl": [0.13, 0.10, 8, 44, 0.05], "fr": [-0.13, -0.14, -10, 50, 0.05], "hr": [-60, 0, 0.8], "hl": [66, 30, 0.86]}],
-		[0.14, tuck],
-	]}
-	c["mag_jump_rise"] = {"length": 0.5, "loop": true, "upper": true, "keys": [[0.0, tuck], [0.25, {"hl": [72, -14, 0.80], "hr": [-68, -20, 0.80]}], [0.5, tuck]]}
-	c["mag_jump_fall"] = {"length": 0.4, "loop": true, "upper": true, "keys": [[0.0, fall], [0.2, {"hl": [78, 10, 0.86], "hr": [-72, 0, 0.82]}], [0.4, fall]]}
-	c["mag_jump_land"] = {"length": 0.32, "chain": 0.12, "upper": true, "keys": [
-		[0.0, fall.merged({"fl": [0.17, 0.16, 12, 0, 0], "fr": [-0.18, -0.12, -30, 0, 0], "hip": [0, -0.06, 0]}, true)],
-		[0.07, {"hip": [0, -0.32, 0.02], "hipr": [14, -14, 0], "chest": [30, -12, 0], "head": [6, 0, 0], "hr": [-58, -40, 0.80], "br": [-12, 78], "hl": [52, -44, 0.84]}],
-		[0.12, {"hip": [0, -0.30, 0.02], "chest": [28, -12, 0]}],
-		[0.32, guard()],
-	]}
-	# Muerte: dos pasos sin fuerza, las rodillas ceden y cae de espaldas con los brazos abiertos.
 	c["mag_death"] = {"length": 1.5, "chain": 1.5, "upper": false, "keys": [
 		[0.0, guard()],
 		[0.14, {"chest": [-24, -4, 8], "head": [-32, 10, 10], "hip": [0, -0.08, -0.12], "hr": [-72, 6, 0.9], "br": [-60, 46], "hl": [80, 24, 0.9],

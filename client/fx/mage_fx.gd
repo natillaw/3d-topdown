@@ -4,6 +4,7 @@ extends ClassFx
 ## Pocas piezas y materiales compartidos: nada de nubes de partículas.
 
 const PX := 1.0 / 40.0
+const DRY_BELOW := 20.0
 const ORB_HEIGHT := 1.35
 const ORB_RADIUS := 0.62
 const ARCANE := [Color("f2fdff"), Color("63c8ff"), Color("2b4fc4")]  # núcleo, medio, borde
@@ -18,6 +19,7 @@ var _seen := {}    # destellos ya dibujados
 var _time := 0.0
 var _shield: Node3D
 var _orb_count := 0
+var _dry: Label3D
 
 
 func _ready() -> void:
@@ -28,6 +30,17 @@ func _ready() -> void:
 		orb.visible = false
 		add_child(orb)
 		_orbs.append(orb)
+	_dry = Label3D.new()
+	_dry.text = "SIN MANÁ"
+	_dry.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_dry.no_depth_test = true
+	_dry.pixel_size = 0.005
+	_dry.font_size = 44
+	_dry.outline_size = 14
+	_dry.modulate = Color("8fc4ff")
+	_dry.outline_modulate = Color("0d1433")
+	_dry.visible = false
+	add_child(_dry)
 	if fighter != null:
 		_dress()
 
@@ -93,6 +106,9 @@ func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 		return
 	var kit: Dictionary = view.get("kit", {})
 	_draw_orbs(int(kit.get("orbs", 0)), delta)
+	# Por debajo de lo que cuesta el hechizo más barato: se lee sin mirar la barra, también en el rival.
+	_dry.visible = float(view.get("resource", 100.0)) < DRY_BELOW
+	_dry.global_position = fighter.global_position + Vector3.UP * (2.75 + 0.04 * sin(_time * 5.0))
 	var alive := {}
 	for wall: Dictionary in kit.get("walls", []):
 		_draw_wall(wall, alive)

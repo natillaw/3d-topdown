@@ -86,7 +86,7 @@
 			"active": 0,
 			"recovery": 0,
 			"cooldown": 3,
-			"cost": 0,
+			"cost": 12,
 			"damage_mult": 2.1,
 			"resource_gain": 0,
 			"resource_cap": 0,
@@ -226,7 +226,7 @@
 			"damage_type": "magic",
 			"ramp": "knight",
 			"class": "mage",
-			"description": "Un remolino que atrae durante un segundo y al cerrarse abre a quien siga dentro. Se escapa saltando o esquivando.",
+			"description": "Un remolino que atrae durante un segundo y al cerrarse abre a quien siga dentro. Se escapa saliendo a tiempo o con la movilidad.",
 			"hud_label_es": "VÓRTICE",
 			"shape": "self",
 			"move": {
@@ -241,7 +241,7 @@
 			"vortex": {
 				"radius": 88,
 				"duration": 1.1,
-				"pull": 130
+				"pull": 100
 			}
 		},
 		{

@@ -3,9 +3,9 @@
 	"library": "res://assets/models/anims/mage_%s.res",
 	"clips": {
 		"mag_idle": {
-			"length": 3.2,
+			"length": 5.6,
 			"loop": true,
-			"chain": 3.2,
+			"chain": 5.6,
 			"upper": true,
 			"grip": 0.0
 		},
@@ -82,7 +82,7 @@
 				0.13,
 				0.17
 			],
-			"reach": 1.78,
+			"reach": 1.81,
 			"chain": 0.36,
 			"upper": true,
 			"grip": 0.0
@@ -464,34 +464,6 @@
 			"loop": true,
 			"chain": 1.0,
 			"upper": false,
-			"grip": 0.0
-		},
-		"mag_jump_start": {
-			"length": 0.14,
-			"loop": false,
-			"chain": 0.14,
-			"upper": false,
-			"grip": 0.0
-		},
-		"mag_jump_rise": {
-			"length": 0.5,
-			"loop": true,
-			"chain": 0.5,
-			"upper": true,
-			"grip": 0.0
-		},
-		"mag_jump_fall": {
-			"length": 0.4,
-			"loop": true,
-			"chain": 0.4,
-			"upper": true,
-			"grip": 0.0
-		},
-		"mag_jump_land": {
-			"length": 0.32,
-			"loop": false,
-			"chain": 0.12,
-			"upper": true,
 			"grip": 0.0
 		},
 		"mag_death": {

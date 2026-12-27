@@ -62,8 +62,6 @@ class Mage:
 			if left <= 0.16 and me.cooldown_dodge <= 0.0:
 				message.move_dir = (side + away * 0.4).normalized()
 				actions["dodge"] = true
-			elif left <= 0.24:
-				actions["jump"] = true
 		var pulse := clicks % 2 == 0
 		var orbs: int = me.class_kit.orbs.size()
 		var open: bool = foe["opened"] > 0.0 or foe["open"]
@@ -100,7 +98,7 @@ class Mage:
 		return me.attack_cooldown_left(slot) <= 0.0 and me._afford_reason(slot).is_empty()
 
 
-## El guerrero bueno además sale de las marcas del suelo y salta del remolino.
+## El guerrero bueno además sale de las marcas del suelo y del remolino, y rodea el muro.
 class Reader extends Bot:
 	var marked := 0.0
 
@@ -115,7 +113,6 @@ class Reader extends Bot:
 				return data
 			var message = InputMessage.from_dict(data)
 			message.move_dir = out.normalized() if out.length() > 1.0 else Vector2.DOWN
-			message.actions = {"jump": circle.has("pull")}
 			return message.to_dict()
 		marked = 0.0
 		for wall: Dictionary in mage.class_kit.walls:  # rodea el muro por el extremo más cercano
