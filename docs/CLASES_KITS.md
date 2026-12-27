@@ -92,7 +92,7 @@ se reconoce de lejos: clavar el bastón, tirar hacia sí, bajar el brazo del cie
 **Fantasía:** siempre a un paso de más. Dispara corriendo, y cuando se planta, tiembla el que está delante.
 **Ritmo:** dos marchas. Disparo rápido al 75 % de velocidad; tensado al 35 %, con toda la recompensa.
 **Recurso:** Concentración, el **pulso** del arquero (rehecho el 27 dic: antes solo subía y nunca se acababa). Empieza llena, 100.
-- **Gastan:** cada flecha rápida 6 (el combo entero, 18), tensar 15 y las habilidades lo suyo. Recibir un golpe quita 10.
+- **Gastan:** cada disparo rápido 10 (el combo entero, 30), tensar 15 y las habilidades lo suyo. Recibir un golpe quita 10.
 - **Devuelve:** el Tensado perfecto da 30: se paga solo y sobra. Es la forma de no parar nunca de disparar.
 - **Respirar:** tras 0,6 s sin disparar ni tensar vuelve a 25/s; moverse no la frena.
 - **Sin pulso (0):** la flecha rápida sale floja, a la mitad de daño, y no hay Tensado perfecto hasta volver a 20. Se nota sin mirar la barra:
@@ -104,7 +104,7 @@ atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que 
 
 | Botón | Habilidad | Qué hace |
 |---|---|---|
-| Clic | **Flechas rápidas** | Tres en 1,1 s, 7 m; 0,38, 0,38 y la tercera, doble, 0,34 × 2. A menos de 2 m, -25 % |
+| Clic | **Flechas rápidas** | Tres en 1,85 s (0,55 + 0,55 + 0,75; antes 1,1 s, al dueño le parecían demasiado rápidas), 7 m; 0,6, 0,6 y la tercera, doble, 0,5 × 2. A menos de 2 m, -25 % |
 | Mantener | **Tensado** | 0,9 flojo, 1,7 normal, 2,6 perfecto; 8 m; 1,5 s |
 | Clic der. | **Salto con disparo** | Voltereta de 2,8 m hacia donde se mueve, intocable 0,15 s; 5,5 s. El siguiente Tensado llega al punto en la mitad de tiempo. Esquivar por poco: llega ya perfecto |
 | Q · A | **Flecha gancho** | Se clava en suelo, muro o columna (6,5 m) y tira de él. Sobre un enemigo, tira de los dos hasta la mitad. 8 s |
