@@ -1,6 +1,404 @@
 {
-	"_doc": "Skills ejecutables del Archer. Esquema en combat/skill_catalog.gd. Numeros provisionales.",
+	"_doc": "Habilidades del arquero. Las del kit (las primeras, con `clips`) sacan sus tiempos de data/anims/archer.json. Distancias en px (40 px = 1 m). Las demás están dormidas.",
 	"skills": [
+		{
+			"id": "arc_quick",
+			"name": "Quick Arrows",
+			"display_name": "Flechas",
+			"hud_label": "FLECHAS",
+			"hud_label_es": "FLECHAS",
+			"slot": "M1",
+			"kind": "basic",
+			"role": "Ritmo",
+			"description": "Tres flechas; la tercera son dos. A menos de 2 m pegan menos.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 0,
+			"cost": 0,
+			"damage_mult": 0.38,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "projectile",
+			"move": {
+				"windup": 0.75,
+				"active": 0.75,
+				"recovery": 0.8
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_quick_1"
+			},
+			"range": 280,
+			"projectile": {
+				"speed": 760,
+				"range": 280,
+				"radius": 6,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"visual": "arc_quick"
+			},
+			"combo": {
+				"reset": 0.9,
+				"steps": [
+					{
+						"clip": "arc_quick_1"
+					},
+					{
+						"clip": "arc_quick_2"
+					},
+					{
+						"clip": "arc_quick_3",
+						"damage_mult": 0.34,
+						"projectile": {
+							"speed": 760,
+							"range": 280,
+							"radius": 6,
+							"count": 2,
+							"spread": 5,
+							"pierce": 0,
+							"visual": "arc_quick"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "arc_draw",
+			"name": "Draw",
+			"display_name": "Tensado",
+			"hud_label": "TENSADO",
+			"hud_label_es": "TENSADO",
+			"slot": "M2",
+			"kind": "skill",
+			"role": "Puntería",
+			"description": "Mantén y suelta en el destello: atraviesa, crítico y abre.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 1.5,
+			"cost": 0,
+			"damage_mult": 1.7,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "projectile",
+			"move": {
+				"windup": 0.35,
+				"active": 0.35,
+				"recovery": 0.6
+			},
+			"class": "archer",
+			"clips": {
+				"ready": "arc_draw",
+				"hold": "arc_draw_hold",
+				"strike": "arc_release"
+			},
+			"range": 320,
+			"projectile": {
+				"speed": 820,
+				"range": 320,
+				"radius": 6,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"visual": "arc_normal"
+			},
+			"grades": {
+				"weak": {
+					"damage_mult": 0.9,
+					"projectile": {
+						"speed": 620,
+						"visual": "arc_weak"
+					}
+				},
+				"normal": {
+					"damage_mult": 1.7,
+					"projectile": {
+						"speed": 820,
+						"visual": "arc_normal"
+					}
+				},
+				"perfect": {
+					"damage_mult": 2.6,
+					"projectile": {
+						"speed": 1150,
+						"pierce": 9,
+						"radius": 8,
+						"visual": "arc_perfect"
+					}
+				}
+			},
+			"hold": {
+				"max": 1.4,
+				"damage_bonus": 0,
+				"range_bonus": 0
+			}
+		},
+		{
+			"id": "arc_grapple",
+			"name": "Grapple Arrow",
+			"display_name": "Gancho",
+			"hud_label": "GANCHO",
+			"hud_label_es": "GANCHO",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Moverse",
+			"description": "La flecha se clava y tira de ti. Sobre un enemigo, tira de los dos.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 8,
+			"cost": 0,
+			"harmless": true,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "projectile",
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_grapple"
+			},
+			"range": 260,
+			"projectile": {
+				"speed": 1400,
+				"range": 260,
+				"radius": 8,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"visual": "arc_grapple"
+			}
+		},
+		{
+			"id": "arc_blast",
+			"name": "Recoil Arrow",
+			"display_name": "Rebufo",
+			"hud_label": "REBUFO",
+			"hud_label_es": "REBUFO",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Apartar",
+			"description": "Disparas a tus pies: sales hacia atrás y apartas a los de cerca. Contra un muro quedan abiertos.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 9,
+			"cost": 0,
+			"harmless": true,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "self",
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_blast"
+			},
+			"radius": 72,
+			"push": 60,
+			"jump": 120,
+			"jump_time": 0.24,
+			"range": 72
+		},
+		{
+			"id": "arc_mark",
+			"name": "Hunter's Mark",
+			"display_name": "Marca",
+			"hud_label": "MARCA",
+			"hud_label_es": "MARCA",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Cazar",
+			"description": "Marca una presa 6 s: cada flecha crece un 10 %; la quinta la abre.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 12,
+			"cost": 25,
+			"harmless": true,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "self",
+			"move": {
+				"windup": 0.7,
+				"active": 0.7,
+				"recovery": 0.8
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_mark"
+			},
+			"reach": 320,
+			"arc": 50,
+			"seconds": 6,
+			"range": 320
+		},
+		{
+			"id": "arc_snare",
+			"name": "Snare",
+			"display_name": "Cepo",
+			"hud_label": "CEPO",
+			"hud_label_es": "CEPO",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Preparar",
+			"description": "Lanza un cepo (máximo 2). Quien lo pisa queda abierto.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 10,
+			"cost": 0,
+			"harmless": true,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "self",
+			"move": {
+				"windup": 0.6,
+				"active": 0.6,
+				"recovery": 0.8
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_snare"
+			},
+			"reach": 200,
+			"arm": 0.7,
+			"seconds": 12,
+			"radius": 18,
+			"max_traps": 2,
+			"range": 200
+		},
+		{
+			"id": "arc_pierce",
+			"name": "Piercing Shot",
+			"display_name": "Perforante",
+			"hud_label": "PERFORANTE",
+			"hud_label_es": "PERFORANTE",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Rematar",
+			"description": "Atraviesa todo; a un abierto, +60 %. El retroceso te echa atrás.",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 6,
+			"cost": 30,
+			"damage_mult": 1.9,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "projectile",
+			"move": {
+				"windup": 0.15,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_pierce"
+			},
+			"range": 320,
+			"recoil": 32,
+			"projectile": {
+				"speed": 1200,
+				"range": 320,
+				"radius": 10,
+				"count": 1,
+				"spread": 0,
+				"pierce": 99,
+				"visual": "arc_pierce"
+			},
+			"finisher": {
+				"damage_bonus": 0.6
+			}
+		},
+		{
+			"id": "arc_rain",
+			"name": "Arrow Rain",
+			"display_name": "Lluvia",
+			"hud_label": "LLUVIA",
+			"hud_label_es": "LLUVIA",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Zona",
+			"description": "Siete impactos en una zona; los abiertos atraen las flechas (+60 %).",
+			"anim": "shoot",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 9,
+			"cost": 35,
+			"damage_mult": 0.3,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"shape": "self",
+			"move": {
+				"windup": 0.15,
+				"active": 0,
+				"recovery": 0.4
+			},
+			"class": "archer",
+			"clips": {
+				"strike": "arc_rain"
+			},
+			"reach": 320,
+			"radius": 88,
+			"hits": 7,
+			"interval": 0.2,
+			"delay": 0.35,
+			"opened_bonus": 0.6,
+			"range": 320
+		},
 		{
 			"kind": "basic",
 			"slot": "M1",
@@ -45,7 +443,8 @@
 			"anim": "shoot",
 			"unlock_level": 1,
 			"display_name": "Disparo rapido",
-			"hud_label_es": "RAPIDO"
+			"hud_label_es": "RAPIDO",
+			"retired": true
 		},
 		{
 			"kind": "basic",
@@ -92,7 +491,8 @@
 			"anim": "shoot",
 			"unlock_level": 1,
 			"display_name": "Disparo cargado",
-			"hud_label_es": "CARGADO"
+			"hud_label_es": "CARGADO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -135,7 +535,8 @@
 			"unlock_level": 2,
 			"world": true,
 			"display_name": "Disparo multiple",
-			"hud_label_es": "MULTI"
+			"hud_label_es": "MULTI",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -182,7 +583,8 @@
 			"unlock_level": 4,
 			"world": true,
 			"display_name": "Flecha explosiva",
-			"hud_label_es": "EXPLOSIVA"
+			"hud_label_es": "EXPLOSIVA",
+			"retired": true
 		},
 		{
 			"kind": "special",
@@ -219,7 +621,8 @@
 			"anim": "shoot",
 			"unlock_level": 4,
 			"display_name": "Ojo certero",
-			"hud_label_es": "OJO"
+			"hud_label_es": "OJO",
+			"retired": true
 		},
 		{
 			"kind": "ultimate",
@@ -263,7 +666,8 @@
 			"anim": "shoot",
 			"unlock_level": 6,
 			"display_name": "Lluvia de flechas",
-			"hud_label_es": "LLUVIA"
+			"hud_label_es": "LLUVIA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -306,7 +710,8 @@
 			"unlock_level": 10,
 			"world": true,
 			"display_name": "Flecha perforante",
-			"hud_label_es": "PERFORA"
+			"hud_label_es": "PERFORA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -355,7 +760,8 @@
 			"anim": "shoot",
 			"unlock_level": 2,
 			"display_name": "Flecha lisiadora",
-			"hud_label_es": "LISIAR"
+			"hud_label_es": "LISIAR",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -405,7 +811,8 @@
 			"damage_type": "physical",
 			"class": "archer",
 			"display_name": "Flecha venenosa",
-			"hud_label_es": "VENENO"
+			"hud_label_es": "VENENO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -457,7 +864,8 @@
 			"damage_type": "physical",
 			"class": "archer",
 			"display_name": "Trampa de lazo",
-			"hud_label_es": "TRAMPA"
+			"hud_label_es": "TRAMPA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -500,7 +908,8 @@
 			"damage_type": "physical",
 			"class": "archer",
 			"display_name": "Salva",
-			"hud_label_es": "SALVA"
+			"hud_label_es": "SALVA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -538,7 +947,8 @@
 			"damage_type": "physical",
 			"class": "archer",
 			"display_name": "Presa marcada",
-			"hud_label_es": "MARCA"
+			"hud_label_es": "MARCA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -587,7 +997,8 @@
 			"damage_type": "physical",
 			"class": "archer",
 			"display_name": "Flecha aturdidora",
-			"hud_label_es": "ATURDIR"
+			"hud_label_es": "ATURDIR",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -637,7 +1048,8 @@
 			"damage_type": "physical",
 			"class": "archer",
 			"display_name": "Flecha incendiaria",
-			"hud_label_es": "INCENDIO"
+			"hud_label_es": "INCENDIO",
+			"retired": true
 		}
 	]
 }
