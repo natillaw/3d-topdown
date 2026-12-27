@@ -92,6 +92,50 @@ func build(layout: FloorLayout) -> void:
 	_commit()
 
 
+## Telón del creador de personaje: tarima de piedra, jardín y bosque detrás (la cámara mira a -Z).
+func backdrop() -> void:
+	_rng.seed = 4
+	ArtKit.set_dapple(0.35)
+	var material := ArtKit.scenery_material()
+	material.set_shader_parameter("night", 0.0)
+	material.set_shader_parameter("reveal", Vector4.ZERO)
+	_make_protos()
+	var ground := PlaneMesh.new()
+	ground.size = Vector2(90, 90)
+	_instance(ground, false, ArtKit.material("grass_flat")).position.y = -0.12
+	var kit := _fixed(Vector3.ZERO)
+	kit.cyl(Vector3(0, -0.12, 0), 1.02, 0.98, 0.08, STONE, 28)
+	kit.cyl(Vector3(0, -0.05, 0), 0.82, 0.82, 0.05, STONE_LIGHT, 28)
+	for i in 20:
+		var a := TAU * i / 20.0
+		kit.box(Vector3(cos(a) * 0.92, -0.02, sin(a) * 0.92), Vector3(0.2, 0.05, 0.1), GOLD if i % 5 == 0 else Color("d9c9a0"), Basis(Vector3.UP, -a - PI / 2))
+	for i in 26:  # murete curvo
+		var a := PI * (1.12 + 0.76 * i / 25.0)
+		var at := Vector3(cos(a) * 4.6, -0.12, sin(a) * 3.6)
+		kit.box(at + Vector3(0, 0.2, 0), Vector3(0.52, 0.4, 0.3), STONE.lerp(STONE_LIGHT, _rng.randf()), Basis(Vector3.UP, -a - PI / 2))
+		if i % 4 == 0:
+			kit.box(at + Vector3(0, 0.48, 0), Vector3(0.34, 0.18, 0.36), STONE_LIGHT, Basis(Vector3.UP, -a - PI / 2))
+	for side: float in [-1.0, 1.0]:
+		_prop("banner", Vector3(side * 2.15 - 0.3, -0.12, -2.4), 0)
+		_prop("planter", Vector3(side * 1.5, -0.12, -1.3), 1 if side > 0.0 else 2)
+		_prop("lamppost", Vector3(side * 3.0, -0.12, -2.0), 0)
+		for i in 7:
+			var at := Vector3(side * _rng.randf_range(1.25, 3.4), -0.12, _rng.randf_range(-2.6, 0.9))
+			_place("patch%d" % (i % 4), at, _rng.randf() * TAU, _rng.randf_range(0.7, 1.0))
+		_rock(_fixed(Vector3(side * 1.9, -0.12, 0.1)), Vector3.ZERO, 0.24)
+	for i in 30:
+		_place("shrub%d" % (i % 2), Vector3(-8.0 + i * 0.55, -0.12, -4.4 - _rng.randf() * 0.8), _rng.randf() * TAU, _rng.randf_range(0.9, 1.4))
+	for row in 3:
+		for i in 11:
+			var at := Vector3(-13.0 + i * 2.6 + row * 1.1 + _rng.randf_range(-0.5, 0.5), -0.12, -7.0 - row * 3.6 - _rng.randf())
+			if row == 0 and absf(at.x) < 2.2:
+				continue  # claro detrás de la cabeza
+			_place("tree2" if _rng.randf() < 0.12 else "tree%d" % (_rng.randi() % 2), at, _rng.randf() * TAU, _rng.randf_range(0.85, 1.2))
+	_commit()
+	for lamp in _lamps:
+		lamp.visible = false
+
+
 ## 1 = día, 0 = noche: enciende ventanas, faroles y luciérnagas.
 func set_day(amount: float) -> void:
 	if absf(amount - _day) < 0.004:

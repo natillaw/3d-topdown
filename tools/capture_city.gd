@@ -18,7 +18,7 @@ const STOPS := [
 	["noche_plaza", Vector2(42.5, 35.0), NIGHT], ["noche_taberna", Vector2(62.5, 45.6), NIGHT],
 ]
 ## Paseo grabado: casillas por las que pasa andando.
-const ROUTE := [Vector2(24.0, 31.8), Vector2(36.0, 32.0), Vector2(39.5, 35.5), Vector2(46.0, 36.0), Vector2(53.0, 31.5)]
+const ROUTE := [Vector2(19.0, 29.8), Vector2(27.0, 31.5), Vector2(32.0, 32.5), Vector2(36.5, 31.8), Vector2(39.5, 35.0), Vector2(46.0, 35.5), Vector2(49.0, 31.5), Vector2(55.0, 31.0), Vector2(61.0, 30.5)]
 
 var city: Node
 var dir := OS.get_environment("CAPTURE_DIR")
