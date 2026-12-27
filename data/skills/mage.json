@@ -15,7 +15,7 @@
 			"recovery": 0,
 			"cooldown": 0,
 			"cost": 0,
-			"damage_mult": 0.42,
+			"damage_mult": 0.78,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -55,7 +55,7 @@
 					},
 					{
 						"clip": "mag_bolt_3",
-						"damage_mult": 0.65,
+						"damage_mult": 1.2,
 						"projectile": {
 							"count": 1,
 							"spread": 0,
@@ -87,7 +87,7 @@
 			"recovery": 0,
 			"cooldown": 3,
 			"cost": 0,
-			"damage_mult": 0.9,
+			"damage_mult": 2.1,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 1,
@@ -116,7 +116,7 @@
 				"damage_bonus": 0.444,
 				"range_bonus": 0
 			},
-			"per_orb": 0.75
+			"per_orb": 1.2
 		},
 		{
 			"id": "rime_nova",
@@ -132,7 +132,7 @@
 			"recovery": 0,
 			"cooldown": 9,
 			"cost": 25,
-			"damage_mult": 0.6,
+			"damage_mult": 1.2,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -217,7 +217,7 @@
 			"recovery": 0,
 			"cooldown": 12,
 			"cost": 30,
-			"damage_mult": 0.5,
+			"damage_mult": 1.1,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -256,7 +256,7 @@
 			"windup": 0,
 			"active": 0,
 			"recovery": 0,
-			"cooldown": 13,
+			"cooldown": 15,
 			"cost": 25,
 			"damage_mult": 1,
 			"resource_gain": 0,
@@ -280,7 +280,7 @@
 			},
 			"shield": {
 				"duration": 4.0,
-				"fraction": 0.2,
+				"fraction": 0.12,
 				"radius": 80,
 				"push": 48
 			}
@@ -299,7 +299,7 @@
 			"recovery": 0,
 			"cooldown": 9,
 			"cost": 35,
-			"damage_mult": 2.6,
+			"damage_mult": 4.6,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -345,7 +345,7 @@
 			"recovery": 0,
 			"cooldown": 7,
 			"cost": 30,
-			"damage_mult": 0.95,
+			"damage_mult": 2.0,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,

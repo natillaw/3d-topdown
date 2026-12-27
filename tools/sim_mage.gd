@@ -3,7 +3,11 @@ extends "res://tests/sim_combat.gd"
 ## Equilibrio del mago con bots (no es una prueba): guarda distancia, adelanta los tiros y combina sus hechizos.
 
 const SETS := {"a": {"S1": "rime_nova", "S2": "arcane_vortex", "S3": "sky_meteor"},
-		"b": {"S1": "ice_wall", "S2": "arcane_shield", "S3": "chain_lightning"}}
+		"b": {"S1": "ice_wall", "S2": "arcane_shield", "S3": "chain_lightning"},
+		# Un solo cambio sobre "a", para saber cuál decide.
+		"muro": {"S1": "ice_wall", "S2": "arcane_vortex", "S3": "sky_meteor"},
+		"escudo": {"S1": "rime_nova", "S2": "arcane_shield", "S3": "sky_meteor"},
+		"cadena": {"S1": "rime_nova", "S2": "arcane_vortex", "S3": "chain_lightning"}}
 
 
 class Mage:
@@ -67,7 +71,7 @@ class Mage:
 			hold -= 1
 			actions["m2"] = true
 			message.aim_dir = (at - me.position).normalized()
-		elif not threatened:
+		elif not threatened or left > 0.4:
 			if distance < 100.0 and _ready(me, "S1") and kit["S1"] == "rime_nova":
 				actions["s1"] = pulse
 			elif kit["S1"] == "ice_wall" and distance < 150.0 and _ready(me, "S1"):
@@ -84,8 +88,9 @@ class Mage:
 					message.target_pos = me.class_kit.vortices[0]["at"]
 				actions["s3"] = pulse
 			elif orbs >= 3 and distance < 260.0 and me.attack_cooldown_left("M2") <= 0.0 and distance > 90.0:
-				hold = 55
-				actions["m2"] = true
+				if me.state == 0:  # con un dardo en marcha no entra: se espera a que acabe
+					hold = 40
+					actions["m2"] = true
 			elif distance < 270.0:
 				actions["basic"] = clicks % rhythm < 4
 		message.actions = actions
@@ -113,6 +118,13 @@ class Reader extends Bot:
 			message.actions = {"jump": circle.has("pull")}
 			return message.to_dict()
 		marked = 0.0
+		for wall: Dictionary in mage.class_kit.walls:  # rodea el muro por el extremo más cercano
+			if Geometry2D.segment_intersects_segment(me.position, mage.position, wall["a"], wall["b"]) != null:
+				var end: Vector2 = wall["a"] if me.position.distance_to(wall["a"]) < me.position.distance_to(wall["b"]) else wall["b"]
+				var past: Vector2 = end + (end - (wall["a"] + wall["b"]) * 0.5).normalized() * 45.0
+				var message = InputMessage.from_dict(data)
+				message.move_dir = (past - me.position).normalized()
+				return message.to_dict()
 		return data
 
 
