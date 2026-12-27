@@ -363,7 +363,7 @@ func _on_foe_phase(enemy: Dictionary) -> void:
 		var at := _at(attack["at"], attack["at_z"]) if attack["leap"] else _at(enemy["position"], enemy["z"])
 		_warning = fx.warn(attack, at, attack["windup"] + flight)
 	elif phase == EnemySim.State.ACTIVE and not enemy["attack"]["leap"]:
-		fx.art.sword_trail(foe, "hurt", 0.14, 1.05)
+		fx.trail(foe, "hurt", 0.14)
 	elif _foe_state == EnemySim.State.TELEGRAPH and phase != EnemySim.State.ACTIVE:
 		fx.stop(_warning)
 		foe.cancel_move()

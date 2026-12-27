@@ -11,6 +11,7 @@ const TRAIL_BEFORE := 0.05  # la estela empieza un poco antes del contacto
 const WHITE := Color("f2ede4")
 const GOLD := Color("ffc85e")
 const RED := Color("ff5a4a")
+const SOFT_DUST := [Color("d9c9a4"), Color("cdb98f"), Color("bda680")]
 const TEXT_OUTLINE := Color("17151e")
 
 class Text:
@@ -32,6 +33,7 @@ var _view := Basis(Vector3.UP, deg_to_rad(45.0)) * Basis(Vector3.RIGHT, deg_to_r
 var _rng := RandomNumberGenerator.new()  # solo presentación
 var _later: Array[Array] = []  # [segundos, Callable]
 var _spinning := {}            # personaje -> torbellino en curso
+var _trails := {}              # personaje -> BladeTrail
 var _marks := {}               # personaje -> marca de "abierto"
 var _auras := {}
 var _combo: Label3D
@@ -44,6 +46,7 @@ var _shake_time := 0.0
 
 
 func _ready() -> void:
+	process_priority = 900  # con la pose del cuadro ya puesta
 	add_child(art)
 	_font.base_font = ThemeDB.fallback_font
 	_font.variation_embolden = 1.0
@@ -61,7 +64,14 @@ func swing(fighter: Fighter, clip: String, at: float, ramp: String) -> void:
 		return
 	var start := maxf(0.0, float(info["contact"][0]) - at - TRAIL_BEFORE)
 	var length: float = float(info["contact"][1]) - at - start + 0.05
-	_later.append([start, func() -> void: art.sword_trail(fighter, ramp, maxf(length, 0.08), 1.05)])
+	_later.append([start, func() -> void: trail(fighter, ramp, maxf(length, 0.08))])
+
+
+## Estela en la hoja de `fighter` durante `seconds`.
+func trail(fighter: Fighter, ramp: Variant, seconds: float) -> void:
+	if not _trails.has(fighter):
+		_trails[fighter] = BladeTrail.new(fighter, art)
+	(_trails[fighter] as BladeTrail).start(art, ramp, seconds)
 
 
 ## El golpe cae ahora. `event` es el "strike" del servidor; `style` dice qué clase de golpe es.
@@ -72,19 +82,16 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 	var ramp: String = event["ramp"]
 	match String(event["style"]):
 		"cut":
-			var strong: bool = event["slot"] != "M1" or event["combo"] == 2
-			var tilt: float = [0.25, -0.2, 0.0][int(event["combo"]) % 3]
-			art.slash(feet + Vector3.UP * 0.95 + dir * 0.15, dir, reach + 0.25, event["arc"], ramp,
-					event["slot"] == "M1" and event["combo"] == 1, tilt, 0.24 if strong else 0.16)
+			# El corte lo dibuja la estela de la hoja (`swing`): así siempre coincide con el gesto.
 			if event["charged"]:
-				art.cracks(feet + dir * 1.2, 1.0, "ground")
-				art.dust(feet + dir * 1.2, 1.1)
+				art.cracks(feet + dir * 1.4, 1.0, "ground")
+				_dust(feet + dir * 1.4, 1.1)
 				shake(0.05)
 		"thrust":
 			art.thrust(feet + Vector3.UP * 1.0 + dir * 0.5, dir, reach - 0.3, ramp, 0.42, 0.2)
-			art.dust(feet, 0.8)
+			_dust(feet, 0.8)
 		"rush":
-			art.dust(feet, 1.2)
+			_dust(feet, 1.1)
 		"spin":
 			_spinning[fighter] = {"ramp": ramp, "reach": reach + 0.2, "every": event["spin_time"], "next": 0.0}
 		"slam":
@@ -101,14 +108,15 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 
 ## Un golpe nuestro ha dado en `target`; `from` es de dónde viene.
 func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
-	var chest := target.position + Vector3.UP * 1.1 + _flat_dir(target.position, from) * 0.1
+	# En el costado por el que entra la hoja, por debajo de la cara.
+	var chest := target.position + Vector3.UP * 1.0 + _flat_dir(target.position, from) * 0.28
 	var strong: bool = event["slot"] != "M1" or event["combo"] == 2
 	var big: bool = event["finisher"] or event["critical"]
-	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 1.15 if big else (0.95 if strong else 0.7))
+	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 0.8 if big else (0.65 if strong else 0.5))
 	if event["finisher"]:
 		art.shockwave(target.position, 1.1, "gold", 0.3)
 	if strong:
-		art.dust(target.position, 0.9)
+		_dust(target.position, 0.8)
 	shake(0.07 if big else (0.045 if strong else 0.0))
 	_number(target.position + Vector3.UP * 1.7, ("%d!" if event["critical"] else "%d") % roundi(event["damage"]), WHITE,
 			1.0 if big else (0.85 if strong else 0.7))
@@ -117,7 +125,7 @@ func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
 
 ## Daño recibido por nuestro personaje.
 func hurt(at: Vector3, amount: float) -> void:
-	art.impact(at + Vector3.UP * 1.1, "hurt", 0.9)
+	art.impact(at + Vector3.UP * 1.0, "hurt", 0.6)
 	_number(at + Vector3.UP * 1.8, "-%d" % roundi(amount), RED, 0.8)
 	shake(0.05)
 
@@ -144,7 +152,7 @@ func charged(fighter: Fighter) -> void:
 
 
 func landed(at: Vector3) -> void:
-	art.dust(at, 0.7)
+	_dust(at, 0.7)
 
 
 ## Marca de "abierto" sobre `target` mientras `left` > 0.
@@ -206,8 +214,10 @@ func _process(delta: float) -> void:
 			spin["next"] += spin["every"]
 			# Media vuelta por delante de la hoja y la estela real detrás: se lee el sentido del giro.
 			art.slash(fighter.position + Vector3.UP * 0.95, fighter.global_basis.z, spin["reach"], 230.0, spin["ramp"], true, 0.0, spin["every"] * 0.8)
-			art.sword_trail(fighter, spin["ramp"], spin["every"], 1.05)
-			art.dust(fighter.position, 0.8, "dust", 2)
+			trail(fighter, spin["ramp"], spin["every"])
+			_dust(fighter.position, 0.7, 2)
+	for fighter: Fighter in _trails:
+		(_trails[fighter] as BladeTrail).advance(delta)
 	_shake_time += delta
 	_shake = move_toward(_shake, 0.0, delta * 0.45)
 	for entry in _texts:
@@ -243,6 +253,11 @@ func _count(target: Node3D, damage: float) -> void:
 	_combo.outline_modulate = TEXT_OUTLINE
 
 
+## Polvo bajo y suave: tonos casi iguales, pegado al suelo.
+func _dust(at: Vector3, scale: float, count := 4) -> void:
+	art.dust(at + Vector3.DOWN * 0.12 * scale, scale * 0.7, SOFT_DUST, count)
+
+
 func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	var entry: Text
 	if _texts.size() < MAX_LABELS:
@@ -252,16 +267,29 @@ func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	else:
 		entry = _texts[_next_text]
 		_next_text = (_next_text + 1) % MAX_LABELS
-	var side := _view.x * _rng.randf_range(-0.55, 0.55)
+	var side := _view.x * _rng.randf_range(-0.45, 0.45)
 	entry.node.text = text
-	entry.from = at + side + Vector3.UP * _rng.randf_range(-0.25, 0.3)
-	entry.drift = side * 0.35 + Vector3.UP * 0.9
+	entry.from = _free_spot(at + side, entry)
+	entry.drift = Vector3.UP * 0.6
 	entry.color = color
 	entry.size = size
 	entry.age = 0.0
 	entry.life = 0.9
 	entry.node.visible = true
 	_place(entry)
+
+
+## Sube el punto hasta que no pise otro número a la vista.
+func _free_spot(at: Vector3, entry: Text) -> Vector3:
+	for attempt in 6:
+		var free := true
+		for other in _texts:
+			var gap := (other.node.position - at) * _view if other != entry and other.life > 0.0 else Vector3.INF
+			free = free and (absf(gap.x) > 0.75 or absf(gap.y) > 0.32)
+		if free:
+			break
+		at += _view.y * 0.34
+	return at
 
 
 func _label(font_size: int, outline: int) -> Label3D:

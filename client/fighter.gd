@@ -27,6 +27,7 @@ const TELLS := {"basic_1": 0.05, "basic_2": 0.05, "thrust": 0.07}
 const TELL_RAISE := 0.22  # segundos que tarda en llegar a esa pose
 
 var sword: Node3D
+var _blade_tip := Vector3.ZERO
 ## Prefijo de los clips de su clase ("rog_"...): se usan los que tenga y, si no, los comunes. Ver `_named`.
 var clip_prefix := ""
 ## Dónde agarra la izquierda, medido desde la mano derecha a lo largo del arma. Solo agarra cuando el clip lo pide (`grip`).
@@ -666,6 +667,16 @@ func _grip(rotations: Array, positions: Array) -> void:
 			return
 		var shoulder := _place_of(left[0], rotations, positions).origin
 		_reach(right, holder.origin + (shoulder - wrist).normalized() * (short + 0.01) * _hold_shown, holder.basis, rotations, positions)
+
+
+## [mano, vector hasta la punta] del arma en la pose de este cuadro, en el mundo.
+func blade() -> Array[Vector3]:
+	if _blade_tip == Vector3.ZERO:
+		var mesh := sword as MeshInstance3D if sword is MeshInstance3D else sword.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var box := mesh.mesh.get_aabb()
+		_blade_tip = Vector3(0, maxf(box.end.y, 0.5), 0)
+	var fist: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose((_chains["r"] as PackedInt32Array)[2]) * (_fists["r"] as Transform3D)
+	return [fist.origin, fist.basis * _blade_tip]
 
 
 ## Pies apoyados clavados en el suelo. Cada uno guarda dónde pisó; si el cuerpo se aleja o gira demasiado da un paso,
