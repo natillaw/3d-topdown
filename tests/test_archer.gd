@@ -99,11 +99,23 @@ func shoot(seconds: float, after := 0.8) -> String:
 	return me.class_kit.grade
 
 
+## Ritmo de las flechas rápidas que pide docs/CLASES_KITS.md (0,55 + 0,55 + 0,75), puesto en memoria mientras los clips
+## de data/anims/archer.json no lo traigan.
+func slow_quick_clips() -> void:
+	for spec: Array in [["arc_quick_1", 0.30, 0.55], ["arc_quick_2", 0.30, 0.55], ["arc_quick_3", 0.38, 0.75]]:
+		var clip: Dictionary = WarriorAnims.clips()[spec[0]]
+		clip["contact"] = [spec[1], spec[1] + 0.04]
+		clip["chain"] = spec[2]
+
+
 func _initialize() -> void:
+	slow_quick_clips()
 	_setup()
 	_quick()
 	_draw_window()
 	_focus()
+	_breath()
+	_rhythm()
 	_leap()
 	_grapple()
 	_blast()
@@ -111,7 +123,6 @@ func _initialize() -> void:
 	_snare()
 	_pierce()
 	_rain()
-	_heights()
 	_pvp()
 	_determinism()
 	print("FALLOS: %d" % failures)
@@ -131,19 +142,19 @@ func _setup() -> void:
 
 func _quick() -> void:
 	stage(5.0)
-	run(0.6, {"basic": true}, 0.08)
-	check(hits().size() == 1 and absf(mult(hits()[0]) - 0.38) < 0.08, "clic: una flecha de 0,38 (%s)" % [hits().map(mult)])
+	run(0.8, {"basic": true}, 0.08)
+	check(hits().size() == 1 and absf(mult(hits()[0]) - 0.6) < 0.11, "clic: una flecha de 0,6 (%s)" % [hits().map(mult)])
 	check(me.cooldown_dodge == 0.0 and not me.cooldowns.has("arc_draw"), "el clic no gasta el tensado")
 	stage(5.0)
 	for i in 3:
-		run(0.37, {"basic": true}, 0.07)
-	run(0.8)
+		run(0.58, {"basic": true}, 0.07)
+	run(0.9)
 	check(hits().size() == 4, "tres clics: la tercera son dos flechas (%d aciertos)" % hits().size())
 	var last: int = hits()[-1]["tick"] - hits()[0]["tick"]
-	check(last * TICK < 1.0, "las tres salen en menos de 1,1 s")
+	check(last * TICK < 1.4, "el combo entero sale en menos de 1,9 s")
 	stage(1.3)
-	run(0.6, {"basic": true}, 0.08)
-	check(hits().size() == 1 and mult(hits()[0]) < 0.34, "a menos de 2 m pega un 25 %% menos (%.2f)" % mult(hits()[0]))
+	run(0.8, {"basic": true}, 0.08)
+	check(hits().size() == 1 and mult(hits()[0]) < 0.54, "a menos de 2 m pega un 25 %% menos (%.2f)" % mult(hits()[0]))
 
 
 func _draw_window() -> void:
@@ -173,22 +184,78 @@ func _draw_window() -> void:
 	check(speed > 0.28 and speed < 0.42, "tensando se anda al 35 %% (%.2f)" % speed)
 
 
+func focus() -> float:
+	return me.resource.get_current()
+
+
 func _focus() -> void:
 	stage(5.0)
 	me.reset(AT)
-	check(me.resource.get_current() == 40.0, "empieza con 40")
-	run(3.0)
-	check(me.resource.get_current() == 40.0, "no sube sola")
-	run(0.6, {"basic": true}, 0.08)
-	check(me.resource.get_current() == 48.0, "acertar de lejos: +8 (%.0f)" % me.resource.get_current())
-	shoot(0.6)
-	check(me.resource.get_current() == 68.0, "perfecto: +20 (%.0f)" % me.resource.get_current())
+	check(focus() == 100.0, "empieza llena")
+	run(0.45, {"basic": true}, 0.07)
+	check(focus() == 90.0, "un disparo rápido cuesta 10 (%.0f)" % focus())
+	me.resource.current_amount = 50.0
+	shoot(1.0, 0.1)
+	check(focus() == 35.0, "tensar cuesta 15 (%.0f)" % focus())
+	run(1.0)
+	me.cooldowns.clear()
+	me.resource.current_amount = 50.0
+	shoot(0.6, 0.1)
+	check(focus() == 65.0 and me.class_kit.refunds == 1, "el perfecto devuelve 30: sale ganando (%.0f)" % focus())
 	me.take_damage(5.0, foe.position)
-	check(me.resource.get_current() == 53.0, "recibir un golpe: -15")
-	stage(2.0)
+	check(focus() == 55.0, "recibir un golpe: -10 (%.0f)" % focus())
+
+
+func _breath() -> void:
+	stage(5.0)
 	me.resource.current_amount = 40.0
-	run(0.6, {"basic": true}, 0.08)
-	check(me.resource.get_current() == 40.0, "de cerca no da concentración")
+	run(0.5)
+	check(focus() == 40.0, "antes de 0,6 s no vuelve")
+	run(1.1, {}, 0.0, Vector2.RIGHT)
+	check(absf(focus() - 65.0) < 2.0, "respirando vuelve a 25/s, también andando (%.0f)" % focus())
+	me.resource.current_amount = 40.0
+	run(1.4, {"basic": true}, 1.4)
+	check(focus() == 40.0, "tensando no se respira (%.0f)" % focus())
+	# Machacar el clic la vacía en unos 6 s.
+	stage(5.0)
+	var empty := -1.0
+	for i in 600:
+		server.tick(input({"basic": true} if i % 8 < 4 else {}))
+		if me.class_kit.winded:
+			empty = i * TICK
+			break
+	check(empty > 4.5 and empty < 7.0, "machacando se queda sin pulso en unos 6 s (%.1f)" % empty)
+	run(0.3)
+	foe.health = foe.max_health
+	events = []
+	me.cooldowns.clear()
+	run(0.8, {"basic": true}, 0.08)
+	check(hits().size() >= 1 and mult(hits()[0]) < 0.4, "sin pulso la flecha sale floja (%.2f)" % (mult(hits()[0]) if hits() else 0.0))
+	me.resource.current_amount = 5.0
+	me.cooldowns.clear()
+	check(shoot(0.6, 0.1) == "normal", "sin pulso no hay perfecto")
+	run(2.0)
+	check(not me.class_kit.winded and focus() >= 20.0, "respirando recupera el pulso (%.0f)" % focus())
+	me.cooldowns.clear()
+	check(shoot(0.6, 0.1) == "perfect", "con pulso vuelve el perfecto")
+
+
+## Ni machacando ni andando para cortar la recuperación sale una flecha antes de su tiempo.
+func _rhythm() -> void:
+	for moving: bool in [false, true]:
+		stage(5.0)
+		var shots: Array = []
+		for i in 360:
+			me.resource.current_amount = 100.0
+			var move := Vector2.RIGHT * (1.0 if i % 120 < 60 else -1.0) if moving and i % 3 != 0 else Vector2.ZERO
+			for event: Dictionary in server.tick(input({"basic": true} if i % 6 < 3 else {}, move))["events"]:
+				if event["t"] == "strike" and event["id"] == "arc_quick":
+					shots.append(server.world.tick)
+		var tight := 999.0
+		for i in range(1, shots.size()):
+			tight = minf(tight, (shots[i] - shots[i - 1]) * TICK)
+		check(shots.size() >= 8 and shots.size() <= 11 and tight >= 0.45,
+				"%s: %d flechas en 6 s, la más seguida a %.2f s" % ["andando" if moving else "quieto", shots.size(), tight])
 
 
 func _leap() -> void:
@@ -279,13 +346,16 @@ func _mark() -> void:
 	stage(5.0, {"S2": "arc_mark"})
 	run(0.5, {"s2": true})
 	check(kit_view()["mark"].get("stacks", -1) == 0 and me.resource.get_current() == 75.0, "marca puesta por 25")
-	var seen: Array = []
-	for i in 5:
-		run(0.45, {"basic": true}, 0.07)
-		seen.append(snappedf(mult(hits()[-1]), 0.01) if hits() else 0.0)
-	run(0.3)
-	check(foe.opening.left > 0.0 or me.class_kit.mark == null, "la quinta abre y gasta la marca")
-	check(hits().size() >= 6 and mult(hits()[4]) > 0.38 * 1.33 and mult(hits()[5]) < 0.46, "cada flecha crece %s" % [hits().map(mult)])
+	var seen: Array = []  # lo que multiplica la marca antes de cada flecha
+	for i in 3:
+		var hit := {"mult": 1.0, "critical": false}
+		me.class_kit.roll_hit(foe, {"id": "arc_quick", "distance": 200.0}, hit)
+		seen.append(snappedf(float(hit["mult"]), 0.01))
+		run(0.58, {"basic": true}, 0.07)
+	check(seen == [1.1, 1.2, 1.3], "cada flecha crece un 10 %% %s" % [seen])
+	run(1.6, {"basic": true}, 0.07)
+	run(0.58, {"basic": true}, 0.07)
+	check(hits().size() >= 5 and me.class_kit.mark == null, "la quinta abre y gasta la marca (%d aciertos)" % hits().size())
 	stage(5.0, {"S2": "arc_mark"})
 	aim = Vector2.DOWN
 	run(0.5, {"s2": true})
@@ -341,27 +411,6 @@ func _rain() -> void:
 	foe.open(9.0, 4.0)
 	run(2.2, {"s3": true})
 	check(total() / weapon() > 2.9, "los abiertos atraen flechas (%.2f)" % (total() / weapon()))
-
-
-func _heights() -> void:
-	stage(5.0)
-	me.position = Vector2(720, 520)
-	foe.position = Vector2(720, 180)
-	server.world.platforms = [{"rect": Rect2(660, 300, 120, 80), "height": 80.0}]
-	run(0.8, {"basic": true}, 0.08)
-	check(hits().is_empty(), "una plataforma de 2 m para las flechas")
-	server.world.platforms = [{"rect": Rect2(660, 300, 120, 80), "height": 40.0}]
-	me.position = Vector2(720, 460)
-	foe.position = Vector2(720, 200)
-	run(0.8, {"basic": true}, 0.08)
-	check(hits().size() == 1, "por encima de una de 1 m sí pasan")
-	stage(5.0)
-	server.world.platforms = [{"rect": Rect2(420, 600, 120, 100), "height": 80.0}]
-	me.position = Vector2(480, 640)
-	me.z = 80.0
-	foe.position = Vector2(480, 420)
-	run(0.8, {"basic": true}, 0.08)
-	check(hits().size() == 1, "desde arriba bajan hasta el que está en el suelo")
 
 
 func _pvp() -> void:

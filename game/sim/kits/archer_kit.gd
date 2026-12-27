@@ -1,6 +1,7 @@
 extends ClassKit
 ## Reglas del arquero (docs/kits/ARQUERO.md): tensado con punto perfecto, concentración, flechas con altura, gancho,
-## rebufo, marca, cepo y lluvia. Los números salen de data/classes/archer.json ("archer") y data/skills/archer.json.
+## rebufo, marca, cepo y lluvia. La concentración es el pulso: disparar la gasta, respirar la devuelve y sin ella
+## no hay tiro perfecto. Los números salen de data/classes/archer.json ("archer") y data/skills/archer.json.
 
 const DRAW := "arc_draw"
 const SLOT_DRAW := "M2"
@@ -19,6 +20,11 @@ var pulls: Array = []  # {target, left, step}
 var half_draw := 0.0   # segundos que dura la mejora del salto: el siguiente tensado llega en la mitad
 var ready_draw := 0.0  # esquiva por poco: el siguiente tensado llega ya perfecto
 var grade := ""        # último disparo de tensado: "weak", "normal", "perfect"
+var winded := false    # sin pulso: flechas flojas y sin perfecto hasta recuperar un poco
+var refunds := 0       # perfectos que han devuelto concentración (el cliente late con cada uno)
+
+var _calm := 0.0       # segundos sin disparar ni tensar
+var _queued := false   # clic dado antes de que acabe el ritmo de la flecha anterior
 
 var _pressed := false
 var _target := Vector2.ZERO
@@ -100,6 +106,9 @@ func reset() -> void:
 	_pressed = false
 	_lock = 0.0
 	_ended = []
+	winded = false
+	_calm = 0.0
+	_queued = false
 
 
 # --- Entrada: un solo botón para disparar y tensar ---------------------------------
@@ -110,6 +119,16 @@ func input(message: Object, actions: Dictionary, _delta: float) -> void:
 	var player := me
 	var pressed := bool(actions.get("basic", false))
 	actions.erase("basic")
+	# Ni andando ni volviendo a pulsar sale antes de tiempo: el clic espera a que acabe la flecha anterior.
+	if float(player.cooldowns.get("arc_quick", 0.0)) > 0.0:
+		_queued = _queued or (pressed and not _pressed)
+		_pressed = false
+		player._slot_prev[SLOT_DRAW] = bool(actions.get("m2", false))
+		return
+	if _queued and not pressed:
+		player.buffered_slot = "M1"
+		player.buffer_timer = PlayerSim.BUFFER_SECONDS
+	_queued = false
 	if pressed and _lock <= 0.0 and player.loadout.has(SLOT_DRAW):
 		var can_draw: bool = player.attack_cooldown_left(SLOT_DRAW) <= 0.0
 		if not _pressed:
@@ -154,6 +173,8 @@ func released() -> float:
 	var held := _held_seconds()
 	var window := _window()
 	grade = "weak" if held < window[0] - 0.0001 else ("perfect" if held <= window[1] + 0.0001 else "normal")
+	if winded and grade == "perfect":
+		grade = "normal"
 	var shot: Dictionary = skill["grades"][grade]
 	skill["grade"] = grade
 	skill["damage_mult"] = shot["damage_mult"]
@@ -189,6 +210,7 @@ func enter_active(skill: Dictionary) -> bool:
 	var aim := player.attack_aim
 	match String(skill["id"]):
 		"arc_quick", "arc_draw", "arc_pierce":
+			skill = _spend(skill)
 			var count := int(skill["projectile"]["count"])
 			var spread := deg_to_rad(float(skill["projectile"]["spread"]))
 			for i in count:
@@ -216,6 +238,24 @@ func enter_active(skill: Dictionary) -> bool:
 			return false
 	player.projectiles_launched.emit(skill, aim)
 	return true
+
+
+## Lo que cuesta soltar la cuerda. El tensado perfecto se paga solo y sobra.
+func _spend(skill: Dictionary) -> Dictionary:
+	var focus: Dictionary = _cfg()["focus"]
+	_calm = 0.0
+	if skill["id"] == "arc_quick":
+		if winded:
+			me._attack_damage_mult *= float(focus["weak_mult"])
+			skill = skill.duplicate(true)
+			skill["projectile"]["visual"] = "arc_weak"
+		_focus(-float(focus["quick"]))
+	elif skill["id"] == DRAW:
+		_focus(-float(focus["draw"]))
+		if skill.get("grade", "") == "perfect":
+			_focus(float(focus["perfect"]))
+			refunds += 1
+	return skill
 
 
 func _shoot(skill: Dictionary, direction: Vector2, reach: float) -> void:
@@ -283,11 +323,6 @@ func after_hit(target: Object, skill: Dictionary, dealt: float, _critical: bool)
 	var id := String(skill.get("id", ""))
 	if dealt <= 0.0 or not id in PHYSICAL:
 		return
-	var focus: Dictionary = _cfg()["focus"]
-	if skill.get("grade", "") == "perfect":
-		_focus(float(focus["perfect"]))
-	elif float(skill.get("distance", 0.0)) >= float(focus["far_distance"]):
-		_focus(float(focus["far"]))
 	if target == mark and mark_left > 0.0 and target.alive:
 		mark_stacks += 1
 		if mark_stacks >= int(_cfg()["mark"]["hits"]):
@@ -307,6 +342,28 @@ func _focus(amount: float) -> void:
 	player.resource.current_amount = clampf(before + amount, 0.0, player.resource.max_amount)
 	if not is_equal_approx(before, player.resource.current_amount):
 		player.resource_changed.emit(player.resource.current_amount, player.resource.max_amount)
+	_check_pulse()
+
+
+func _check_pulse() -> void:
+	var left := me.resource.get_current()
+	if left <= 0.001:
+		winded = true
+	elif left >= float(_cfg()["focus"]["recover"]) - 0.001:
+		winded = false
+
+
+## Respirar: un rato sin disparar ni tensar y la concentración vuelve. Moverse no lo frena.
+func _breathe(delta: float) -> void:
+	var player := me
+	var focus: Dictionary = _cfg()["focus"]
+	_check_pulse()  # las habilidades también pueden dejarlo a cero
+	if player.state == PlayerSim.AttackState.WINDUP or player.state == PlayerSim.AttackState.ACTIVE:
+		_calm = 0.0
+		return
+	_calm += delta
+	if _calm > float(focus["calm"]):
+		_focus(float(focus["regen"]) * delta)
 
 
 # --- Salto ----------------------------------------------------------------------
@@ -342,6 +399,7 @@ func step(delta: float) -> void:
 	if mark != null and (mark_left <= 0.0 or not mark.alive):
 		mark = null
 		mark_left = 0.0
+	_breathe(delta)
 	_step_traps(delta)
 	_step_rains(delta)
 	for pull: Dictionary in pulls:
@@ -577,6 +635,8 @@ func view(out: Dictionary) -> void:
 	kit["held"] = _held_seconds() if drawing else 0.0
 	kit["window"] = window
 	kit["grade"] = grade
+	kit["winded"] = winded
+	kit["refunds"] = refunds
 	kit["buff"] = 2 if ready_draw > 0.0 else (1 if half_draw > 0.0 else 0)
 	kit["gliding"] = not glide.is_empty()
 	kit["mark"] = {} if mark == null else {"position": [mark.position.x, mark.position.y], "stacks": mark_stacks, "left": mark_left,

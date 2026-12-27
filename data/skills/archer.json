@@ -17,7 +17,7 @@
 			"recovery": 0,
 			"cooldown": 0,
 			"cost": 0,
-			"damage_mult": 0.38,
+			"damage_mult": 0.6,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -45,7 +45,7 @@
 				"visual": "arc_quick"
 			},
 			"combo": {
-				"reset": 0.9,
+				"reset": 1.1,
 				"steps": [
 					{
 						"clip": "arc_quick_1"
@@ -55,7 +55,7 @@
 					},
 					{
 						"clip": "arc_quick_3",
-						"damage_mult": 0.34,
+						"damage_mult": 0.5,
 						"projectile": {
 							"speed": 760,
 							"range": 280,

@@ -15,6 +15,8 @@ class Archer:
 	var rng := RandomNumberGenerator.new()
 	var mash := false
 	var clicks := 0
+	var resting := false  # recuperando el aliento: sin flechas rápidas
+	var focus_log: Array = []
 	var seen := 0.0
 	var hold := 0.0      # segundos que aún se mantiene el tensado
 	var side := 1.0
@@ -59,14 +61,16 @@ class Archer:
 			var home: Vector2 = (me.world.bounds.get_center() - me.position).normalized()
 			move = (move + home * 1.4).normalized()
 		message.move_dir = move
-		if threatened and seen >= Warrior.REACTION and left <= 0.3 and distance < 170.0:
-			if me.cooldown_dodge <= 0.0:
-				actions["dodge"] = clicks % 2 == 0
-				message.move_dir = (away + to.orthogonal().normalized() * side).normalized() if distance > 45.0 else away
-			elif left <= 0.25:
-				actions["jump"] = true
+		if threatened and seen >= Warrior.REACTION and left <= 0.3 and distance < 170.0 and me.cooldown_dodge <= 0.0:
+			actions["dodge"] = clicks % 2 == 0
+			message.move_dir = (away + to.orthogonal().normalized() * side).normalized() if distance > 45.0 else away
 		var pulse := clicks % 2 == 0
 		var focus := me.resource.get_current()
+		focus_log.append(focus)
+		if focus < 25.0:
+			resting = true
+		elif focus > 55.0:
+			resting = false
 		var opened: float = foe["opened"]
 		if hold > 0.0:
 			hold -= DT
@@ -87,7 +91,7 @@ class Archer:
 		elif _ready(me, "M2") and distance > 110.0 and distance < 320.0 and not threatened:
 			hold = 0.62 + rng.randfn(0.0, 0.08)
 			actions["basic"] = true
-		elif distance < 270.0:
+		elif distance < 270.0 and not resting:
 			actions["basic"] = clicks % 22 < 4
 		message.actions = actions
 		return message.to_dict()
@@ -161,6 +165,17 @@ func _count(stats: Dictionary, events: Array, who: int) -> void:
 				stats[event["t"]] = stats.get(event["t"], 0) + 1
 
 
+## Por dónde anda la concentración del arquero.
+func _pulse(stats: Dictionary, me: PlayerSim) -> void:
+	if me.class_id != "archer":
+		return
+	var left := me.resource.get_current()
+	stats["ticks"] = stats.get("ticks", 0) + 1
+	stats["low"] = stats.get("low", 0) + (1 if left < 30.0 else 0)
+	stats["high"] = stats.get("high", 0) + (1 if left > 80.0 else 0)
+	stats["winded"] = stats.get("winded", 0) + (1 if me.class_kit.winded else 0)
+
+
 ## Contra el espadachín. `hero`: "archer", "mash" o "warrior".
 func _fight(seed_value: int, hero: String, stats: Dictionary) -> Dictionary:
 	var server := LocalServer.new(seed_value)
@@ -181,6 +196,7 @@ func _fight(seed_value: int, hero: String, stats: Dictionary) -> Dictionary:
 		var apart := me.position.distance_to(enemy.position)
 		far += 1 if apart >= 200.0 else 0
 		_count(stats, state["events"], 0)
+		_pulse(stats, me)
 		if not enemy.alive or not me.alive:
 			return {"win": me.alive, "time": tick / 60.0, "taken": taken / me.max_health, "over": true, "far": float(far) / (tick + 1), "health": me.max_health}
 	return {"win": false, "time": LIMIT, "taken": taken / me.max_health, "over": false, "far": float(far) / (LIMIT * 60.0), "health": me.max_health}
@@ -206,6 +222,7 @@ func _duel(seed_value: int, stats: Dictionary, swap: bool) -> Dictionary:
 	for tick in int(LIMIT * 60.0):
 		var state := server.tick_duel([archer.act(a, _rival_view(b, a)), warrior.act(b, _rival_view(a, b), DT)])
 		_count(stats, state["events"], 0)
+		_pulse(stats, a)
 		far += 1 if a.position.distance_to(b.position) >= 200.0 else 0
 		if not a.alive or not b.alive:
 			return {"win": a.alive and not b.alive, "draw": not a.alive and not b.alive, "time": tick / 60.0,
@@ -232,6 +249,11 @@ func _report(title: String, results: Array, stats: Dictionary) -> void:
 			times[-1] if times else -1.0, int(100.0 * taken / results.size()), int(100.0 * far / results.size()), int(results[0]["health"])])
 	var line := PackedStringArray()
 	var damage := 0.0
+	if stats.has("ticks"):
+		var ticks := float(stats["ticks"])
+		print("   concentración: bajo 30 %d %% · sobre 80 %d %% · sin pulso %d %%" % [int(100.0 * stats["low"] / ticks), int(100.0 * stats["high"] / ticks), int(100.0 * stats["winded"] / ticks)])
+	for key: String in ["ticks", "low", "high", "winded"]:
+		stats.erase(key)
 	var keys := stats.keys()
 	keys.sort()
 	for key: String in keys:
@@ -243,7 +265,17 @@ func _report(title: String, results: Array, stats: Dictionary) -> void:
 	print("   DPS %.1f · %s" % [damage / total, " · ".join(line)])
 
 
+## Ritmo de las flechas rápidas que pide docs/CLASES_KITS.md (0,55 + 0,55 + 0,75), puesto en memoria mientras los clips
+## de data/anims/archer.json no lo traigan.
+func slow_quick_clips() -> void:
+	for spec: Array in [["arc_quick_1", 0.30, 0.55], ["arc_quick_2", 0.30, 0.55], ["arc_quick_3", 0.38, 0.75]]:
+		var clip: Dictionary = WarriorAnims.clips()[spec[0]]
+		clip["contact"] = [spec[1], spec[1] + 0.04]
+		clip["chain"] = spec[2]
+
+
 func _initialize() -> void:
+	slow_quick_clips()
 	var args := OS.get_cmdline_user_args()
 	var count := int(args[0]) if args else 30
 	var modes: PackedStringArray = (args[1] if args.size() > 1 else "pve,mash,warrior,pvp").split(",")

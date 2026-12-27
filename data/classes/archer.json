@@ -9,7 +9,7 @@
 		"name": "Focus",
 		"kind": "focus",
 		"max": 100,
-		"start": 40,
+		"start": 100,
 		"regen_per_second": 0,
 		"display_name": "Concentración"
 	},
@@ -216,10 +216,14 @@
 			"mult": 0.75
 		},
 		"focus": {
-			"far": 8,
-			"far_distance": 160,
-			"perfect": 20,
-			"lost": 15
+			"quick": 10,
+			"draw": 15,
+			"perfect": 30,
+			"lost": 10,
+			"calm": 0.6,
+			"regen": 25,
+			"recover": 20,
+			"weak_mult": 0.5
 		},
 		"mark": {
 			"step": 0.1,

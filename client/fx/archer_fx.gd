@@ -14,6 +14,7 @@ const GREY := Color("8a919c")
 const RAMP := ["fx_core", "grass_light", "foliage"]
 const LIFT := 0.3       # las flechas se dibujan a la altura del pecho (1,3 m) aunque el servidor las lleve a 1 m
 const DARK := Color("2e141c")
+const WARN := Color("e0624a")
 const TRAILS := {  # visual -> [color, ancho, largo, corazón]
 	"arc_quick": [Color("e8b136"), 0.07, 0.9, Color("fff0c0")], "arc_weak": [Color("c4995b"), 0.055, 0.5, Color("e6d2a6")],
 	"arc_normal": [Color("e8b136"), 0.09, 1.2, PALE], "arc_perfect": [Color("ffaf35"), 0.2, 2.8, Color.WHITE],
@@ -45,6 +46,12 @@ var _total_left := 0.0
 var _total_label: Label3D
 var _flash_wait := 0.0              # hasta el siguiente destello grande de la lluvia
 var _mute: Fighter                  # a quien hay que quitarle el destello de este tic
+var _broken: Node3D                 # anillo roto del cursor cuando no queda pulso
+var _warn: Label3D
+var _warned := false                # el aviso escrito sale solo la primera vez
+var _refunds := 0
+var _winded := false
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -70,6 +77,15 @@ func _ready() -> void:
 	_mark.visible = false
 	add_child(_mark)
 
+	_broken = Node3D.new()
+	for spec: Array in [[0.2, 0.2], [1.5, 0.12], [2.7, 0.24], [4.1, 0.1], [5.1, 0.17]]:  # trozos desiguales
+		var piece := _part(_box(Vector3(spec[1], 0.02, 0.075)), WARN, true)
+		var turn := Basis(Vector3.UP, spec[0])
+		piece.transform = Transform3D(turn, turn * Vector3(0, 0, 0.3 + 0.05 * sin(spec[0] * 3.0)))
+		_broken.add_child(piece)
+	_broken.visible = false
+	add_child(_broken)
+
 	_rope = _part(_box(Vector3(0.022, 0.022, 1.0)), Color("c4995b"))
 	_rope.visible = false
 	add_child(_rope)
@@ -78,6 +94,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(_total_label):
 		_total_label.queue_free()
+	if is_instance_valid(_warn):
+		_warn.queue_free()
 	if is_instance_valid(_gear):
 		_gear.queue_free()
 
@@ -125,6 +143,7 @@ func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 	if kit.is_empty():
 		return
 	_tick_ring(kit)
+	_tick_pulse(kit, delta)
 	_tick_mark(kit)
 	_tick_rope(kit)
 	_tick_traps(kit)
@@ -178,6 +197,50 @@ func _tick_ring(kit: Dictionary) -> void:
 	if perfect and not _was_perfect:
 		fx.art.impact(_bow_at() + Vector3.UP * 0.35, "gold", 0.55)
 	_was_perfect = perfect
+
+
+## El pulso se nota sin mirar la barra: sin él tiembla el arco y el cursor sale roto; un perfecto lo devuelve con
+## un latido en el arco y en la barra.
+func _tick_pulse(kit: Dictionary, delta: float) -> void:
+	_clock += delta
+	var winded := bool(kit["winded"])
+	var arena := get_parent()
+	var reticle: Node3D = arena.get("_reticle")
+	var bar: Control = arena.get("hud")._bars["rage"] if arena.get("hud") != null else null
+	_broken.visible = winded and reticle != null
+	if _broken.visible:
+		_broken.position = reticle.position + Vector3.UP * 0.08
+		_broken.rotation.y = sin(_clock * 23.0) * 0.12
+		_ring.visible = false
+	if is_instance_valid(_gear):
+		_gear.tremble = 1.0 if winded else 0.0
+	if winded and not _winded and not _warned:
+		_warned = true
+		_warn = fx._label(56, 24)
+		_warn.text = "Sin pulso: respira"
+		_warn.modulate = WARN
+		var tween := create_tween()
+		tween.tween_interval(1.4)
+		tween.tween_property(_warn, "modulate:a", 0.0, 0.3)
+		tween.parallel().tween_property(_warn, "outline_modulate:a", 0.0, 0.3)
+		tween.tween_callback(_warn.queue_free)
+	if is_instance_valid(_warn):
+		_warn.position = fighter.position + Vector3.UP * 2.4
+	if bar != null and winded:
+		bar.modulate = Color.WHITE.lerp(Color(1.9, 0.6, 0.5), 0.5 + 0.5 * sin(_clock * 11.0))
+	elif bar != null and _winded:
+		bar.modulate = Color.WHITE
+	_winded = winded
+	if int(kit["refunds"]) > _refunds:
+		fx.art.impact(_bow_at(), "gold", 0.8)
+		if bar != null:
+			bar.pivot_offset = bar.size / 2.0
+			bar.modulate = Color(2.4, 2.2, 1.3)
+			bar.scale = Vector2(1.06, 1.5)
+			var pop := create_tween()
+			pop.tween_property(bar, "modulate", Color.WHITE, 0.4)
+			pop.parallel().tween_property(bar, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_refunds = int(kit["refunds"])
 
 
 func _tick_mark(kit: Dictionary) -> void:

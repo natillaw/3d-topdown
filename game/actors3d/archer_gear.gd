@@ -17,6 +17,8 @@ const STRING_COLOR := Color(0.93, 0.89, 0.76)
 var character: LowpolyCharacter
 ## 0..1: cuánto está abierto el arco ahora mismo.
 var drawn := 0.0
+## 0..1: sin pulso, el arco le tiembla en la mano.
+var tremble := 0.0
 
 var _bow := Node3D.new()
 var _limbs: Array[Node3D] = []
@@ -28,6 +30,8 @@ var _right: BoneAttachment3D
 var _grip_right := Transform3D.IDENTITY
 var _snap := 1.0       # segundos desde que se soltó la cuerda (vibración)
 var _pulling := false
+var _rest := Transform3D.IDENTITY  # el arco quieto en la mano
+var _shake := 0.0
 
 static var _string_mesh: BoxMesh
 
@@ -55,6 +59,7 @@ func _build() -> void:
 			_limbs.append(mesh)
 	model.free()
 	_left = character.attach_to_hand(_bow, "l")
+	_rest = _bow.transform
 
 	_nocked = _arrow()
 	_bow.add_child(_nocked)
@@ -111,6 +116,9 @@ func _quiver() -> void:
 
 func _process(delta: float) -> void:
 	_snap += delta
+	_shake += delta
+	var jitter := Vector3(sin(_shake * 47.0), sin(_shake * 61.0), sin(_shake * 53.0)) * tremble
+	_bow.transform = Transform3D(Basis.from_euler(jitter * 0.14) * _rest.basis, _rest.origin + jitter * 0.022)
 	if not character is Fighter:
 		return
 	var fighter := character as Fighter
