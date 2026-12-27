@@ -93,6 +93,15 @@ Reglas PvP de `data/rules.json`: nivel fijo y sin equipo.
 - **Decidido (27 dic):** el combate es **rápido**, como en el video.
 - **Decidido (27 dic):** el arte se acerca al video paso a paso: luz, agua, vegetación y efectos de golpe.
 
+**Reels del mismo creador** https://www.facebook.com/wachrphl.chiy.rach/reels/ (vistos cinco el 27 dic: río, playa, mago, hielo, caballero de fuego). Se toma el método, no sus diseños:
+- **Suelo tranquilo, bordes ricos:** el centro donde se pelea está despejado; árboles, rocas y flores enmarcan la pantalla.
+- **Luz con manchas:** sombras de hojas sobre el suelo, zonas claras y oscuras, agua transparente con fondo, espuma y hojas flotando.
+- **Un tema por mapa:** playa, río y aldea se distinguen por la paleta de un vistazo.
+- **Un color por estilo de juego:** fuego naranja, hielo celeste, viento verde. En el nuestro, un color por evolución.
+- **El golpe deja huella:** suelo que se rompe, polvo, enemigos envueltos en hielo o ardiendo.
+- **Números:** total del combo en dorado y grande, golpes sueltos en blanco, daño recibido en rojo.
+- **No se toma:** cabeza grande (chibi), diez o más habilidades en la barra, ni tantos efectos que tapen a los personajes.
+
 **Overgeared** (novela y manhwa) como base de ideas; nombres, personajes e historia serán propios.
 - **(propuesta)** La forja es el corazón del juego: el mejor equipo lo fabrican los jugadores.
 - **(propuesta)** Cada objeto sale con un grado (normal, raro, épico, único, legendario, mítico) según materiales y habilidad.
