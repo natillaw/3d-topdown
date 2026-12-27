@@ -9,7 +9,7 @@
 		"name": "Rage",
 		"kind": "rage",
 		"max": 100,
-		"start": 0,
+		"start": 30,
 		"regen_per_second": 0,
 		"display_name": "Furia"
 	},
@@ -30,8 +30,7 @@
 		"M2": "warrior_m2",
 		"S1": "charge",
 		"S2": "war_cry",
-		"S3": "shockwave",
-		"ULTIMATE": "war_gods_descent"
+		"S3": "piercing_thrust"
 	},
 	"look": {
 		"body": "male",
@@ -64,14 +63,11 @@
 	"mobility": {
 		"name": "Bloqueo",
 		"kind": "block",
-		"description": "Mantener Espacio: escudo al frente (-70 % de dano, gasta Furia al aguantar y al recibir golpes). Si empieza justo antes del golpe (0,12 s) es parry perfecto: sin dano, aturde al atacante y carga la ultimate.",
-		"cooldown": 0.6,
-		"parry_window": 0.12,
+		"description": "Mantén el clic derecho para parar de frente (-70 % de daño; cada golpe parado gasta Furia). Si lo pulsas justo antes del golpe es un parry: sin daño y abres al rival.",
 		"block_reduction": 0.7,
 		"block_cost": 0.8,
-		"block_drain": 5.0,
-		"block_arc": 150,
-		"icon": "iron_counter"
+		"block_arc": 160,
+		"hold": true
 	},
 	"ult_charge": {
 		"hit_scale": 1.0,
@@ -82,5 +78,20 @@
 	},
 	"passive_level": 8,
 	"slot_gates": true,
-	"display_name": "Guerrero"
+	"display_name": "Guerrero",
+	"variants": {
+		"S1": [
+			"charge",
+			"iron_counter"
+		],
+		"S2": [
+			"war_cry",
+			"ground_stomp"
+		],
+		"S3": [
+			"piercing_thrust",
+			"whirlwind"
+		]
+	},
+	"evolutions": {}
 }

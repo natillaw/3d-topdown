@@ -33,7 +33,7 @@ const SLEEP_NOTICE_FACTOR := 0.3
 ## Los que patrullan caminan a esta fraccion de su velocidad.
 const PATROL_SPEED_FACTOR := 0.45
 ## Margen para no quedarse pegado al jugador al perseguirlo.
-const CONTACT_GAP := 2.0
+const CONTACT_GAP := CombatWorld.BODY_GAP
 ## Maximo de crias invocadas vivas a la vez.
 const MAX_SUMMONS := 6
 ## Con el jugador oculto, un enemigo normal solo lo nota a tan poca distancia (px).
@@ -100,6 +100,7 @@ var _spawned: Array = []
 
 ## Estados alterados activos (stun, slow, veneno).
 var statuses: StatusSet = StatusSet.new()
+var opening := Opening.new()
 
 ## Altura (px) y salto del enemigo a una plataforma.
 var z: float = 0.0
@@ -112,6 +113,7 @@ var _pause: float = 0.0
 var _side: float = 1.0
 var _side_left: float = 1.0
 var _quiet: float = 0.0  # segundos sin que el jugador le pegue
+var _hits_taken: int = 0  # golpes seguidos sin contestar (`ai.retaliate`)
 var current_attack: Dictionary = {}
 var attack_direction: Vector2 = Vector2.RIGHT
 var _attack_cooldowns: Dictionary = {}
@@ -247,6 +249,8 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 
 	_update_height(delta)
 	_quiet += delta
+	if _quiet > 1.0:
+		_hits_taken = 0
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
 	for attack_id: String in _attack_cooldowns.keys():
@@ -256,13 +260,14 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 		else:
 			_attack_cooldowns[attack_id] = left
 
+	opening.step(delta)
 	var dot := statuses.step(delta)
 	if dot > 0.0:
 		_dot_damage(dot)
 		if not alive:
 			return
 	if state == State.STUN:
-		if statuses.is_stunned():
+		if statuses.is_stunned() or opening.helpless > 0.0:
 			return
 		state = State.CHASE
 		state_time = 0.0
@@ -476,6 +481,12 @@ func _step_duel(delta: float, warrior: Object, distance: float) -> void:
 		else:
 			_walk(to * clampf((distance - 150.0) / 30.0, -1.0, 1.0) + around * 0.6, speed * 0.8, delta)
 		return
+	# Aporrearlo sin leerlo se paga: tras varios golpes seguidos contesta, con su aviso.
+	var patience := int(data["ai"].get("retaliate", 0))
+	if patience > 0 and _hits_taken >= patience and distance <= float(_attack("backslash")["range"]) + WARRIOR_RADIUS:
+		_hits_taken = 0
+		_start_telegraph(_attack("backslash"))
+		return
 	var passive := _quiet > 3.0
 	if passive:
 		_pause = 0.0
@@ -505,7 +516,7 @@ func _step_duel(delta: float, warrior: Object, distance: float) -> void:
 
 ## Cae al lado del jugador (no encima) y dentro de la plataforma, para quedarse arriba.
 func _landing(aim: Vector2) -> Vector2:
-	var spot := aim - (aim - position).normalized() * (radius + WARRIOR_RADIUS + 4.0)
+	var spot := aim - (aim - position).normalized() * (radius + WARRIOR_RADIUS + CONTACT_GAP)
 	for platform: Dictionary in world.platforms:
 		var rect: Rect2 = platform["rect"]
 		if rect.has_point(aim):
@@ -735,6 +746,21 @@ func apply_status(id: String, duration: float, strength: float = 0.0, source: Ve
 	return applied
 
 
+## Queda abierto (ver Opening): de rodillas y sin actuar. Los jefes solo dan el premio.
+func open(seconds: float, immunity: float, force := false) -> bool:
+	if not alive or state == State.PHASE or bool(data.get("inert", false)) or not opening.open(seconds, immunity, force, not is_boss()):
+		return false
+	if not is_boss():
+		state = State.STUN
+		state_time = 0.0
+		current_attack = {}
+	return true
+
+
+func airborne() -> bool:
+	return world != null and z > world.floor_height(position) + 0.5
+
+
 ## Empuje instantaneo lejos de `source` (no atraviesa muros ni a otros).
 func push_from(source: Vector2, distance: float) -> void:
 	if bool(data.get("stationary", false)):
@@ -772,8 +798,8 @@ func take_damage(amount: float) -> float:
 		return 0.0
 	var armor := float(data["stats"].get("armor", 0.0))
 	if bool(data["ai"].get("duelist", false)):
-		# Castigar un hueco se paga: aturdido o tambaleado +50 %, recuperándose de su ataque +25 %.
-		amount *= 1.5 if state == State.STUN else (1.25 if state == State.RECOVER else 1.0)
+		# Castigar un hueco se paga: de rodillas, tambaleado o recuperándose de su ataque, +25 %.
+		amount *= 1.25 if state in [State.STUN, State.RECOVER] else 1.0
 	var reduced := statuses.absorb(amount * (1.0 - armor / (armor + 100.0)))
 	if reduced <= 0.0:
 		hit_flash_ticks = 3
@@ -782,6 +808,7 @@ func take_damage(amount: float) -> float:
 	health -= dealt
 	hit_flash_ticks = 6
 	_quiet = 0.0
+	_hits_taken += 1
 	if state == State.IDLE:
 		_aggro()
 	health_changed.emit(health, max_health)
@@ -801,6 +828,7 @@ func take_damage(amount: float) -> float:
 func revive() -> void:
 	phase = 0
 	statuses.clear()
+	opening.clear()
 	alive = true
 	health = max_health
 	position = spawn_position
@@ -838,6 +866,8 @@ func snapshot() -> Dictionary:
 		"telegraph": telegraph_progress(),
 		"phase": phase,
 		"statuses": statuses.snapshot(),
+		"opened": opening.left,
+		"reaction": "opened" if opening.helpless > 0.0 else ("stagger" if state == State.STUN else ""),
 	}
 
 

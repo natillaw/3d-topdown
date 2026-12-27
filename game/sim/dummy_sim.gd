@@ -39,6 +39,9 @@ var facing: Vector2 = Vector2.LEFT
 var hit_flash_ticks: int = 0
 var radius: float = RADIUS
 var attack_direction: Vector2 = Vector2.LEFT
+## Muñeco de práctica: recibe el daño entero, pero su vida no baja.
+var undying: bool = false
+var opening := Opening.new()
 
 
 func _init(p_world: Object = null, p_position: Vector2 = Vector2.ZERO, p_auto_attack: bool = true) -> void:
@@ -55,6 +58,7 @@ func step(tick_number: int, delta: float, warrior: Object) -> void:
 			revive()
 		return
 
+	opening.step(delta)
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
 
@@ -117,8 +121,8 @@ func _resolve_attack(warrior: Object) -> void:
 func take_damage(amount: float) -> float:
 	if not alive or amount <= 0.0:
 		return 0.0
-	var dealt := minf(amount, health)
-	health -= dealt
+	var dealt := amount if undying else minf(amount, health)
+	health -= 0.0 if undying else dealt
 	hit_flash_ticks = 6
 	health_changed.emit(health, max_health)
 	hit.emit(dealt, position)
@@ -129,6 +133,10 @@ func take_damage(amount: float) -> float:
 		state_time = 0.0
 		died.emit()
 	return dealt
+
+
+func open(seconds: float, immunity: float, force := false) -> bool:
+	return alive and opening.open(seconds, immunity, force)
 
 
 func revive() -> void:
@@ -160,4 +168,6 @@ func snapshot() -> Dictionary:
 		"alive": alive,
 		"state": state,
 		"telegraph": telegraph_progress(),
+		"opened": opening.left,
+		"reaction": "",
 	}

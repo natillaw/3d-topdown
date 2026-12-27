@@ -48,10 +48,17 @@ signal class_changed(class_id: String)
 signal buff_changed(active: bool, multiplier: float, seconds_left: float)
 signal projectiles_launched(skill: Dictionary, direction: Vector2)
 signal status_applied(id: String)
+## La animación que toca ahora ("" = se cortó) y en qué segundo empieza.
+signal clip_started(clip: String, at: float)
+## La postura del contraataque anuló un golpe (la respuesta sale a continuación).
+signal attack_countered(source_position: Vector2)
+## El rival lo ha abierto.
+signal was_opened(seconds: float)
 
 enum AttackState { IDLE, WINDUP, ACTIVE, RECOVERY }
 
 const RADIUS := 14.0
+const PX_PER_METER := 40.0
 ## Ticks por segundo de la simulacion (ver TickManager) para medir el enfriamiento del calor.
 const HEAT_TICKS_PER_SECOND := 60.0
 ## Tope de velocidad de movimiento de arquero y mago durante la fase activa y de recuperacion de sus skills (fraccion de la velocidad normal).
@@ -114,10 +121,19 @@ var _jump_buffer: float = 0.0
 static var BLOCK_PARRY_WINDOW: float = CombatTuning.value("player", "block_parry_window")
 static var BLOCK_COOLDOWN: float = CombatTuning.value("player", "block_cooldown")
 static var BLOCK_WEAK_REDUCTION: float = CombatTuning.value("player", "block_weak_reduction")
-static var PARRY_STUN: float = CombatTuning.value("player", "parry_stun")
+static var PARRY_RAGE: float = CombatTuning.value("player", "parry_rage")
 ## Por encima de esta altura los golpes cuerpo a cuerpo del suelo no alcanzan, ni los del jugador al suelo.
 const MELEE_REACH_Z := 36.0
 var velocity: Vector2 = Vector2.ZERO
+## Evolución de la clase ("" = base): transforma habilidades y defensa por datos (SkillForm, `evolutions` de la clase).
+var evolution: String = ""
+var opening := Opening.new()
+## Cómo se libró del último golpe recibido: "", "block", "parry", "stance" o "evade".
+var last_guard: String = ""
+var _pending: Array = []    # golpes de este tick, a la espera de que se muevan todos
+var _clip: String = ""      # animación en curso y su segundo: de ella sale el avance
+var _clip_time: float = 0.0
+var _released: bool = false # el golpe cargado ya se soltó
 var move_input: Vector2 = Vector2.ZERO
 var sneaking: bool = false
 ## Objetos unicos: dano recibido en este piso, golpes seguidos sin recibir dano, pasivas ya usadas en el piso y su enfriamiento.
@@ -264,6 +280,16 @@ func _set_class_data(new_class_id: String) -> void:
 	resource_kind = String(class_def["resource"]["kind"])
 
 
+## Elige una variante por hueco ({"S1": id, ...}); lo que falte o no valga se queda con la de siempre.
+func choose_kit(kit: Dictionary) -> void:
+	var chosen: Dictionary = (class_def["default_loadout"] as Dictionary).duplicate()
+	var variants: Dictionary = class_def.get("variants", {})
+	for slot: String in variants:
+		if kit.get(slot) is String and (variants[slot] as Array).has(kit[slot]):
+			chosen[slot] = kit[slot]
+	set_loadout(chosen)
+
+
 ## Equipa skills por slot ({"M1": id, "M2": id, "S1": id, ...} ) sustituyendo el
 ## loadout actual. Ignora ids desconocidos, no implementados, bloqueados por nivel
 ## o que no caben en el slot.
@@ -278,7 +304,8 @@ func set_loadout(new_loadout: Dictionary) -> void:
 	loadout_changed.emit()
 
 
-func _equip_internal(slot: String, skill: Dictionary) -> void:
+func _equip_internal(slot: String, source: Dictionary) -> void:
+	var skill := SkillForm.resolve(source, evolution)
 	skill["slot"] = slot
 	if orb_sockets.has(slot):
 		# Un orbe engastado sigue a su hueco mientras la skill nueva lo admita; si no, vuelve a la bolsa de orbes.
@@ -1252,6 +1279,10 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	_range_mult = 1.0
 	_refill_charges()
 	ultimate_charge = 0.0
+	opening.clear()
+	last_guard = ""
+	_pending = []
+	_clip = ""
 	attack_point = position
 	resource.current_amount = float(class_def["resource"]["start"])
 	ultimate_changed.emit(ultimate_charge, WarriorKit.ULTIMATE_CHARGE_MAX)
@@ -1270,6 +1301,7 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 	streak_left = maxf(0.0, streak_left - delta)
 	if streak_left <= 0.0:
 		kill_streak = 0
+	opening.step(delta)
 	_update_statuses(delta)
 	_update_dodge(delta)
 	if airborne():
@@ -1283,6 +1315,37 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 	_update_still(delta)
 
 
+## Aturdido, tambaleado o abierto: no puede hacer nada.
+func helpless() -> bool:
+	return statuses.is_stunned() or opening.helpless > 0.0
+
+
+## Queda abierto (ver Opening). Corta lo que estuviera haciendo.
+func open(seconds: float, immunity: float, force := false) -> bool:
+	if not alive or not opening.open(seconds, immunity, force):
+		return false
+	_interrupt()
+	was_opened.emit(seconds)
+	return true
+
+
+## Tambaleo corto (remate del combo): no corta un aviso ni un golpe, y no se encadena.
+func reel(duration: float) -> void:
+	if alive and not helpless() and state in [AttackState.IDLE, AttackState.RECOVERY] and statuses.apply("stagger", duration):
+		_interrupt()
+
+
+func _interrupt() -> void:
+	if state != AttackState.IDLE:
+		_cancel_attack()
+	if blocking:
+		_end_block(mobility())
+	buffered_slot = ""
+	buffer_timer = 0.0
+	dodge_buffer_timer = 0.0
+	_jump_buffer = 0.0
+
+
 func airborne() -> bool:
 	return world != null and z > world.floor_height(position) + 0.5
 
@@ -1294,7 +1357,7 @@ func _update_height(delta: float) -> void:
 	position = world.push_from_platforms(position, z, RADIUS)
 	var ground: float = world.floor_height(position)
 	if _jump_buffer > 0.0 and alive and z <= ground + 0.5 and state == AttackState.IDLE \
-			and not blocking and not statuses.is_stunned():
+			and not blocking and not helpless():
 		vz = JUMP_SPEED
 		_jump_buffer = 0.0
 	_jump_buffer = maxf(0.0, _jump_buffer - delta)
@@ -1428,7 +1491,7 @@ func _update_statuses(delta: float) -> void:
 	var dot := statuses.step(delta)
 	if dot > 0.0 and alive:
 		take_damage(dot, Vector2.ZERO, true)
-	if statuses.is_stunned():
+	if helpless():
 		buffered_slot = ""
 		buffer_timer = 0.0
 		dodge_buffer_timer = 0.0
@@ -1462,7 +1525,7 @@ func _update_dodge(delta: float) -> void:
 	if dodging:
 		dodge_time += delta
 		return
-	if dodge_buffer_timer <= 0.0 or cooldown_dodge > 0.0 or not alive or statuses.is_stunned():
+	if dodge_buffer_timer <= 0.0 or cooldown_dodge > 0.0 or not alive or helpless():
 		return
 	if mob.has("cost") and resource.get_current() < float(mob["cost"]):
 		return
@@ -1479,6 +1542,7 @@ func mobility() -> Dictionary:
 	var merged: Dictionary = WarriorKit.DODGE.duplicate()
 	for key: String in class_def.get("mobility", {}):
 		merged[key] = class_def["mobility"][key]
+	merged.merge((class_def.get("evolutions", {}) as Dictionary).get(evolution, {}).get("defence", {}), true)
 	return merged
 
 
@@ -1527,6 +1591,8 @@ func _cancel_attack() -> void:
 	buffered_slot = ""
 	buffer_timer = 0.0
 	hold_time = 0.0
+	_clip = ""
+	clip_started.emit("", 0.0)
 	attack_state_changed.emit(state)
 	attack_finished.emit(cancelled)
 
@@ -1541,28 +1607,74 @@ func _update_attack(delta: float) -> void:
 	if state == AttackState.ACTIVE and current_skill.has("strikes"):
 		_process_strikes()
 
+	if state == AttackState.WINDUP and _is_charging(delta):
+		return
 	if state == AttackState.WINDUP and state_time >= float(current_skill["windup"]):
-		if _is_charging(delta):
-			return
 		_apply_hold_bonus()
 		state = AttackState.ACTIVE
 		state_time -= float(current_skill["windup"])
 		if String(current_skill.get("anchor", "self")) == "aim_leap":
 			position = attack_point if world == null or world.path_is_clear(position, attack_point) else world.swept_position(position, attack_point, RADIUS)
 			velocity = Vector2.ZERO
+		_set_clip("run")
+		_set_clip("loop")
 		_enter_active()
 		attack_state_changed.emit(state)
 	elif state == AttackState.ACTIVE and state_time >= float(current_skill["active"]):
+		if current_skill.has("run"):
+			_end_run()
+			return
+		if current_skill.has("stance"):
+			_clip = ""
+			clip_started.emit("", 0.0)
 		state = AttackState.RECOVERY
 		state_time -= float(current_skill["active"])
+		_set_clip("end")
 		attack_state_changed.emit(state)
 	elif state == AttackState.RECOVERY and state_time >= float(current_skill["recovery"]):
 		var finished := current_skill
 		state = AttackState.IDLE
 		state_time = 0.0
 		current_skill = {}
+		_clip = ""
 		attack_state_changed.emit(state)
 		attack_finished.emit(finished)
+		_try_start_attack()  # lo que espera en el buffer entra en este mismo tick
+
+
+## Pasa a la animación de ese papel (ver SkillForm); nada si la habilidad no lo tiene.
+func _set_clip(role: String, at := 0.0) -> void:
+	var clip := String((current_skill.get("clips", {}) as Dictionary).get(role, ""))
+	if clip.is_empty():
+		return
+	_clip = clip
+	_clip_time = at
+	clip_started.emit(clip, at)
+
+
+## La carrera acaba (choca o se agota): entra el golpe por su contacto y queda la recuperación.
+func _end_run() -> void:
+	state = AttackState.RECOVERY
+	state_time = 0.0
+	velocity = Vector2.ZERO
+	_set_clip("strike", SkillForm.contact(current_skill["clips"]["strike"]))
+	attack_state_changed.emit(state)
+
+
+## La carrera choca con el primero que tenga delante, a la distancia que pide su clip.
+func _check_run() -> void:
+	if state != AttackState.ACTIVE or not current_skill.has("run"):
+		return
+	for target: Object in _targets_in_shape(world.get_living_targets(self), current_skill, 1.0, position, attack_aim):
+		if _same_height(target):
+			_pending.append([current_skill, _attack_damage_mult, 1.0, position, attack_aim, _swing_tracker])
+			_end_run()
+			return
+
+
+func _same_height(target: Object) -> bool:
+	var target_z: Variant = target.get("z")
+	return absf(z - (float(target_z) if target_z != null else 0.0)) <= MELEE_REACH_Z
 
 
 ## Lo que ocurre al empezar la fase ACTIVE segun el tipo de skill: abrir la
@@ -1609,7 +1721,9 @@ func _enter_active() -> void:
 		"self":
 			pass
 		_:
-			if current_skill.has("strikes"):
+			if current_skill.has("run"):
+				pass  # pega al chocar (_check_run)
+			elif current_skill.has("strikes"):
 				_strike_index = 0
 				_process_strikes()
 			else:
@@ -1669,12 +1783,19 @@ func empower_seconds_left() -> float:
 func _is_charging(delta: float) -> bool:
 	if not current_skill.has("hold"):
 		return false
-	var max_hold := float(current_skill["hold"]["max"])
-	if hold_time >= max_hold or not _slot_held(String(current_skill["slot"])):
+	var hold: Dictionary = current_skill["hold"]
+	var at := float(hold.get("at", current_skill["windup"]))  # desde aquí espera; el resto del aviso es la descarga
+	if _released or state_time < at:
 		return false
-	hold_time = minf(hold_time + delta, max_hold)
-	state_time = float(current_skill["windup"])
-	return hold_time < max_hold
+	if hold_time < float(hold["max"]) and _slot_held(String(current_skill["slot"])):
+		if hold_time == 0.0:
+			_set_clip("hold")
+		hold_time = minf(hold_time + delta, float(hold["max"]))
+		state_time = at
+		return true
+	_released = true
+	_set_clip("strike")
+	return false
 
 
 func _slot_held(slot: String) -> bool:
@@ -1690,6 +1811,8 @@ func _apply_hold_bonus() -> void:
 	var fraction := clampf(hold_time / float(hold["max"]), 0.0, 1.0)
 	if hold.has("full_on_hit") and fraction >= 0.99:
 		current_skill["on_hit"] = (current_skill.get("on_hit", []) as Array) + (hold["full_on_hit"] as Array)
+	if bool(hold.get("full_opens", false)) and fraction >= 0.99:
+		current_skill["opens"] = true
 	_attack_damage_mult *= 1.0 + fraction * float(hold["damage_bonus"])
 	_range_mult = 1.0 + fraction * float(hold["range_bonus"])
 
@@ -1727,7 +1850,7 @@ func charges_max(slot: String) -> float:
 
 
 func _try_start_attack() -> void:
-	if not alive or dodging or blocking or statuses.is_stunned():
+	if not alive or dodging or blocking or helpless():
 		return
 	if _jump_buffer > 0.0 and world != null and z <= world.floor_height(position) + 0.5:
 		return  # el salto pedido va antes que el siguiente tajo
@@ -1789,6 +1912,7 @@ func _start_attack(slot: String) -> void:
 	if current_skill.has("charges"):
 		charges[slot] = maxf(0.0, float(charges.get(slot, 0.0)) - 1.0)
 	hold_time = 0.0
+	_released = false
 	_range_mult = 1.0
 	_stance_spent = false
 	var charge := float(current_skill.get("charge", 0.0))
@@ -1836,6 +1960,10 @@ func _start_attack(slot: String) -> void:
 
 	attack_state_changed.emit(state)
 	attack_started.emit(current_skill, attack_aim)
+	for role: String in ["ready", "stance", "strike"]:
+		if (current_skill.get("clips", {}) as Dictionary).has(role):
+			_set_clip(role)
+			break
 
 
 ## Giros propios de las skills de subclase (campos opcionales del dato, ver docs/PLAN_SUBCLASES.md): al lanzar
@@ -1885,8 +2013,8 @@ func _hit_origin() -> Vector2:
 	return position
 
 
-## Golpea a los objetivos dentro de la forma de la skill actual (cone, line o
-## circle). Los proyectiles y las mejoras no usan esta ruta.
+## Apunta el golpe de la skill actual (cone, line o circle). Se resuelve cuando todos los jugadores se han movido
+## (CombatWorld._land_hits), para que dos golpes del mismo tick valgan los dos. Los proyectiles no usan esta ruta.
 func _resolve_attack_hit(strike_mult: float = 1.0) -> void:
 	if current_skill.is_empty() or world == null:
 		return
@@ -1895,17 +2023,25 @@ func _resolve_attack_hit(strike_mult: float = 1.0) -> void:
 		return
 	if not current_skill.has("strikes") or _strike_index <= 0:
 		_spawn_skill_zone()                 # una sola zona por lanzamiento aunque haya varios golpes
-	for target: Object in _targets_in_shape(world.get_living_targets(self)):
-		# Un golpe puede reventar un barril o un enemigo explosivo y esa explosion matar al propio jugador a mitad del barrido:
-		# la skill en curso se vacia y el resto de blancos ya no se golpea (antes daba un error de script con `resource_cap`).
-		if current_skill.is_empty() or not alive:
-			break
-		if not target.alive:
-			continue                                # cayo por la explosion de otro blanco de este mismo golpe
-		var target_z: Variant = target.get("z")     # solo los jugadores tienen altura; los enemigos van por el suelo
-		if absf(z - (float(target_z) if target_z != null else 0.0)) > MELEE_REACH_Z:
-			continue
-		_apply_skill_hit(target, current_skill, _attack_damage_mult * strike_mult * _zone_multiplier(target), _swing_tracker)
+	_pending.append([current_skill, _attack_damage_mult * strike_mult, _range_mult, _hit_origin(), attack_aim, _swing_tracker])
+
+
+## Los golpes de este tick con sus blancos: [[golpe, blancos], ...]. Aún no hace daño.
+func gather_hits() -> Array:
+	_check_run()
+	var found: Array = []
+	for blow: Array in _pending:
+		var targets := _targets_in_shape(world.get_living_targets(self), blow[0], blow[2], blow[3], blow[4]).filter(_same_height)
+		found.append([blow, targets])
+	_pending = []
+	return found
+
+
+func land_hits(found: Array) -> void:
+	for entry: Array in found:
+		var blow: Array = entry[0]
+		for target: Object in entry[1]:
+			_apply_skill_hit(target, blow[0], float(blow[1]) * _zone_multiplier(target, blow), blow[5])
 
 
 ## Pasivas de los objetos unicos al golpear: Tajanombres marca tras N golpes seguidos; Colmillo Silente silencia al abrir desde el sigilo.
@@ -1942,6 +2078,13 @@ func has_passive(id: String) -> bool:
 ## dano (fisico con arma o magico con Spell Power), XP si muere, recurso y carga de
 ## ultimate (con los topes de `tracker`) y la senal attack_hit.
 func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: Dictionary) -> void:
+	if not target.alive and not target is PlayerSim:
+		return                                      # cayó por otro golpe de este mismo tick
+	skill["finished"] = false
+	if bool(skill.get("harmless", false)):
+		if skill.has("push") and target.has_method("push_from"):
+			target.push_from(position, float(skill["push"]))
+		return
 	var critical: bool = _rng.randf() < stats.get_crit_chance() or _force_crit
 	_force_crit = false
 	var roll: float = stats.roll_spell_damage(_rng) if String(skill.get("damage_type", "physical")) == "magic" else stats.roll_weapon_damage(_rng)
@@ -1960,6 +2103,9 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 		bonus += _opening_bonus
 		_opening_bonus = 0.0
 	damage *= 1.0 + bonus
+	var opened: bool = target.get("opening") != null and target.opening.left > 0.0
+	if opened and skill.has("finisher"):
+		damage *= 1.0 + float(skill["finisher"].get("damage_bonus", 0.0))
 	damage *= _talent_damage_mult(target, behind)
 	if skill.has("bonus_vs") and target.get("statuses") != null and (target.statuses as StatusSet).has(String(skill["bonus_vs"]["status"])):
 		damage *= float(skill["bonus_vs"]["mult"])
@@ -1973,6 +2119,9 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 		damage *= CRIT_MULTIPLIER + float(_talent_bonus.get("crit_damage_pct", 0.0))
 	# Un rival (PvP) recibe el golpe con su origen, para que el bloqueo y la esquiva funcionen como siempre.
 	var dealt: float = target.take_damage(damage, position) if target is PlayerSim else target.take_damage(damage)
+	if dealt <= 0.0:
+		return                                      # parado, esquivado o inmune: quien lo recibe ya ha avisado
+	var guarded: bool = target is PlayerSim and target.last_guard != ""
 	dealt += _offhand_strike(target, damage, skill)
 	_heal_on_hit(dealt)
 	if target.alive and dealt > 0.0 and target.has_method("apply_status"):
@@ -1996,7 +2145,11 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	if target.alive and dealt > 0.0:
 		if skill.has("push") and target.has_method("push_from"):
 			target.push_from(position, float(skill["push"]))
-		if skill.has("reel") and target.has_method("reel"):
+		if opened and skill.has("finisher"):
+			_finish(target, skill)
+		elif bool(skill.get("opens", false)) and not guarded and not (bool(skill.get("grounded_only", false)) and _in_the_air(target)):
+			_open_target(target)
+		if skill.has("reel") and not guarded and target.has_method("reel"):
 			target.reel(float(skill["reel"]))
 		if target.get("statuses") != null and not stunned_before and target.statuses.is_stunned():
 			skill["last_reaction"] = "interrupt" if winding else "stagger"
@@ -2017,6 +2170,33 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 
 	last_combat_tick = tick
 	attack_hit.emit(skill, target, dealt, critical, target.position)
+
+
+## Abre a un rival; `always` (parry en PvE) salta su inmunidad.
+func _open_target(target: Object, always := false) -> void:
+	if target.has_method("open"):
+		var suffix := "_pvp" if rule_mode == "pvp" else ""
+		target.open(CombatTuning.value("player", "open_seconds" + suffix), CombatTuning.value("player", "open_immunity" + suffix),
+				always and rule_mode != "pvp")
+
+
+## Un remate acierta a un abierto: gasta el estado y cobra su premio.
+func _finish(target: Object, skill: Dictionary) -> void:
+	var prize: Dictionary = skill["finisher"]
+	skill["finished"] = true
+	target.opening.consume(CombatTuning.value("player", "open_rest"))
+	var id := String(skill["id"])
+	if prize.has("cooldown_mult") and cooldowns.has(id):
+		cooldowns[id] = float(cooldowns[id]) * float(prize["cooldown_mult"])
+	var extra := int(skill.get("extra_spins", 0))
+	if prize.has("extra_spins") and extra < int(prize["max_extra"]):
+		skill["extra_spins"] = extra + 1
+		skill["strikes"]["count"] = int(skill["strikes"]["count"]) + 1
+		skill["active"] = float(skill["active"]) + float(skill["strikes"]["interval"])
+
+
+func _in_the_air(target: Object) -> bool:
+	return target.has_method("airborne") and target.airborne()
 
 
 ## Reglas de carga de la ultimate: las de la subclase elegida (solo en aventura) o, si no hay, las de la clase.
@@ -2080,21 +2260,19 @@ func projectile_hit(projectile: Object, target: Object, scale: float = 1.0) -> v
 
 ## Multiplicador por zona: las skills con center_radius pegan mas fuerte al
 ## centro (War God's Descent).
-func _zone_multiplier(target: Object) -> float:
-	if not current_skill.has("center_radius"):
-		return 1.0
-	if target.position.distance_to(_hit_origin()) <= float(current_skill["center_radius"]):
-		return float(current_skill["center_mult"])
+func _zone_multiplier(target: Object, blow: Array) -> float:
+	var skill: Dictionary = blow[0]
+	if skill.has("center_radius") and target.position.distance_to(blow[3]) <= float(skill["center_radius"]):
+		return float(skill["center_mult"])
 	return 1.0
 
 
-## Objetivos dentro de la forma de la skill actual, con el limite max_targets
+## Objetivos dentro de la forma de la skill, con el limite max_targets
 ## (los mas cercanos primero). Mantiene el orden original si no hay limite.
-func _targets_in_shape(candidates: Array) -> Array:
-	var shape := String(current_skill.get("shape", "cone"))
-	var attack_range := float(current_skill["range"]) * _range_mult
+func _targets_in_shape(candidates: Array, skill: Dictionary, range_mult: float, origin: Vector2, aim: Vector2) -> Array:
+	var shape := String(skill.get("shape", "cone"))
+	var attack_range := float(skill["range"]) * range_mult
 	var hits: Array = []
-	var origin := _hit_origin()
 	for target: Object in candidates:
 		var to_target: Vector2 = target.position - origin
 		var distance := to_target.length()
@@ -2103,18 +2281,18 @@ func _targets_in_shape(candidates: Array) -> Array:
 		if distance > attack_range + target.radius:
 			continue
 		if shape == "cone":
-			if absf(rad_to_deg(attack_aim.angle_to(to_target))) > float(current_skill["arc"]) * 0.5:
+			if absf(rad_to_deg(aim.angle_to(to_target))) > float(skill["arc"]) * 0.5:
 				continue
 		elif shape == "line":
-			var along := to_target.dot(attack_aim)
-			var across := absf(to_target.cross(attack_aim))
+			var along := to_target.dot(aim)
+			var across := absf(to_target.cross(aim))
 			if along < 0.0 or along > attack_range + target.radius:
 				continue
-			if across > float(current_skill["width"]) * 0.5 + target.radius:
+			if across > float(skill["width"]) * 0.5 + target.radius:
 				continue
 		# circle: basta con estar a menos de range + radio.
 		hits.append(target)
-	var limit := int(current_skill.get("max_targets", 0))
+	var limit := int(skill.get("max_targets", 0))
 	if limit > 0 and hits.size() > limit:
 		hits.sort_custom(func(a: Object, b: Object) -> bool:
 			return a.position.distance_squared_to(origin) < b.position.distance_squared_to(origin))
@@ -2133,15 +2311,30 @@ func _update_movement(delta: float) -> void:
 		_move_leap(delta)
 		return
 	_update_sneak()
-	var factor := _movement_factor() * statuses.speed_mult() * (0.5 if blocking else 1.0) * (SNEAK_SPEED if sneaking else 1.0)
+	if state == AttackState.ACTIVE and current_skill.has("run"):
+		velocity = attack_aim * SkillForm._info(current_skill["clips"]["run"], "speed") * PX_PER_METER
+		position = world.resolve_position(position + velocity * delta, RADIUS) if world != null else position + velocity * delta
+		return
+	var factor := (0.0 if opening.helpless > 0.0 else 1.0) * _movement_factor() * statuses.speed_mult() * (0.5 if blocking else 1.0) * (SNEAK_SPEED if sneaking else 1.0)
 	var desired := move_input * MOVE_SPEED * factor
 	var rate := ACCELERATION if move_input.length_squared() > 0.0001 else FRICTION
 	velocity = velocity.move_toward(desired, rate * delta)
 	if velocity.length_squared() < 0.01:
 		velocity = Vector2.ZERO
-	position += velocity * delta
+	position += velocity * delta + _clip_travel(delta)
 	if world != null:
 		position = world.resolve_position(position, RADIUS)
+
+
+## Avance que pide la animación en este tick (px). Con las piernas andando manda el jugador, no el clip.
+func _clip_travel(delta: float) -> Vector2:
+	if _clip.is_empty() or state == AttackState.IDLE:
+		return Vector2.ZERO
+	var before := WarriorAnims.travel(_clip, _clip_time)
+	_clip_time += delta
+	if bool(WarriorAnims.clips()[_clip]["upper"]) and move_input.length_squared() > 0.01:
+		return Vector2.ZERO
+	return attack_aim * (WarriorAnims.travel(_clip, _clip_time) - before) * PX_PER_METER
 
 
 ## Descanso en una hoguera: cura `fraction` de la vida maxima (y vuelve el recurso de clase a la mitad).
@@ -2291,17 +2484,22 @@ func _update_resource(delta: float) -> void:
 func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot: bool = false) -> float:
 	if not alive or amount <= 0.0:
 		return 0.0
+	last_guard = ""
 	if is_invulnerable() and not is_dot:
+		last_guard = "evade"
 		attack_evaded.emit(source_position)
 		_gain_ultimate(float(_ult_cfg().get("on_evade", 0.0)))
 		return 0.0
 	if not is_dot and world != null and absf(z - world.floor_height(source_position)) > MELEE_REACH_Z:
+		last_guard = "evade"
 		attack_evaded.emit(source_position)
 		return 0.0
 	if not is_dot and _stance_blocks(source_position):
+		last_guard = "stance"
 		_block_with_stance(source_position)
 		return 0.0
 	if blocking and not is_dot and _block_covers(source_position):
+		last_guard = "block"
 		var left := _resolve_block(amount, source_position)
 		if left < 0.0:
 			return 0.0
@@ -2397,6 +2595,16 @@ func _block_with_stance(source_position: Vector2) -> void:
 	var toward := source_position - position
 	if toward.length_squared() > 0.0001:
 		attack_aim = toward.normalized()
+	if (current_skill.get("clips", {}) as Dictionary).has("strike"):
+		# La respuesta es un golpe con su propia animación, no un daño instantáneo.
+		attack_countered.emit(source_position)
+		current_skill.erase("stance")
+		SkillForm.time_strike(current_skill)
+		state = AttackState.WINDUP
+		state_time = 0.0
+		attack_state_changed.emit(state)
+		_set_clip("strike")
+		return
 	attack_blocked.emit(source_position)
 	_resolve_attack_hit()
 	var empower: Dictionary = current_skill["stance"].get("empower", {})
@@ -2892,14 +3100,15 @@ func _update_block(delta: float, mob: Dictionary) -> void:
 	var held := bool(_actions.get("dodge", false))
 	if blocking:
 		block_time += delta
-		if not held or not alive or statuses.is_stunned():
+		# Una evolución sin bloqueo (`hold`: false) solo tiene la ventana del parry.
+		if not held or not alive or helpless() or (not bool(mob.get("hold", true)) and block_time > BLOCK_PARRY_WINDOW):
 			_end_block(mob)
 		return
 	if not held:
 		_block_queued = false
 	elif dodge_buffer_timer > 0.0:
 		_block_queued = true
-	if not _block_queued or cooldown_dodge > 0.0 or not alive or statuses.is_stunned():
+	if not _block_queued or cooldown_dodge > 0.0 or not alive or helpless():
 		return
 	# Diseño 3D: los ataques no se cancelan; el bloqueo espera a que terminen.
 	if state != AttackState.IDLE or airborne():
@@ -2931,7 +3140,8 @@ func _block_covers(source_position: Vector2) -> bool:
 func _resolve_block(amount: float, source_position: Vector2) -> float:
 	var mob := mobility()
 	if block_time <= BLOCK_PARRY_WINDOW:
-		block_time = 1.0
+		last_guard = "parry"
+		_end_block(mob)
 		_on_parry(source_position)
 		return -1.0
 	# Aguantar el escudo es gratis; parar un golpe gasta Furia. Si no alcanza, la guardia es débil.
@@ -2947,23 +3157,17 @@ func _resolve_block(amount: float, source_position: Vector2) -> float:
 
 func _on_parry(source_position: Vector2) -> void:
 	attack_parried.emit(source_position)
-	var nearest: EnemySim = null
+	var nearest: Object = null
 	var best := 80.0
-	if world != null:
-		for enemy: EnemySim in world.enemies:
-			var distance := enemy.position.distance_to(source_position)
-			if enemy.alive and distance < best:
-				best = distance
-				nearest = enemy
+	for target: Object in world.get_living_targets(self) if world != null else []:
+		var distance: float = target.position.distance_to(source_position)
+		if distance < best:
+			best = distance
+			nearest = target
 	if nearest != null:
-		# A un jefe no se le aturde: un tambaleo corto de 0,5 s.
-		if nearest.is_boss():
-			nearest.apply_status("stagger", 0.5)
-		else:
-			nearest.statuses.clear_immunity("stun")  # el parry siempre abre
-			nearest.apply_status("stun", PARRY_STUN)
+		_open_target(nearest, true)
 	_gain_ultimate(float(_ult_cfg().get("on_parry", 12.0)))
-	_gain_resource(20.0)
+	_gain_resource(PARRY_RAGE)
 	_trigger_vengeful()
 	last_combat_tick = tick
 
@@ -2983,6 +3187,16 @@ func _apply_combo() -> void:
 	if tick - _combo_tick > int(float(combo["reset"]) * 60.0):
 		_combo_index = 0
 	var index := _combo_index
+	if combo["steps"] is Array:  # cada tajo cambia lo que quiera de la base
+		var steps: Array = combo["steps"]
+		index %= steps.size()
+		current_skill.merge(steps[index], true)
+		current_skill["clips"]["strike"] = steps[index]["clip"]
+		SkillForm.time_strike(current_skill)
+		current_skill["combo_step"] = index
+		_combo_index = (index + 1) % steps.size()
+		_combo_tick = tick
+		return
 	current_skill["damage_mult"] = float(current_skill["damage_mult"]) * float((combo["mults"] as Array)[index])
 	current_skill["arc"] = float(current_skill.get("arc", 90.0)) + float((combo["arc_bonus"] as Array)[index])
 	if index == int(combo["steps"]) - 1:

@@ -4,31 +4,19 @@ extends LowpolyCharacter
 ##
 ## En vez de reproducir un clip entero con el AnimationPlayer, se muestrean las pistas y se mezclan capas:
 ## piernas (quieto, trote, salto) en la dirección en que se mueve; torso y brazos con el golpe, mirando
-## al cursor; y cuerpo entero solo en los golpes comprometidos o estando quieto.
+## al cursor; y cuerpo entero en los golpes comprometidos o estando quieto.
+## Los golpes son los clips propios del guerrero ("war/", ver WarriorAnims): el servidor dice cuál y desde qué
+## segundo, y aquí corre a tiempo real, así que el contacto que se ve es el que hace daño.
 
 const JOG_SPEED := 3.6  # m/s a los que el trote no patina
-const IDLE_CLIP := "ual1/Sword_Idle"
+const IDLE_CLIP := "war/idle"
+const JOG_CLIP := "ual1/Jog_Fwd"
+const DEATH := {"clip": "ual1/Death01", "length": 2.3, "rate": 1.35}
 const LOWER := ["root", "pelvis", "thigh_l", "calf_l", "foot_l", "ball_l", "ball_leaf_l",
 		"thigh_r", "calf_r", "foot_r", "ball_r", "ball_leaf_r"]
-
-## Cada movimiento: clip, de dónde a dónde (segundos del clip) y en qué instante del clip está el golpe.
-## `full` = usa todo el cuerpo aunque se esté moviendo.
-const MOVES := {
-	"M1_0": {"clip": "ual2/Sword_Regular_A", "from": 0.08, "contact": 0.245, "to": 0.34},
-	"M1_1": {"clip": "ual2/Sword_Regular_B", "from": 0.10, "contact": 0.26, "to": 0.36},
-	"M1_2": {"clip": "ual2/Sword_Regular_C", "from": 0.46, "contact": 0.69, "to": 0.92},
-	"M2": {"clip": "ual1/Sword_Attack", "from": 0.08, "hold": 0.31, "contact": 0.45, "to": 0.56, "full": true},
-	"charge": {"clip": "ual2/Shield_Dash", "from": 0.0, "contact": 0.2, "to": 0.75, "full": true},
-	"war_cry": {"clip": "ual1/Sword_Attack", "from": 0.02, "contact": 0.33, "to": 0.34},
-	"shockwave": {"clip": "ual2/Sword_Heavy_Combo", "from": 2.36, "hold": 2.53, "contact": 2.71, "to": 3.0, "full": true},
-	"war_gods_descent": {"clip": "class/standing_melee_run_jump_attack", "from": 0.95, "hold": 1.45, "contact": 1.80,
-			"to": 2.2, "full": true},
-	"slash": {"clip": "ual1/Sword_Attack", "from": 0.05, "hold": 0.30, "contact": 0.45, "to": 0.66, "full": true},
-	"backslash": {"clip": "ual2/Sword_Regular_B", "from": 0.0, "hold": 0.12, "contact": 0.26, "to": 0.40, "full": true},
-	"lunge": {"clip": "ual2/Sword_Dash", "from": 0.0, "hold": 0.22, "contact": 0.35, "to": 0.75, "full": true},
-	"leap": {"clip": "class/standing_melee_run_jump_attack", "from": 0.95, "hold": 1.35, "contact": 1.80,
-			"to": 2.2, "full": true},
-}
+## Segundo de cada clip en que el arma está más atrás: ahí espera un enemigo mientras avisa.
+const TELLS := {"basic_1": 0.05, "basic_2": 0.05, "thrust": 0.07}
+const TELL_RAISE := 0.22  # segundos que tarda en llegar a esa pose
 
 var sword: Node3D
 
@@ -41,11 +29,15 @@ var _pelvis := 0
 var _spine := 0
 var _up := Vector3.UP  # arriba, en el espacio del esqueleto
 
-var _move := {}        # movimiento en curso (entrada de MOVES más sus tiempos)
-var _move_time := 0.0
-var _move_clip := 0.0  # instante del clip que se está viendo
-var _move_weight := 0.0
-var _legs_weight := 0.0  # cuánto mandan las piernas del clip del golpe frente a las de andar
+var _clip := ""         # golpe en curso ("" = ninguno)
+var _info := {}         # sus metadatos
+var _clip_time := 0.0
+var _rate := 1.0
+var _freeze := -1.0     # segundo del clip en el que espera (avisos de enemigo)
+var _queue: Array = []  # lo que sigue en un aviso: [segundos hasta entrar, clip, desde, ritmo, espera]
+var _weight := 0.0
+var _legs_weight := 0.0 # cuánto mandan las piernas del golpe frente a las de andar
+var _behind := 0.0      # retraso acumulado en las pausas de impacto; se recupera enseguida
 var _loco := IDLE_CLIP
 var _loco_time := 0.0
 var _legs_yaw := 0.0
@@ -54,12 +46,14 @@ var _velocity := Vector3.ZERO
 var _airborne := false
 var _height := 0.0
 var _rise := 0.0
-var _air_time := 0.0
 var _guard_weight := 0.0
 var _guarding := false
+var _guard_hit := 1.0  # segundos desde el último golpe parado
 var _flinch := 1.0     # segundos desde el último respingo
+var _flinch_clip := "war/flinch_l"
 var _land := 1.0       # segundos desde que aterrizó
-var _stunned := false
+var _reaction := ""    # "", "stagger" u "opened"
+var _reaction_time := 0.0
 var _dead := false
 var _fade_from: Array = []  # [rotaciones, posiciones] desde las que se funde
 var _fade := 0.0
@@ -72,6 +66,7 @@ var _rest_positions: Array[Vector3] = []
 
 func build() -> void:
 	super()
+	WarriorAnims.install(self)
 	player.stop()
 	for i in skeleton.get_bone_count():
 		_bones.append(skeleton.get_bone_name(i))
@@ -109,59 +104,84 @@ func dye(color: Color) -> void:
 
 # --- Órdenes -----------------------------------------------------------------
 
-## Empieza un golpe: el contacto del clip cae a los `windup` segundos (cuando el servidor lo resuelve)
-## y el resto dura `follow`.
-func act(id: String, windup: float, follow: float) -> void:
-	if not MOVES.has(id) or _dead:
+## El servidor cambia de animación: entra `clip` por el segundo `at`. "" corta la que hubiera.
+func start_clip(clip: String, at := 0.0) -> void:
+	if _dead:
 		return
-	_move = (MOVES[id] as Dictionary).duplicate()
-	_move["windup"] = maxf(windup, 0.05)
-	_move["follow"] = maxf(follow, 0.08)
-	_move_time = 0.0
-	_move_clip = _move["from"]
-	_move_weight = 1.0
-	_legs_weight = 1.0 if _move.get("full", false) or _velocity.length() < 0.4 else 0.0
+	if clip.is_empty():
+		cancel_move()
+		return
+	_queue = []
+	_behind = 0.0
+	_enter(clip, at)
+
+
+func _enter(clip: String, at: float, rate := 1.0, freeze := -1.0) -> void:
 	_cross_fade(0.05)
+	_clip = "war/" + clip
+	_info = WarriorAnims.clips()[clip]
+	_clip_time = at
+	_rate = rate
+	_freeze = freeze
+	_weight = 1.0
+	_legs_weight = 1.0 if not _info["upper"] or _velocity.length() < 0.4 else 0.0
 
 
-## El servidor resuelve el golpe AHORA: la pose salta al contacto antes de que la pausa del impacto la congele.
-## Sirve también para el pesado cargado, que espera con la espada arriba hasta que se suelta.
-func release() -> void:
-	if _move.is_empty() or _dead or (not _move.get("charging", false) and _move_time > _move["windup"] + 0.05):
+## Aviso de un enemigo: prepara el golpe, espera con el arma atrás y descarga para que el contacto caiga dentro de
+## `hit_in` segundos. "heavy" es el golpe pesado con su carga.
+func telegraph(clip: String, hit_in: float) -> void:
+	if _dead:
 		return
-	_move["charging"] = false
-	_move["windup"] = _move_time
-	_advance(0.0)
-	_compose(0.0)
+	_behind = 0.0
+	if clip == "heavy":
+		var clips := WarriorAnims.clips()
+		var raise: float = clips["heavy_raise"]["chain"]
+		_enter("heavy_raise", 0.0)
+		_queue = [[raise, "heavy_hold", 0.0, 1.0, -1.0],
+				[maxf(0.0, hit_in - raise - float(clips["heavy_release"]["contact"][0])), "heavy_release", 0.0, 1.0, -1.0]]
+		return
+	var tell: float = TELLS[clip]
+	var swing: float = float(WarriorAnims.clips()[clip]["contact"][0]) - tell
+	_enter(clip, 0.0, tell / TELL_RAISE, tell)
+	_queue = [[maxf(0.0, hit_in - swing), clip, tell, 1.0, -1.0]]
 
 
-func charging(held: bool) -> void:
-	if not _move.is_empty() and _move.has("hold") and held and _move_time < _move["windup"] * 0.75:
-		_move["charging"] = true
+## Respingo hacia el lado del golpe. `from`: dónde está quien pega.
+func flinch(from := Vector3.INF) -> void:
+	if _dead or _reaction == "opened":
+		return
+	_flinch = 0.0
+	var side := (from - position).dot(global_basis.x) if from != Vector3.INF else 0.0
+	_flinch_clip = "war/flinch_r" if side > 0.0 else "war/flinch_l"
 
 
-func flinch() -> void:
-	if not _dead:
-		_flinch = 0.0
+## Ha parado un golpe con la guardia.
+func guard_hit() -> void:
+	_guard_hit = 0.0
 
 
 func cancel_move() -> void:
-	if not _move.is_empty():
-		_move = {}
-		_cross_fade(0.08)
+	_queue = []
+	if not _clip.is_empty() and not _dead:
+		_clip = ""
+		_cross_fade(0.1)
 
 
 ## Cae en la dirección del golpe: se gira hacia quien pega y se desploma de espaldas.
 func die(blow_from := Vector3.INF) -> void:
 	if _dead:
 		return
+	cancel_move()
 	_dead = true
 	if blow_from != Vector3.INF:
 		var toward := blow_from - position
 		rotation.y = atan2(toward.x, toward.z)
-	_move = {"clip": "ual1/Death01", "from": 0.0, "contact": 1.0, "to": 2.3, "windup": 0.75, "follow": 1.0, "full": true}
-	_move_time = 0.0
-	_move_weight = 1.0
+	_clip = DEATH["clip"]
+	_info = {"length": DEATH["length"], "loop": false, "upper": false}
+	_clip_time = 0.0
+	_rate = DEATH["rate"]
+	_freeze = DEATH["length"]
+	_weight = 1.0
 	_legs_weight = 1.0
 	_cross_fade(0.08)
 
@@ -170,39 +190,31 @@ func is_dead() -> bool:
 	return _dead
 
 
-## El clip ya pasó por el tramo en que la espada corta (para la estela).
-func swinging() -> bool:
-	if _move.is_empty() or not _move.has("contact") or _dead:
-		return false
-	return _move_clip >= _move["contact"] - 0.045 and _move_clip <= _move["contact"] + 0.03 and _move_weight >= 1.0
-
-
-## Estado de movimiento de este cuadro; `velocity` en m/s del mundo.
-func pose(_delta: float, velocity: Vector3, airborne: bool, blocking: bool, alive: bool, stunned := false) -> void:
+## Estado de este cuadro; `velocity` en m/s del mundo, `reaction`: "", "stagger" u "opened".
+func pose(_delta: float, velocity: Vector3, airborne: bool, blocking: bool, alive: bool, reaction := "") -> void:
 	if not alive:
 		die()
 		return
 	if _dead:
 		_dead = false
-		_move = {}
-		_move_weight = 0.0
+		_clip = ""
 		_cross_fade(0.1)
 	_velocity = Vector3(velocity.x, 0, velocity.z)
 	if _airborne and not airborne:
 		_land = 0.0
-		_cross_fade(0.05)
-	elif airborne and not _airborne:
-		_air_time = 0.0
+	if airborne != _airborne:
+		_airborne = airborne
 		_cross_fade(0.06)
-	_airborne = airborne
 	if blocking != _guarding:
 		_guarding = blocking
+		if blocking:
+			cancel_move()
 		_cross_fade(0.05)
-	if stunned != _stunned:
-		_stunned = stunned
-		_cross_fade(0.08)
-		if stunned:
-			_move = {}
+	if reaction != _reaction:
+		cancel_move()
+		_reaction = reaction
+		_reaction_time = 0.0
+		_cross_fade(0.12 if reaction == "opened" else 0.08)
 
 
 ## Gira con suavidad hacia una dirección de la simulación (x, y) -> mundo (x, z).
@@ -215,16 +227,23 @@ func face_to(direction: Vector2, delta: float, rate := 14.0) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)  # golpe en pausa (hit-stop) y destello
-	if _bones.is_empty() or _hitstop > 0.0:
+	if _bones.is_empty():
 		return
-	_advance(delta)
-	_compose(delta)
+	if _hitstop > 0.0:
+		_behind += delta
+		return
+	# Tras la pausa el golpe corre algo más hasta alcanzar al servidor.
+	var extra := minf(_behind, delta * 0.7)
+	_behind -= extra
+	_advance(delta, extra)
+	_compose()
 
 
-func _advance(delta: float) -> void:
+func _advance(delta: float, extra := 0.0) -> void:
 	_flinch += delta
+	_guard_hit += delta
 	_land += delta
-	_air_time += delta
+	_reaction_time += delta
 	_rise = (position.y - _height) / maxf(delta, 0.001)
 	_height = position.y
 	_fade = maxf(0.0, _fade - delta)
@@ -236,9 +255,9 @@ func _advance(delta: float) -> void:
 	var yaw := 0.0
 	var rate := 1.0
 	if _airborne:
-		clip = "ual1/Jump"
+		clip = "war/jump_rise" if _rise > 0.0 else "war/jump_fall"
 	elif speed > 0.3:
-		clip = "ual1/Jog_Fwd"
+		clip = JOG_CLIP
 		var angle := wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI)
 		# Histéresis para no parpadear al moverse de lado.
 		_backwards = absf(angle) > deg_to_rad(95.0 if _backwards else 115.0)
@@ -249,73 +268,61 @@ func _advance(delta: float) -> void:
 		_cross_fade(0.1)
 	_loco_time = fposmod(_loco_time + delta * rate, player.get_animation(_loco).length)  # hacia atrás también gira en bucle
 	_legs_yaw = lerp_angle(_legs_yaw, yaw, minf(1.0, 16.0 * delta))
-
-	if _move.is_empty():
-		_move_weight = 0.0
-		return
-	_move_time += delta
-	var windup: float = _move["windup"]
-	var follow: float = _move["follow"]
-	var from: float = _move["from"]
-	var contact: float = _move["contact"]
-	var hold: float = _move.get("hold", -1.0)
-	var end: float = _move["to"]
-	var after := _move_time - windup
-	if _move.get("charging", false):
-		_move_clip = lerpf(from, hold, smoothstep(0.0, windup * 0.75, _move_time))
-		after = -1.0
-	elif after < 0.0:
-		if hold >= 0.0:  # aviso: sube, espera arriba y descarga de golpe
-			var swing := minf(0.09, windup * 0.4)
-			if _move_time < windup - swing:
-				_move_clip = lerpf(from, hold, smoothstep(0.0, minf(windup * 0.6, windup - swing), _move_time))
-			else:
-				_move_clip = lerpf(hold, contact, (_move_time - windup + swing) / swing)
-		else:
-			_move_clip = lerpf(from, contact, pow(_move_time / windup, 1.4))
-	if after >= -0.0001:
-		var progress := clampf(after / follow, 0.0, 1.0)
-		_move_clip = lerpf(contact, end, 1.0 - pow(1.0 - progress, 2.0))
-		# La pose final aguanta un instante: el siguiente tajo del combo la recoge sin volver a reposo.
-		if not _dead:
-			_move_weight = 1.0 - clampf((after - follow - 0.07) / 0.12, 0.0, 1.0)
-			if _move_weight <= 0.0:
-				_move = {}
-				return
-	var full: bool = _move.get("full", false) or _velocity.length() < 0.4
+	_advance_clip(delta + extra)
+	var full: bool = not _airborne and (_clip.is_empty() or not _info["upper"] or speed < 0.4)
 	_legs_weight = move_toward(_legs_weight, 1.0 if full else 0.0, delta * 8.0)
 
 
-func _compose(delta: float) -> void:
+func _advance_clip(delta: float) -> void:
+	if not _queue.is_empty():
+		_queue[0][0] -= delta
+		if _queue[0][0] <= 0.0:
+			var next: Array = _queue.pop_front()
+			var same: bool = _clip == "war/" + next[1]
+			_enter(next[1], next[2] - next[0], next[3], next[4])
+			if same:
+				_fade = 0.0
+			return
+	if _clip.is_empty():
+		return
+	_clip_time += delta * _rate
+	if _freeze >= 0.0:
+		_clip_time = minf(_clip_time, _freeze)
+		return
+	if _info["loop"]:
+		return
+	# Pasado el enlace, el resto del clip vuelve a la guardia; si se echa a andar se suelta antes.
+	if _clip_time > float(_info["chain"]) and _velocity.length() > 0.4:
+		_weight -= delta / 0.12
+	if _clip_time >= float(_info["length"]) or _weight <= 0.0:
+		var ended := _weight > 0.0
+		_clip = ""
+		if ended:
+			_cross_fade(0.08)
+
+
+func _compose() -> void:
 	# Cada cuadro parte del reposo: un hueso que el clip no mueve no debe arrastrar (ni acumular) lo del cuadro anterior.
 	var rotations := _rest_rotations.duplicate()
 	var positions := _rest_positions.duplicate()
-	var loco_time := _loco_time
-	if _loco == "ual1/Jump":
-		loco_time = _air_time
-	_sample(_loco, loco_time, rotations, positions)
-	if _airborne:
-		# Despegue y caída: piernas recogidas al subir, estiradas al bajar.
-		var tuck := clampf(0.5 + _rise / 8.0, 0.0, 1.0)
-		_layer("ual1/Jump_Start", 0.55, rotations, positions, tuck * 0.8, tuck * 0.8)
-	elif _land < 0.2:
-		var dip := sin(PI * _land / 0.2) * (0.45 if _velocity.length() > 0.3 else 0.9)
-		_layer("ual1/Jump_Land", 0.12, rotations, positions, dip, dip * 0.6)
+	_sample(_loco, _loco_time, rotations, positions)
 	var still := _velocity.length() < 0.4
+	if _land < 0.32 and not _airborne:
+		var dip := 1.0 - smoothstep(0.12, 0.32, _land)
+		_layer("war/jump_land", _land, rotations, positions, dip if still else 0.0, dip * (1.0 if still else 0.5))
 	if _guard_weight > 0.0:
-		_layer("ual2/Sword_Block", 0.3, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
-	if _stunned:
-		# Doblado y sin guardia: se tiene que ver de un vistazo que está abierto.
-		var sway := 0.18 + sin(_air_time * 6.0) * 0.045
-		_layer("ual1/Crouch_Idle", 0.0, rotations, positions, 0.35 if still else 0.0, 0.15)
-		_layer("ual1/Hit_Head", sway, rotations, positions, 0.0, 0.85)
+		_layer("war/block", 0.0, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
+		if _guard_hit < 0.3:
+			_layer("war/block_hit", _guard_hit, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
+	if not _reaction.is_empty():
+		_layer("war/" + _reaction, _reaction_time, rotations, positions, 1.0, 1.0)
 	var legs := 0.0
-	if not _move.is_empty():
-		legs = _legs_weight * _move_weight
-		_layer(_move["clip"], _move_clip, rotations, positions, legs, _move_weight)
-	if _flinch < 0.25:
-		var amount := sin(PI * _flinch / 0.25) * 0.75
-		_layer("ual1/Hit_Chest", 0.04 + _flinch * 0.8, rotations, positions, 0.0, amount)
+	if not _clip.is_empty():
+		legs = _legs_weight * _weight
+		_layer(_clip, _clip_time, rotations, positions, legs, _weight)
+	if _flinch < 0.3:
+		var amount := sin(PI * _flinch / 0.3) * (0.45 if not _clip.is_empty() else 0.85)
+		_layer(_flinch_clip, _flinch, rotations, positions, 0.0, amount)
 
 	if _fade > 0.0 and not _fade_from.is_empty():
 		var keep := smoothstep(0.0, 1.0, _fade / _fade_length)
