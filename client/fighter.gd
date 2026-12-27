@@ -19,6 +19,12 @@ const TELLS := {"basic_1": 0.05, "basic_2": 0.05, "thrust": 0.07}
 const TELL_RAISE := 0.22  # segundos que tarda en llegar a esa pose
 
 var sword: Node3D
+## Clase del personaje: sus clips llevan prefijo y sus armas salen de WEAPONS (guerrero: sin prefijo y la espada).
+var class_id := "warrior"
+var _prefix := ""
+const PREFIXES := {"rogue": "rog_", "mage": "mag_", "archer": "arc_"}
+## clase -> [[modelo en assets/models/lowpoly, mano, giro en la mano (180 = agarre inverso)], ...]
+const WEAPONS := {"rogue": [["dagger", "r", 0.0], ["dagger", "l", 180.0]], "mage": [["staff", "r", 0.0]], "archer": [["bow", "l", 0.0]]}
 
 static var _tracks := {}  # clip -> [[hueso, pista de rotación, pista de posición]]
 
@@ -86,7 +92,46 @@ func build() -> void:
 	_up = relative.get_rotation_quaternion().inverse() * Vector3.UP
 
 
+## Cambia de clase: clips con su prefijo y sus armas.
+func set_class(id: String) -> void:
+	if id == class_id:
+		return
+	class_id = id
+	_prefix = PREFIXES.get(id, "")
+	_clip = ""
+	_queue = []
+	_reaction = ""
+	for child in skeleton.get_children():
+		if child is BoneAttachment3D:
+			skeleton.remove_child(child)
+			child.queue_free()
+	arm()
+	_cross_fade(0.08)
+
+
+## La versión de la clase de un clip fijo ("idle", "jump_rise"...) si la tiene; si no, la del guerrero.
+func _own(clip: String) -> String:
+	var own := "war/" + _prefix + clip
+	return own if not _prefix.is_empty() and player.has_animation(own) else "war/" + clip
+
+
+func _arm_class() -> void:
+	sword = null
+	for spec: Array in WEAPONS[class_id]:
+		var path := "res://assets/models/lowpoly/%s.glb" % spec[0]
+		if not ResourceLoader.exists(path):
+			path = "res://assets/models/lowpoly/sword.glb"
+		var weapon := (load(path) as PackedScene).instantiate() as Node3D
+		attach_to_hand(weapon, spec[1])
+		weapon.transform.basis = weapon.transform.basis * Basis(Vector3.BACK, deg_to_rad(spec[2]))
+		if sword == null:
+			sword = weapon
+
+
 func arm() -> void:
+	if WEAPONS.has(class_id):
+		_arm_class()
+		return
 	sword = (load("res://assets/models/lowpoly/sword.glb") as PackedScene).instantiate() as Node3D
 	attach_to_hand(sword, "r")
 
@@ -111,6 +156,8 @@ func start_clip(clip: String, at := 0.0) -> void:
 	if clip.is_empty():
 		cancel_move()
 		return
+	if clip == "parry":
+		clip = _own(clip).trim_prefix("war/")
 	_queue = []
 	_behind = 0.0
 	_enter(clip, at)
@@ -152,7 +199,7 @@ func flinch(from := Vector3.INF) -> void:
 		return
 	_flinch = 0.0
 	var side := (from - position).dot(global_basis.x) if from != Vector3.INF else 0.0
-	_flinch_clip = "war/flinch_r" if side > 0.0 else "war/flinch_l"
+	_flinch_clip = _own("flinch_r" if side > 0.0 else "flinch_l")
 
 
 ## Ha parado un golpe con la guardia.
@@ -178,9 +225,13 @@ func die(blow_from := Vector3.INF) -> void:
 		rotation.y = atan2(toward.x, toward.z)
 	_clip = DEATH["clip"]
 	_info = {"length": DEATH["length"], "loop": false, "upper": false}
+	var own := _prefix + "death"
+	if WarriorAnims.clips().has(own):
+		_clip = "war/" + own
+		_info = WarriorAnims.clips()[own]
 	_clip_time = 0.0
-	_rate = DEATH["rate"]
-	_freeze = DEATH["length"]
+	_rate = DEATH["rate"] if _clip == DEATH["clip"] else 1.0
+	_freeze = _info["length"]
 	_weight = 1.0
 	_legs_weight = 1.0
 	_cross_fade(0.08)
@@ -251,11 +302,11 @@ func _advance(delta: float, extra := 0.0) -> void:
 
 	# Piernas: hacia donde se anda; si es hacia atrás, mirando al frente y el trote al revés.
 	var speed := _velocity.length()
-	var clip := IDLE_CLIP
+	var clip := _own("idle")
 	var yaw := 0.0
 	var rate := 1.0
 	if _airborne:
-		clip = "war/jump_rise" if _rise > 0.0 else "war/jump_fall"
+		clip = _own("jump_rise" if _rise > 0.0 else "jump_fall")
 	elif speed > 0.3:
 		clip = JOG_CLIP
 		var angle := wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI)
@@ -263,6 +314,10 @@ func _advance(delta: float, extra := 0.0) -> void:
 		_backwards = absf(angle) > deg_to_rad(95.0 if _backwards else 115.0)
 		yaw = clampf(wrapf(angle - PI, -PI, PI) if _backwards else angle, -deg_to_rad(80.0), deg_to_rad(80.0))
 		rate = clampf(speed / JOG_SPEED, 0.45, 1.6) * (-1.0 if _backwards else 1.0)
+		var run := _prefix + ("walk_back" if _backwards else "run")
+		if not _prefix.is_empty() and WarriorAnims.clips().has(run):
+			clip = "war/" + run  # carrera propia; la de espaldas ya va hacia atrás
+			rate = clampf(speed / float(WarriorAnims.clips()[run].get("speed", 5.0)), 0.45, 1.5)
 	if clip != _loco:
 		_loco = clip
 		_cross_fade(0.1)
@@ -309,13 +364,13 @@ func _compose() -> void:
 	var still := _velocity.length() < 0.4
 	if _land < 0.32 and not _airborne:
 		var dip := 1.0 - smoothstep(0.12, 0.32, _land)
-		_layer("war/jump_land", _land, rotations, positions, dip if still else 0.0, dip * (1.0 if still else 0.5))
+		_layer(_own("jump_land"), _land, rotations, positions, dip if still else 0.0, dip * (1.0 if still else 0.5))
 	if _guard_weight > 0.0:
-		_layer("war/block", 0.0, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
+		_layer(_own("block"), 0.0, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
 		if _guard_hit < 0.3:
-			_layer("war/block_hit", _guard_hit, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
+			_layer(_own("block_hit"), _guard_hit, rotations, positions, _guard_weight if still else 0.0, _guard_weight)
 	if not _reaction.is_empty():
-		_layer("war/" + _reaction, _reaction_time, rotations, positions, 1.0, 1.0)
+		_layer(_own(_reaction), _reaction_time, rotations, positions, 1.0, 1.0)
 	var legs := 0.0
 	if not _clip.is_empty():
 		legs = _legs_weight * _weight

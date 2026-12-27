@@ -8,8 +8,9 @@ signal closed
 const KEYS := {"S1": "Q", "S2": "E", "S3": "R"}
 const RIVALS := [["dummy", "Muñeco", "No muere ni pega. Para probar combos."], ["bandit", "Bandido", "Espadachín que pelea en serio."]]
 
-## ranura -> id de la variante elegida.
+## clase:ranura -> id de la variante elegida.
 static var kit := {}
+static var hero_class := "warrior"
 static var practice := "dummy"
 
 var with_rival := true
@@ -19,9 +20,10 @@ var _buttons: Array[Array] = []  # [botón, elegido: Callable]
 ## Lo elegido, completo: lo que falte es la variante A.
 static func chosen() -> Dictionary:
 	var out := {}
-	var variants: Dictionary = ClassCatalog.class_def("warrior")["variants"]
+	var variants: Dictionary = ClassCatalog.class_def(hero_class)["variants"]
 	for slot: String in variants:
-		out[slot] = String(kit.get(slot, variants[slot][0]))
+		var picked := String(kit.get(hero_class + ":" + slot, ""))
+		out[slot] = picked if (variants[slot] as Array).has(picked) else String(variants[slot][0])
 	return out
 
 
@@ -34,17 +36,36 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BOTH
+	_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		child.queue_free()
+	_buttons = []
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)
-	_text(box, "Elige tu kit", 24, Color("ffc85e"))
-	var variants: Dictionary = ClassCatalog.class_def("warrior")["variants"]
+	_text(box, "Elige tu clase y tu kit", 24, Color("ffc85e"))
+	var classes := _row(box, "")
+	for id: String in ClassCatalog.all_ids():
+		var title := ClassCatalog.display_name(id)
+		var ready_now := LocalServer.class_ready(id)
+		_option(classes, title, "" if ready_now else "Pronto", func() -> void:
+				hero_class = id
+				_build.call_deferred(), func() -> bool: return hero_class == id)
+		var button: Button = _buttons.back()[0]
+		button.disabled = not ready_now
+		button.custom_minimum_size = Vector2(173, 46)
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.text = title if ready_now else title + "\nPronto"
+	var variants: Dictionary = ClassCatalog.class_def(hero_class)["variants"]
 	for slot: String in variants:
 		var row := _row(box, KEYS[slot])
 		for id: String in variants[slot]:
 			var skill := SkillCatalog.skill(StringName(id))
 			_option(row, "%s · %s" % [String(skill["hud_label_es"]).capitalize(), skill["role"]], skill["description"],
-					func() -> void: kit[slot] = id, func() -> bool: return chosen()[slot] == id)
+					func() -> void: kit[hero_class + ":" + slot] = id, func() -> bool: return chosen()[slot] == id)
 	if with_rival:
 		var row := _row(box, "Con")
 		for rival: Array in RIVALS:
