@@ -35,10 +35,15 @@ func _ready() -> void:
 	await RenderingServer.frame_post_draw
 	print("INFO 22 personajes más: %d ms; memoria %s -> %s" % [Time.get_ticks_msec() - start, memory, _memory()])
 	await _cpu(view, diorama)
+	if OS.get_environment("DAPPLE_ONLY") == "1":
+		await _dappled(view, diorama)
+		get_tree().quit()
+		return
 	if OS.get_environment("CPU_ONLY") == "1":
 		get_tree().quit()
 		return
 	await _cases(view, diorama, 25)
+	await _dappled(view, diorama)
 	view.get_texture().get_image().save_png(OS.get_environment("CAPTURE_DIR") + "/plaza25.png")
 	print("INFO GPU: %s" % RenderingServer.get_video_adapter_name())
 	get_tree().quit()
@@ -58,6 +63,25 @@ func _cpu(view: SubViewport, diorama: Node3D) -> void:
 		render += RenderingServer.viewport_get_measured_render_time_cpu(view.get_viewport_rid())
 	print("PERF CPU de dibujo con 25: %.2f ms; proceso %.2f ms" % [render / 60.0,
 			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0])
+
+
+## Coste de la sombra moteada: GPU con y sin ella, alternando para que el ruido afecte igual.
+func _dappled(view: SubViewport, diorama: Node3D) -> void:
+	ArtKit.set_outline(true)
+	diorama.art.environment.glow_enabled = true
+	var off: Array = []
+	var on: Array = []
+	for i in REPEATS * 2:
+		for amount: float in [0.0, 0.55]:
+			ArtKit.set_dapple(amount)
+			await _sample(view, 0.5)
+			var result := await _sample(view, 2.0)
+			(on if amount > 0.0 else off).append(result[3])
+	off.sort()
+	on.sort()
+	print("PERF sombra moteada (25 personajes): GPU sin %.2f ms (%.2f-%.2f), con %.2f ms (%.2f-%.2f)" % [
+			off[off.size() / 2], off[0], off[-1], on[on.size() / 2], on[0], on[-1]])
+	ArtKit.set_dapple(0.0)
 
 
 func _memory() -> String:

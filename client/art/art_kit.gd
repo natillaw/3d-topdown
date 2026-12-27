@@ -5,6 +5,7 @@ extends RefCounted
 ##   ArtKit.material(role, tint)          material compartido para escenario y objetos (sin contorno)
 ##   ArtKit.apply_character(character)    pinta un LowpolyCharacter/Fighter y le pone contorno
 ##   ArtKit.environment(day_amount)       sol, cielo, brillo y acabado de color (1 = día, 0 = noche)
+##   ArtKit.set_dapple(amount)            opcional: sombra moteada de hojas en el escenario (0..1)
 
 const MeshBake := preload("res://client/art/mesh_bake.gd")
 const Environment3D := preload("res://client/art/art_environment.gd")
@@ -58,6 +59,7 @@ static var _meshes := {}  # malla original -> redondeada
 static var _brush: Texture2D
 static var _outline: ShaderMaterial
 static var _outlined := true
+static var _dapple := 0.0
 
 
 ## Material compartido de escenario u objeto. Roles: claves de PALETTE; además "grass" (suelo con
@@ -95,6 +97,15 @@ static func set_outline(enabled: bool, width := OUTLINE_WIDTH) -> void:
 	for key: String in _materials:
 		if _materials[key].get_meta("outline", false):
 			_materials[key].next_pass = _outline_material() if enabled else null
+
+
+## Sombra moteada de hojas y claros de sol sobre el escenario (no en los personajes). 0 la quita;
+## 0.55 es un bosque luminoso. Vale para los materiales ya creados y los que se creen después.
+static func set_dapple(amount: float) -> void:
+	_dapple = clampf(amount, 0.0, 1.0)
+	for key: String in _materials:
+		if _materials[key].get_meta("world", false):
+			_materials[key].set_shader_parameter("dapple", _dapple)
 
 
 ## Ajusta una cámara ortogonal a píxeles enteros: sin esto los bordes finos hierven al desplazarse.
@@ -236,6 +247,9 @@ static func _material(role: String, color: Color, face: bool, brush_space: int, 
 	params.brush_tex = _brush_texture()
 	var result := ShaderMaterial.new()
 	result.shader = PAINT
+	if brush_space != 1 and not face and not outline and role != "glow":
+		result.set_meta("world", true)
+		params.dapple = _dapple
 	for name: String in params:
 		result.set_shader_parameter(name, params[name])
 	if outline:

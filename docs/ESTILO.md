@@ -71,6 +71,21 @@ ArtKit.snap_camera(camera, 720.0)                                # cada vez que 
 - **Noche**: `set_day(0)` enfría y baja el sol, oscurece el cielo y cierra algo la viñeta. Los colores de la paleta
   no cambian. De noche, lo interactivo se apoya en luces cálidas y efectos para que se lea.
 
+## Escenarios
+
+Método tomado de la referencia que admira el dueño (ver `DISENO.md`); los diseños son siempre propios.
+
+- **Suelo tranquilo donde se pelea:** centro despejado, poco contraste, sin flores ni piedras sueltas
+  (`grass_flat`, camino liso). El detalle va en los bordes y enmarca la pantalla: árboles, rocas, flores, agua.
+- **Luz con manchas:** `ArtKit.set_dapple(0.55)` añade sombra de hojas y claros de sol al escenario (no a los
+  personajes). Es opcional y por mapa; apagada es el aspecto de referencia. No usarla si tapa los avisos.
+- **Agua clara:** se ve el fondo por color (centro hondo, orilla clara), espuma en los bordes; hojas flotando
+  como piezas sueltas de `leaves`.
+- **Una paleta por mapa:** playa, río, aldea o nieve se distinguen de un vistazo (se cambia el matiz del suelo y
+  la vegetación con `tint`, no los colores de los personajes).
+- **El golpe deja huella:** grietas, polvo, sangre; el enemigo envuelto en su elemento (`aura` con su rampa).
+- **Los efectos nunca tapan a los personajes:** cortos, a los lados o en el suelo; un color por evolución.
+
 ## Contorno
 
 - Solo personajes: cuerpo, cara, pelo, barba, armadura y **arma en la mano**; héroe, habitantes y enemigos.

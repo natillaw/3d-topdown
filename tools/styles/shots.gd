@@ -18,6 +18,8 @@ func _ready() -> void:
 	await _shot("detalle", Vector2i(900, 720), "detail")
 	await _shot("enemigo", Vector2i(640, 720), "enemy")
 	await _shot("noche", Vector2i(1280, 720), "game", 0.0)
+	ArtKit.set_dapple(0.55)
+	await _shot("moteado", Vector2i(1280, 720), "game")
 	get_tree().quit()
 
 

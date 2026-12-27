@@ -22,6 +22,7 @@ uniform float top_light = 0.0;
 uniform float brush = 0.0;
 uniform float patches = 0.0;
 uniform float water_speed = 1.0;
+uniform float dapple = 0.0;      // sombra moteada de hojas sobre el escenario (0 = sin ella)
 uniform sampler2D brush_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 
 // La pincelada va pegada a la superficie: posición y normal que no cambian al moverse.
@@ -30,6 +31,7 @@ varying vec3 brush_normal;
 varying vec3 world_pos;
 varying vec3 world_normal;
 varying float stroke;
+varying float leaf_shade;
 varying float origin_y;
 
 void vertex() {
@@ -109,6 +111,14 @@ void fragment() {
 		float up = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).y;
 		color *= 1.0 + (smoothstep(-0.5, 0.7, up) * 2.0 - 1.0) * sheen;
 	}
+	leaf_shade = 0.0;
+	if (dapple > 0.0) {
+		// Proyectada desde el sol, para que siga igual por suelo, rocas y paredes; se mece despacio.
+		vec2 p = world_pos.xz + world_pos.y * vec2(0.27, -0.98) + vec2(sin(TIME * 0.35), cos(TIME * 0.27)) * 0.12;
+		float leaves = noise(p * 0.75) * 0.65 + noise(p * 2.3 + vec2(17.0)) * 0.35 + (stroke - 0.5) * 0.12;
+		leaf_shade = smoothstep(0.5, 0.62, leaves) * dapple;
+		color *= 1.0 + (1.0 - smoothstep(0.3, 0.42, leaves)) * dapple * 0.18;  // claros de sol
+	}
 	ALBEDO = color;
 	ROUGHNESS = 1.0;
 	EMISSION = color * emission;
@@ -119,7 +129,7 @@ void light() {
 	// LIGHT_COLOR ya trae color × energía × PI: de día es blanco (1,1,1) y de noche tiñe todo.
 	vec3 sun = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float k = smoothstep(-0.15, 0.85, ndl + (stroke - 0.5) * 0.7) * ATTENUATION;
+		float k = smoothstep(-0.15, 0.85, ndl + (stroke - 0.5) * 0.7) * ATTENUATION * (1.0 - leaf_shade);
 		DIFFUSE_LIGHT += mix(shade_tint, light_tint, k) * sun;
 		if (spec > 0.0) {
 			float h = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), spec_power);
