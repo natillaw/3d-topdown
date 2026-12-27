@@ -1,6 +1,380 @@
 {
-	"_doc": "Skills ejecutables del Mage. Esquema en combat/skill_catalog.gd. Numeros provisionales.",
+	"_doc": "Habilidades del mago. Las del kit (las primeras, con `clips`) llevan sus tiempos a 0: salen de data/anims/mage.json (game/sim/skill_form.gd). Sus reglas están en game/sim/kits/mage_kit.gd. Distancias en px (40 px = 1 m). Las demás están retiradas.",
 	"skills": [
+		{
+			"id": "arcane_darts",
+			"name": "Arcane Darts",
+			"slot": "M1",
+			"kind": "basic",
+			"display_name": "Dardos arcanos",
+			"hud_label": "DARTS",
+			"anim": "cast",
+			"role": "Presión",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 0,
+			"cost": 0,
+			"damage_mult": 0.78,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Tres dardos seguidos; el tercero es mayor y salpica. Si los tres aciertan, deja un orbe.",
+			"hud_label_es": "DARDOS",
+			"shape": "projectile",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_bolt_1"
+			},
+			"projectile": {
+				"count": 1,
+				"spread": 0,
+				"speed": 520,
+				"radius": 6,
+				"range": 280,
+				"pierce": 0,
+				"visual": "arcane_dart"
+			},
+			"combo": {
+				"reset": 0.9,
+				"steps": [
+					{
+						"clip": "mag_bolt_1"
+					},
+					{
+						"clip": "mag_bolt_2"
+					},
+					{
+						"clip": "mag_bolt_3",
+						"damage_mult": 1.2,
+						"projectile": {
+							"count": 1,
+							"spread": 0,
+							"speed": 520,
+							"radius": 9,
+							"range": 280,
+							"pierce": 0,
+							"visual": "arcane_dart_big",
+							"explode": {
+								"radius": 32,
+								"mult": 1.0
+							}
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "arcane_ray",
+			"name": "Orb Ray",
+			"slot": "M2",
+			"kind": "basic",
+			"display_name": "Rayo de orbes",
+			"hud_label": "RAY",
+			"anim": "cast",
+			"role": "Remate",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 3,
+			"cost": 12,
+			"damage_mult": 2.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 1,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Mantén el clic para cargar un rayo que gasta todos tus orbes. Con tres, atraviesa y abre.",
+			"hud_label_es": "RAYO",
+			"shape": "line",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"ready": "mag_ray_raise",
+				"hold": "mag_ray_hold",
+				"strike": "mag_ray_release"
+			},
+			"range": 280,
+			"width": 26,
+			"hold": {
+				"max": 0.6,
+				"damage_bonus": 0.444,
+				"range_bonus": 0
+			},
+			"per_orb": 1.2
+		},
+		{
+			"id": "rime_nova",
+			"name": "Rime Nova",
+			"slot": "S",
+			"kind": "skill",
+			"display_name": "Nova de escarcha",
+			"hud_label": "NOVA",
+			"anim": "cast",
+			"role": "Quitárselo de encima",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 9,
+			"cost": 25,
+			"damage_mult": 1.2,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Estalla a tu alrededor: empuja y ralentiza. A quien esté pegado lo congela y queda abierto.",
+			"hud_label_es": "NOVA",
+			"shape": "circle",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_nova"
+			},
+			"range": 104,
+			"push": 48,
+			"freeze_range": 52,
+			"chill": {
+				"duration": 1.5,
+				"strength": 0.3,
+				"rest": 3.0
+			}
+		},
+		{
+			"id": "ice_wall",
+			"name": "Ice Wall",
+			"slot": "S",
+			"kind": "skill",
+			"display_name": "Muro de hielo",
+			"hud_label": "WALL",
+			"anim": "cast",
+			"role": "Mandar en el terreno",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 11,
+			"cost": 20,
+			"damage_mult": 1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Levanta una pared de hielo donde apuntas: corta el paso y los proyectiles. Quien choque contra ella queda abierto.",
+			"hud_label_es": "MURO",
+			"shape": "self",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_wall"
+			},
+			"cast_range": 240,
+			"wall": {
+				"length": 128,
+				"duration": 2.5,
+				"radius": 9,
+				"spacing": 12
+			}
+		},
+		{
+			"id": "arcane_vortex",
+			"name": "Arcane Vortex",
+			"slot": "S",
+			"kind": "skill",
+			"display_name": "Vórtice",
+			"hud_label": "VORTEX",
+			"anim": "cast",
+			"role": "Atrapar",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 12,
+			"cost": 30,
+			"damage_mult": 1.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Un remolino que atrae durante un segundo y al cerrarse abre a quien siga dentro. Se escapa saliendo a tiempo o con la movilidad.",
+			"hud_label_es": "VÓRTICE",
+			"shape": "self",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_vortex"
+			},
+			"cast_range": 240,
+			"vortex": {
+				"radius": 88,
+				"duration": 1.1,
+				"pull": 100
+			}
+		},
+		{
+			"id": "arcane_shield",
+			"name": "Arcane Shield",
+			"slot": "S",
+			"kind": "skill",
+			"display_name": "Escudo arcano",
+			"hud_label": "SHIELD",
+			"anim": "cast",
+			"role": "Aguantar",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 15,
+			"cost": 25,
+			"damage_mult": 1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Absorbe daño durante 4 s. Al romperse o acabar estalla empujando y te da orbes por lo absorbido.",
+			"hud_label_es": "ESCUDO",
+			"shape": "self",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_shield"
+			},
+			"shield": {
+				"duration": 4.0,
+				"fraction": 0.12,
+				"radius": 80,
+				"push": 48
+			}
+		},
+		{
+			"id": "sky_meteor",
+			"name": "Meteor",
+			"slot": "S",
+			"kind": "skill",
+			"display_name": "Meteoro",
+			"hud_label": "METEOR",
+			"anim": "cast",
+			"role": "Castigo",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 9,
+			"cost": 35,
+			"damage_mult": 4.6,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "fire",
+			"class": "mage",
+			"description": "Marca el suelo y a los 0,85 s cae un meteoro. Mucho más daño a los abiertos. Deja brasas.",
+			"hud_label_es": "METEORO",
+			"shape": "self",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_meteor"
+			},
+			"cast_range": 240,
+			"finisher": {
+				"damage_bonus": 0.6
+			},
+			"meteor": {
+				"delay": 0.85,
+				"radius": 80,
+				"embers": 2.0,
+				"ember_mult": 0.1,
+				"ember_tick": 0.5
+			}
+		},
+		{
+			"id": "chain_lightning",
+			"name": "Chain Lightning",
+			"slot": "S",
+			"kind": "skill",
+			"display_name": "Cadena de rayos",
+			"hud_label": "CHAIN",
+			"anim": "cast",
+			"role": "Rematar a varios",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 7,
+			"cost": 30,
+			"damage_mult": 2.0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "magic",
+			"ramp": "knight",
+			"class": "mage",
+			"description": "Cae al instante sobre uno y salta a otros. Cada abierto que toca pega más y suma saltos.",
+			"hud_label_es": "CADENA",
+			"shape": "self",
+			"move": {
+				"windup": 0.45,
+				"active": 0.45,
+				"recovery": 0.45
+			},
+			"clips": {
+				"strike": "mag_chain"
+			},
+			"cast_range": 240,
+			"finisher": {
+				"damage_bonus": 0.5
+			},
+			"chain": {
+				"jumps": 3,
+				"jump_range": 160,
+				"extra_jumps": 2
+			}
+		},
 		{
 			"kind": "basic",
 			"slot": "M1",
@@ -21,7 +395,12 @@
 			"hud_label": "BOLT",
 			"shape": "projectile",
 			"windup": 0.12,
-			"heat": {"max_stacks": 4, "windup_per_stack": 0.05, "reset_after": 1.5, "damage_per_stack": 0.09},
+			"heat": {
+				"max_stacks": 4,
+				"windup_per_stack": 0.05,
+				"reset_after": 1.5,
+				"damage_per_stack": 0.09
+			},
 			"active": 0.04,
 			"recovery": 0.2,
 			"damage_mult": 1.03,
@@ -43,7 +422,8 @@
 			"unlock_level": 1,
 			"spark_mult": 0.25,
 			"display_name": "Rayo arcano",
-			"hud_label_es": "RAYO"
+			"hud_label_es": "RAYO",
+			"retired": true
 		},
 		{
 			"kind": "basic",
@@ -98,7 +478,8 @@
 			"unlock_level": 1,
 			"spark_mult": 0.25,
 			"display_name": "Explosion arcana cargada",
-			"hud_label_es": "ESTALLIDO"
+			"hud_label_es": "ESTALLIDO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -151,7 +532,8 @@
 				}
 			],
 			"display_name": "Bola de fuego",
-			"hud_label_es": "FUEGO"
+			"hud_label_es": "FUEGO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -188,7 +570,8 @@
 			"world": true,
 			"source": "book",
 			"display_name": "Explosion arcana",
-			"hud_label_es": "EXPLOSION"
+			"hud_label_es": "EXPLOSION",
+			"retired": true
 		},
 		{
 			"kind": "special",
@@ -269,7 +652,8 @@
 			"anim": "spellcast",
 			"unlock_level": 6,
 			"display_name": "Cataclismo",
-			"hud_label_es": "CATACLISMO"
+			"hud_label_es": "CATACLISMO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -317,7 +701,8 @@
 				"mult": 2.0
 			},
 			"display_name": "Lanza de hielo",
-			"hud_label_es": "LANZA"
+			"hud_label_es": "LANZA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -359,7 +744,8 @@
 			"anim": "spellcast",
 			"unlock_level": 4,
 			"display_name": "Nova de escarcha",
-			"hud_label_es": "NOVA"
+			"hud_label_es": "NOVA",
+			"retired": true
 		},
 		{
 			"id": "arcane_orb",
@@ -408,7 +794,8 @@
 				}
 			],
 			"display_name": "Orbe arcano",
-			"hud_label_es": "ORBE"
+			"hud_label_es": "ORBE",
+			"retired": true
 		},
 		{
 			"id": "meteor",
@@ -454,7 +841,8 @@
 				}
 			],
 			"display_name": "Meteoro",
-			"hud_label_es": "METEORO"
+			"hud_label_es": "METEORO",
+			"retired": true
 		},
 		{
 			"id": "mana_shield",
@@ -494,7 +882,8 @@
 				"strength": 0.6
 			},
 			"display_name": "Escudo de mana",
-			"hud_label_es": "ESCUDO"
+			"hud_label_es": "ESCUDO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -537,7 +926,8 @@
 			"damage_type": "magic",
 			"class": "mage",
 			"display_name": "Proyectiles arcanos",
-			"hud_label_es": "MISILES"
+			"hud_label_es": "MISILES",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -581,7 +971,8 @@
 			"damage_type": "magic",
 			"class": "mage",
 			"display_name": "Ola de fuego",
-			"hud_label_es": "OLA"
+			"hud_label_es": "OLA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -633,7 +1024,8 @@
 			"damage_type": "magic",
 			"class": "mage",
 			"display_name": "Pozo de gravedad",
-			"hud_label_es": "POZO"
+			"hud_label_es": "POZO",
+			"retired": true
 		}
 	]
 }

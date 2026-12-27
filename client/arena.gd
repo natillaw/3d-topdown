@@ -430,7 +430,9 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 		_guard_area.position = fighter.position + Vector3.UP * 0.04
 		_guard_area.rotation.y = atan2(data["aim"][0], data["aim"][1])
 		if data["charge"] >= 1.0 and not _was_charged:
-			fx.charged(hero)
+			var own: ClassFx = _class_fx.get(hero)
+			if own == null or not own.event({"t": "charged"}):
+				fx.charged(hero)
 		_was_charged = data["charge"] >= 1.0
 
 

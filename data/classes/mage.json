@@ -3,16 +3,15 @@
 	"order": 3,
 	"name": "Mage",
 	"role": "Daño a distancia / control",
-	"description": "Burst y control con hechizos. Mucho daño, poca resistencia. El Mana apenas se regenera en combate.",
+	"description": "Manda en el terreno: sus hechizos se ven venir y por eso pegan tanto. Cada uno le deja un orbe.",
 	"main_stat": "intellect",
 	"resource": {
 		"name": "Mana",
 		"kind": "mana",
 		"max": 100,
 		"start": 100,
-		"regen_per_second": 4, "regen_per_second_pvp": 7,
-		"regen_out_of_combat": 12,
-		"display_name": "Mana"
+		"regen_per_second": 5,
+		"display_name": "Maná"
 	},
 	"stats": {
 		"strength": 6,
@@ -25,14 +24,13 @@
 		"weapon_max": 14,
 		"weapon_speed": 2
 	},
-	"passive": "arcane_surge",
+	"passive": "",
 	"default_loadout": {
-		"M1": "arcane_bolt",
-		"M2": "charged_arcane_blast",
-		"S1": "fireball",
-		"S2": "frost_nova",
-		"S3": "arcane_orb",
-		"ULTIMATE": "cataclysm"
+		"M1": "arcane_darts",
+		"M2": "arcane_ray",
+		"S1": "rime_nova",
+		"S2": "arcane_vortex",
+		"S3": "sky_meteor"
 	},
 	"look": {
 		"body": "male",
@@ -63,17 +61,20 @@
 	},
 	"planned": [],
 	"mobility": {
-		"name": "Blink",
+		"name": "Destello",
 		"kind": "blink",
-		"description": "Teletransporte corto hacia donde te mueves (o al cursor). Cuesta 8 de mana.",
+		"description": "Teletransporte de 3,8 m hacia donde te mueves (o al cursor). Si evita un golpe por poco, deja una copia de hielo que abre a quien golpeó.",
 		"dir": "move_aim",
 		"duration": 0.12,
-		"distance": 190,
+		"distance": 152,
 		"iframe_start": 0.0,
-		"iframe_end": 0.12,
-		"cooldown": 7.0,
-		"icon": "perfect_evasion",
-		"cost": 8,
+		"iframe_end": 0.15,
+		"cooldown": 5.5,
+		"cost": 15,
+		"hold": false,
+		"teleport": true,
+		"clip": "mag_blink",
+		"note": "15 Maná",
 		"display_name": "Destello"
 	},
 	"ult_charge": {
@@ -87,6 +88,29 @@
 	},
 	"passive_level": 8,
 	"slot_gates": true,
-	"caster": true, "after_cast_move_cap": 0.3,
-	"display_name": "Mago"
+	"display_name": "Mago",
+	"variants": {
+		"S1": [
+			"rime_nova",
+			"ice_wall"
+		],
+		"S2": [
+			"arcane_vortex",
+			"arcane_shield"
+		],
+		"S3": [
+			"sky_meteor",
+			"chain_lightning"
+		]
+	},
+	"help_es": "WASD moverse · cursor apuntar · clic dardos (mantener: rayo de orbes) · clic der. destello\nQ E R hechizos (donde apunta el cursor) · Tab cambiar clase · Esc menú",
+	"arena_look": {
+		"gear": [
+			"chest",
+			"hands",
+			"legs",
+			"boots"
+		],
+		"dye": "#4a63c8"
+	}
 }
