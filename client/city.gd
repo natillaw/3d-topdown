@@ -14,7 +14,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · Espacio saltar · E hablar o entrar · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -110,7 +110,7 @@ func _hero() -> LowpolyCharacter:
 	character.build()
 	CharacterSave.apply(character, data)
 	ArtKit.apply_character(character, false)  # a tamaño de juego la versión fina no se distingue
-	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd", "ual1/Jump"])
+	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd"])
 	character.play("ual1/Idle", 0.0)
 	return character
 
@@ -240,7 +240,7 @@ func _read_input() -> Dictionary:
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))).normalized().rotated(-CAM_YAW)
 	if message.move_dir != Vector2.ZERO:
 		message.aim_dir = message.move_dir
-	message.actions = {"jump": Input.is_physical_key_pressed(KEY_SPACE), "interact": Input.is_physical_key_pressed(KEY_E)}
+	message.actions = {"interact": Input.is_physical_key_pressed(KEY_E)}
 	return message.to_dict()
 
 
@@ -277,9 +277,7 @@ func _place_hero(delta: float) -> void:
 	var velocity := Vector2(me["velocity"][0], me["velocity"][1]) * PX
 	if velocity.length() > 0.2:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(velocity.x, velocity.y), minf(1.0, 14.0 * delta))
-	if me["airborne"]:
-		hero.play("ual1/Jump", 0.12)
-	elif velocity.length() > 0.3:
+	if velocity.length() > 0.3:
 		hero.play("ual1/Jog_Fwd", 0.15, clampf(velocity.length() / 3.6, 0.5, 1.6))
 	else:
 		hero.play("ual1/Idle", 0.2)

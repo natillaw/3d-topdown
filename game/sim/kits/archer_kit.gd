@@ -28,12 +28,10 @@ var _next := 0
 var _draw_tick := 0  # en qué tick se empezó a tensar
 
 
-## Flecha del arquero: vuela en el plano a la altura de los pies de quien la tira (se dibuja un metro más arriba),
-## baja sola desde una plataforma, choca con las plataformas altas y no atraviesa en un tick a quien cruza.
+## Flecha del arquero: vuela en el plano (se dibuja un metro más arriba) y no atraviesa en un tick a quien cruza.
 class Arrow extends ProjectileSim:
 	const BODY := 72.0    # alto de un cuerpo (px)
 	const CHEST := 40.0   # a qué altura sobre z va la flecha
-	const DROP := 200.0   # px/s que baja al salir de una plataforma
 	var kit: ClassKit
 	var surface := ""     # dónde acabó: "ground", "wall" o "body"
 	var struck: Object = null
@@ -46,13 +44,6 @@ class Arrow extends ProjectileSim:
 		position += direction * distance
 		range_left -= distance
 		travelled += distance
-		var floor_at: float = world.floor_height(position)
-		if floor_at < z:
-			z = move_toward(z, floor_at, DROP * delta)
-		if floor_at > z + CHEST + 4.0:
-			position = from
-			_end("wall")
-			return
 		var crossed: Array = []
 		for target: Object in world.get_living_targets(owner):
 			if _already_hit.has(target.get_instance_id()):
@@ -210,7 +201,7 @@ func enter_active(skill: Dictionary) -> bool:
 		"arc_rain":
 			_next += 1
 			var at := _point(aim, float(skill["reach"]))
-			rains.append({"id": _next, "at": at, "z": player.world.floor_height(at), "t": 0.0, "done": 0,
+			rains.append({"id": _next, "at": at, "z": 0.0, "t": 0.0, "done": 0,
 					"skill": skill.duplicate(true), "tracker": {"resource": 0.0, "ult": 0.0}})
 		_:
 			return false
@@ -366,18 +357,13 @@ func move(delta: float) -> bool:
 	var from: Vector2 = glide["from"]
 	var to: Vector2 = glide["to"]
 	var at := from.lerp(to, 1.0 - (1.0 - u) * (1.0 - u))
-	var height := lerpf(glide["z0"], glide["z1"], minf(1.0, u * 2.5)) + sin(u * PI) * float(glide["lift"])
-	# Antes de cruzar el borde de una plataforma ya va por encima.
-	var ahead := at + (to - from).normalized() * (PlayerSim.RADIUS + 6.0)
-	if float(glide["z1"]) > float(glide["z0"]):
-		height = maxf(height, minf(player.world.floor_height(ahead), float(glide["z1"])))
 	player.position = at
-	player.z = maxf(height, player.world.floor_height(at))
+	player.z = sin(u * PI) * float(glide["lift"])
 	player.vz = 0.0
 	player.velocity = Vector2.ZERO
 	if u >= 1.0:
 		player.position = to
-		player.z = player.world.floor_height(to)
+		player.z = 0.0
 		glide = {}
 		for target: Object in player.world.get_living_targets(player):
 			if target.position.distance_to(to) < 70.0:
@@ -387,24 +373,22 @@ func move(delta: float) -> bool:
 
 func _start_glide(to: Vector2, time: float, lift: float) -> void:
 	var player := me
-	glide = {"from": player.position, "to": to, "z0": player.z, "z1": player.world.floor_height(to), "t": 0.0, "time": time, "lift": lift}
+	glide = {"from": player.position, "to": to, "t": 0.0, "time": time, "lift": lift}
 
 
-## Sitio libre más cercano a `point`: dentro de la arena, fuera de muros y cuerpos, y no metido en una plataforma.
+## Sitio libre más cercano a `point`: dentro de la arena, fuera de muros y cuerpos.
 func safe_spot(point: Vector2) -> Vector2:
-	var world: Object = me.world
 	var at := point
 	for attempt in 4:
-		at = world.resolve_position(at, PlayerSim.RADIUS)
-		var out: Vector2 = world.push_from_platforms(at, world.floor_height(at), PlayerSim.RADIUS)
+		var out: Vector2 = me.world.resolve_position(at, PlayerSim.RADIUS)
 		if out.is_equal_approx(at):
 			return at
 		at = out
 	return me.position
 
 
-## Hasta dónde llega un cuerpo empujado desde `from`: se para en muros, bordes y escalones (no en otros cuerpos).
-func slide(from: Vector2, height: float, direction: Vector2, distance: float) -> Vector2:
+## Hasta dónde llega un cuerpo empujado desde `from`: se para en muros y bordes (no en otros cuerpos).
+func slide(from: Vector2, direction: Vector2, distance: float) -> Vector2:
 	var world: Object = me.world
 	var inside: Rect2 = world.bounds.grow(-PlayerSim.RADIUS)
 	var at := from
@@ -412,8 +396,7 @@ func slide(from: Vector2, height: float, direction: Vector2, distance: float) ->
 	for i in range(1, steps + 1):
 		var point := from + direction * minf(4.0 * i, distance)
 		if not inside.has_point(point) or world.blocked_by_obstacle(point, PlayerSim.RADIUS) \
-				or (world.grid != null and not world.grid.push_out(point, PlayerSim.RADIUS).is_equal_approx(point)) \
-				or not world.push_from_platforms(point, height, PlayerSim.RADIUS).is_equal_approx(point):
+				or (world.grid != null and not world.grid.push_out(point, PlayerSim.RADIUS).is_equal_approx(point)):
 			break
 		at = point
 	return at
@@ -421,7 +404,7 @@ func slide(from: Vector2, height: float, direction: Vector2, distance: float) ->
 
 func _slide_self(direction: Vector2, distance: float, time: float, lift: float) -> void:
 	var player := me
-	var to := slide(player.position, player.z, direction, distance)
+	var to := slide(player.position, direction, distance)
 	_start_glide(safe_spot(to), time, lift)
 
 
@@ -440,17 +423,10 @@ func _anchor(arrow: Arrow) -> void:
 			pulls.append({"target": target, "left": float(cfg["pull_time"]), "step": half / (float(cfg["pull_time"]) * 60.0)})
 		else:
 			half *= 2.0
-		to = slide(player.position, player.z, side, half)
+		to = slide(player.position, side, half)
 	else:
 		if arrow.surface == "wall":
 			to = arrow.position - arrow.direction * PlayerSim.RADIUS
-			# Si es el canto de una plataforma, se sube a ella.
-			var beyond := arrow.position + arrow.direction * 12.0
-			for platform: Dictionary in player.world.platforms:
-				var rect: Rect2 = platform["rect"]
-				if rect.has_point(beyond) and float(platform["height"]) > arrow.z:
-					var inner := rect.grow(-(PlayerSim.RADIUS + 4.0))
-					to = (beyond + arrow.direction * PlayerSim.RADIUS).clamp(inner.position, inner.end)
 	to = safe_spot(to)
 	var time := maxf(float(cfg["min_time"]), player.position.distance_to(to) / float(cfg["speed"]))
 	_start_glide(to, time, float(cfg["lift"]))
@@ -467,7 +443,7 @@ func _blast(skill: Dictionary, aim: Vector2) -> void:
 			continue
 		var away := apart.normalized() if apart.length_squared() > 0.01 else aim
 		var wanted := float(skill["push"])
-		var to := slide(target.position, float(height) if height != null else 0.0, away, wanted)
+		var to := slide(target.position, away, wanted)
 		var blocked := to.distance_to(target.position) < wanted * 0.7
 		if target.has_method("push_from") and not (target.has_method("is_boss") and target.is_boss()):
 			target.push_from(target.position - away, to.distance_to(target.position))
@@ -528,7 +504,7 @@ func _step_traps(delta: float) -> void:
 	for trap: Dictionary in gone:
 		traps.erase(trap)
 		if float(trap["life"]) > 0.0:
-			_ended.append({"id": -int(trap["id"]), "position": [trap["at"].x, trap["at"].y], "z": player.world.floor_height(trap["at"]),
+			_ended.append({"id": -int(trap["id"]), "position": [trap["at"].x, trap["at"].y], "z": 0.0,
 					"surface": "trap", "direction": [0.0, 1.0], "visual": "arc_snare", "tick": player.tick})
 
 
@@ -536,11 +512,10 @@ func _step_traps(delta: float) -> void:
 func _spring(trap: Dictionary) -> bool:
 	var player := me
 	var at: Vector2 = trap["at"]
-	var floor_at: float = player.world.floor_height(at)
 	for target: Object in player.world.get_living_targets(player):
 		var height: Variant = target.get("z")
 		if target.position.distance_to(at) > float(trap["radius"]) + float(target.radius) \
-				or absf((float(height) if height != null else 0.0) - floor_at) > 12.0 or target.get("opening") == null:
+				or (height != null and float(height) > 12.0) or target.get("opening") == null:
 			continue
 		var before: float = target.opening.left
 		player._open_target(target)
@@ -582,7 +557,7 @@ func view(out: Dictionary) -> void:
 	kit["mark"] = {} if mark == null else {"position": [mark.position.x, mark.position.y], "stacks": mark_stacks, "left": mark_left,
 			"hits": int(_cfg()["mark"]["hits"])}
 	kit["traps"] = traps.map(func(t: Dictionary) -> Dictionary: return {"id": t["id"], "position": [t["at"].x, t["at"].y],
-			"z": player.world.floor_height(t["at"]), "armed": float(t["arm"]) <= 0.0, "radius": t["radius"]})
+			"z": 0.0, "armed": float(t["arm"]) <= 0.0, "radius": t["radius"]})
 	kit["rains"] = rains.map(func(r: Dictionary) -> Dictionary: return {"id": r["id"], "position": [r["at"].x, r["at"].y], "z": r["z"],
 			"radius": r["skill"]["radius"], "t": r["t"], "delay": r["skill"]["delay"], "done": r["done"]})
 	kit["ended"] = _ended.duplicate()

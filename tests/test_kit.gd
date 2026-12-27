@@ -217,10 +217,6 @@ func _cry_and_stomp() -> void:
 	stage(2.0, {"S2": "ground_stomp"})
 	run(0.8, {"s2": true})
 	check(foe.opening.immune > 0.0 and hits("S2").size() == 1 and me.resource.get_current() == 80.0, "el Pisotón abre a 2 m y cuesta 20")
-	duel(1.5, {"S2": "ground_stomp"})
-	run(0.1, {"s2": true})
-	run(0.6, {}, 0.0, Vector2.ZERO, {"jump": true})
-	check(foe.opening.immune == 0.0, "el Pisotón se esquiva saltando")
 
 
 func _finishers() -> void:

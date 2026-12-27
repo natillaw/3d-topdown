@@ -165,7 +165,7 @@ func _tick_mark(kit: Dictionary) -> void:
 	if not _mark.visible:
 		return
 	var at: Array = mark["position"]
-	_mark.position = Vector3(at[0] * PX, _floor(Vector2(at[0], at[1])) + 0.06, at[1] * PX)
+	_mark.position = Vector3(at[0] * PX, 0.06, at[1] * PX)
 	var right := Basis(Vector3.UP, deg_to_rad(45.0)).x
 	for i in _pips.size():
 		_pips[i].position = Vector3.UP * 2.35 + right * (i - 2) * 0.28
@@ -256,7 +256,7 @@ func _ended(gone: Dictionary) -> void:
 	match String(gone["surface"]):
 		"ground":
 			var tip := at + dir * 0.35
-			tip.y = _floor(Vector2(tip.x, tip.z) / PX) + 0.02
+			tip.y = 0.02
 			_stick(tip, (dir * 0.8 + Vector3.DOWN * 0.6).normalized(), STUCK_TIME)
 			fx.art.dust(tip, 0.45, "dust", 2)
 		"wall":
@@ -305,14 +305,6 @@ func _tick_stuck(delta: float) -> void:
 			node.visible = false
 		else:
 			node.scale = Vector3.ONE * clampf((float(item["life"]) - age) / 0.3, 0.05, 1.0)
-
-
-func _floor(at: Vector2) -> float:
-	var height := 0.0
-	for platform: Dictionary in LocalServer.PLATFORMS:
-		if (platform["rect"] as Rect2).has_point(at):
-			height = maxf(height, platform["height"] * PX)
-	return height
 
 
 # --- Proyectiles ----------------------------------------------------------------

@@ -61,8 +61,6 @@ class Archer:
 			if me.cooldown_dodge <= 0.0:
 				actions["dodge"] = clicks % 2 == 0
 				message.move_dir = (away + to.orthogonal().normalized() * side).normalized() if distance > 45.0 else away
-			elif left <= 0.25:
-				actions["jump"] = true
 		var pulse := clicks % 2 == 0
 		var focus := me.resource.get_current()
 		var opened: float = foe["opened"]

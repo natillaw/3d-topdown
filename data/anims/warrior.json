@@ -1113,13 +1113,6 @@
 			"upper": true,
 			"grip": 1.0
 		},
-		"jump_start": {
-			"length": 0.14,
-			"loop": false,
-			"chain": 0.14,
-			"upper": false,
-			"grip": 1.0
-		},
 		"jump_rise": {
 			"length": 0.5,
 			"loop": true,

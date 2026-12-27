@@ -102,11 +102,10 @@ var _spawned: Array = []
 var statuses: StatusSet = StatusSet.new()
 var opening := Opening.new()
 
-## Altura (px) y salto del enemigo a una plataforma.
+## Altura (px) y salto del enemigo por encima de un muro.
 var z: float = 0.0
 var leap_target: Vector2 = Vector2.ZERO
 var _leap_from: Vector2 = Vector2.ZERO
-var _leap_z: float = 0.0
 ## Duelista (`ai.duelist`): ronda, elige distancia y castiga la pasividad.
 var _plan: String = "slash"
 var _pause: float = 0.0
@@ -247,7 +246,6 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 			revive()
 		return
 
-	_update_height(delta)
 	_quiet += delta
 	if _quiet > 1.0:
 		_hits_taken = 0
@@ -429,14 +427,6 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	position = world.resolve_position(desired, radius, self) if world != null else desired
 
 
-## Gravedad y bordes de las plataformas (andando no se sube; saltando sí).
-func _update_height(delta: float) -> void:
-	if world == null or world.platforms.is_empty() or (state == State.ACTIVE and current_attack.has("leap")):
-		return
-	var ground: float = world.floor_height(position)
-	z = maxf(ground, z - 300.0 * delta)  # los bordes los resuelve el mundo (push_from_platforms)
-
-
 func _attack(id: String) -> Dictionary:
 	for attack: Dictionary in data["attacks"]:
 		if String(attack["id"]) == id:
@@ -460,7 +450,7 @@ func _walk(heading: Vector2, speed: float, delta: float) -> void:
 	var before := position
 	position = world.resolve_position(position + heading.normalized() * speed * delta, radius, self)
 	if position.distance_to(before) < speed * delta * 0.3:
-		_side = -_side  # pared o plataforma: rodea por el otro lado
+		_side = -_side  # pared: rodea por el otro lado
 
 
 ## Duelista: mide la distancia, ronda, alterna tajo y estocada, y si el jugador no hace nada va a por él.
@@ -472,14 +462,14 @@ func _step_duel(delta: float, warrior: Object, distance: float) -> void:
 	if _side_left <= 0.0:
 		_side_left = _rng.randf_range(0.7, 1.8)
 		_side = -_side
-	var player_height: float = world.floor_height(warrior.position) if world != null else 0.0
-	if player_height - z > PlayerSim.MELEE_REACH_Z:
-		# El jugador está subido: o salta a por él (con aviso) o espera fuera de su alcance.
-		if _ready_attack("leap") and distance <= float(_attack("leap")["trigger_range"]):
+	if world != null and not world.clear_shot(position, warrior.position):
+		# Una columna o un muro por medio: lo salta con aviso o lo rodea siempre por el mismo lado.
+		if _ready_attack("leap") and distance >= 90.0 and distance <= float(_attack("leap")["trigger_range"]):
 			leap_target = _landing(warrior.position)
 			_start_telegraph(_attack("leap"))
 		else:
-			_walk(to * clampf((distance - 150.0) / 30.0, -1.0, 1.0) + around * 0.6, speed * 0.8, delta)
+			_side_left = maxf(_side_left, 0.4)
+			_walk(around + to * 0.35, speed, delta)
 		return
 	# Aporrearlo sin leerlo se paga: tras varios golpes seguidos contesta, con su aviso.
 	var patience := int(data["ai"].get("retaliate", 0))
@@ -514,15 +504,9 @@ func _step_duel(delta: float, warrior: Object, distance: float) -> void:
 	_walk(to * closing + around * (0.45 if distance > 60.0 else 0.15), speed, delta)
 
 
-## Cae al lado del jugador (no encima) y dentro de la plataforma, para quedarse arriba.
+## Cae al lado del jugador, no encima ni dentro de un muro.
 func _landing(aim: Vector2) -> Vector2:
-	var spot := aim - (aim - position).normalized() * (radius + WARRIOR_RADIUS + CONTACT_GAP)
-	for platform: Dictionary in world.platforms:
-		var rect: Rect2 = platform["rect"]
-		if rect.has_point(aim):
-			var inner := rect.grow(-radius)
-			spot = spot.clamp(inner.position, inner.end)
-	return spot
+	return world.resolve_position(aim - (aim - position).normalized() * (radius + WARRIOR_RADIUS + CONTACT_GAP), radius, self)
 
 
 ## Segundo tajo encadenado (con su propio aviso, más corto).
@@ -539,10 +523,10 @@ func _step_leap(warrior: Object) -> void:
 	var active := float(current_attack["active"])
 	var progress := clampf(state_time / active, 0.0, 1.0)
 	position = _leap_from.lerp(leap_target, progress)
-	z = lerpf(_leap_z, world.floor_height(leap_target), progress) + sin(PI * progress) * float(current_attack["leap"])
+	z = sin(PI * progress) * float(current_attack["leap"])
 	if state_time >= active:
 		position = leap_target
-		z = world.floor_height(leap_target)
+		z = 0.0
 		_resolve_hit(warrior)
 
 
@@ -612,7 +596,6 @@ func _activate(warrior: Object) -> void:
 	attack_active.emit(current_attack, attack_direction)
 	if current_attack.has("leap"):
 		_leap_from = position
-		_leap_z = z
 		return
 	if String(current_attack["shape"]) == "projectile":
 		_launch_projectiles()
@@ -758,7 +741,7 @@ func open(seconds: float, immunity: float, force := false) -> bool:
 
 
 func airborne() -> bool:
-	return world != null and z > world.floor_height(position) + 0.5
+	return z > 0.5
 
 
 ## Empuje instantaneo lejos de `source` (no atraviesa muros ni a otros).

@@ -12,7 +12,7 @@ const AFTER := {
 	"heavy_release": "heavy_hold", "charge_start": "idle", "charge_run": "charge_start", "charge_hit": "charge_run",
 	"counter_hit": "counter_hold", "war_cry": "idle", "stomp": "idle", "thrust": "idle", "whirl_start": "idle",
 	"whirl_loop": "whirl_start", "whirl_end": "whirl_loop", "block_hit": "block", "parry": "block", "flinch_l": "idle", "flinch_r": "idle",
-	"stagger": "idle", "opened": "stagger", "jump_start": "idle", "jump_rise": "jump_start", "jump_fall": "jump_rise", "jump_land": "jump_fall",
+	"stagger": "idle", "opened": "stagger", "jump_rise": "idle", "jump_fall": "jump_rise", "jump_land": "jump_fall",
 	"run": "idle", "step_f": "idle", "step_b": "idle", "step_l": "idle", "step_r": "idle", "push": "idle", "brake": "idle",
 	"ber_basic_1": "ber_idle", "ber_basic_2": "ber_basic_1", "ber_basic_3": "ber_basic_2", "ber_charge_hit": "ber_charge_run", "ber_war_cry": "ber_idle",
 	"muro_basic_1": "muro_idle", "muro_basic_2": "muro_basic_1", "muro_basic_3": "muro_basic_2", "muro_block_hit": "muro_block",
@@ -323,16 +323,11 @@ static func _defence(c: Dictionary) -> void:
 		[0.18, {"chest": [-3, -44, -6], "hr": [-4, 16, 0.86], "br": [-56, 50], "hip": [0, -0.11, 0.04], "hipr": [2, -32, 0]}],
 		[0.46, guard()],
 	]}
-	# Salto: la espada recogida junto a la cadera al subir y en alto al caer.
+	# En el aire (el salto del bandido): la espada recogida junto a la cadera al subir y en alto al caer.
 	var tuck := {"root": [0, 0], "hip": [0, 0.0, 0], "hipr": [10, -14, 0], "chest": [18, -20, 0], "head": [6, 0, 0], "fl": [0.13, 0.14, 8, 30, 0.42],
 			"fr": [-0.13, -0.10, -10, 46, 0.24], "hr": [6, -40, 0.66], "br": [-30, 40], "hl": [62, -40, 0.74], "fist": [1], "two": [1]}
 	var fall := {"root": [0, 0], "hip": [0, 0, 0], "hipr": [2, -14, 0], "chest": [8, -16, 0], "head": [16, 0, 0], "fl": [0.15, 0.10, 8, 26, 0.10],
 			"fr": [-0.15, -0.12, -10, 34, 0.05], "hr": [6, -8, 0.68], "br": [-10, 78], "hl": [72, -12, 0.8], "fist": [1], "two": [1]}
-	c["jump_start"] = {"length": 0.14, "chain": 0.14, "keys": [
-		[0.0, guard(0, {"hip": [0, -0.20, 0], "chest": [22, -20, 0], "hr": [10, -56, 0.74], "br": [10, 30]})],
-		[0.06, {"hip": [0, 0.02, 0], "chest": [2, -18, 0], "fl": [0.13, 0.10, 8, 44, 0.05], "fr": [-0.13, -0.14, -10, 50, 0.05], "hr": [8, -10, 0.70], "br": [0, 70]}],
-		[0.14, tuck],
-	]}
 	c["jump_rise"] = {"length": 0.5, "loop": true, "upper": true, "keys": [[0.0, tuck], [0.25, {"hr": [6, -37, 0.66], "br": [-30, 44]}], [0.5, tuck]]}
 	c["jump_fall"] = {"length": 0.4, "loop": true, "upper": true, "keys": [[0.0, fall], [0.2, {"hr": [6, -4, 0.68], "br": [-10, 82]}], [0.4, fall]]}
 	c["jump_land"] = {"length": 0.32, "chain": 0.12, "upper": true, "keys": [
