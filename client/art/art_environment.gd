@@ -29,8 +29,8 @@ func _init() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 45.0  # pensado para una cámara a 25-30 m
-	sun.shadow_bias = 0.06
-	sun.shadow_normal_bias = 2.0
+	sun.shadow_bias = 0.09
+	sun.shadow_normal_bias = 3.0
 	sun.shadow_blur = 1.5
 	add_child(sun)
 

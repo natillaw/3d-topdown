@@ -154,39 +154,225 @@ static func brush_texture() -> Texture2D:
 	return _brush_texture()
 
 
-## Uso interno: redondea la malla de un personaje y sustituye sus materiales por los pintados.
-static func paint_mesh(character: LowpolyCharacter, mi: MeshInstance3D) -> void:
-	var part := String(mi.name)
-	var face := part.begins_with("Face_")
-	if not mi.mesh.has_meta("art"):
-		if part.begins_with("Sword"):
-			mi.mesh = rounded(mi.mesh, MeshBake.SMOOTH_CREASE, false)
-		else:
-			# La cara no se subdivide: los rasgos flotan a milímetros de la piel.
-			mi.mesh = rounded(mi.mesh, MeshBake.ROUND_CREASE, not face)
-	var skinned := not part.begins_with("Sword")
+# ── Fundido de personajes ────────────────────────────────────────────────
+# Cada vértice lleva en CUSTOM2 su color (lineal) y su clase, así todo el cuerpo es una sola
+# superficie con un solo material. Sumar NO_LINE a la clase quita el contorno.
+
+enum Paint { PLAIN, SKIN, METAL, FACE, EYE }
+const NO_LINE := 8
+
+## Pintura de cerca por clase (pelo, tela y cuero usan PARAMS). brush = contraste de la pincelada,
+## scale < 1 = pinceladas más grandes, jitter = cuánto rompen el paso de luz a sombra.
+const CHARACTER_PARAMS := {
+	"skin_brush": 0.035, "skin_scale": 0.38, "skin_jitter": 0.1,
+	"metal_brush": 0.06, "metal_scale": 0.4, "metal_jitter": 0.14,
+	"shadow_floor": 0.55,  # la sombra propia solo oscurece con suavidad
+}
+
+static var _bodies := {}    # apariencia -> [ArrayMesh, Skin]
+static var _arrays := {}    # malla redondeada -> [arrays por superficie]
+static var _held := {}      # malla en mano + colores -> ArrayMesh
+static var _painted := {}   # brush_space -> material de personajes
+
+
+## Uso interno: pone en `target` la malla fundida de las piezas `shown`.
+static func merge_body(character: LowpolyCharacter, shown: Array[MeshInstance3D], target: MeshInstance3D) -> void:
+	var pieces: Array = []
+	var key: Array = []
+	for mi in shown:
+		var looks := _looks(character, mi)
+		if looks.is_empty():
+			mi.layers = 1  # sin materiales conocidos: se dibuja tal cual
+			continue
+		pieces.append([mi, looks])
+		key.append([mi.mesh.get_instance_id(), looks])
+	if pieces.is_empty():
+		target.mesh = null
+		return
+	if not _bodies.has(key):
+		_bodies[key] = _merge(pieces)
+	target.mesh = _bodies[key][0]
+	target.skin = _bodies[key][1]
+
+
+## Uso interno: copia fundida y pintada de un arma o escudo. false si no se sabe pintar.
+static func merge_held(source: MeshInstance3D, target: MeshInstance3D) -> bool:
+	var looks := _looks(null, source)
+	if looks.is_empty():
+		return false
+	var key := [source.mesh.get_instance_id(), looks]
+	if not _held.has(key):
+		_held[key] = _merge([[source, looks]])[0]
+	target.mesh = _held[key]
+	return true
+
+
+## [color, clase] de cada superficie de una pieza, según su material y quién la lleva.
+static func _looks(character: LowpolyCharacter, mi: MeshInstance3D) -> Array:
+	var out: Array = []
+	var face := String(mi.name).begins_with("Face_")
 	for s in mi.mesh.get_surface_count():
-		var current := mi.get_surface_override_material(s)
-		if current is ShaderMaterial:
-			continue
 		var source := mi.mesh.surface_get_material(s) as StandardMaterial3D
+		var current := mi.get_surface_override_material(s) as StandardMaterial3D
+		if mi.material_override is StandardMaterial3D:
+			current = mi.material_override
 		if source == null:
-			continue
+			source = current
+		if source == null:
+			return []
+		var named := ROLES.has(source.resource_name)
 		var role: String = ROLES.get(source.resource_name, "metal")
-		var color: Color = PALETTE[role]
-		var changed := current as StandardMaterial3D
-		if changed != null:
-			var id := changed.resource_name
-			if id in ["piel", "sombra", "labio", "pelo", "iris"]:  # color elegido del personaje
-				color = _character_color(role, changed.albedo_color)
+		var color: Color = PALETTE[role] if named else source.albedo_color
+		if current != null and current != source:
+			var id := current.resource_name
+			if character != null and id in ["piel", "sombra", "labio", "pelo", "iris"]:  # color elegido
+				color = _character_color(role, current.albedo_color)
 			elif id.is_empty():  # repintado con un color exacto (tela de los habitantes)
-				color = changed.albedo_color
+				color = current.albedo_color
 			else:  # dye(): copia del original oscurecida
 				var from := source.albedo_color
-				var to := changed.albedo_color
+				var to := current.albedo_color
 				color *= Color(to.r / maxf(from.r, 0.01), to.g / maxf(from.g, 0.01), to.b / maxf(from.b, 0.01))
-		var brows := face and role == "hair"
-		mi.set_surface_override_material(s, _material(role, color, face, 1 if skinned else 2, not (brows or role in NO_OUTLINE)))
+		var kind := Paint.PLAIN
+		if face:
+			if role in ["iris", "eye_white"]:
+				kind = Paint.EYE
+			elif role != "hair":
+				kind = Paint.FACE
+		elif role == "skin":
+			kind = Paint.SKIN
+		elif role in ["metal", "metal_dark", "gold"]:
+			kind = Paint.METAL
+		var no_line := role in NO_OUTLINE or (face and role == "hair")
+		out.append([color.to_html(false), int(kind) + (NO_LINE if no_line else 0)])
+	return out
+
+
+static func _source_arrays(mi: MeshInstance3D) -> Array:
+	var held := mi.skin == null
+	# La cara no se subdivide: los rasgos flotan a milímetros de la piel.
+	var mesh := rounded(mi.mesh, MeshBake.SMOOTH_CREASE if held else MeshBake.ROUND_CREASE,
+			not held and not String(mi.name).begins_with("Face_"))
+	if not _arrays.has(mesh):
+		var all: Array = []
+		for s in mesh.get_surface_count():
+			all.append(mesh.surface_get_arrays(s))
+		_arrays[mesh] = all
+	return _arrays[mesh]
+
+
+## Une las superficies de varias piezas en una. Devuelve [malla, skin].
+static func _merge(pieces: Array) -> Array:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var rest := PackedFloat32Array()
+	var rest_normals := PackedFloat32Array()
+	var paint := PackedFloat32Array()
+	var bones := PackedInt32Array()
+	var weights := PackedFloat32Array()
+	var indices := PackedInt32Array()
+	var skin := Skin.new()
+	var binds := {}  # "hueso|pose" -> índice en la skin fundida
+	var sources: Array = []
+	var per := 0
+	for piece: Array in pieces:
+		var arrays := _source_arrays(piece[0])
+		sources.append(arrays)
+		for surface: Array in arrays:
+			if surface[Mesh.ARRAY_BONES] != null:
+				per = maxi(per, surface[Mesh.ARRAY_BONES].size() / surface[Mesh.ARRAY_VERTEX].size())
+	for p in pieces.size():
+		var mi: MeshInstance3D = pieces[p][0]
+		var remap := PackedInt32Array()
+		var same := true
+		if per > 0 and mi.skin != null:
+			for i in mi.skin.get_bind_count():
+				var bone_name := mi.skin.get_bind_name(i)
+				var id := "%s|%d|%s" % [bone_name, mi.skin.get_bind_bone(i), mi.skin.get_bind_pose(i)]
+				if not binds.has(id):
+					binds[id] = skin.get_bind_count()
+					if String(bone_name).is_empty():
+						skin.add_bind(mi.skin.get_bind_bone(i), mi.skin.get_bind_pose(i))
+					else:
+						skin.add_named_bind(bone_name, mi.skin.get_bind_pose(i))
+				remap.append(binds[id])
+				same = same and binds[id] == i
+		for s in sources[p].size():
+			var surface: Array = sources[p][s]
+			var look: Array = pieces[p][1][s]
+			var color := Color(look[0]).srgb_to_linear()
+			var count: int = surface[Mesh.ARRAY_VERTEX].size()
+			var first := vertices.size()
+			vertices.append_array(surface[Mesh.ARRAY_VERTEX])
+			normals.append_array(surface[Mesh.ARRAY_NORMAL])
+			tangents.append_array(surface[Mesh.ARRAY_TANGENT])
+			rest.append_array(surface[Mesh.ARRAY_CUSTOM0])
+			rest_normals.append_array(surface[Mesh.ARRAY_CUSTOM1])
+			var at := paint.size()
+			paint.resize(at + count * 4)
+			for i in count:
+				paint[at] = color.r
+				paint[at + 1] = color.g
+				paint[at + 2] = color.b
+				paint[at + 3] = look[1]
+				at += 4
+			if per > 0:
+				var source_bones: PackedInt32Array = surface[Mesh.ARRAY_BONES]
+				var source_weights: PackedFloat32Array = surface[Mesh.ARRAY_WEIGHTS]
+				var width := source_bones.size() / count
+				if same and width == per:
+					bones.append_array(source_bones)
+					weights.append_array(source_weights)
+				else:
+					var base := bones.size()
+					bones.resize(base + count * per)
+					weights.resize(base + count * per)
+					for i in count:
+						for k in width:
+							var bone := source_bones[i * width + k]
+							bones[base + i * per + k] = bone if same else remap[bone]
+							weights[base + i * per + k] = source_weights[i * width + k]
+			var source_indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+			var start := indices.size()
+			indices.resize(start + source_indices.size())
+			for i in source_indices.size():
+				indices[start + i] = source_indices[i] + first
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = vertices
+	out[Mesh.ARRAY_NORMAL] = normals
+	out[Mesh.ARRAY_TANGENT] = tangents
+	out[Mesh.ARRAY_CUSTOM0] = rest
+	out[Mesh.ARRAY_CUSTOM1] = rest_normals
+	out[Mesh.ARRAY_CUSTOM2] = paint
+	out[Mesh.ARRAY_INDEX] = indices
+	var flags: int = (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+	if per > 0:
+		out[Mesh.ARRAY_BONES] = bones
+		out[Mesh.ARRAY_WEIGHTS] = weights
+		if per == 8:
+			flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out, [], {}, flags)
+	mesh.surface_set_material(0, _painted_material(1 if per > 0 else 2))
+	return [mesh, skin if per > 0 else null]
+
+
+## El material único de personajes (brush_space 1) o de lo que llevan en la mano (2).
+static func _painted_material(brush_space: int) -> ShaderMaterial:
+	if not _painted.has(brush_space):
+		var material := _material("cloth", Color.WHITE, false, brush_space, true).duplicate() as ShaderMaterial
+		material.set_shader_parameter("vertex_paint", true)
+		for key: String in CHARACTER_PARAMS:
+			material.set_shader_parameter(key, CHARACTER_PARAMS[key])
+		material.set_meta("outline", true)
+		material.next_pass = _outline_material() if _outlined else null
+		_materials["painted%d" % brush_space] = material
+		_painted[brush_space] = material
+	return _painted[brush_space]
 
 
 ## Lleva un color de personaje (piel, pelo, ojos) al tono pintado: el color por defecto cae

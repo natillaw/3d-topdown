@@ -61,6 +61,12 @@ ArtKit.snap_camera(camera, 720.0)                                # cada vez que 
   `godot --headless --path . -s res://client/art/bake.gd`. Si falta, el juego avisa y lo calcula en marcha (lento).
   Una pieza nueva (otro set, otra arma) hay que añadirla también a `bake.gd`.
 - `apply_character` se llama una vez; sigue solo a `equip()`, `refresh()`, `dye()`, `flash()` y `arm()`.
+- El cuerpo se dibuja como **una sola malla** (más contorno): las piezas originales quedan con `layers = 0` y conservan sus materiales. Se rehace sola al cambiar de pieza o color y se comparte entre personajes iguales.
+- Pintura de cerca (`ArtKit.CHARACTER_PARAMS` y `paint.gdshader`):
+  - **Piel y cara**: casi todo degradado, pincelada grande y muy suave; cálida arriba, más fría por debajo. Nada de vetas.
+  - **Metal**: degradado limpio de arriba abajo, un brillo contenido; la sombra es gris azulado de acero, no azul vivo.
+  - **Pelo, tela y cuero**: pincelada visible.
+  - La sombra propia solo oscurece con suavidad (`shadow_floor`); la del escenario sigue cayendo sobre el personaje.
 
 ## Luz
 

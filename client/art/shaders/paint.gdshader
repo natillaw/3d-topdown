@@ -22,6 +22,14 @@ uniform float top_light = 0.0;
 uniform float brush = 0.0;
 uniform float patches = 0.0;
 uniform float water_speed = 1.0;
+uniform bool vertex_paint = false;  // personajes fundidos: color y clase de cada vértice en CUSTOM2
+uniform float skin_brush = 0.035;
+uniform float skin_scale = 0.38;
+uniform float skin_jitter = 0.1;
+uniform float metal_brush = 0.06;
+uniform float metal_scale = 0.4;
+uniform float metal_jitter = 0.14;
+uniform float shadow_floor = 0.55;
 uniform float dapple = 0.0;      // sombra moteada de hojas sobre el escenario (0 = sin ella)
 uniform sampler2D brush_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 
@@ -32,12 +40,24 @@ varying vec3 world_pos;
 varying vec3 world_normal;
 varying float stroke;
 varying float leaf_shade;
+varying vec3 paint_color;
+varying flat float paint_kind;
+// Parámetros que usa light(); fragment() los rellena.
+varying float l_rim;
+varying float l_spec;
+varying float l_spec_power;
+varying float l_spec_hard;
+varying vec3 l_shade;
+varying float l_jitter;  // cuánto rompen las pinceladas el paso de luz a sombra
+varying float l_floor;   // cuánto queda de luz dentro de una sombra proyectada
 varying float origin_y;
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	origin_y = brush_space == 1 ? MODEL_MATRIX[3].y : 0.0;
+	paint_color = CUSTOM2.rgb;
+	paint_kind = mod(CUSTOM2.a, 8.0);
 	if (brush_space == 1) {
 		brush_pos = CUSTOM0.xyz;
 		brush_normal = CUSTOM1.xyz;
@@ -75,6 +95,52 @@ float edge_step(float threshold, float value) {
 
 void fragment() {
 	vec3 color = albedo.rgb;
+	float f_brush = brush;
+	float f_grad = ground_grad;
+	float f_top = top_light;
+	float f_sheen = sheen;
+	float f_emission = emission;
+	float stroke_scale = 1.0;
+	l_rim = rim;
+	l_spec = spec;
+	l_spec_power = spec_power;
+	l_spec_hard = spec_hard;
+	l_shade = shade_tint;
+	l_jitter = 0.7;
+	l_floor = 0.0;
+	int k = 0;  // personajes: 0 pelo/tela/cuero, 1 piel, 2 metal, 3 cara, 4 ojos
+	if (vertex_paint) {
+		color = paint_color;
+		k = int(paint_kind + 0.5);
+		l_floor = shadow_floor;
+		// Piel y metal se ven de cerca: degradado limpio, pinceladas grandes y suaves.
+		if (k == 2) {
+			f_brush = metal_brush;
+			f_grad = 0.0;
+			f_top = 0.0;
+			f_sheen = 0.16;
+			l_spec = 0.14;
+			l_spec_power = 55.0;
+			l_spec_hard = 0.5;
+			l_jitter = metal_jitter;
+			stroke_scale = metal_scale;
+			// La sombra del metal va a un gris azulado de acero, no a azul vivo.
+			l_shade = vec3(0.34, 0.38, 0.52);
+		} else if (k != 0) {
+			f_brush = skin_brush;
+			f_grad = 0.0;
+			f_top = 0.3;
+			l_jitter = skin_jitter;
+			stroke_scale = skin_scale;
+			l_shade = vec3(0.46, 0.4, 0.58);
+		}
+		if (k >= 3) {
+			f_top = 0.0;
+			l_rim = 0.0;
+			l_shade = mix(l_shade, light_tint, 0.3);
+			f_emission = k == 4 ? 0.16 : 0.0;
+		}
+	}
 	if (kind == 1) {
 		float n1 = noise(world_pos.xz * 0.9);
 		float n2 = noise(world_pos.xz * 4.0);
@@ -96,20 +162,25 @@ void fragment() {
 		color = mix(color, albedo3.rgb, foam);
 	}
 	stroke = 0.5;
-	if (brush > 0.0) {
-		stroke = triplanar(brush_pos * 0.85, brush_normal);
-		float fine = triplanar(brush_pos * 2.7 + vec3(0.37), brush_normal);
+	if (f_brush > 0.0) {
+		stroke = triplanar(brush_pos * 0.85 * stroke_scale, brush_normal);
+		float fine = triplanar(brush_pos * 2.7 * stroke_scale + vec3(0.37), brush_normal);
 		float s = (stroke - 0.5) * 1.3 + (fine - 0.5) * 0.7;
-		color *= 1.0 + s * brush;
-		color = mix(color, color * mix(vec3(0.82, 0.95, 1.2), vec3(1.2, 1.04, 0.78), stroke), brush);
+		color *= 1.0 + s * f_brush;
+		color = mix(color, color * mix(vec3(0.82, 0.95, 1.2), vec3(1.2, 1.04, 0.78), stroke), f_brush);
 	}
 	// En los personajes la altura se mide desde sus pies, para que no cambien al saltar o subirse.
 	float height = world_pos.y - origin_y;
-	color *= 1.0 - ground_grad * (1.0 - smoothstep(-0.1, 1.7, height));
-	color += color * top_light * smoothstep(0.35, 0.95, world_normal.y);
-	if (sheen > 0.0) {
+	color *= 1.0 - f_grad * (1.0 - smoothstep(-0.1, 1.7, height));
+	if (k == 2) {  // metal: un degradado limpio de arriba abajo
+		color *= mix(0.72, 0.96, smoothstep(-0.45, 0.75, world_normal.y));
+	} else if (k == 1 || k == 3) {  // piel: cálida arriba, algo más fría por debajo
+		color *= mix(vec3(0.9, 0.9, 1.02), vec3(1.0), smoothstep(-0.6, 0.2, world_normal.y));
+	}
+	color += color * f_top * smoothstep(0.35, 0.95, world_normal.y);
+	if (f_sheen > 0.0) {
 		float up = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, NORMAL), 0.0)).y;
-		color *= 1.0 + (smoothstep(-0.5, 0.7, up) * 2.0 - 1.0) * sheen;
+		color *= 1.0 + (smoothstep(-0.5, 0.7, up) * 2.0 - 1.0) * f_sheen;
 	}
 	leaf_shade = 0.0;
 	if (dapple > 0.0) {
@@ -121,7 +192,7 @@ void fragment() {
 	}
 	ALBEDO = color;
 	ROUGHNESS = 1.0;
-	EMISSION = color * emission;
+	EMISSION = color * f_emission;
 }
 
 void light() {
@@ -129,16 +200,17 @@ void light() {
 	// LIGHT_COLOR ya trae color × energía × PI: de día es blanco (1,1,1) y de noche tiñe todo.
 	vec3 sun = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float k = smoothstep(-0.15, 0.85, ndl + (stroke - 0.5) * 0.7) * ATTENUATION * (1.0 - leaf_shade);
-		DIFFUSE_LIGHT += mix(shade_tint, light_tint, k) * sun;
-		if (spec > 0.0) {
-			float h = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), spec_power);
-			h = mix(h, smoothstep(0.45, 0.55, h), spec_hard);
-			SPECULAR_LIGHT += light_tint * sun * h * spec * step(0.5, ATTENUATION);
+		float k = smoothstep(-0.15, 0.85, ndl + (stroke - 0.5) * l_jitter) * (1.0 - leaf_shade)
+				* mix(l_floor, 1.0, l_floor > 0.0 ? smoothstep(0.0, 1.0, ATTENUATION) : ATTENUATION);
+		DIFFUSE_LIGHT += mix(l_shade, light_tint, k) * sun;
+		if (l_spec > 0.0) {
+			float h = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), l_spec_power);
+			h = mix(h, smoothstep(0.45, 0.55, h), l_spec_hard);
+			SPECULAR_LIGHT += light_tint * sun * h * l_spec * step(0.5, ATTENUATION);
 		}
-		if (rim > 0.0) {
+		if (l_rim > 0.0) {
 			float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-			SPECULAR_LIGHT += rim_color * sun * f * rim * clamp(ndl + 0.6, 0.0, 1.0);
+			SPECULAR_LIGHT += rim_color * sun * f * l_rim * clamp(ndl + 0.6, 0.0, 1.0);
 		}
 	} else {
 		DIFFUSE_LIGHT += sun * ATTENUATION * clamp(ndl * 0.7 + 0.3, 0.0, 1.0);

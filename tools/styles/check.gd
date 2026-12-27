@@ -22,14 +22,20 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## Piezas que se verían sin pintar: las originales no se dibujan y el cuerpo es una sola malla.
 func _unpainted(c: LowpolyCharacter) -> int:
 	var count := 0
 	for mi: MeshInstance3D in c.find_children("*", "MeshInstance3D", true, false):
-		if mi.visible:
-			for s in mi.mesh.get_surface_count():
-				if not mi.get_surface_override_material(s) is ShaderMaterial:
-					count += 1
+		if mi.visible and mi.name != &"ArtMerged" and mi.layers != 0:
+			count += 1
+	var body := c.skeleton.get_node_or_null("ArtMerged") as MeshInstance3D
+	if body == null or body.mesh == null or body.mesh.get_surface_count() != 1:
+		count += 1
 	return count
+
+
+func _body(c: LowpolyCharacter) -> Mesh:
+	return (c.skeleton.get_node("ArtMerged") as MeshInstance3D).mesh
 
 
 func _expect(c: LowpolyCharacter, step: String) -> void:
@@ -55,10 +61,10 @@ func _robustness() -> void:
 	c.refresh()
 	c.equip("head", "")
 	await _expect(c, "refresh + quitar casco")
-	var before := (c._armor.chest[0] as MeshInstance3D).get_surface_override_material(0)
+	var before := _body(c)
 	c.dye(Color(0.55, 0.3, 0.22))
 	await _expect(c, "dye")
-	var after := (c._armor.chest[0] as MeshInstance3D).get_surface_override_material(0)
+	var after := _body(c)
 	print("INFO dye cambia el color: %s" % (before != after))
 	fails += int(before == after)
 	c.flash()
