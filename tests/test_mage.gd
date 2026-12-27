@@ -333,6 +333,20 @@ func _initialize() -> void:
 				dry = i * 0.1
 	check(dry >= 7.0 and dry <= 13.0, "gastando todo, falta maná hacia los 10 s (%.1f)" % dry)
 
+	print("-- cobertura de la arena")
+	var column: Vector2 = LocalServer.COLUMNS[0]
+	stage(9.0)
+	me.position = column + Vector2.DOWN * 152.0
+	run(0.4, {"dodge": true}, 0.0, Vector2.UP)
+	check(me.position.distance_to(column) >= LocalServer.COLUMN_RADIUS + PlayerSim.RADIUS - 1.0,
+			"el destello no acaba dentro de una columna (%.0f px)" % me.position.distance_to(column))
+	stage(9.0)
+	me.position = column + Vector2.DOWN * 80.0
+	foe.position = column + Vector2.UP * 80.0
+	point = foe.position
+	run(1.4, {"basic": true})
+	check(hits("arcane_darts").is_empty(), "la columna para los dardos")
+
 	print("-- determinismo")
 	var first := _script()
 	check(first == _script(), "la misma entrada da lo mismo")
