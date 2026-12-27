@@ -188,3 +188,14 @@ Lo pintado no perdona una animación blanda a 100 px de alto:
 6. ¿Se lee de día y de noche, sobre hierba y sobre tierra?
 7. ¿Las pinceladas se quedan pegadas al moverse (personajes por `apply_character`; objetos móviles con `moving`)?
 8. Captura junto a `docs/estilos/estilo_5.png`: ¿parece del mismo juego?
+
+## Rendimiento (reglas)
+
+- Calidad en `client/art/quality.gd`: `baja`, `media` (por defecto) y `alta`, guardada en
+  `user://settings.cfg`; tope de 60 FPS. `media` dibuja el 3D a 864 líneas como mucho.
+- No crear sombreadores ni materiales con variantes nuevas a mitad de partida (una congeló 0,8 s).
+- Todo lo que se vea en la ciudad se construye al cargar, detrás de la pantalla de carga.
+- Habitantes y figuras secundarias: `ArtKit.apply_character(figura, false)` (sin subdividir).
+- Árboles: completos dentro de la ciudad, `forest*` en el borde; la sombra la da la copa `shade`.
+- Ruido y empedrado van horneados (`bake.gd`), no calculados por píxel.
+- Plaza: menos de 350 000 triángulos contando sombras.

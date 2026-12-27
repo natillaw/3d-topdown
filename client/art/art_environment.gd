@@ -48,6 +48,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	Quality.apply(get_viewport())
+	# La escala del 3D depende del alto: se recalcula al maximizar o cambiar la ventana.
+	get_viewport().size_changed.connect(func() -> void: Quality.apply(get_viewport()))
 	set_day(day)
 
 

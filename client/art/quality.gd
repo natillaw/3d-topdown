@@ -46,6 +46,7 @@ static func apply(viewport: Viewport) -> void:
 	var v := values()
 	Engine.max_fps = MAX_FPS
 	viewport.msaa_3d = v.msaa
+	# (FSR daba más nitidez pero costaba 1,8 ms en esta GPU.)
 	# El 3D se dibuja como mucho a `max_height` líneas y se amplía; la interfaz queda nítida.
 	var height := viewport.get_visible_rect().size.y
 	if viewport is Window:
