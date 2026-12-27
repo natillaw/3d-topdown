@@ -39,12 +39,19 @@ var stats := {}                      # diagnóstico acumulado del clip
 
 var _id := {}
 var _held := Vector3.UP  # hoja que agarra la segunda mano
+var _frozen := false  # el primer fotograma de un clip enlazado conserva el giro tal cual
 var _roll := {}  # lado -> giro del antebrazo en el fotograma anterior; vaciar al empezar un clip
 
 
-func restart() -> void:
-	_roll = {}
+## Empieza un clip. `rolls` = giros de antebrazo con los que acaba el clip anterior, para que enlacen sin tirón.
+func restart(rolls := {}) -> void:
+	_roll = rolls.duplicate()
+	_frozen = not rolls.is_empty()
 	stats = {}
+
+
+func rolls() -> Dictionary:
+	return _roll.duplicate()
 
 
 func setup(character: LowpolyCharacter) -> void:
@@ -304,8 +311,10 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var sure := smoothstep(deg_to_rad(12.0), deg_to_rad(45.0), minf(angle, PI - angle))
 	if not _roll.has(side):
 		roll = clampf(wanted, -ROLL_MAX, ROLL_MAX)
-	else:
-		wanted = clampf(roll + wrapf(wanted - roll, -PI, PI), -ROLL_MAX, ROLL_MAX)
+	elif not _frozen:
+		var near := roll + wrapf(wanted - roll, -PI, PI)
+		# Por el camino corto, salvo que deje la muñeca atascada en su tope: entonces da la vuelta.
+		wanted = clampf(near if absf(near) < ROLL_MAX + deg_to_rad(70.0) else wanted, -ROLL_MAX, ROLL_MAX)
 		roll += clampf(wanted - roll, -ROLL_STEP, ROLL_STEP) * sure
 	_roll[side] = roll
 	var thumb := forearm * Vector3(sin(roll), 0, cos(roll))
@@ -326,6 +335,7 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 
 ## Pasa de orientaciones globales a rotaciones locales y completa dedos y puntas.
 func _finish() -> void:
+	_frozen = false
 	for i in rest.size():
 		var parent := skeleton.get_bone_parent(i)
 		if parent < 0:

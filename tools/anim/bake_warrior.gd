@@ -9,6 +9,9 @@ const OUT := "res://assets/models/anims/warrior_%s.res"
 const META := "res://data/anims/warrior.json"
 
 
+var _ends := {}  # clip -> giros de antebrazo donde enlaza el siguiente
+
+
 func _init() -> void:
 	var dry := "check" in OS.get_cmdline_user_args()
 	var clips := Clips.all()
@@ -20,6 +23,7 @@ func _init() -> void:
 		body.build()
 		var solver := Solver.new()
 		solver.setup(body)
+		_ends = {}
 		var library := AnimationLibrary.new()
 		for id: String in clips:
 			var info := {}
@@ -54,16 +58,18 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 	var reach := 0.0
 	var last_tip := Vector3.ZERO
 	var last_elbow := {}
-	solver.restart()
-	if clip.get("loop", false):  # una vuelta en vacío para que el final enlace con el principio
-		for f in frames:
-			solver.solve(solver.channels(clip, f / FPS))
+	solver.restart(_ends.get(clip.get("after", ""), {}))
+	if clip.get("loop", false):  # unas vueltas en vacío para que el final enlace con el principio
+		for f in frames * 4:
+			solver.solve(solver.channels(clip, (f % frames) / FPS))
 	for f in frames + 1:
 		var t := minf(f / FPS, length)
 		var c: Dictionary = solver.channels(clip, t)
 		solver.solve(c, t)
 		values.append((solver.pose as Array).duplicate())
 		hips.append(solver.pelvis_position())
+		if absf(t - float(clip.get("chain", length))) < 0.5 / FPS:
+			_ends[id] = solver.rolls()
 		travel.append(c["root"][1])
 		for side: String in (["r", "l"] if id.begins_with("ber_") else ["r"]):
 			var elbow: Vector3 = solver.at("lowerarm_" + side)

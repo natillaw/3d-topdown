@@ -177,36 +177,36 @@ func _sheet(clip: String) -> void:
 	print("hoja ", clip)
 
 
-## Estela de la punta en los últimos 0,07 s: enseña el arco real de la hoja.
-func _trail(index: int, path: String, time: float, info: Dictionary) -> void:
+## Estela de cada hoja en los últimos 0,07 s: enseña su arco real.
+func _trail(index: int, path: String, time: float, _info: Dictionary) -> void:
 	var figure := _figures[index]
 	var mesh := _trails[index].mesh as ImmediateMesh
 	mesh.clear_surfaces()
-	if "/" in path.trim_prefix("war/") or time <= 0.0:
+	if not path.begins_with("war/") or time <= 0.0:
 		return
 	var clip := path.trim_prefix("war/")
-	var ground := figure.position
 	var forward := Vector3(sin(figure.rotation.y), 0, cos(figure.rotation.y))
-	var hand := figure.skeleton.find_child("Hand_r", false, false) as BoneAttachment3D
-	var sword := hand.get_child(0) as Node3D
-	var points: Array = []
 	figure.player.play(path)
 	figure.player.pause()
-	for i in 9:
-		var t := maxf(0.0, time - 0.07 * (8 - i) / 8.0)
-		figure.player.seek(t, true)
-		var at := figure.skeleton.global_transform * figure.skeleton.get_bone_global_pose(hand.bone_idx) * sword.transform
-		at.origin += forward * (WarriorAnims.travel(clip, t) - WarriorAnims.travel(clip, time))
-		points.append([at * Vector3(0, 0.45, 0), at * Vector3(0, 0.82, 0), i / 8.0])
-	figure.position = ground
+	for side: String in (["r", "l"] if _options["evo"] == "ber" else ["r"]):
+		var hand := figure.skeleton.find_child("Hand_" + side, false, false) as BoneAttachment3D
+		var sword := hand.get_child(0) as Node3D
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, _trail_material())
+		for i in 9:
+			var t := maxf(0.0, time - 0.07 * (8 - i) / 8.0)
+			figure.player.seek(t, true)
+			var at := figure.skeleton.global_transform * figure.skeleton.get_bone_global_pose(hand.bone_idx) * sword.transform
+			at.origin += forward * (WarriorAnims.travel(clip, t) - WarriorAnims.travel(clip, time))
+			for along: float in [0.45, 0.82]:
+				mesh.surface_set_color(Color(1, 1, 0.9, 0.55 * i / 8.0))
+				mesh.surface_add_vertex(at * Vector3(0, along, 0))
+		mesh.surface_end()
+
+
+func _trail_material() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.vertex_color_use_as_albedo = true
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, material)
-	for point: Array in points:
-		for edge in 2:
-			mesh.surface_set_color(Color(1, 1, 0.9, 0.55 * point[2]))
-			mesh.surface_add_vertex(point[edge])
-	mesh.surface_end()
+	return material

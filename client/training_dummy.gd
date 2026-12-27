@@ -2,12 +2,14 @@ class_name TrainingDummy
 extends Node3D
 ## Poste de práctica: madera, cuerpo de paja y cabeza de saco. Se dobla hacia donde lo empujan y vuelve; nunca muere.
 
-const WOOD := Color(0.42, 0.28, 0.17)
+const WOOD := Color(0.40, 0.31, 0.22)
 const STRAW := Color(0.80, 0.64, 0.32)
 const ROPE := Color(0.55, 0.40, 0.24)
 const SACK := Color(0.72, 0.62, 0.46)
 
 static var _materials := {}
+
+var hits := 0  # golpes recibidos
 
 var _body := Node3D.new()
 var _head := Node3D.new()
@@ -19,7 +21,7 @@ var _squash := 0.0
 
 
 func _ready() -> void:
-	_cylinder(self, 0.42, 0.50, 0.10, 8, WOOD, Vector3(0, 0.05, 0))
+	_cylinder(self, 0.34, 0.40, 0.10, 8, WOOD, Vector3(0, 0.05, 0))
 	for i in 3:
 		var brace := _cylinder(self, 0.035, 0.045, 0.62, 5, WOOD, Vector3(0, 0.26, 0.20).rotated(Vector3.UP, TAU * i / 3.0))
 		brace.rotation = Vector3(-0.72, TAU * i / 3.0, 0)
@@ -47,11 +49,20 @@ func _ready() -> void:
 
 ## Golpe desde `from` (posición en el mundo). `strength`: 1 = básico, 2 = pesado.
 func hit(from: Vector3, strength := 1.0) -> void:
+	hits += 1
 	var away := global_position - from
 	var local := global_basis.inverse() * Vector3(away.x, 0, away.z).normalized()
 	_speed += Vector2(local.x, local.z) * 5.5 * strength
 	_spin_speed += (7.0 if fposmod(from.x * 7.3 + from.z * 3.1, 1.0) > 0.5 else -7.0) * strength
 	_squash = minf(0.16, 0.07 * strength)
+
+
+func reset() -> void:
+	_lean = Vector2.ZERO
+	_speed = Vector2.ZERO
+	_spin = 0.0
+	_spin_speed = 0.0
+	_squash = 0.0
 
 
 func _process(delta: float) -> void:

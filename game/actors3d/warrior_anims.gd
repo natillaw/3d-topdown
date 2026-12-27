@@ -50,7 +50,7 @@ static func arm(character: LowpolyCharacter, evolution := "") -> void:
 ## Escudo provisional; +X del agarre es el dorso de la mano, que es hacia donde mira la cara del escudo.
 static func shield() -> Node3D:
 	var holder := Node3D.new()
-	for part: Array in [[0.33, 0.05, Color(0.33, 0.36, 0.42), 0.05], [0.27, 0.06, Color(0.42, 0.2, 0.16), 0.06], [0.08, 0.12, Color(0.72, 0.66, 0.5), 0.08]]:
+	for part: Array in [[0.38, 0.05, Color(0.33, 0.36, 0.42), 0.05], [0.31, 0.06, Color(0.42, 0.2, 0.16), 0.06], [0.08, 0.12, Color(0.72, 0.66, 0.5), 0.08]]:
 		var mesh := CylinderMesh.new()
 		mesh.top_radius = part[0] * 0.9
 		mesh.bottom_radius = part[0]
