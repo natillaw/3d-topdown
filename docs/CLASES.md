@@ -11,10 +11,11 @@ y esas mismas habilidades cambian. Primero el guerrero, hasta que quede muy puli
 | Botón | Trabajo |
 |---|---|
 | Clic izquierdo | Ataque básico, en combo |
-| Clic derecho | Golpe fuerte |
-| 1 | Movilidad o defensa |
-| 2 | Mejora (buff) o aturdimiento |
-| 3 | Habilidad que remata un combo |
+| Mantener clic izquierdo | Golpe fuerte |
+| Clic derecho | Defensa de la clase (guerrero: bloqueo y parry) |
+| 1 (Q) | Movilidad o defensa |
+| 2 (E) | Mejora (buff) o aturdimiento |
+| 3 (R) | Habilidad que remata un combo |
 
 - Los botones 1, 2 y 3 tienen dos variantes cada uno; se lleva una.
 - **Combos entre habilidades:** unas abren al enemigo y otras lo aprovechan. Se tiene que ver cuándo está abierto.
@@ -28,7 +29,7 @@ y esas mismas habilidades cambian. Primero el guerrero, hasta que quede muy puli
 | 2 | Grito de guerra: más daño y Furia | Pisotón: aturde alrededor y abre |
 | 3 | Estocada: rápida y lejana, castiga a uno abierto | Torbellino: golpea a todos, dura más con enemigos abiertos |
 
-Bloqueo y salto aparte, para todos los guerreros.
+El salto va aparte, para todos.
 
 ## Evoluciones (nivel 10, se elige una)
 Cambian cómo funcionan, se mueven y se ven las habilidades base. No las quitan.
