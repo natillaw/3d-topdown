@@ -1,5 +1,6 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/sim_combat.gd -- [semillas] [variantes]
+## "variantes": qué juegos de KITS se miden ("1", "1,4"...); sin eso, el informe general.
 ## Simulación de equilibrio (no es una prueba): un jugador que pelea bien y uno que solo aporrea
 ## el clic contra el espadachín de la arena, y duelos entre dos que pelean bien.
 

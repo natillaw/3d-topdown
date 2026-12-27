@@ -17,7 +17,7 @@ var plays := {
 	"combo_atras": {"dist": 70.0, "move": "back", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
 	"trote": {"dist": 200.0, "move": "side", "shots": [2, 3, 12]},
 	"pesado": {"dist": 58.0, "hold": [[4, 110, "basic"]], "shots": [16, 5, 24]},
-	"carga": {"dist": 160.0, "press": {4: "s1", 30: "s3"}, "shots": [4, 3, 24]},
+	"carga": {"dist": 160.0, "press": {4: "s1", 45: "s3"}, "shots": [4, 4, 24]},
 	"contra": {"dist": 50.0, "enemy": true, "kit": B, "counter": true, "event": "counter", "shots": [0, 3, 18]},
 	"grito": {"dist": 60.0, "press": {4: "s2"}, "shots": [4, 4, 18]},
 	"pisoton": {"dist": 62.0, "kit": B, "press": {4: "s2", 26: "s3"}, "shots": [4, 5, 30]},
@@ -110,7 +110,7 @@ func _drive(message: InputMessage) -> void:
 		enemy.position = enemy.position if enemy.state != EnemySim.State.CHASE else enemy.spawn_position
 		if tick == 1:
 			enemy.spawn_position = enemy.position
-	var aim := (enemy.position - player.position).normalized()
+	var aim: Vector2 = (enemy.position - player.position).normalized()
 	message.aim_dir = aim
 	message.target_pos = enemy.position
 	match String(setup.get("move", "")):

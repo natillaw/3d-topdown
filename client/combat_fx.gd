@@ -95,16 +95,16 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 			art.shockwave(feet, reach, "gold", 0.45)
 			if _auras.has(fighter):
 				art.stop(_auras[fighter])
-			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"])
+			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"], 0.8)
 			shake(0.04)
 
 
 ## Un golpe nuestro ha dado en `target`; `from` es de dónde viene.
 func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
-	var chest := target.position + Vector3.UP * 1.1 + _flat_dir(target.position, from) * 0.25
+	var chest := target.position + Vector3.UP * 1.1 + _flat_dir(target.position, from) * 0.1
 	var strong: bool = event["slot"] != "M1" or event["combo"] == 2
 	var big: bool = event["finisher"] or event["critical"]
-	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 1.5 if big else (1.15 if strong else 0.85))
+	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 1.15 if big else (0.95 if strong else 0.7))
 	if event["finisher"]:
 		art.shockwave(target.position, 1.1, "gold", 0.3)
 	if strong:
@@ -128,13 +128,13 @@ func block(at: Vector3, source: Vector3) -> void:
 
 
 func parry(at: Vector3, source: Vector3) -> void:
-	art.parry(at + Vector3.UP * 1.15, _flat_dir(at, source))
+	art.parry(at + Vector3.UP * 1.15, _flat_dir(at, source), "gold", 0.6)
 	note(at, "¡Parry!")
 	shake(0.06)
 
 
 func counter(at: Vector3, source: Vector3) -> void:
-	art.parry(at + Vector3.UP * 1.1, _flat_dir(at, source), "steel")
+	art.parry(at + Vector3.UP * 1.1, _flat_dir(at, source), "steel", 0.6)
 	note(at, "¡Contra!")
 
 
@@ -204,7 +204,9 @@ func _process(delta: float) -> void:
 		spin["next"] -= delta
 		if spin["next"] <= 0.0:
 			spin["next"] += spin["every"]
-			art.slash(fighter.position + Vector3.UP * 0.95, Vector3.FORWARD, spin["reach"], 360.0, spin["ramp"], false, 0.0, spin["every"] * 0.9)
+			# Media vuelta por delante de la hoja y la estela real detrás: se lee el sentido del giro.
+			art.slash(fighter.position + Vector3.UP * 0.95, fighter.global_basis.z, spin["reach"], 230.0, spin["ramp"], true, 0.0, spin["every"] * 0.8)
+			art.sword_trail(fighter, spin["ramp"], spin["every"], 1.05)
 			art.dust(fighter.position, 0.8, "dust", 2)
 	_shake_time += delta
 	_shake = move_toward(_shake, 0.0, delta * 0.45)

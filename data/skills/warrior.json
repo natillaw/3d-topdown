@@ -100,7 +100,7 @@
 				"strike": "heavy_release"
 			},
 			"hold": {
-				"max": 1.2,
+				"max": 0.8,
 				"damage_bonus": 0.9,
 				"range_bonus": 0.33,
 				"full_opens": true
@@ -146,7 +146,8 @@
 			},
 			"run": {
 				"max": 0.55
-			}
+			},
+			"push": 10
 		},
 		{
 			"id": "iron_counter",
