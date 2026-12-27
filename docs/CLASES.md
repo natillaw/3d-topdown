@@ -36,7 +36,7 @@ Cambian cómo funcionan, se mueven y se ven las habilidades base. No las quitan.
 
 | Evolución | Estilo |
 |---|---|
-| **Berserker** | Dos armas, sangrado, robo de vida, arriesga |
+| **Berserker** | Dos armas, sangrado, robo de vida, arriesga. **Decidido (27 dic): sin bloqueo, solo parry** |
 | **Muro** | Escudo, bloqueos, control, aguanta y castiga |
 | **Caballero** | Precisión, primer golpe fuerte, remate |
 
