@@ -4,6 +4,9 @@
 class_name GroundZone
 extends RefCounted
 
+var id := 0
+var z := 0.0
+var owner: Object = null  # quien la puso, para el cliente y las reglas de la clase
 var position: Vector2 = Vector2.ZERO
 var radius: float = 60.0
 var duration: float = 4.0

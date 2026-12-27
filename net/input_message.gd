@@ -13,6 +13,8 @@ var target_pos: Vector2 = Vector2.ZERO
 ## Lo elegido antes de pelear: variante de cada hueco ({"S1": id, ...}) y con quién se practica ("dummy" o "bandit").
 var kit: Dictionary = {}
 var practice: String = ""
+## Clase elegida ("warrior", "rogue"...). Viaja con el kit y la valida el servidor.
+var hero: String = ""
 
 
 func to_dict() -> Dictionary:
@@ -25,6 +27,7 @@ func to_dict() -> Dictionary:
 		"target_pos": [target_pos.x, target_pos.y],
 		"kit": kit,
 		"practice": practice,
+		"class": hero,
 	}
 
 
@@ -42,4 +45,5 @@ static func from_dict(data: Dictionary):
 	var chosen: Variant = data.get("kit", {})
 	msg.kit = chosen if chosen is Dictionary else {}
 	msg.practice = str(data.get("practice", ""))
+	msg.hero = str(data.get("class", ""))
 	return msg
