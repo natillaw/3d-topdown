@@ -23,13 +23,11 @@ var plays := {
 	"pisoton": {"dist": 62.0, "kit": B, "press": {4: "s2", 26: "s3"}, "shots": [4, 5, 30]},
 	"estocada": {"dist": 100.0, "press": {4: "s3"}, "shots": [4, 3, 18]},
 	"torbellino": {"dist": 58.0, "kit": B, "press": {4: "s3"}, "shots": [4, 3, 30]},
-	"salto": {"dist": 200.0, "move": "side", "press": {20: "jump"}, "shots": [18, 3, 18]},
-	"salto_quieto": {"dist": 200.0, "press": {4: "jump"}, "shots": [4, 3, 18]},
 	"bloqueo": {"dist": 50.0, "enemy": true, "hold": [[0, 900, "dodge"]], "event": "blocked", "shots": [0, 3, 12]},
 	"parry": {"dist": 50.0, "enemy": true, "parry": true, "event": "parry", "shots": [0, 4, 18]},
 	"tajo_rival": {"dist": 50.0, "enemy": true, "event": "telegraph", "shots": [0, 4, 24]},
 	"estocada_rival": {"dist": 110.0, "enemy": true, "lunge": true, "event": "telegraph", "shots": [0, 4, 18]},
-	"salto_rival": {"dist": 130.0, "enemy": true, "platform": true, "event": "telegraph", "shots": [0, 4, 24]},
+	"salto_rival": {"dist": 130.0, "enemy": true, "wall": true, "event": "telegraph", "shots": [0, 4, 24]},
 	"muerte": {"dist": 62.0, "kill": true, "press": {4: "basic"}, "shots": [4, 6, 18]},
 }
 
@@ -76,10 +74,9 @@ func _next_play() -> void:
 	arena.fx._combo_left = 0.0
 	arena.fx._combo.visible = false
 	enemy.position = player.position + Vector2(0.9, -0.45).normalized() * float(setup["dist"])
-	if setup.get("platform", false):
-		player.position = Vector2(690, 330)
-		player.z = 40.0
-		enemy.position = Vector2(690, 470)
+	if setup.get("wall", false):
+		player.position = Vector2(770, 420)
+		enemy.position = Vector2(770, 540)
 	enemy.facing = (player.position - enemy.position).normalized()
 	if setup.get("dummy", false):
 		return

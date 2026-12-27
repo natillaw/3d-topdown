@@ -60,7 +60,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var message: InputMessage = InputMessage.from_dict(input)
 	message.move_dir = message.move_dir.limit_length(1.0)
 	var interact := bool(message.actions.get("interact", false))
-	message.actions = {"jump": bool(message.actions.get("jump", false))}  # en la ciudad no se pelea
+	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
 	world.step(delta)
 	_stroll(delta)
@@ -92,7 +92,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		folk[npc["id"]] = walk
 	return {
 		"player": {"position": [player.position.x, player.position.y], "z": player.z,
-			"velocity": [player.velocity.x, player.velocity.y], "airborne": player.airborne()},
+			"velocity": [player.velocity.x, player.velocity.y]},
 		"day": _day,
 		"folk": folk,
 		"near": near,

@@ -24,8 +24,6 @@ func strike(server: LocalServer, a: Vector2, b: Vector2, rival_actions := {}) ->
 	server._new_round()
 	me.position = a
 	rival.position = b
-	me.z = server.world.floor_height(a)
-	rival.z = server.world.floor_height(b)
 	rival.resource.generate(60.0)  # aguantar el escudo gasta Furia
 	for i in 30:
 		server.tick_duel([input(), input(rival_actions, Vector2.LEFT)])
@@ -47,8 +45,6 @@ func _initialize() -> void:
 	check(open > 0.0, "un golpe hace daño al rival (%.0f)" % open)
 	var blocked := strike(server, Vector2(480, 600), Vector2(525, 600), {"dodge": true})
 	check(blocked < open, "bloqueando recibe menos (%.0f)" % blocked)
-	check(strike(server, Vector2(220, 250), Vector2(265, 250)) > 0.0, "los dos subidos a una plataforma se pueden pegar")
-	check(strike(server, Vector2(330, 350), Vector2(330, 310)) == 0.0, "desde el suelo no se alcanza al que está arriba")
 
 	server._new_round()
 	server.score = [0, 0]
