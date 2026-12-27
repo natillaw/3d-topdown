@@ -298,7 +298,7 @@ def torso_shell(p, heights, grow, mat, keel=0.0, caps=(True, True), w=torso_w):
 
 def body_cloth(i, j):
     """Ropa interior y piel: son zonas de color de la misma malla, sin cáscaras encima."""
-    z = (TORSO[i][0] + TORSO[min(i + 1, len(TORSO) - 1)][0]) / 2
+    z = (BODY_HEIGHTS[i] + BODY_HEIGHTS[min(i + 1, len(BODY_HEIGHTS) - 1)]) / 2
     if z < 1.038:
         return "tela" if z > 1.0 else "ropa"
     if FEMALE and 1.285 < z < 1.455:
@@ -308,8 +308,33 @@ def body_cloth(i, j):
     return "piel"
 
 
+# relieve: altura -> (dy de la línea media, del pectoral, del dorsal y de la columna). +y va hacia la espalda.
+RELIEF = {
+    1.095: (0.006, 0.000, 0.000, 0.012),
+    1.145: (0.002, -0.008, 0.001, 0.014),
+    1.190: (0.014, 0.001, 0.002, 0.017),
+    1.238: (0.002, -0.009, 0.002, 0.017),
+    1.285: (0.016, 0.014, 0.003, 0.019),
+    1.322: (0.012, -0.010, 0.005, 0.019),
+    1.395: (0.016, -0.004, 0.014, 0.021),
+    1.455: (0.006, 0.000, 0.013, 0.018),
+    1.482: (-0.004, -0.013, 0.006, 0.008),
+    1.502: (0.002, 0.008, 0.000, 0.000),
+}
+BODY_HEIGHTS = sorted([r[0] for r in TORSO] + [1.145, 1.238, 1.482])
+
+
+def body_ring(z):
+    ring = torso_ring(torso_row(z))
+    front, pec, back, spine = (v * (0.4 if FEMALE else 1.0) for v in RELIEF.get(z, (0, 0, 0, 0)))
+    for i, dy in ((0, front), (1, pec), (11, pec), (5, back), (7, back), (6, -spine)):
+        x, y, h = ring[i]
+        ring[i] = (x, y + dy, h)
+    return ring
+
+
 torso = part("Body_torso")
-torso.shell([torso_ring(row) for row in TORSO], torso_w, body_cloth)
+torso.shell([body_ring(z) for z in BODY_HEIGHTS], torso_w, body_cloth)
 neck_r = 0.051 if FEMALE else 0.068
 torso.loft("z", [
     (1.515, 0, 0.026, neck_r * 1.10, neck_r, W("spine_03", 0.3, "neck_01", 0.7)),
@@ -525,7 +550,7 @@ def cap(p, hairline, grow=1.08, lift=0.016, w=H):
     p.shell([low, nape, mid, top, crown], w, "pelo", caps=(False, True))
 
 
-def lock(p, path, width, thick=None, w=H, mat="pelo"):
+def lock(p, path, width, thick=None, w=H, mat="pelo", under=0.5):
     """Mechón: sección en rombo que se afina hasta la punta. `path` son puntos; `width` uno por punto menos la punta."""
     pts = [mathutils.Vector(q) for q in path]
     thick = thick or [v * 0.6 for v in width]
@@ -535,7 +560,7 @@ def lock(p, path, width, thick=None, w=H, mat="pelo"):
         out = pts[i] - SKULL
         out = (out - tangent * out.dot(tangent)).normalized()
         side = tangent.cross(out).normalized()
-        loops.append([pts[i] + side * wid, pts[i] + out * th, pts[i] - side * wid, pts[i] - out * th * 0.5])
+        loops.append([pts[i] + side * wid, pts[i] + out * th, pts[i] - side * wid, pts[i] - out * th * under])
     base = len(p.verts)
     p.shell(loops, w, mat, caps=(True, False))
     last = base + (len(loops) - 1) * 4
@@ -559,14 +584,15 @@ def long_weights(x, y, z):
 # corto: corte de guerrero, flequillo desordenado hacia un lado
 p = part("Hair_corto")
 cap(p, [1.788, 1.790, 1.783, 1.772, 1.738, 1.722, 1.690, 1.668, 1.664], grow=1.06, lift=0.010)
-for x, dx, z, size in [(-0.064, 0.012, 1.806, 0.022), (-0.030, 0.026, 1.822, 0.028), (0.008, 0.032, 1.826, 0.030),
-                       (0.046, 0.026, 1.814, 0.026)]:
-    lock(p, [(x - dx * 0.4, -0.088, z + 0.020), (x + dx * 0.3, -0.120, z + 0.006), (x + dx, -0.116, z - 0.030)],
-         [size, size * 0.8])
-lock(p, [(-0.020, -0.040, 1.860), (0.010, -0.082, 1.860), (0.050, -0.104, 1.836)], [0.036, 0.026])
-lock(p, [(0.015, 0.035, 1.858), (0.030, -0.010, 1.868), (0.062, -0.058, 1.850)], [0.042, 0.030])
-lock(p, [(-0.040, 0.060, 1.850), (-0.052, 0.015, 1.864), (-0.072, -0.042, 1.844)], [0.036, 0.024])
-mirrored(p, [(0.096, -0.040, 1.790), (0.110, -0.020, 1.750), (0.100, -0.040, 1.708)], [0.022, 0.014])
+for x, dx, z, size in [(-0.064, 0.012, 1.806, 0.024), (-0.030, 0.024, 1.820, 0.030), (0.008, 0.030, 1.824, 0.032),
+                       (0.046, 0.024, 1.812, 0.028)]:
+    lock(p, [(x - dx * 0.4, -0.084, z + 0.022), (x + dx * 0.3, -0.116, z + 0.006), (x + dx, -0.113, z - 0.028)],
+         [size, size * 0.8], under=1.3)
+for path, width in [([(-0.035, 0.030, 1.854), (-0.012, -0.040, 1.862), (0.030, -0.100, 1.836)], [0.038, 0.030]),
+                    ([(0.022, 0.056, 1.850), (0.046, 0.000, 1.858), (0.076, -0.060, 1.832)], [0.036, 0.026]),
+                    ([(-0.028, 0.092, 1.830), (-0.062, 0.036, 1.850), (-0.090, -0.026, 1.822)], [0.036, 0.026])]:
+    lock(p, path, width, thick=[0.016, 0.014], under=1.3)
+mirrored(p, [(0.094, -0.040, 1.790), (0.106, -0.022, 1.750), (0.097, -0.040, 1.708)], [0.022, 0.014], under=1.2)
 
 # peinado: tupé alto echado hacia atrás y lados rapados
 p = part("Hair_peinado")
@@ -574,9 +600,9 @@ cap(p, [1.792, 1.792, 1.786, 1.768, 1.730, 1.715, 1.690, 1.665, 1.660], grow=1.0
 for x, height, size in [(-0.052, 0.020, 0.028), (-0.012, 0.044, 0.034), (0.030, 0.038, 0.032), (0.064, 0.014, 0.024)]:
     lock(p, [(x * 0.8, -0.092, 1.806), (x * 0.9 + 0.008, -0.118, 1.850 + height * 0.7),
              (x + 0.014, -0.040, 1.872 + height), (x + 0.008, 0.055, 1.866 + height * 0.3),
-             (x * 0.8, 0.112, 1.816)], [size * 0.8, size, size, size * 0.7], thick=[0.016, 0.026, 0.026, 0.018])
-mirrored(p, [(0.082, -0.070, 1.820), (0.108, -0.010, 1.826), (0.096, 0.070, 1.800), (0.040, 0.128, 1.730)],
-         [0.022, 0.028, 0.022])
+             (x * 0.8, 0.112, 1.816)], [size, size * 1.15, size * 1.15, size * 0.8], thick=[0.018, 0.024, 0.024, 0.018], under=1.6)
+mirrored(p, [(0.076, -0.072, 1.816), (0.092, -0.010, 1.822), (0.086, 0.070, 1.800), (0.040, 0.128, 1.730)],
+         [0.026, 0.030, 0.026], under=1.3)
 
 # media: melena en capas hasta la mandíbula
 p = part("Hair_media")
@@ -680,13 +706,15 @@ if not FEMALE:
 arms, hands, legs, feet = part("Body_arms"), part("Body_hands"), part("Body_legs"), part("Body_feet")
 
 
-def oval(c1, c2, a, b, c, d, n=8, turn=0.5):
-    """Sección con radios distintos: a/b hacia +/- del primer eje, c/d hacia +/- del segundo."""
+def oval(c1, c2, a, b, c, d, n=8, turn=0.5, tilt=0.0):
+    """Sección con radios distintos: a/b hacia +/- del primer eje, c/d hacia +/- del segundo; `tilt` la gira."""
     pts = []
+    ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
     for i in range(n):
         t = 2 * math.pi * (i + turn) / n
         cs, sn = math.cos(t), math.sin(t)
-        pts.append((c1 + cs * (a if cs > 0 else b), c2 + sn * (c if sn > 0 else d)))
+        u, v = cs * (a if cs > 0 else b), sn * (c if sn > 0 else d)
+        pts.append((c1 + u * ct - v * st, c2 + u * st + v * ct))
     return pts
 
 
@@ -695,33 +723,52 @@ LEG_SIZE = 0.96 if FEMALE else 1.06
 
 
 def arm_rows(side):
-    """(x, y, z, delante, detrás, arriba, abajo, pesos) del hombro a la muñeca."""
+    """(x, y, z, delante, detrás, arriba, abajo, giro, pesos) del hombro a la muñeca.
+
+    Con el brazo caído, "arriba" es la cara de fuera.
+    """
     cl, u, l, h = f"clavicle_{side}", f"upperarm_{side}", f"lowerarm_{side}", f"hand_{side}"
-    return [
-        (0.140, 0.046, 1.430, 0.052, 0.052, 0.052, 0.056, W(cl, 0.7, u, 0.3)),
-        (0.198, 0.060, 1.462, 0.070, 0.068, 0.048, 0.064, W(cl, 0.3, u, 0.7)),
-        (0.256, 0.064, 1.464, 0.070, 0.068, 0.062, 0.062, W(u, 1)),
-        (0.318, 0.066, 1.456, 0.055, 0.056, 0.055, 0.052, W(u, 1)),
-        (0.372, 0.064, 1.455, 0.064, 0.058, 0.052, 0.062, W(u, 1)),
-        (0.430, 0.068, 1.456, 0.046, 0.048, 0.045, 0.047, W(u, 0.82, l, 0.18)),
-        (0.463, 0.070, 1.456, 0.044, 0.052, 0.043, 0.045, W(u, 0.5, l, 0.5)),
-        (0.496, 0.068, 1.456, 0.054, 0.052, 0.050, 0.046, W(u, 0.18, l, 0.82)),
-        (0.548, 0.067, 1.456, 0.063, 0.056, 0.052, 0.048, W(l, 1)),
-        (0.628, 0.066, 1.456, 0.048, 0.044, 0.040, 0.038, W(l, 1)),
-        (0.700, 0.065, 1.456, 0.037, 0.037, 0.029, 0.029, W(l, 0.5, h, 0.5)),
+    rows = [
+        (0.140, 0.046, 1.430, 0.052, 0.052, 0.050, 0.056, 0, W(cl, 0.7, u, 0.3)),
+        (0.198, 0.060, 1.462, 0.071, 0.069, 0.055, 0.064, 0, W(cl, 0.3, u, 0.7)),
+        (0.262, 0.064, 1.463, 0.071, 0.070, 0.069, 0.057, 0, W(u, 1)),
+        (0.314, 0.066, 1.462, 0.058, 0.059, 0.059, 0.048, 0, W(u, 1)),      # borde del deltoides
+        (0.340, 0.066, 1.455, 0.051, 0.052, 0.048, 0.048, 10, W(u, 1)),     # muesca
+        (0.388, 0.061, 1.455, 0.064, 0.050, 0.048, 0.055, 20, W(u, 1)),     # bíceps
+        (0.438, 0.073, 1.456, 0.040, 0.054, 0.040, 0.043, 15, W(u, 0.75, l, 0.25)),  # tríceps
+        (0.466, 0.069, 1.456, 0.039, 0.045, 0.038, 0.040, 0, W(u, 0.35, l, 0.65)),   # codo
+        (0.508, 0.065, 1.459, 0.057, 0.051, 0.060, 0.045, -18, W(l, 1)),    # antebrazo, lo más ancho
+        (0.576, 0.067, 1.459, 0.049, 0.044, 0.049, 0.039, -15, W(l, 1)),
+        (0.650, 0.066, 1.456, 0.035, 0.033, 0.028, 0.028, -5, W(l, 1)),
+        (0.700, 0.065, 1.456, 0.037, 0.037, 0.021, 0.021, 0, W(l, 0.5, h, 0.5)),  # muñeca plana
     ]
+    if FEMALE:  # misma anatomía, con los relieves suavizados
+        rows = [r if i < 2 or i > 9 else
+                r[:3] + tuple(0.5 * r[k] + 0.25 * (rows[i - 1][k] + rows[i + 1][k]) for k in range(3, 7)) + r[7:]
+                for i, r in enumerate(rows)]
+    return rows
+
+
+def arm_at(rows, x):
+    """Anillo interpolado a la altura `x` del brazo, para que las armaduras sigan la piel."""
+    for a, b in zip(rows, rows[1:]):
+        if x <= b[0]:
+            k = clamp01((x - a[0]) / (b[0] - a[0]))
+            return tuple(a[i] + (b[i] - a[i]) * k for i in range(8)) + (a[8] if k < 0.5 else b[8],)
+    return rows[-1]
 
 
 def arm_ring(row, s, grow=0.0):
-    x, y, z, f, b, u, d, _ = row
+    x, y, z, f, b, u, d, tilt, _ = row
     k = ARM_SIZE
     # primer eje = Y (+ es la espalda), segundo = Z
-    return [(s * x, py, pz) for py, pz in oval(y, z, b * k + grow, f * k + grow, u * k + grow, d * k + grow)]
+    return [(s * x, py, pz)
+            for py, pz in oval(y, z, b * k + grow, f * k + grow, u * k + grow, d * k + grow, tilt=tilt)]
 
 
 def arm_shell(p, side, s, rows, grow, mat, caps=(True, True)):
     grows = grow if isinstance(grow, list) else [grow] * len(rows)
-    p.shell([arm_ring(r, s, g) for r, g in zip(rows, grows)], [r[7] for r in rows], mat, caps)
+    p.shell([arm_ring(r, s, g) for r, g in zip(rows, grows)], [r[8] for r in rows], mat, caps)
 
 
 def leg_rows(side):
@@ -754,54 +801,99 @@ def leg_shell(p, side, s, rows, grow, mat, caps=(True, True)):
     p.shell([leg_ring(r, s, g) for r, g in zip(rows, grows)], [r[7] for r in rows], mat, caps)
 
 
-def hand_shell(p, s, side, grow, mat, rows=(0, 1, 2, 3, 4, 5, 6)):
-    """Mano grande en manopla: palma, nudillos y dedos que se cierran sobre la empuñadura, más el pulgar."""
-    h, m1, m2, m3 = f"hand_{side}", f"middle_01_{side}", f"middle_02_{side}", f"middle_03_{side}"
-    table = [  # x, y, z, medio ancho, medio grosor, pesos
-        (0.690, 0.065, 1.456, 0.034, 0.027, W(h, 1)),
-        (0.738, 0.061, 1.455, 0.054, 0.033, W(h, 1)),
-        (0.806, 0.062, 1.456, 0.061, 0.033, W(h, 0.6, m1, 0.4)),
-        (0.834, 0.062, 1.455, 0.060, 0.029, W(m1, 1)),
-        (0.864, 0.062, 1.453, 0.056, 0.026, W(m1, 0.5, m2, 0.5)),
-        (0.892, 0.062, 1.451, 0.050, 0.022, W(m2, 0.4, m3, 0.6)),
-        (0.916, 0.062, 1.449, 0.038, 0.013, W(m3, 1)),
-    ]
-    k = 0.79 if FEMALE else 0.87
+def hand_shell(p, s, side, grow, mat):
+    """Mano: dorso plano; los dedos son un solo bloque con surcos y cada cresta sigue a su dedo."""
+    h = f"hand_{side}"
+    k = 0.82 if FEMALE else 0.95
+
+    def wide(y):
+        return 0.062 + (y - 0.062) * k + (grow if y > 0.062 else -grow if y < 0.062 else 0.0)
+
+    # palma: x, centro y, z, medio ancho, grosor del dorso, grosor de la palma (llena el hueco del puño)
+    palm = [(0.688, 0.065, 1.456, 0.029, 0.020, 0.022), (0.734, 0.061, 1.455, 0.050, 0.027, 0.032),
+            (0.784, 0.062, 1.456, 0.055, 0.026, 0.040), (0.814, 0.062, 1.455, 0.052, 0.020, 0.038)]
     loops = []
-    for x, y, z, a, b, _ in (table[i] for i in rows):
-        a, b = a * k + grow, b * k + grow
-        pts = [(y + a, z + b * 0.5), (y + a * 0.6, z + b), (y - a * 0.6, z + b), (y - a, z + b * 0.5),
-               (y - a, z - b * 0.5), (y - a * 0.6, z - b), (y + a * 0.6, z - b), (y + a, z - b * 0.5)]
+    for x, y, z, a, up, down in palm:
+        a, up, down = a * k + grow, up * k + grow, down * k + grow
+        pts = [(y + a, z + up * 0.4), (y + a * 0.62, z + up), (y - a * 0.62, z + up), (y - a, z + up * 0.4),
+               (y - a, z - down * 0.5), (y - a * 0.55, z - down), (y + a * 0.55, z - down), (y + a, z - down * 0.5)]
         loops.append([(s * x, py, pz) for py, pz in pts])
-    p.shell(loops, [table[i][5] for i in rows], mat)
-    thumb = [((0.722, 0.040, 1.442), 0.027, W(h, 1)), ((0.772, 0.010, 1.416), 0.023, W(f"thumb_02_{side}", 1)),
-             ((0.806, -0.002, 1.394), 0.015, W(f"thumb_03_{side}", 1))]
+    p.shell(loops, W(h, 1), mat)
+
+    names = ("index", "middle", "ring", "pinky")
+    joints = {n: [MALE_HEADS[f"{n}_0{i}_{side}"].x * s for i in (1, 2, 3)] + [MALE_HEADS[f"{n}_04_leaf_{side}"].x * s]
+              for n in names}
+
+    def bones(name, step):
+        b1, b2, b3 = (f"{name}_0{i}_{side}" for i in (1, 2, 3))
+        return [W(h, 0.45, b1, 0.55), W(b1, 0.5, b2, 0.5), W(b2, 0.5, b3, 0.5), W(b3, 1)][step]
+
+    # contorno de la sección: (y, altura relativa, dedos que la mueven). 1 = cresta, 0.4 = surco, < 0 = yema
+    section = [(0.012, 0.15, "index"), (0.026, 1.0, "index"), (0.038, 0.40, "index middle"), (0.051, 1.0, "middle"),
+               (0.064, 0.40, "middle ring"), (0.076, 1.0, "ring"), (0.088, 0.40, "ring pinky"), (0.100, 1.0, "pinky"),
+               (0.111, 0.15, "pinky"), (0.096, -1.0, "pinky"), (0.062, -1.0, "middle ring"), (0.028, -1.0, "index")]
+    top, bottom, height = [0.023, 0.020, 0.017, 0.011], [0.032, 0.024, 0.019, 0.012], [1.455, 1.451, 1.449, 1.448]
+    n, base = len(section), len(p.verts)
+    for step in range(4):
+        for y, rise, owners in section:
+            owners = owners.split()
+            xs = [joints[o][step] if step < 3 else joints[o][2] + (joints[o][3] - joints[o][2]) * 0.75 for o in owners]
+            x = sum(xs) / len(xs) - (0.004 if step == 0 else 0.0)
+            if step == 3 and len(owners) == 2 and rise > 0:
+                x -= 0.013  # muesca entre yemas
+            z = height[step] + rise * ((top if rise > 0 else bottom)[step] * k + grow)
+            p.verts.append((s * x, wide(y), z))
+            weights = {}
+            for o in owners:
+                for bone, value in bones(o, step).items():
+                    weights[bone] = weights.get(bone, 0.0) + value / len(owners)
+            p.weights.append(weights)
+    for step in range(3):
+        for j in range(n):
+            p._face([base + step * n + j, base + step * n + (j + 1) % n,
+                     base + (step + 1) * n + (j + 1) % n, base + (step + 1) * n + j], mat)
+    p._face([base + j for j in range(n)][::-1], mat)
+    p._face([base + 3 * n + j for j in range(n)], mat)
+
+    # pulgar en cuña que cruza por delante de la empuñadura
+    thumb = [((0.718, 0.040, 1.446), 0.031, W(h, 1)), ((0.772, 0.010, 1.418), 0.023, W(f"thumb_02_{side}", 1)),
+             ((0.810, -0.004, 1.392), 0.012, W(f"thumb_03_{side}", 1))]
     loops = []
     for (x, y, z), r, _ in thumb:
         r = r * k + grow
-        loops.append([(s * (x + r * 0.7 * math.cos(a)), y + r * 0.7 * math.cos(a), z + r * math.sin(a))
-                      for a in (math.tau * i / 6 for i in range(6))])
+        loops.append([(s * (x + r * 0.7 * math.cos(a)), y + r * 0.7 * math.cos(a), z + r * math.sin(a) * 0.85)
+                      for a in (math.tau * i / 4 for i in range(4))])
     p.shell(loops, [w for _, _, w in thumb], mat)
 
 
 def foot_shell(p, s, side, grow, mat):
     f, b = f"foot_{side}", f"ball_{side}"
-    rows = [  # y, medio ancho, alto, pesos
-        (0.142, 0.038, 0.072, W(f, 1)),
-        (0.096, 0.052, 0.122, W(f, 1)),
-        (0.030, 0.052, 0.100, W(f, 1)),
-        (-0.045, 0.062, 0.074, W(f, 0.5, b, 0.5)),
-        (-0.110, 0.066, 0.058, W(b, 1)),
-        (-0.158, 0.054, 0.038, W(b, 1)),
+    rows = [  # y, medio ancho, alto, arco (lo que sube la planta por dentro), pesos
+        (0.142, 0.036, 0.074, 0.000, W(f, 1)),
+        (0.096, 0.052, 0.122, 0.002, W(f, 1)),
+        (0.030, 0.050, 0.106, 0.016, W(f, 1)),
+        (-0.045, 0.062, 0.072, 0.010, W(f, 0.5, b, 0.5)),
+        (-0.105, 0.067, 0.048, 0.000, W(b, 1)),
+        (-0.135, 0.063, 0.046, 0.000, W(b, 1)),  # aquí nacen los dedos
+        (-0.166, 0.050, 0.030, 0.000, W(b, 1)),
     ]
     k = 0.90 if FEMALE else 1.0
     loops = []
-    for y, a, h, _ in rows:
+    for y, a, h, arch, _ in rows:
         a, top, low = a * k + grow, h + grow, 0.001 - grow * 0.1
-        pts = [(a * 0.75, low), (a, low + top * 0.30), (a * 0.70, top * 0.78), (a * 0.28, top),
-               (-a * 0.35, top), (-a * 0.75, top * 0.75), (-a, low + top * 0.30), (-a * 0.75, low)]
-        loops.append([(s * (0.114 + x), y + (grow if y > 0.1 else -grow if y < -0.15 else 0), z) for x, z in pts])
-    p.shell(loops, [r[3] for r in rows], mat)
+        # x negativo = lado interior (dedo gordo, arco)
+        pts = [(a * 0.75, low), (a, low + top * 0.30), (a * 0.70, top * 0.74), (a * 0.28, top * 0.92),
+               (-a * 0.35, top), (-a * 0.75, top * 0.82), (-a, low + top * 0.30 + arch), (-a * 0.72, low + arch)]
+        yy = y + (grow if y > 0.1 else -grow if y < -0.15 else 0)
+        # la punta es oblicua: el dedo gordo llega más lejos que el meñique
+        loops.append([(s * (0.114 + x), yy + (x / a * 0.016 if y < -0.11 else 0.0), z) for x, z in pts])
+    p.shell(loops, [r[4] for r in rows], mat)
+    if mat == "piel":  # el dedo gordo asoma aparte: marca la línea de los dedos
+        loops = []
+        for y, x, a, h in ((-0.100, -0.030, 0.026, 0.050), (-0.150, -0.036, 0.024, 0.040), (-0.174, -0.036, 0.015, 0.026)):
+            loops.append([(s * (0.114 + (x + dx * a) * k), y, 0.001 + dz * h)
+                          for dx, dz in ((1, 0.25), (0.6, 0.9), (-0.6, 0.9), (-1, 0.25), (-0.6, 0.0), (0.6, 0.0))])
+        p.shell(loops, W(b, 1), mat)
 
 
 def leg_cloth(i, j):
@@ -852,7 +944,9 @@ chest.loft("z", [(1.584, 0, 0.018, 0.078, 0.079, W("neck_01", 1)),
 chest.mesh([(0, -0.174, 1.428), (0.030, -0.168, 1.390), (0, -0.172, 1.338), (-0.030, -0.168, 1.390),
             (0, -0.186, 1.388)], [[0, 4, 1], [1, 4, 2], [2, 4, 3], [3, 4, 0]], W("spine_03", 1), "oro", solid=False)
 for side, s in SIDES:
-    arm_shell(chest, side, s, arm_rows(side)[:8], 0.008, "tela", caps=(False, True))
+    sleeve = arm_rows(side)[:9] + [arm_at(arm_rows(side), 0.548)]
+    arm_shell(chest, side, s, sleeve, [0.016, 0.014, 0.011] + [0.008] * 7,
+              lambda i, j: "acero" if i < 2 else "tela", caps=(False, True))
 
 # Hombreras: dos láminas abombadas con ribete
 shoulders = part("Armor_shoulders")
@@ -888,7 +982,7 @@ for side, s in SIDES:
 # Piernas: calzas de tela con quijotes y rodilleras, escarcelas y tabardo
 legs_a = part("Armor_legs")
 torso_shell(legs_a, [0.872, 0.935, 1.000, 1.038, 1.072], [0.010, 0.011, 0.013, 0.022, 0.018],
-            lambda i, j: "cuero" if i == 3 else "tela", caps=(True, False))
+            lambda i, j: "cuero" if i == 3 else "acero_osc" if j in (3, 4, 7, 8) else "tela", caps=(True, False))
 
 
 def skirt_weights(x, y, z):
@@ -903,13 +997,14 @@ def cloth_panel(p, rows, mat):
     loops = []
     for z, x, y, w in rows:
         out = math.copysign(0.012, y)
-        loops.append([(x - w, y, z), (x, y + out, z), (x + w, y, z), (x + w, y - out, z), (x - w, y - out, z)])
+        # el punto central por dentro evita que la cara trasera cruce la delantera al abrir las piernas
+        loops.append([(x - w, y, z), (x, y + out, z), (x + w, y, z), (x + w, y - out, z), (x, y, z), (x - w, y - out, z)])
     p.shell(loops, skirt_weights, mat)
 
 
-cloth_panel(legs_a, [(1.045, 0, -0.120, 0.052), (0.900, 0, -0.142, 0.062), (0.735, 0, -0.130, 0.056),
-                     (0.690, 0, -0.126, 0.012)], "rojo")
-cloth_panel(legs_a, [(1.040, 0, 0.128, 0.060), (0.880, 0, 0.180, 0.078), (0.740, 0, 0.162, 0.062)], "rojo")
+cloth_panel(legs_a, [(1.045, 0, -0.122, 0.052), (0.900, 0, -0.154, 0.062), (0.735, 0, -0.164, 0.056),
+                     (0.690, 0, -0.164, 0.012)], "rojo")
+cloth_panel(legs_a, [(1.045, 0, 0.130, 0.040), (0.900, 0, 0.180, 0.046), (0.770, 0, 0.170, 0.036)], "rojo")
 legs_a.box((0, -0.140, 1.055), (0.052, 0.016, 0.040), W("pelvis", 1), "oro")
 for side, s in SIDES:
     for x0, x1, z0, z1, mat in ((0.172, 0.192, 1.040, 0.915, "acero"), (0.188, 0.206, 0.935, 0.815, "acero_osc")):
@@ -918,7 +1013,8 @@ for side, s in SIDES:
                       for x, z in ((x0, z0), (x1, z1))], skirt_weights, mat)
     leg_shell(legs_a, side, s, leg_rows(side)[:10],
               [0.008, 0.010, 0.012, 0.012, 0.009, 0.010, 0.009, 0.008, 0.008, 0.008],
-              lambda i, j: "acero" if i in (1, 2, 3) and j in (4, 5, 6, 7) else "tela", caps=(False, True))
+              lambda i, j: "acero" if i in (1, 2, 3) and j in (4, 5, 6, 7) else
+              "acero_osc" if i in (1, 2, 3) and j in (0, 1, 7) else "tela", caps=(False, True))
     # rodillera: escudo abombado por delante
     t, c = f"thigh_{side}", f"calf_{side}"
     k = LEG_SIZE
@@ -928,14 +1024,22 @@ for side, s in SIDES:
                    (s * 0.114, y * k - 0.014, z), (s * (0.114 + w * 0.55), y * k, z), (s * (0.114 + w), y * k + 0.028, z),
                    (s * 0.114, 0.010, z)] for z, w, y, _ in knee], [r[3] for r in knee], "acero")
 
+for side, s in SIDES:
+    for rows, mat in (([(1.046, 0.098, 0.128, 0.050), (0.928, 0.108, 0.168, 0.058)], "acero"),
+                      ([(0.945, 0.106, 0.158, 0.054), (0.842, 0.116, 0.174, 0.058), (0.816, 0.116, 0.174, 0.050)],
+                       "acero_osc")):
+        legs_a.shell([[(s * (x - w), y - 0.006, z), (s * x, y + 0.010, z), (s * (x + w), y - 0.026, z),
+                       (s * (x + w), y - 0.040, z), (s * x, y - 0.006, z), (s * (x - w), y - 0.020, z)]
+                      for z, x, y, w in rows], skirt_weights,
+                     lambda i, j, m=mat: "oro" if i == 1 and j < 3 else m)
+
 gloves, boots = part("Armor_hands"), part("Armor_boots")
 for side, s in SIDES:
     rows = arm_rows(side)
-    cuff = (0.515, 0.067, 1.456, 0.058, 0.054, 0.051, 0.047, W(f"lowerarm_{side}", 1))
-    arm_shell(gloves, side, s, [cuff, rows[8], rows[9], rows[10]], [0.024, 0.014, 0.016, 0.012], "acero",
+    arm_shell(gloves, side, s, [arm_at(rows, 0.505)] + rows[9:], [0.022, 0.016, 0.015, 0.012], "acero",
               caps=(True, False))
-    arm_shell(gloves, side, s, [(0.505,) + cuff[1:], (0.535,) + cuff[1:]], [0.030, 0.027], "oro", caps=(False, False))
-    hand_shell(gloves, s, side, 0.007, "acero_osc", rows=(0, 1, 2, 4, 6))
+    arm_shell(gloves, side, s, [arm_at(rows, 0.496), arm_at(rows, 0.530)], [0.028, 0.027], "oro", caps=(False, False))
+    hand_shell(gloves, s, side, 0.006, "acero_osc")
 
     rows = leg_rows(side)
     top = (0.470, 0.115, 0.040, 0.060, 0.058, 0.056, 0.068, W(f"calf_{side}", 1))
