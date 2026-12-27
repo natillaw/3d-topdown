@@ -105,22 +105,59 @@ func _build_arena() -> void:
 			[Vector3(-0.25, 0.6, size.y / 2), Vector3(0.5, 1.2, size.y)],
 			[Vector3(size.x + 0.25, 0.6, size.y / 2), Vector3(0.5, 1.2, size.y)]]:
 		_box(side[0], side[1], "stone")
-	for platform: Dictionary in LocalServer.PLATFORMS:
-		var rect: Rect2 = platform["rect"]
-		var height: float = platform["height"] * PX
-		var center := rect.get_center() * PX
-		_box(Vector3(center.x, height / 2, center.y), Vector3(rect.size.x * PX, height, rect.size.y * PX), "stone")
-		_box(Vector3(center.x, height + 0.01, center.y), Vector3(rect.size.x * PX - 0.2, 0.02, rect.size.y * PX - 0.2), "wall")
+	for at: Vector2 in LocalServer.COLUMNS:
+		_column(Vector3(at.x, 0, at.y) * PX)
+	for wall: Array in LocalServer.WALLS:
+		_low_wall(Vector3(wall[0].x, 0, wall[0].y) * PX, Vector3(wall[1].x, 0, wall[1].y) * PX)
+
+
+## Columna rota: baja, para que no esconda a quien pasa por detrás.
+func _column(at: Vector3) -> void:
+	var radius := LocalServer.COLUMN_RADIUS * PX
+	_box(at + Vector3.UP * 0.1, Vector3(radius * 1.9, 0.2, radius * 1.9), "stone")
+	for part: Array in [[0.2, 0.34, 0.92, "wall"], [0.34, 1.0, 0.78, "wall"], [1.0, 1.12, 0.86, "stone"], [1.12, 1.32, 0.74, "wall"]]:
+		_drum(at, part[0], part[1], radius * part[2], part[3])
+	_drum(at, 1.28, 1.5, radius * 0.66, "wall").rotation = Vector3(0.2, 0.6, 0.12)  # el trozo partido de arriba
+
+
+func _drum(at: Vector3, bottom: float, top: float, radius: float, role: String) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = top - bottom
+	mesh.radial_segments = 12
+	mesh.rings = 1
+	return _solid(mesh, at + Vector3.UP * (bottom + top) / 2.0, role)
+
+
+## Muro bajo de sillares con un pilar redondo en cada punta. Va a lo largo de X.
+func _low_wall(from: Vector3, to: Vector3) -> void:
+	var thick := LocalServer.WALL_RADIUS * PX * 2.0
+	const BLOCKS := 4
+	var width := from.distance_to(to) / BLOCKS
+	for i in BLOCKS:
+		var at := from.lerp(to, (i + 0.5) / BLOCKS)
+		var height := 0.72 + 0.1 * float(i % 2)
+		_box(at + Vector3.UP * height / 2.0, Vector3(width - 0.03, height, thick * 0.92), "stone")
+		_box(at + Vector3.UP * (height + 0.06), Vector3(width - 0.06, 0.12, thick * 1.04), "wall")
+	for end: Vector3 in [from, to]:
+		_drum(end, 0.0, 0.94, thick * 0.55, "stone")
+		_drum(end, 0.94, 1.06, thick * 0.62, "wall")
 
 
 func _box(at: Vector3, size: Vector3, role: String) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
+	_solid(mesh, at, role)
+
+
+func _solid(mesh: Mesh, at: Vector3, role: String) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.material_override = ArtKit.material(role)
 	instance.position = at
 	add_child(instance)
+	return instance
 
 
 func _flat_material(color: Color) -> StandardMaterial3D:
@@ -198,7 +235,6 @@ func _read_input() -> Dictionary:
 	message.actions = {
 		"basic": Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
 		"dodge": Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT),  # "dodge" = defensa de la clase
-		"jump": Input.is_physical_key_pressed(KEY_SPACE),
 		"s1": Input.is_physical_key_pressed(KEY_Q),
 		"s2": Input.is_physical_key_pressed(KEY_E),
 		"s3": Input.is_physical_key_pressed(KEY_R),
@@ -368,8 +404,7 @@ func _process(delta: float) -> void:
 		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
 			facing = enemy["attack"]["dir"]
 		foe.face_to(Vector2(facing[0], facing[1]))
-		var floor_z: float = server.world.floor_height(Vector2(enemy["position"][0], enemy["position"][1]))
-		foe.pose(delta, _foe_velocity, enemy["z"] > floor_z + 1.0, false, enemy["alive"], enemy["reaction"])
+		foe.pose(delta, _foe_velocity, enemy["z"] > 1.0, false, enemy["alive"], enemy["reaction"])
 	fx.opened(target, enemy["opened"] if enemy["alive"] else 0.0)
 
 	_update_camera()
@@ -408,7 +443,7 @@ func _on_foe_phase(enemy: Dictionary) -> void:
 		# El salto cae al final del vuelo; los demás, al acabar el aviso.
 		var flight: float = attack["active"] if attack["leap"] else 0.0
 		foe.telegraph(attack["clip"], attack["windup"] + flight)
-		var at := _at(attack["at"], attack["at_z"]) if attack["leap"] else _at(enemy["position"], enemy["z"])
+		var at := _at(attack["at"] if attack["leap"] else enemy["position"], 0.0)
 		_warning = fx.warn(attack, at, attack["windup"] + flight)
 	elif phase == EnemySim.State.ACTIVE and not enemy["attack"]["leap"]:
 		fx.trail(foe, "hurt", 0.14)
@@ -437,29 +472,15 @@ func _update_camera() -> void:
 	camera.v_offset = 0.0
 	if not scripted_input.is_valid():
 		_aim_point = _ground_under(get_viewport().get_mouse_position()) / PX
-	var height := 0.0
-	for platform: Dictionary in LocalServer.PLATFORMS:
-		if (platform["rect"] as Rect2).has_point(_aim_point):
-			height = maxf(height, platform["height"] * PX)
-	_reticle.position = Vector3(_aim_point.x * PX, height + 0.05, _aim_point.y * PX)
+	_reticle.position = Vector3(_aim_point.x * PX, 0.05, _aim_point.y * PX)
 	var shake := fx.shake_offset()
 	camera.h_offset = shake.x
 	camera.v_offset = shake.y
 
 
-## Punto (x, z) bajo el cursor: la superficie más alta que toca el rayo, plataforma o suelo.
+## Punto (x, z) del suelo bajo el cursor.
 func _ground_under(screen: Vector2) -> Vector2:
 	var from := camera.project_ray_origin(screen)
 	var ray := camera.project_ray_normal(screen)
-	var heights: Array[float] = [0.0]
-	for platform: Dictionary in LocalServer.PLATFORMS:
-		heights.append(platform["height"])
-	heights.sort()
-	heights.reverse()
-	for height: float in heights:
-		var point := from + ray * ((height * PX - from.y) / ray.y)
-		var flat := Vector2(point.x, point.z)
-		if height == 0.0 or LocalServer.PLATFORMS.any(func(p: Dictionary) -> bool:
-				return p["height"] == height and (p["rect"] as Rect2).has_point(flat / PX)):
-			return flat
-	return Vector2.ZERO
+	var point := from - ray * (from.y / ray.y)
+	return Vector2(point.x, point.z)

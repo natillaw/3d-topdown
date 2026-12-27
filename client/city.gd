@@ -3,6 +3,7 @@ extends Node3D
 
 const CityServer := preload("res://net/city_server.gd")
 const Scenery := preload("res://client/city_scenery.gd")
+const NpcLife := preload("res://client/npc_life.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -13,7 +14,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · Espacio saltar · E hablar o entrar · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -109,7 +110,7 @@ func _hero() -> LowpolyCharacter:
 	character.build()
 	CharacterSave.apply(character, data)
 	ArtKit.apply_character(character, false)  # a tamaño de juego la versión fina no se distingue
-	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd", "ual1/Jump"])
+	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd"])
 	character.play("ual1/Idle", 0.0)
 	return character
 
@@ -239,7 +240,7 @@ func _read_input() -> Dictionary:
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))).normalized().rotated(-CAM_YAW)
 	if message.move_dir != Vector2.ZERO:
 		message.aim_dir = message.move_dir
-	message.actions = {"jump": Input.is_physical_key_pressed(KEY_SPACE), "interact": Input.is_physical_key_pressed(KEY_E)}
+	message.actions = {"interact": Input.is_physical_key_pressed(KEY_E)}
 	return message.to_dict()
 
 
@@ -276,9 +277,7 @@ func _place_hero(delta: float) -> void:
 	var velocity := Vector2(me["velocity"][0], me["velocity"][1]) * PX
 	if velocity.length() > 0.2:
 		hero.rotation.y = lerp_angle(hero.rotation.y, atan2(velocity.x, velocity.y), minf(1.0, 14.0 * delta))
-	if me["airborne"]:
-		hero.play("ual1/Jump", 0.12)
-	elif velocity.length() > 0.3:
+	if velocity.length() > 0.3:
 		hero.play("ual1/Jog_Fwd", 0.15, clampf(velocity.length() / 3.6, 0.5, 1.6))
 	else:
 		hero.play("ual1/Idle", 0.2)
@@ -301,7 +300,13 @@ func _build_npc(npc: Dictionary) -> void:
 	if bool(data.get("bubble", false)):
 		npc["bubble"] = _label3d("…", 2.45, 72)
 		node.add_child(npc["bubble"])
-	node.rotation.y = {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0)
+	var life := NpcLife.new()
+	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
+	npc["life"] = life
+	# Su equipo ya no cambia: se funde una vez (con sus trastos) y no se revisa cada fotograma.
+	var paint := node.get_node("ArtPaint")
+	paint.update()
+	paint.set_process(false)
 
 
 ## Muestra y mueve a los habitantes cercanos.
@@ -313,17 +318,17 @@ func _update_npcs(delta: float) -> void:
 		var data: Dictionary = npc["data"]
 		var id: String = data["id"]
 		var spot: Vector2 = data["position"]
-		var facing := Vector2.DOWN
 		var walking: Array = folk.get(id, [])
 		if not walking.is_empty():
 			spot = Vector2(walking[0], walking[1])
-			facing = Vector2(walking[2], walking[3])
-		var at := Vector3(spot.x * PX, 0.0, spot.y * PX)
+		var life: NpcLife = npc["life"]
+		var at := Vector3(spot.x * PX, 0.0, spot.y * PX) + life.offset
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
 				and at.distance_to(hero.position) < NPC_RANGE
 		var node: LowpolyCharacter = npc["node"]
 		node.visible = shown
 		node.player.active = shown
+		life.active = shown
 		if not shown:
 			continue
 		node.position = at
@@ -333,15 +338,7 @@ func _update_npcs(delta: float) -> void:
 		var close := at.distance_to(hero.position) < NAME_RANGE
 		(npc["label"] as Label3D).visible = close
 		var talking := near_action == "talk:" + id.trim_prefix("res_") or near_action == "building:" + id.trim_prefix("npc_")
-		if not walking.is_empty():
-			node.rotation.y = lerp_angle(node.rotation.y, atan2(facing.x, facing.y), minf(1.0, 8.0 * delta))
-			if float(walking[4]) > 0.0:
-				node.play("ual1/Walk", 0.25, float(walking[4]) * PX / 1.3)
-			else:
-				node.play("ual1/Idle", 0.3)
-		elif talking:
-			var toward := hero.position - at
-			node.rotation.y = lerp_angle(node.rotation.y, atan2(toward.x, toward.z), minf(1.0, 8.0 * delta))
+		life.update(delta, walking, talking, hero.position)
 		if npc.has("bubble"):
 			(npc["bubble"] as Label3D).visible = not talking
 	_blobs.visible_instance_count = blobs

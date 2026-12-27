@@ -1,0 +1,405 @@
+extends ClassFx
+## Efectos del arquero (verde bosque y oro pálido): arco que se tensa, flechas con estela fina, las que se quedan
+## clavadas 3 s, el anillo del punto perfecto en el cursor, marca, cepos, lluvia y cuerda del gancho.
+
+const PX := 1.0 / 40.0
+const DIR := "res://assets/models/lowpoly/arrow.glb"
+const STUCK := 28       # flechas clavadas como mucho
+const STUCK_TIME := 3.0
+const GOLD := Color("ffe6a3")
+const GREEN := Color("8eca37")
+const DEEP := Color("3c8a37")
+const PALE := Color("fff6d7")
+const GREY := Color("8a919c")
+const RAMP := ["fx_core", "grass_light", "foliage"]
+const TRAILS := {  # visual -> [color, ancho, largo]
+	"arc_quick": [GREEN, 0.025, 0.7], "arc_weak": [GREY, 0.02, 0.35], "arc_normal": [GOLD, 0.035, 1.0],
+	"arc_perfect": [PALE, 0.085, 2.6], "arc_pierce": [GOLD, 0.11, 2.2], "arc_grapple": [DEEP, 0.02, 0.3],
+}
+
+static var _materials := {}
+static var _meshes := {}
+
+var _gear: ArcherGear
+var _ring: Node3D
+var _ring_in: MeshInstance3D
+var _ring_out: MeshInstance3D
+var _mark: Node3D
+var _pips: Array[MeshInstance3D] = []
+var _rope: MeshInstance3D
+var _anchor := Vector3.ZERO
+var _roped := false
+var _stuck: Array[Dictionary] = []  # {node, age, from, to, fall}
+var _next := 0
+var _traps := {}                    # id -> Node3D
+var _rains := {}                    # id -> impactos ya dibujados
+var _seen := {}                     # id de flecha terminada ya dibujada
+var _was_perfect := false
+var _rng := RandomNumberGenerator.new()  # solo presentación
+
+
+func _ready() -> void:
+	_ring = Node3D.new()
+	_ring_out = _part(_torus(0.20, 0.25), GOLD, true)
+	_ring_in = _part(_torus(0.93, 1.0), PALE, true)
+	_ring.add_child(_ring_out)
+	_ring.add_child(_ring_in)
+	_ring.visible = false
+	add_child(_ring)
+
+	_mark = Node3D.new()
+	_mark.add_child(_part(_torus(0.55, 0.62), GOLD))
+	for i in 4:
+		var tick := _part(_box(Vector3(0.07, 0.02, 0.34)), GOLD)
+		var turn := Basis(Vector3.UP, TAU * i / 4.0 + PI / 4.0)
+		tick.transform = Transform3D(turn, turn * Vector3(0, 0, 0.66))
+		_mark.add_child(tick)
+	for i in 5:
+		var pip := _part(_box(Vector3(0.16, 0.16, 0.16)), GREY, true)
+		_mark.add_child(pip)
+		_pips.append(pip)
+	_mark.visible = false
+	add_child(_mark)
+
+	_rope = _part(_box(Vector3(0.022, 0.022, 1.0)), Color("c4995b"))
+	_rope.visible = false
+	add_child(_rope)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_gear):
+		_gear.queue_free()
+
+
+# --- Eventos --------------------------------------------------------------------
+
+func event(e: Dictionary) -> bool:
+	match String(e["t"]):
+		"clip":
+			return true  # sin estela de espada
+		"strike":
+			var feet := Vector3(e["pos"][0] * PX, e["z"] * PX, e["pos"][1] * PX)
+			var dir := Vector3(e["dir"][0], 0, e["dir"][1])
+			match String(e["id"]):
+				"arc_blast":
+					fx.art.shockwave(feet + dir * 0.9, 1.8, RAMP, 0.35)
+					fx.art.impact(feet + dir * 0.6 + Vector3.UP * 0.2, "gold", 1.2)
+					fx.shake(0.07)
+				"arc_pierce":
+					fx.art.thrust(feet + Vector3.UP * 1.0 + dir * 0.6, dir, 2.4, RAMP, 0.30, 0.18)
+					fx.art.dust(feet, 0.9)
+					fx.shake(0.05)
+				"arc_mark", "arc_rain", "arc_snare":
+					fx.art.impact(feet + Vector3.UP * 1.3 + dir * 0.4, RAMP, 0.45)
+			return true
+	return false
+
+
+# --- Cada tick ------------------------------------------------------------------
+
+func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
+	_equip()
+	_tick_stuck(delta)
+	var kit: Dictionary = view.get("kit", {})
+	if kit.is_empty():
+		return
+	_tick_ring(kit)
+	_tick_mark(kit)
+	_tick_rope(kit)
+	_tick_traps(kit)
+	_tick_rains(kit)
+	for gone: Dictionary in kit["ended"]:
+		if not _seen.has(gone["id"]):
+			_seen[gone["id"]] = true
+			_ended(gone)
+	if _seen.size() > 200:
+		_seen.clear()
+
+
+## Cambia el arco quieto que puso el Fighter por el equipo completo (palas, cuerda, flecha y carcaj).
+func _equip() -> void:
+	if is_instance_valid(_gear) or fighter.class_id != "archer" or not fighter.is_inside_tree():
+		return
+	for child in fighter.skeleton.get_children():
+		if child is BoneAttachment3D:
+			fighter.skeleton.remove_child(child)
+			child.queue_free()
+	fighter.sword = null
+	_gear = ArcherGear.arm(fighter)
+
+
+func _bow_at() -> Vector3:
+	if is_instance_valid(_gear):
+		return _gear._bone_world(_gear._left).origin
+	return fighter.position + Vector3.UP * 1.1
+
+
+## El anillo se cierra sobre el cursor: cuando toca el de dentro, se suelta.
+func _tick_ring(kit: Dictionary) -> void:
+	var arena := get_parent()
+	var reticle: Node3D = arena.get("_reticle") if arena != null else null
+	_ring.visible = bool(kit["drawing"]) and float(kit["held"]) >= 0.17 and reticle != null
+	if not _ring.visible:
+		_was_perfect = false
+		return
+	var held := float(kit["held"])
+	var window: Array = kit["window"]
+	var perfect := held >= float(window[0]) - 0.001 and held <= float(window[1]) + 0.001
+	var u := clampf(held / maxf(float(window[0]), 0.01), 0.0, 1.0)
+	_ring.position = reticle.position + Vector3.UP * 0.06
+	var size := lerpf(1.25, 0.25, u)
+	_ring_in.scale = Vector3(size, 1.0, size)
+	_ring_in.material_override = _material(PALE if u < 1.0 else (GOLD if perfect else GREY), true)
+	_ring_in.visible = held <= float(window[1]) + 0.001
+	var pulse := 1.45 + sin(held * 40.0) * 0.12 if perfect else 1.0
+	_ring_out.scale = Vector3(pulse, 1.0, pulse)
+	_ring_out.material_override = _material(PALE if perfect else (GREEN if u < 1.0 else GREY), true)
+	if perfect and not _was_perfect:
+		fx.art.impact(_bow_at() + Vector3.UP * 0.35, "gold", 0.55)
+	_was_perfect = perfect
+
+
+func _tick_mark(kit: Dictionary) -> void:
+	var mark: Dictionary = kit["mark"]
+	_mark.visible = not mark.is_empty()
+	if not _mark.visible:
+		return
+	var at: Array = mark["position"]
+	_mark.position = Vector3(at[0] * PX, 0.06, at[1] * PX)
+	var right := Basis(Vector3.UP, deg_to_rad(45.0)).x
+	for i in _pips.size():
+		_pips[i].position = Vector3.UP * 2.35 + right * (i - 2) * 0.28
+		_pips[i].rotation = Vector3(PI / 4.0, PI / 4.0, 0)
+		_pips[i].material_override = _material(GOLD if i < int(mark["stacks"]) else GREY, true)
+
+
+func _tick_rope(kit: Dictionary) -> void:
+	var live := false
+	for node: Node in get_parent().get("world_fx").get_children():
+		if node.has_meta("grapple") and not node.is_queued_for_deletion():
+			live = true
+			_anchor = (node as Node3D).position
+	_roped = live or (_roped and bool(kit["gliding"]))  # el rebufo también desliza, pero sin cuerda
+	_rope.visible = _roped
+	if not _rope.visible:
+		return
+	var from := _bow_at()
+	var along := _anchor - from
+	if along.length() < 0.2:
+		_rope.visible = false
+		return
+	_rope.transform = Transform3D(Basis.looking_at(along.normalized(), Vector3.UP) * Basis.from_scale(Vector3(1, 1, along.length())),
+			from + along * 0.5)
+
+
+func _tick_traps(kit: Dictionary) -> void:
+	var seen := {}
+	for trap: Dictionary in kit["traps"]:
+		var id: int = trap["id"]
+		seen[id] = true
+		var node: Node3D = _traps.get(id)
+		if node == null:
+			node = _trap_node()
+			_traps[id] = node
+			add_child(node)
+			var from := _bow_at()
+			var to := Vector3(trap["position"][0] * PX, trap["z"] * PX + 0.03, trap["position"][1] * PX)
+			node.position = from
+			create_tween().tween_method(func(u: float) -> void:
+					if is_instance_valid(node):
+						node.position = from.lerp(to, u) + Vector3.UP * sin(u * PI) * 1.2, 0.0, 1.0, 0.25)
+		var color := GOLD if trap["armed"] else GREY
+		for child: MeshInstance3D in node.get_children():
+			child.material_override = _material(color)
+	for id: int in _traps.keys():
+		if not seen.has(id):
+			(_traps[id] as Node3D).queue_free()
+			_traps.erase(id)
+
+
+func _trap_node() -> Node3D:
+	var node := Node3D.new()
+	node.add_child(_part(_torus(0.30, 0.38), GREY))
+	for i in 7:
+		var tooth := _part(_cone(0.06, 0.2), GREY)
+		var turn := Basis(Vector3.UP, TAU * i / 7.0)
+		tooth.transform = Transform3D(turn, turn * Vector3(0, 0.1, 0.34))
+		node.add_child(tooth)
+	return node
+
+
+func _tick_rains(kit: Dictionary) -> void:
+	var seen := {}
+	for rain: Dictionary in kit["rains"]:
+		var id: int = rain["id"]
+		seen[id] = true
+		var center := Vector3(rain["position"][0] * PX, rain["z"] * PX, rain["position"][1] * PX)
+		var radius: float = rain["radius"] * PX
+		if not _rains.has(id):
+			_rains[id] = 0
+			fx.art.telegraph_circle(center, radius, float(rain["delay"]) + 1.3, RAMP)
+		while _rains[id] < int(rain["done"]):
+			_rains[id] += 1
+			for i in 5:
+				var spot := center + Vector3(radius, 0, 0).rotated(Vector3.UP, _rng.randf() * TAU) * sqrt(_rng.randf())
+				_stick(spot + Vector3.UP * 0.12, Vector3(0.12, -1.0, 0.05).normalized(), 1.1, spot + Vector3(-0.5, 4.0, -0.2))
+			fx.art.dust(center + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)), 0.7, "dust", 2)
+	for id: int in _rains.keys():
+		if not seen.has(id):
+			_rains.erase(id)
+
+
+## Una flecha que acabó: se queda clavada donde dio.
+func _ended(gone: Dictionary) -> void:
+	var at := Vector3(gone["position"][0] * PX, gone["z"] * PX, gone["position"][1] * PX)
+	var dir := Vector3(gone["direction"][0], 0, gone["direction"][1])
+	match String(gone["surface"]):
+		"ground":
+			var tip := at + dir * 0.35
+			tip.y = 0.02
+			_stick(tip, (dir * 0.8 + Vector3.DOWN * 0.6).normalized(), STUCK_TIME)
+			fx.art.dust(tip, 0.45, "dust", 2)
+		"wall":
+			var tip := at + Vector3.UP * 1.0 + dir * 0.12
+			_stick(tip, (dir + Vector3.DOWN * 0.12).normalized(), STUCK_TIME)
+			fx.art.impact(tip - dir * 0.2, "dust", 0.5)
+		"trap":
+			fx.art.impact(at + Vector3.UP * 0.3, "gold", 1.1)
+			fx.art.shockwave(at, 0.9, RAMP, 0.3)
+
+
+## Flecha clavada con la punta en `tip` mirando a `dir`. Con `from`, antes cae desde allí.
+func _stick(tip: Vector3, dir: Vector3, seconds: float, from := Vector3.INF) -> void:
+	var item: Dictionary
+	if _stuck.size() < STUCK:
+		var node := _arrow()
+		add_child(node)
+		item = {"node": node}
+		_stuck.append(item)
+	else:
+		item = _stuck[_next % STUCK]
+		_next += 1
+	var across := dir.cross(Vector3.UP)
+	across = across.normalized() if across.length_squared() > 0.001 else Vector3.RIGHT
+	var basis := Basis(across, dir, across.cross(dir).normalized())  # la punta de la flecha es su +Y
+	var node: Node3D = item["node"]
+	var to := tip - dir * 0.68
+	node.transform = Transform3D(basis, to if from == Vector3.INF else from)
+	node.visible = true
+	item["age"] = 0.0
+	item["life"] = seconds
+	item["from"] = from
+	item["to"] = to
+
+
+func _tick_stuck(delta: float) -> void:
+	for item: Dictionary in _stuck:
+		var node: Node3D = item["node"]
+		if not node.visible:
+			continue
+		item["age"] = float(item["age"]) + delta
+		var age: float = item["age"]
+		if item["from"] != Vector3.INF:
+			node.position = (item["from"] as Vector3).lerp(item["to"], minf(1.0, age / 0.14))
+		if age > float(item["life"]):
+			node.visible = false
+		else:
+			node.scale = Vector3.ONE * clampf((float(item["life"]) - age) / 0.3, 0.05, 1.0)
+
+
+# --- Proyectiles ----------------------------------------------------------------
+
+func make_projectile(data: Dictionary) -> Node3D:
+	var visual := String(data["visual"])
+	if not TRAILS.has(visual):
+		return null
+	var spec: Array = TRAILS[visual]
+	var holder := Node3D.new()
+	var arrow := _arrow()
+	arrow.position.z = -0.45
+	arrow.rotation.x = PI / 2.0  # la punta (+Y) al frente
+	if visual in ["arc_perfect", "arc_pierce"]:
+		arrow.scale = Vector3(1.5, 1.25, 1.5)
+	holder.add_child(arrow)
+	var length: float = spec[2]
+	var trail := _part(_box(Vector3(1, 1, 1)), spec[0], true)
+	trail.scale = Vector3(spec[1], spec[1], 0.1)
+	trail.position.z = -0.45
+	holder.add_child(trail)
+	# La estela crece desde el arco para no salir por la espalda.
+	holder.tree_entered.connect(func() -> void:
+			var tween := holder.create_tween().set_parallel()
+			tween.tween_property(trail, "scale:z", length, length / 14.0)
+			tween.tween_property(trail, "position:z", -0.45 - length / 2.0, length / 14.0), CONNECT_ONE_SHOT)
+	if visual == "arc_grapple":
+		holder.set_meta("grapple", true)
+	var dir := Vector3(data["direction"][0], 0, data["direction"][1])
+	var at := Vector3(data["position"][0] * PX, data["z"] * PX + 1.0, data["position"][1] * PX)
+	if visual == "arc_perfect":
+		# El disparo perfecto suena a la vista: fogonazo, lanza de luz y sacudida.
+		fx.art.impact(at, "gold", 0.7)
+		fx.art.thrust(at, dir, 2.2, "gold", 0.26, 0.2)
+		fx.art.dust(fighter.position, 1.0)
+		fx.shake(0.06)
+	elif visual != "arc_grapple":
+		fx.art.impact(at, RAMP, 0.3)
+	return holder
+
+
+# --- Piezas ---------------------------------------------------------------------
+
+func _arrow() -> Node3D:
+	return (load(DIR) as PackedScene).instantiate() as Node3D
+
+
+func _part(mesh: Mesh, color: Color, on_top := false) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = _material(color, on_top)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
+static func _material(color: Color, on_top := false) -> StandardMaterial3D:
+	var key := color.to_html() + str(on_top)
+	if not _materials.has(key):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = color
+		material.no_depth_test = on_top and color.a < 1.0
+		_materials[key] = material
+	return _materials[key]
+
+
+static func _torus(inner: float, outer: float) -> Mesh:
+	var key := "t%s/%s" % [inner, outer]
+	if not _meshes.has(key):
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = inner
+		mesh.outer_radius = outer
+		mesh.rings = 24
+		mesh.ring_segments = 3
+		_meshes[key] = mesh
+	return _meshes[key]
+
+
+static func _box(size: Vector3) -> Mesh:
+	var key := "b%s" % size
+	if not _meshes.has(key):
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		_meshes[key] = mesh
+	return _meshes[key]
+
+
+static func _cone(radius: float, height: float) -> Mesh:
+	var key := "c%s/%s" % [radius, height]
+	if not _meshes.has(key):
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 0.0
+		mesh.bottom_radius = radius
+		mesh.height = height
+		mesh.radial_segments = 5
+		mesh.rings = 1
+		_meshes[key] = mesh
+	return _meshes[key]

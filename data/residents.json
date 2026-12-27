@@ -149,8 +149,8 @@
 			"id": "fruit_seller",
 			"name": "Maren, la frutera",
 			"cell": [
-				33,
-				28
+				32,
+				29
 			],
 			"outfit": "vendor",
 			"seed": 51,
@@ -173,8 +173,8 @@
 			"id": "hunter",
 			"name": "Jorik, el cazador",
 			"cell": [
-				52,
-				28
+				51,
+				29
 			],
 			"outfit": "hunter",
 			"seed": 61,

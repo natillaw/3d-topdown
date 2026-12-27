@@ -59,9 +59,6 @@ var tick: int = 0
 var rng: RandomNumberGenerator
 var bounds: Rect2 = DEFAULT_BOUNDS
 var obstacles: Array = []
-## Plataformas sólidas: {rect: Rect2, height: float} en px de simulación.
-var platforms: Array = []
-const STEP_HEIGHT := 8.0
 ## Hueco entre dos cuerpos (px): los radios son para golpear; sin él, las mallas se meten una en otra.
 const BODY_GAP := 16.0
 ## Objetos de mision/evento que no se atraviesan (circulo oculto de 16 px); notas, llaves, reliquias y almas son recogibles y se pisan.
@@ -124,33 +121,6 @@ func setup_arena(arena_bounds: Rect2, arena_obstacles: Array = [], p_grid: TileG
 	player.reset(bounds.get_center())
 
 
-## Altura del suelo en un punto: la plataforma más alta que lo cubre.
-func floor_height(point: Vector2) -> float:
-	var height := 0.0
-	for platform: Dictionary in platforms:
-		if (platform["rect"] as Rect2).has_point(point):
-			height = maxf(height, float(platform["height"]))
-	return height
-
-
-## Saca un círculo de las plataformas que quedan más altas que `z` (no se pueden subir andando).
-func push_from_platforms(point: Vector2, z: float, radius: float) -> Vector2:
-	for platform: Dictionary in platforms:
-		if float(platform["height"]) <= z + STEP_HEIGHT:
-			continue
-		var rect: Rect2 = (platform["rect"] as Rect2).grow(radius)
-		if not rect.has_point(point):
-			continue
-		var exits: Array = [Vector2(rect.position.x, point.y), Vector2(rect.end.x, point.y),
-			Vector2(point.x, rect.position.y), Vector2(point.x, rect.end.y)]
-		var best: Vector2 = exits[0]
-		for exit: Vector2 in exits:
-			if point.distance_squared_to(exit) < point.distance_squared_to(best):
-				best = exit
-		point = best
-	return point
-
-
 func add_dummy(spawn: Vector2, auto_attack: bool = true) -> DummySim:
 	var dummy := DummySimScript.new(self, spawn, auto_attack)
 	dummies.append(dummy)
@@ -186,7 +156,6 @@ var _spawned := 0
 func spawn_zone(zone: GroundZone) -> void:
 	_spawned += 1
 	zone.id = _spawned
-	zone.z = floor_height(zone.position)
 	zones.append(zone)
 	zone_spawned.emit(zone)
 
@@ -557,7 +526,6 @@ func step(delta: float, tick_number: int = -1) -> void:
 	for enemy: EnemySim in enemies.duplicate():
 		enemy.step(tick, delta, player)
 		_keep_off_player(enemy)
-		enemy.position = push_from_platforms(enemy.position, enemy.z, enemy.radius)
 	for zone: GroundZone in zones.duplicate():
 		zone.step(delta, player)
 		if not zone.alive:

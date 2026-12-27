@@ -11,4 +11,4 @@ Diseño: `docs/DISENO.md`.
 - Modelos: `bash tools/build_lowpoly.sh`
 
 El cliente (`client/`) solo habla con `net/local_server.gd` mediante diccionarios.
-Ritmo del combate: `LocalServer.TEMPO`. La simulación viene de `pixelcombat-2`, con salto y altura añadidos.
+Ritmo del combate: `LocalServer.TEMPO`. La simulación viene de `pixelcombat-2`.

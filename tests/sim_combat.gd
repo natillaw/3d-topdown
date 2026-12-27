@@ -9,7 +9,7 @@ const REACTION := 0.22  # segundos que tarda en ver un aviso
 const LIMIT := 90.0
 
 
-## Jugador con guion. `skilled` lee avisos (parry, salto, apartarse) y usa las habilidades.
+## Jugador con guion. `skilled` lee avisos (parry, apartarse) y usa las habilidades.
 class Bot:
 	var skilled := true
 	var clicks := 0
@@ -50,7 +50,7 @@ class Bot:
 				plan = "counter"
 			if plan == "":
 				var roll := rng.randf()
-				plan = "parry" if roll < 0.45 else ("block" if roll < 0.65 else ("move" if roll < 0.85 else "jump"))
+				plan = "parry" if roll < 0.45 else ("block" if roll < 0.65 else "move")
 				if foe["shape"] == "circle":
 					plan = "move"
 			match plan:
@@ -60,8 +60,6 @@ class Bot:
 					actions["s1"] = left <= 0.4 and clicks % 2 == 0
 				"block":
 					actions["dodge"] = true
-				"jump":
-					actions["jump"] = left <= 0.25
 				"move":
 					var away: Vector2 = -to.normalized()
 					if foe["shape"] == "line":

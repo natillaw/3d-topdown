@@ -3,15 +3,15 @@
 	"order": 4,
 	"name": "Archer",
 	"role": "Daño a distancia / precisión",
-	"description": "Controla la distancia y castiga errores de posicionamiento con proyectiles. Energia se regenera sola.",
+	"description": "Siempre a un paso de más. Dispara corriendo y, cuando se planta, busca el punto perfecto.",
 	"main_stat": "agility",
 	"resource": {
-		"name": "Energy",
-		"kind": "energy",
+		"name": "Focus",
+		"kind": "focus",
 		"max": 100,
-		"start": 100,
-		"regen_per_second": 10,
-		"display_name": "Energia"
+		"start": 40,
+		"regen_per_second": 0,
+		"display_name": "Concentración"
 	},
 	"stats": {
 		"strength": 10,
@@ -19,18 +19,18 @@
 		"stamina": 14,
 		"intellect": 5,
 		"armor": 20,
-		"crit_chance": 0.12,
-		"weapon_min": 10,
-		"weapon_max": 14,
+		"crit_chance": 0.1,
+		"weapon_min": 17,
+		"weapon_max": 23,
 		"weapon_speed": 2.4
 	},
 	"passive": "",
 	"default_loadout": {
-		"M1": "quick_shot",
-		"M2": "charged_shot",
-		"S1": "crippling_arrow",
-		"SPECIAL": "deadeye",
-		"ULTIMATE": "rain_of_arrows"
+		"M1": "arc_quick",
+		"M2": "arc_draw",
+		"S1": "arc_grapple",
+		"S2": "arc_mark",
+		"S3": "arc_pierce"
 	},
 	"look": {
 		"body": "male",
@@ -156,17 +156,17 @@
 		}
 	],
 	"mobility": {
-		"name": "Backflip",
-		"kind": "backstep",
-		"description": "Salto atras para tomar distancia.",
-		"dir": "back",
-		"duration": 0.22,
-		"distance": 150,
+		"name": "Salto con disparo",
+		"display_name": "Salto",
+		"kind": "roll",
+		"description": "Brinco hacia donde te mueves. El siguiente tensado llega en la mitad de tiempo.",
+		"dir": "move",
+		"duration": 0.36,
+		"distance": 112,
 		"iframe_start": 0.0,
-		"iframe_end": 0.1,
-		"cooldown": 5.0,
-		"icon": "dodge",
-		"display_name": "Voltereta"
+		"iframe_end": 0.15,
+		"cooldown": 5.5,
+		"note": "Brinco"
 	},
 	"ult_charge": {
 		"hit_scale": 0.25,
@@ -178,6 +178,59 @@
 		"on_kill": 3.0,
 		"_doc": "Acierta de lejos y critica."
 	},
-	"caster": true,
-	"display_name": "Arquero"
+	"caster": false,
+	"display_name": "Arquero",
+	"variants": {
+		"S1": [
+			"arc_grapple",
+			"arc_blast"
+		],
+		"S2": [
+			"arc_mark",
+			"arc_snare"
+		],
+		"S3": [
+			"arc_pierce",
+			"arc_rain"
+		]
+	},
+	"slot_gates": true,
+	"help_es": "WASD moverse · cursor apuntar · clic flecha (mantener: tensar, suelta en el destello) · clic der. salto\nQ E R habilidades · Tab cambiar kit · Esc menú",
+	"arena_look": {
+		"gear": ["chest", "hands", "legs", "boots"],
+		"dye": "#6d8f4e"
+	},
+	"archer": {
+		"perfect": {
+			"point": 0.55,
+			"window": 0.18,
+			"early": 0.03,
+			"late": 0.04,
+			"leap_factor": 0.5,
+			"ready_point": 0.2,
+			"ready_window": 0.55,
+			"buff_seconds": 4.0
+		},
+		"near": {
+			"distance": 80,
+			"mult": 0.75
+		},
+		"focus": {
+			"far": 8,
+			"far_distance": 160,
+			"perfect": 20,
+			"lost": 15
+		},
+		"mark": {
+			"step": 0.1,
+			"hits": 5
+		},
+		"grapple": {
+			"speed": 900,
+			"min_time": 0.14,
+			"lift": 20,
+			"pull_time": 0.2
+		},
+		"arrive_lock": 0.2
+	}
 }

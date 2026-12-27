@@ -42,7 +42,7 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 - Al morir vuelves a la ciudad y pierdes parte del botín.
 
 ## 6. Mundo
-- Pisos hechos a mano, con misiones variadas, salto y plataformas.
+- Pisos hechos a mano, con misiones variadas y cobertura; terreno plano, sin salto.
 - Ciudad caminable con NPC y horarios.
 - "La Torre recuerda" (aldeas, rivales, objetos únicos) es un pilar.
 - Historia con peso alto: diálogos y decisiones.
@@ -66,7 +66,7 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 ## 10. Orden de construcción (propuesta)
 Las tres metas elegidas (arena, ciudad con creador y piso 1), en este orden:
 
-1. **Arena de combate:** guerrero en cámara isométrica con sus 5 habilidades, un enemigo, salto y altura,
+1. **Arena de combate:** guerrero en cámara isométrica con sus 5 habilidades, un enemigo y cobertura,
    sobre un servidor local. Meta: que pelear se sienta bien.
 2. **Ciudad y creador de personaje:** el creador ya existe en `tools/preview_lowpoly.tscn`.
 3. **Piso 1 completo:** mapa a mano, misiones, botín.

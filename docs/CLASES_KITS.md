@@ -18,6 +18,7 @@ Las cuatro comparten la regla del combo: algo **abre** al enemigo y la R lo **re
 el guerrero por choque, el pícaro por posición, el mago por terreno y el arquero por puntería.
 
 ## Reglas de equilibrio (para todas)
+- **No hay salto** (decidido por el dueño el 27 dic): el juego es isométrico y plano. Se esquiva con la posición y la defensa de cada clase.
 - **Presupuesto.** Con guerrero = 100: vida efectiva pícaro 78, arquero 75, mago 70. Daño sostenido contra uno solo:
   pícaro 115 (por delante 90), mago 100, arquero 100 (a menos de 2 m, 75). Matar al espadachín de práctica
   jugando bien: 14-20 s en las cuatro.
@@ -74,7 +75,7 @@ combo que acierta entero, también. Mantener clic los gasta todos en un rayo. Lo
 | Clic der. | **Destello** | Se teletransporta 3,8 m hacia donde se mueve; 15 de maná, 5,5 s. Si evita un golpe por poco (0,15 s) deja una copia de hielo que estalla y **abre** a quien la golpeó |
 | Q · A | **Nova de escarcha** | A su alrededor, 2,6 m: empuja 1,2 m y ralentiza. A quien estaba a menos de 1,3 m lo congela: **abierto**. 9 s |
 | Q · B | **Muro de hielo** | Pared de 3,2 m donde apunta, 2,5 s: corta paso y proyectiles. Quien choca contra ella empujado o corriendo queda **abierto**. 11 s |
-| E · A | **Vórtice** | Círculo de 2,2 m a distancia: atrae 1 s y al cerrarse **abre** a quien siga dentro. Se escapa saltando o con movilidad. 12 s |
+| E · A | **Vórtice** | Círculo de 2,2 m a distancia: atrae 1 s y al cerrarse **abre** a quien siga dentro. Se escapa con movilidad o saliendo antes de que cierre. 12 s |
 | E · B | **Escudo arcano** | 4 s absorbiendo hasta el 20 % de la vida. Al romperse o acabar estalla empujando y da un orbe por cada tercio absorbido. 13 s |
 | R · A | **Meteoro** | Marca en el suelo y cae a los 0,85 s en 2 m: 2,6; al abierto +60 %. Deja brasas 2 s. 9 s |
 | R · B | **Cadena de rayos** | Al instante sobre uno (6 m) y salta a otros 3 (0,95 cada uno). Cada abierto que toca, +50 % y dos saltos más. 7 s |
@@ -90,17 +91,23 @@ se reconoce de lejos: clavar el bastón, tirar hacia sí, bajar el brazo del cie
 ## Arquero · arco · prefijo `arc_`
 **Fantasía:** siempre a un paso de más. Dispara corriendo, y cuando se planta, tiembla el que está delante.
 **Ritmo:** dos marchas. Disparo rápido al 75 % de velocidad; tensado al 35 %, con toda la recompensa.
-**Recurso:** Concentración 100, empieza en 40. Sube al acertar de lejos (+8 a más de 4 m) y con cada tensado perfecto (+20); recibir un
-golpe quita 15. No sube sola: hay que apuntar.
+**Recurso:** Concentración, el **pulso** del arquero (rehecho el 27 dic: antes solo subía y nunca se acababa). Empieza llena, 100.
+- **Gastan:** cada disparo rápido 10 (el combo entero, 30), tensar 15 y las habilidades lo suyo. Recibir un golpe quita 10.
+- **Devuelve:** el Tensado perfecto da 30: se paga solo y sobra. Es la forma de no parar nunca de disparar.
+- **Respirar:** tras 0,6 s sin disparar ni tensar vuelve a 25/s; moverse no la frena.
+- **Sin pulso (0):** la flecha rápida sale floja, a la mitad de daño, y no hay Tensado perfecto hasta volver a 20. Se nota sin mirar la barra:
+  le tiembla el arco, el anillo del cursor sale roto y jadea.
+- El ritmo que se busca: ráfaga, respirar corriendo, tensado perfecto. Machacar el clic la vacía en unos 6 s.
+
 **Regla propia, el Tensado perfecto:** al mantener clic, el arco destella 0,18 s cuando llega al punto (0,55 s). Soltar ahí es perfecto:
 atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que se cierra sobre el cursor lo enseña.
 
 | Botón | Habilidad | Qué hace |
 |---|---|---|
-| Clic | **Flechas rápidas** | Tres en 1,1 s, 7 m; 0,38, 0,38 y la tercera, doble, 0,34 × 2. A menos de 2 m, -25 % |
+| Clic | **Flechas rápidas** | Tres en 1,85 s (0,55 + 0,55 + 0,75; antes 1,1 s, al dueño le parecían demasiado rápidas), 7 m; 0,6, 0,6 y la tercera, doble, 0,5 × 2. A menos de 2 m, -25 % |
 | Mantener | **Tensado** | 0,9 flojo, 1,7 normal, 2,6 perfecto; 8 m; 1,5 s |
 | Clic der. | **Salto con disparo** | Voltereta de 2,8 m hacia donde se mueve, intocable 0,15 s; 5,5 s. El siguiente Tensado llega al punto en la mitad de tiempo. Esquivar por poco: llega ya perfecto |
-| Q · A | **Flecha gancho** | Se clava en suelo, muro o plataforma (6,5 m) y tira de él. Sobre un enemigo, tira de los dos hasta la mitad. 8 s |
+| Q · A | **Flecha gancho** | Se clava en suelo, muro o columna (6,5 m) y tira de él. Sobre un enemigo, tira de los dos hasta la mitad. 8 s |
 | Q · B | **Flecha de rebufo** | Dispara al suelo a sus pies: él sale 3 m hacia atrás y los de cerca (1,8 m) 1,5 m hacia el otro lado. Contra un muro quedan **abiertos**. 9 s |
 | E · A | **Marca de presa** | 6 s sobre uno: cada flecha que acierta crece un 10 %; la quinta lo **abre** y consume la marca. 25 de concentración, 12 s |
 | E · B | **Cepo** | Lo lanza a 5 m, se arma en 0,5 s y dura 12 s (máximo 2). Quien lo pisa queda **abierto**. En PvP se ve un brillo. 10 s |
@@ -116,7 +123,7 @@ atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que 
 
 ## Contrato técnico (para que no se pisen)
 - **Nombres de clip** con prefijo de clase. Base obligatoria por clase: `idle`, `run`, `walk_side`, `walk_back`, `block` o la defensa,
-  `flinch_l`, `flinch_r`, `stagger`, `opened`, `jump_start`, `jump_rise`, `jump_fall`, `jump_land` y `death`, más un clip por golpe y habilidad.
+  `flinch_l`, `flinch_r`, `stagger`, `opened` y `death`, más un clip por golpe y habilidad.
 - **Archivos propios de cada clase** (solo los toca su agente): `data/classes/<clase>.json`, `data/skills/<clase>.json`,
   `data/anims/<clase>.json`, `assets/models/anims/<clase>_<sexo>.res`, `tools/anim/<clase>_clips.gd`, `game/sim/kits/<clase>_kit.gd`,
   `client/fx/<clase>_fx.gd`, `tests/test_<clase>.gd`, `docs/kits/<CLASE>.md` y su arma en `assets/models/lowpoly/`.

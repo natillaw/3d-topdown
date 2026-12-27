@@ -20,7 +20,6 @@ const ACTIONS := {
 	"whirl": [1.2, [["whirl_start", 0.0], ["whirl_loop", 1.36], ["whirl_end", -1.0]]],
 	"defence": [1.6, [["block", 0.3], ["block_hit", 0.0], ["block", 0.2], ["parry", -1.0]]],
 	"opened": [1.6, [["flinch_l", 0.25], ["flinch_r", 0.25], ["stagger", 0.0], ["opened", 1.0]]],
-	"jump": [1.6, [["jump_start", 0.0], ["jump_rise", 0.18], ["jump_fall", 0.18], ["jump_land", -1.0]]],
 }
 const KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_Q]
 const SPEEDS := [1.0, 0.5, 0.25, 0.1]
@@ -160,11 +159,7 @@ func _advanced() -> float:
 
 func _place() -> void:
 	var gap: float = ACTIONS[_action][0]
-	var height := 0.0
-	if _single < 0 and _action == "jump" and _part in [1, 2]:
-		var u := (_time + (0.18 if _part == 2 else 0.0)) / 0.36
-		height = 4.0 * 0.9 * u * (1.0 - u)
-	_hero.position = Vector3(sin(_facing), 0, cos(_facing)) * (_advanced() - gap / 2.0) + Vector3.UP * height
+	_hero.position = Vector3(sin(_facing), 0, cos(_facing)) * (_advanced() - gap / 2.0)
 
 
 ## Avanza la acción; es lo único que mueve el tiempo, así la captura y el juego hacen lo mismo.

@@ -111,15 +111,8 @@ var position: Vector2 = Vector2(480, 380)
 ## Altura sobre el suelo y velocidad vertical (px de simulación).
 var z: float = 0.0
 var vz: float = 0.0
-var _jump_prev: bool = false
 var _block_queued: bool = false  # pulsado durante un ataque: entra al acabar
-## Salto seco: sube en 0,31 s (cima 61 px) y cae en 0,27 s.
-const JUMP_SPEED := 400.0
-const GRAVITY := 1300.0
 const FALL_GRAVITY := 1700.0
-## Pulsar salto durante un ataque o justo antes de aterrizar no se pierde (s).
-const JUMP_BUFFER := 0.18
-var _jump_buffer: float = 0.0
 ## Ajustes del bloqueo en data/rules.json (combat.player), por encima de los de la clase.
 static var BLOCK_PARRY_WINDOW: float = CombatTuning.value("player", "block_parry_window")
 static var BLOCK_COOLDOWN: float = CombatTuning.value("player", "block_cooldown")
@@ -1270,7 +1263,6 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	block_time = 0.0
 	z = 0.0
 	vz = 0.0
-	_jump_prev = false
 	_block_queued = false
 	_basic_time = 0.0
 	_heavy_held = false
@@ -1357,28 +1349,17 @@ func _interrupt() -> void:
 	buffered_slot = ""
 	buffer_timer = 0.0
 	dodge_buffer_timer = 0.0
-	_jump_buffer = 0.0
 
 
 func airborne() -> bool:
-	return world != null and z > world.floor_height(position) + 0.5
+	return z > 0.5
 
 
-## Salto y gravedad. No se salta atacando ni bloqueando: cada acción compromete.
+## Gravedad. En el juego no se salta: solo despega lo que levanta una habilidad (vuelos del arquero).
 func _update_height(delta: float) -> void:
-	if world == null:
-		return
-	position = world.push_from_platforms(position, z, RADIUS)
-	var ground: float = world.floor_height(position)
-	if _jump_buffer > 0.0 and alive and z <= ground + 0.5 and state == AttackState.IDLE \
-			and not blocking and not helpless():
-		vz = JUMP_SPEED
-		_jump_buffer = 0.0
-	_jump_buffer = maxf(0.0, _jump_buffer - delta)
-	vz -= (GRAVITY if vz > 0.0 else FALL_GRAVITY) * delta
-	z += vz * delta
-	if z <= ground:
-		z = ground
+	vz -= FALL_GRAVITY * delta
+	z = maxf(0.0, z + vz * delta)
+	if z == 0.0:
 		vz = 0.0
 
 
@@ -1409,13 +1390,10 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 		return
 	move_input = (input.move_dir as Vector2).limit_length(1.0)
 	_update_sneak()
-	var jump_pressed := bool(_actions.get("jump", false))
-	if jump_pressed and not _jump_prev:
-		_jump_buffer = JUMP_BUFFER
-	_jump_prev = jump_pressed
 	var aim: Vector2 = input.aim_dir
 	if aim.length_squared() > 0.0001:
 		aim_dir = aim.normalized()
+	class_kit.input(input, _actions, delta)
 	# Boton basico: al pulsar sale el M1 (entra en el buffer, asi los clics seguidos encadenan) y mantener lo repite.
 	# Si al cumplir BASIC_HOLD el pesado (M2) esta disponible, se lanza y se carga mientras siga pulsado.
 	if bool(_actions.get("basic", false)):
@@ -1828,7 +1806,7 @@ func _is_charging(delta: float) -> bool:
 		state_time = at
 		return true
 	_released = true
-	_set_clip("strike")
+	_set_clip("strike", class_kit.released())
 	return false
 
 
@@ -1886,8 +1864,6 @@ func charges_max(slot: String) -> float:
 func _try_start_attack() -> void:
 	if not alive or dodging or blocking or helpless():
 		return
-	if _jump_buffer > 0.0 and world != null and z <= world.floor_height(position) + 0.5:
-		return  # el salto pedido va antes que el siguiente tajo
 	if buffered_slot != "":
 		var slot := buffered_slot
 		if not loadout.has(slot):
@@ -2161,7 +2137,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	if critical:
 		damage *= CRIT_MULTIPLIER + float(_talent_bonus.get("crit_damage_pct", 0.0))
 	# Un rival (PvP) recibe el golpe con su origen, para que el bloqueo y la esquiva funcionen como siempre.
-	var dealt: float = target.take_damage(damage, position) if target is PlayerSim else target.take_damage(damage)
+	var dealt: float = target.take_damage(damage, skill.get("from", position)) if target is PlayerSim else target.take_damage(damage)
 	if dealt <= 0.0:
 		return                                      # parado, esquivado o inmune: quien lo recibe ya ha avisado
 	_touched = true
@@ -2191,7 +2167,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 			target.push_from(position, float(skill["push"]))
 		if opened and skill.has("finisher"):
 			_finish(target, skill)
-		elif bool(skill.get("opens", false)) and not guarded and not (bool(skill.get("grounded_only", false)) and _in_the_air(target)):
+		elif bool(skill.get("opens", false)) and not guarded:
 			_open_target(target)
 		if skill.has("reel") and not guarded and target.has_method("reel"):
 			target.reel(float(skill["reel"]))
@@ -2239,10 +2215,6 @@ func _finish(target: Object, skill: Dictionary) -> void:
 		skill["extra_spins"] = extra + 1
 		skill["strikes"]["count"] = int(skill["strikes"]["count"]) + 1
 		skill["active"] = float(skill["active"]) + float(skill["strikes"]["interval"])
-
-
-func _in_the_air(target: Object) -> bool:
-	return target.has_method("airborne") and target.airborne()
 
 
 ## Reglas de carga de la ultimate: las de la subclase elegida (solo en aventura) o, si no hay, las de la clase.
@@ -2519,6 +2491,8 @@ func _update_resource(delta: float) -> void:
 	if empower_mult > 1.0 and tick >= empower_until_tick:
 		_consume_empower()
 
+	if resource_kind == "focus":
+		return  # la concentración solo se mueve con las reglas de la clase
 	if resource_kind == "rage":
 		if resource.get_current() <= 0.0:
 			return
@@ -2551,7 +2525,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 		attack_evaded.emit(source_position)
 		_gain_ultimate(float(_ult_cfg().get("on_evade", 0.0)))
 		return 0.0
-	if not is_dot and world != null and absf(z - world.floor_height(source_position)) > MELEE_REACH_Z:
+	if not is_dot and z > MELEE_REACH_Z:
 		last_guard = "evade"
 		attack_evaded.emit(source_position)
 		return 0.0

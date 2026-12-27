@@ -266,7 +266,6 @@
 				"recovery": 0
 			},
 			"opens": true,
-			"grounded_only": true,
 			"clips": {
 				"strike": "stomp"
 			}

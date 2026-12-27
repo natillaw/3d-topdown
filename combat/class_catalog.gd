@@ -24,7 +24,7 @@ extends RefCounted
 
 const CLASSES_DIR := "res://data/classes/"
 const MAIN_STATS := ["strength", "agility", "intellect"]
-const RESOURCE_KINDS := ["rage", "energy", "mana"]
+const RESOURCE_KINDS := ["rage", "energy", "mana", "focus"]
 const PASSIVES := ["", "vengeful_fury", "shadow_venom", "arcane_surge"]
 const STAT_FIELDS := ["strength", "agility", "stamina", "intellect", "armor", "crit_chance", "weapon_min", "weapon_max", "weapon_speed"]
 
@@ -175,7 +175,7 @@ static func validate(def: Dictionary) -> Array[String]:
 			problems.append("resource.start debe ser >= 0")
 		if not _is_number(spec.get("regen_per_second")) or float(spec["regen_per_second"]) < 0.0:
 			problems.append("resource.regen_per_second debe ser >= 0")
-		elif spec.get("kind") != "rage" and float(spec["regen_per_second"]) <= 0.0:
+		elif not spec.get("kind") in ["rage", "focus"] and float(spec["regen_per_second"]) <= 0.0:
 			problems.append("energy y mana necesitan regen_per_second > 0")
 
 	var stats: Variant = def.get("stats")
