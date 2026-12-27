@@ -20,8 +20,8 @@
 			"allow_world_skills": false,
 			"class_tuning": {
 				"warrior": {
-					"health": 1.0,
-					"damage": 0.95
+					"health": 2.2,
+					"damage": 0.65
 				},
 				"rogue": {
 					"health": 1.04,
@@ -50,7 +50,11 @@
 			"rage_taken_min": 1.0,
 			"buffer_seconds": 0.25,
 			"crit_multiplier": 1.5,
-			"basic_hold": 0.3
+			"basic_hold": 0.3,
+			"block_parry_window": 0.18,
+			"block_cooldown": 0.35,
+			"block_weak_reduction": 0.45,
+			"parry_stun": 1.3
 		},
 		"world": {
 			"sabotage_health": 0.8,
