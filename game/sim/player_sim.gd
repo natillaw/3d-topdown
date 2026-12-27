@@ -280,6 +280,8 @@ func _set_class_data(new_class_id: String) -> void:
 	class_id = new_class_id
 	class_def = ClassCatalog.class_def(class_id)
 	resource_kind = String(class_def["resource"]["kind"])
+	if class_kit != null:
+		class_kit.reset()  # lo que dejó en el suelo se va con ella
 	class_kit = ClassKit.create(self)
 
 
@@ -1399,6 +1401,7 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 		_slot_prev = {}
 		return
 	move_input = (input.move_dir as Vector2).limit_length(1.0)
+	class_kit.cursor = input.target_pos
 	_update_sneak()
 	var jump_pressed := bool(_actions.get("jump", false))
 	if jump_pressed and not _jump_prev:
@@ -1553,7 +1556,7 @@ func mobility() -> Dictionary:
 
 ## El Blink es un teletransporte en PvE; en PvP (DuelLab, stats normalizados) conserva el salto rapido con colisiones.
 func _is_teleporting(mob: Dictionary) -> bool:
-	return String(mob.get("kind", "")) == "blink" and rule_mode == "pve"
+	return String(mob.get("kind", "")) == "blink" and (rule_mode == "pve" or bool(mob.get("teleport", false)))
 
 
 func _start_dodge(delta_for_start: float) -> void:

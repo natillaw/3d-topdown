@@ -9,6 +9,8 @@ var me: PlayerSim:
 		return _me.get_ref() as PlayerSim
 
 var _me: WeakRef
+## Punto bajo el cursor (px), para lo que se lanza a distancia; (0, 0) si no lo hay.
+var cursor := Vector2.ZERO
 
 
 static func create(player: PlayerSim) -> ClassKit:
