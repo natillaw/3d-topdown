@@ -222,7 +222,7 @@ func sword_trail(fighter: HumanoidRig, ramp: Variant = "steel", seconds := 0.3, 
 				var axis := box.get_longest_axis_index()
 				var tip := box.get_center()
 				tip[axis] = box.end[axis] if absf(box.end[axis]) > absf(box.position[axis]) else box.position[axis]
-				var base := tip * 0.2
+				var base := tip * 0.45
 				return trail(func() -> Array:
 						if not is_instance_valid(blade):
 							return []
@@ -273,7 +273,7 @@ func advance(delta: float) -> void:
 
 
 func _update_trail(item: Trail, delta: float) -> void:
-	const KEEP := 0.14
+	const KEEP := 0.1
 	for sample: Array in item.samples:
 		sample[0] += delta
 	while not item.samples.is_empty() and item.samples[0][0] > KEEP:
@@ -282,6 +282,9 @@ func _update_trail(item: Trail, delta: float) -> void:
 		item.left -= delta
 		var ends: Array = item.segment.call()
 		if not ends.is_empty():
+			# Un salto grande es un cambio de animación, no un barrido: no se une.
+			if not item.samples.is_empty() and (item.samples[-1][2] as Vector3).distance_to(ends[1]) > 1.2:
+				item.samples.clear()
 			item.samples.append([0.0, ends[0], ends[1]])
 	item.mesh.clear_surfaces()
 	if item.samples.size() < 2:

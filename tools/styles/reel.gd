@@ -13,7 +13,7 @@ var dir := OS.get_environment("CAPTURE_DIR")
 var view: SubViewport
 var diorama: Node3D
 var cam: Camera3D
-var fx: CombatFx
+var fx: ArtFx
 var hero: Fighter
 var female: Fighter
 var enemy: Fighter
@@ -65,18 +65,23 @@ func _walk(fighter: Fighter, goal: Vector3, speed: float, delta: float) -> float
 
 
 func _strike(combo: int) -> void:
-	var toward := (enemy.position - hero.position) * Vector3(1, 0, 1)
-	var direction := toward.normalized()
-	fx.strike({"pos": [hero.position.x / PX, hero.position.z / PX], "z": 0.0,
-			"from": [hero.position.x / PX, hero.position.z / PX], "dir": [direction.x, direction.z],
-			"range": 70.0, "arc": 110.0, "slot": "M1", "combo": combo, "id": "basic", "shape": "cone"}, hero)
-	hero.hitstop(0.035)
+	var direction := ((enemy.position - hero.position) * Vector3(1, 0, 1)).normalized()
+	var contact := enemy.position + Vector3.UP * 1.15 - direction * 0.3
+	var finisher := combo == 2
+	fx.slash(hero.position + Vector3.UP * 1.05, direction, 1.75, 120.0, "gold" if finisher else "steel", combo == 1,
+			[0.22, -0.22, 0.0][combo])
+	fx.impact(contact, "gold", 1.6 if finisher else 1.0)
+	fx.dust(hero.position, 0.8)
+	if finisher:
+		fx.shockwave(enemy.position, 1.5, "gold")
+		fx.cracks(enemy.position, 0.9)
+		fx.vulnerable(enemy, 1.3)
+	hero.hitstop(0.07 if finisher else 0.035)
 	enemy.flash()
-	fx.hit(enemy, hero.position, [38.0, 42.0, 71.0][combo], combo == 2, false)
 
 
 func _reel() -> void:
-	fx = CombatFx.new()
+	fx = ArtFx.new()
 	diorama.add_child(fx)
 	hero.position = _at(0.2, 4.8)
 	female.position = _at(-3.0, -0.4)
@@ -103,6 +108,7 @@ func _reel() -> void:
 				combo_done[i] = 0.0
 				hero.attack(["ual2/Sword_Regular_A", "ual2/Sword_Regular_B", "ual2/Sword_Regular_C"][i],
 						0.5, 0.14, 0.3, 0.0, 0.6 if i == 2 else 1.0)
+				fx.sword_trail(hero, "gold" if i == 2 else "steel", 0.24)
 			if combo_done.has(i) and combo_done[i] >= 0.0:
 				combo_done[i] += delta
 				if combo_done[i] >= 0.14:
@@ -111,7 +117,11 @@ func _reel() -> void:
 		# Salto.
 		var jump := (t - 4.4) / 0.8
 		var airborne := jump > 0.0 and jump < 1.0
+		if frame == int(5.2 * FPS):
+			fx.dust(Vector3(hero.position.x, 0, hero.position.z), 1.3, "dust", 7)
 		hero.position.y = 4.0 * jump * (1.0 - jump) * 1.3 if airborne else 0.0
+		if speed > 0.0 and not airborne and frame % 7 == 0:
+			fx.dust(hero.position, 0.5, "dust", 1)
 		hero.pose(delta, speed, airborne, false, true)
 		enemy.pose(delta, 0.0, false, false, true)
 		# El personaje femenino espera y después corre detrás del héroe.
@@ -120,9 +130,6 @@ func _reel() -> void:
 			run = _walk(female, _at(0.2, 3.4), 3.0, delta)
 		female.play("ual1/Jog_Fwd" if run > 0.0 else "ual1/Idle", 0.12, run / 3.6 if run > 0.0 else 1.0)
 		_follow(Vector3(hero.position.x, hero.position.y * 0.5, hero.position.z))
-		var shake := fx.shake_offset()
-		cam.h_offset = shake.x
-		cam.v_offset = shake.y
 		await RenderingServer.frame_post_draw
 		view.get_texture().get_image().save_png("%s/f%04d.png" % [dir, frame])
 	print("GRABADO %d fotogramas" % FRAMES)
