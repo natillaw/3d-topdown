@@ -1,0 +1,705 @@
+{
+	"_doc": "Efectos ambientales por piso (presentacion pura: no tocan la simulacion). Cada capa: type (leaf, firefly, ash, ember, mist, dust, butterfly, bird), rate (particulas por segundo dentro de la vista), colors (listas RGB 0-1), size (px), speed (px/s), alpha. El piso 0 es la ciudad. Los lee game/world/ambient_fx.gd; el tope de particulas visibles es MAX_PARTICLES. atmosphere: por piso, {tint: [r, g, b] multiplicador sobre el tinte del bioma, season: spring | summer | autumn | winter (hojas y hierba)}; da a cada piso su luz propia (lo aplica game/world/terrain_renderer.gd).",
+	"floors": {
+		"0": [
+			{
+				"type": "leaf",
+				"rate": 4.5,
+				"colors": [
+					[
+						0.55,
+						0.7,
+						0.3
+					],
+					[
+						0.8,
+						0.65,
+						0.25
+					]
+				],
+				"size": 3.5,
+				"speed": 22
+			},
+			{
+				"type": "dust",
+				"rate": 3.6,
+				"colors": [
+					[
+						1.0,
+						0.95,
+						0.8
+					]
+				],
+				"size": 1.68,
+				"speed": 7,
+				"alpha": 0.65
+			},
+			{
+				"type": "butterfly",
+				"rate": 1.1,
+				"colors": [
+					[
+						1.0,
+						0.85,
+						0.3
+					],
+					[
+						0.95,
+						0.55,
+						0.75
+					],
+					[
+						0.6,
+						0.8,
+						1.0
+					]
+				],
+				"size": 2.4,
+				"speed": 16,
+				"alpha": 0.95
+			},
+			{
+				"type": "bird",
+				"rate": 0.22,
+				"colors": [
+					[
+						0.2,
+						0.2,
+						0.24
+					]
+				],
+				"size": 3.0,
+				"speed": 95,
+				"alpha": 0.85
+			}
+		],
+		"1": [
+			{
+				"type": "leaf",
+				"rate": 9.0,
+				"colors": [
+					[
+						0.45,
+						0.7,
+						0.25
+					],
+					[
+						0.85,
+						0.75,
+						0.3
+					],
+					[
+						0.6,
+						0.45,
+						0.2
+					]
+				],
+				"size": 3.5,
+				"speed": 24
+			},
+			{
+				"type": "dust",
+				"rate": 5.4,
+				"colors": [
+					[
+						1.0,
+						0.95,
+						0.75
+					]
+				],
+				"size": 1.68,
+				"speed": 8,
+				"alpha": 0.7
+			},
+			{
+				"type": "butterfly",
+				"rate": 1.4,
+				"colors": [
+					[
+						1.0,
+						0.9,
+						0.4
+					],
+					[
+						1.0,
+						1.0,
+						1.0
+					],
+					[
+						0.95,
+						0.6,
+						0.3
+					]
+				],
+				"size": 2.4,
+				"speed": 16,
+				"alpha": 0.95
+			},
+			{
+				"type": "bird",
+				"rate": 0.2,
+				"colors": [
+					[
+						0.22,
+						0.2,
+						0.2
+					]
+				],
+				"size": 3.0,
+				"speed": 95,
+				"alpha": 0.85
+			}
+		],
+		"2": [
+			{
+				"type": "leaf",
+				"rate": 7.2,
+				"colors": [
+					[
+						0.35,
+						0.65,
+						0.3
+					],
+					[
+						0.7,
+						0.6,
+						0.25
+					]
+				],
+				"size": 3.5,
+				"speed": 24
+			},
+			{
+				"type": "mist",
+				"rate": 0.9,
+				"colors": [
+					[
+						0.75,
+						0.85,
+						0.9
+					]
+				],
+				"size": 60,
+				"speed": 6,
+				"alpha": 0.1
+			},
+			{
+				"type": "butterfly",
+				"rate": 1.0,
+				"colors": [
+					[
+						0.6,
+						0.85,
+						1.0
+					],
+					[
+						1.0,
+						1.0,
+						1.0
+					]
+				],
+				"size": 2.4,
+				"speed": 16,
+				"alpha": 0.95
+			}
+		],
+		"3": [
+			{
+				"type": "ash",
+				"rate": 9.0,
+				"colors": [
+					[
+						0.6,
+						0.58,
+						0.55
+					],
+					[
+						0.9,
+						0.55,
+						0.25
+					]
+				],
+				"size": 2.24,
+				"speed": 14,
+				"alpha": 0.85
+			},
+			{
+				"type": "leaf",
+				"rate": 3.6,
+				"colors": [
+					[
+						0.6,
+						0.45,
+						0.2
+					]
+				],
+				"size": 3.5,
+				"speed": 22
+			},
+			{
+				"type": "bird",
+				"rate": 0.3,
+				"colors": [
+					[
+						0.12,
+						0.12,
+						0.15
+					]
+				],
+				"size": 3.0,
+				"speed": 95,
+				"alpha": 0.85
+			}
+		],
+		"4": [
+			{
+				"type": "mist",
+				"rate": 1.26,
+				"colors": [
+					[
+						0.7,
+						0.82,
+						0.9
+					]
+				],
+				"size": 70,
+				"speed": 5,
+				"alpha": 0.1
+			},
+			{
+				"type": "firefly",
+				"rate": 4.5,
+				"colors": [
+					[
+						0.9,
+						1.0,
+						0.5
+					]
+				],
+				"size": 2.52,
+				"speed": 10
+			},
+			{
+				"type": "leaf",
+				"rate": 3.6,
+				"colors": [
+					[
+						0.4,
+						0.6,
+						0.3
+					],
+					[
+						0.65,
+						0.5,
+						0.2
+					]
+				],
+				"size": 3.5,
+				"speed": 22
+			},
+			{
+				"type": "butterfly",
+				"rate": 0.8,
+				"colors": [
+					[
+						0.85,
+						0.7,
+						1.0
+					],
+					[
+						1.0,
+						0.9,
+						0.5
+					]
+				],
+				"size": 2.4,
+				"speed": 16,
+				"alpha": 0.95
+			}
+		],
+		"5": [
+			{
+				"type": "ash",
+				"rate": 7.2,
+				"colors": [
+					[
+						0.55,
+						0.52,
+						0.5
+					],
+					[
+						0.85,
+						0.4,
+						0.3
+					]
+				],
+				"size": 2.24,
+				"speed": 14,
+				"alpha": 0.85
+			},
+			{
+				"type": "dust",
+				"rate": 5.4,
+				"colors": [
+					[
+						0.9,
+						0.8,
+						0.7
+					]
+				],
+				"size": 1.82,
+				"speed": 9,
+				"alpha": 0.6
+			},
+			{
+				"type": "bird",
+				"rate": 0.35,
+				"colors": [
+					[
+						0.1,
+						0.1,
+						0.12
+					]
+				],
+				"size": 3.0,
+				"speed": 95,
+				"alpha": 0.85
+			}
+		],
+		"6": [
+			{
+				"type": "ember",
+				"rate": 16.2,
+				"colors": [
+					[
+						1.0,
+						0.55,
+						0.15
+					],
+					[
+						1.0,
+						0.35,
+						0.1
+					],
+					[
+						1.0,
+						0.8,
+						0.3
+					]
+				],
+				"size": 2.24,
+				"speed": 26
+			},
+			{
+				"type": "ash",
+				"rate": 10.8,
+				"colors": [
+					[
+						0.45,
+						0.42,
+						0.4
+					]
+				],
+				"size": 2.52,
+				"speed": 12,
+				"alpha": 0.85
+			},
+			{
+				"type": "mist",
+				"rate": 0.9,
+				"colors": [
+					[
+						0.45,
+						0.4,
+						0.45
+					]
+				],
+				"size": 80,
+				"speed": 4,
+				"alpha": 0.12
+			}
+		],
+		"7": [
+			{
+				"type": "firefly",
+				"rate": 10.8,
+				"colors": [
+					[
+						0.7,
+						0.9,
+						1.0
+					],
+					[
+						0.9,
+						1.0,
+						0.6
+					]
+				],
+				"size": 2.52,
+				"speed": 12
+			},
+			{
+				"type": "mist",
+				"rate": 1.44,
+				"colors": [
+					[
+						0.55,
+						0.65,
+						0.85
+					]
+				],
+				"size": 80,
+				"speed": 5,
+				"alpha": 0.12
+			},
+			{
+				"type": "leaf",
+				"rate": 2.7,
+				"colors": [
+					[
+						0.3,
+						0.4,
+						0.3
+					]
+				],
+				"size": 3.5,
+				"speed": 20
+			}
+		],
+		"8": [
+			{
+				"type": "mist",
+				"rate": 1.8,
+				"colors": [
+					[
+						0.6,
+						0.7,
+						0.7
+					]
+				],
+				"size": 90,
+				"speed": 6,
+				"alpha": 0.13
+			},
+			{
+				"type": "firefly",
+				"rate": 5.4,
+				"colors": [
+					[
+						0.75,
+						1.0,
+						0.55
+					]
+				],
+				"size": 2.52,
+				"speed": 10
+			},
+			{
+				"type": "butterfly",
+				"rate": 0.7,
+				"colors": [
+					[
+						0.6,
+						1.0,
+						0.7
+					],
+					[
+						0.9,
+						1.0,
+						0.6
+					]
+				],
+				"size": 2.4,
+				"speed": 16,
+				"alpha": 0.95
+			}
+		],
+		"9": [
+			{
+				"type": "dust",
+				"rate": 9.0,
+				"colors": [
+					[
+						0.85,
+						0.8,
+						0.75
+					]
+				],
+				"size": 1.96,
+				"speed": 9,
+				"alpha": 0.65
+			},
+			{
+				"type": "ash",
+				"rate": 5.4,
+				"colors": [
+					[
+						0.5,
+						0.48,
+						0.46
+					]
+				],
+				"size": 2.24,
+				"speed": 12,
+				"alpha": 0.8
+			},
+			{
+				"type": "leaf",
+				"rate": 1.8,
+				"colors": [
+					[
+						0.5,
+						0.4,
+						0.25
+					]
+				],
+				"size": 3.5,
+				"speed": 20
+			},
+			{
+				"type": "bird",
+				"rate": 0.4,
+				"colors": [
+					[
+						0.08,
+						0.08,
+						0.1
+					]
+				],
+				"size": 3.0,
+				"speed": 95,
+				"alpha": 0.85
+			}
+		],
+		"10": [
+			{
+				"type": "ember",
+				"rate": 14.4,
+				"colors": [
+					[
+						1.0,
+						0.45,
+						0.15
+					],
+					[
+						1.0,
+						0.7,
+						0.25
+					]
+				],
+				"size": 2.38,
+				"speed": 28
+			},
+			{
+				"type": "ash",
+				"rate": 9.0,
+				"colors": [
+					[
+						0.4,
+						0.38,
+						0.38
+					]
+				],
+				"size": 2.52,
+				"speed": 12,
+				"alpha": 0.85
+			},
+			{
+				"type": "bird",
+				"rate": 0.5,
+				"colors": [
+					[
+						0.08,
+						0.06,
+						0.08
+					]
+				],
+				"size": 3.0,
+				"speed": 95,
+				"alpha": 0.85
+			}
+		]
+	},
+	"atmosphere": {
+		"1": {
+			"tint": [
+				1.14,
+				1.1,
+				1.0
+			],
+			"season": "summer"
+		},
+		"2": {
+			"tint": [
+				1.0,
+				1.1,
+				1.06
+			],
+			"season": "spring"
+		},
+		"3": {
+			"tint": [
+				1.1,
+				1.02,
+				0.92
+			],
+			"season": "summer"
+		},
+		"4": {
+			"tint": [
+				0.96,
+				1.04,
+				1.1
+			],
+			"season": "spring"
+		},
+		"5": {
+			"tint": [
+				1.14,
+				0.98,
+				0.84
+			],
+			"season": "autumn"
+		},
+		"6": {
+			"tint": [
+				1.24,
+				0.86,
+				0.72
+			],
+			"season": "autumn"
+		},
+		"7": {
+			"tint": [
+				0.84,
+				0.94,
+				1.14
+			],
+			"season": "summer"
+		},
+		"8": {
+			"tint": [
+				0.86,
+				1.1,
+				0.92
+			],
+			"season": "spring"
+		},
+		"9": {
+			"tint": [
+				1.0,
+				0.9,
+				0.84
+			],
+			"season": "autumn"
+		},
+		"10": {
+			"tint": [
+				1.14,
+				0.8,
+				0.76
+			],
+			"season": "autumn"
+		}
+	}
+}

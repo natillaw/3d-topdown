@@ -1,0 +1,350 @@
+{
+	"_doc": "Contenido extra de cada piso del tier 1 (pisos 1-9) y del tier 2 (11-19) (identidad de los pisos). hazards: {id de data/hazards.json: cantidad}; barrels: {floor_chance: prob. de que el piso tenga barriles, camp_chance: prob. por campamento de llevar 1-2, oil_share: fraccion de aceite} (siempre dentro de campamentos); notes: notas de lore; events: eventos con decision (data/events.json); chests: {wood|iron: cantidad}; vault: true = llave escondida + camara con cofre dorado; darkness 0-1: oscuridad del piso (vision reducida); modifier_chance: probabilidad de modificador de piso (data/floor_modifiers.json). El piso 10 (jefe de Garrick) solo lleva notas y cofres de hierro (sin peligros, barriles, eventos ni camara; el cofre de la salida es la recompensa tras Garrick). Los presupuestos de peligros, notas, eventos y cofres deben caber en las anclas del piso (tests/test_story_floors.gd lo comprueba); en pisos a mano hay un peligro por cada ancla hazard_<tipo>. hazard_chance: probabilidad de que cada tipo de peligro aparezca en el piso. El piso 20 (jefe) no esta aqui a proposito.",
+	"floors": {
+		"1": {
+			"barrels": {
+				"floor_chance": 0.5,
+				"camp_chance": 0.25,
+				"oil_share": 0.4
+			},
+			"notes": 1,
+			"chests": {
+				"wood": 1
+			},
+			"modifier_chance": 0.0,
+			"hazard_chance": 0.8
+		},
+		"2": {
+			"hazards": {
+				"mud": 4
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.3,
+				"oil_share": 0.4
+			},
+			"notes": 1,
+			"chests": {
+				"wood": 1
+			},
+			"modifier_chance": 0.2,
+			"hazard_chance": 0.8
+		},
+		"3": {
+			"hazards": {
+				"spikes": 4,
+				"mud": 2
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.3,
+				"oil_share": 0.4
+			},
+			"notes": 1,
+			"events": 1,
+			"chests": {
+				"wood": 1,
+				"iron": 1
+			},
+			"modifier_chance": 0.3,
+			"hazard_chance": 0.8
+		},
+		"4": {
+			"hazards": {
+				"mud": 4,
+				"spikes": 4
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.35,
+				"oil_share": 0.4
+			},
+			"notes": 1,
+			"events": 1,
+			"chests": {
+				"wood": 1,
+				"iron": 1
+			},
+			"modifier_chance": 0.3,
+			"hazard_chance": 0.8
+		},
+		"5": {
+			"hazards": {
+				"spikes": 5,
+				"mud": 2
+			},
+			"barrels": {
+				"floor_chance": 0.7,
+				"camp_chance": 0.4,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 1,
+			"chests": {
+				"iron": 1
+			},
+			"vault": true,
+			"modifier_chance": 0.3,
+			"hazard_chance": 0.8
+		},
+		"6": {
+			"hazards": {
+				"poison_pool": 6,
+				"mud": 3
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.3,
+				"oil_share": 0.4
+			},
+			"notes": 1,
+			"events": 1,
+			"chests": {
+				"iron": 2
+			},
+			"darkness": 0.15,
+			"modifier_chance": 0.35,
+			"hazard_chance": 0.8
+		},
+		"7": {
+			"hazards": {
+				"spikes": 4,
+				"mud": 3
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.3,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 1
+			},
+			"vault": true,
+			"darkness": 0.35,
+			"modifier_chance": 0.35,
+			"hazard_chance": 0.8
+		},
+		"8": {
+			"hazards": {
+				"poison_pool": 6,
+				"mud": 4
+			},
+			"barrels": {
+				"floor_chance": 0.5,
+				"camp_chance": 0.25,
+				"oil_share": 0.4
+			},
+			"notes": 1,
+			"events": 1,
+			"chests": {
+				"iron": 2
+			},
+			"modifier_chance": 0.4,
+			"hazard_chance": 0.8
+		},
+		"9": {
+			"hazards": {
+				"spikes": 6,
+				"poison_pool": 2
+			},
+			"barrels": {
+				"floor_chance": 0.7,
+				"camp_chance": 0.4,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"modifier_chance": 0.4,
+			"hazard_chance": 0.8
+		},
+		"10": {
+			"notes": 2,
+			"chests": {
+				"iron": 2
+			},
+			"modifier_chance": 0.0
+		},
+		"11": {
+			"hazards": {
+				"spikes": 4,
+				"poison_pool": 2
+			},
+			"barrels": {
+				"floor_chance": 0.7,
+				"camp_chance": 0.4,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 1,
+			"chests": {
+				"iron": 1
+			},
+			"vault": true,
+			"modifier_chance": 0.4,
+			"hazard_chance": 0.8
+		},
+		"12": {
+			"hazards": {
+				"spikes": 4,
+				"poison_pool": 2
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.35,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"darkness": 0.15,
+			"modifier_chance": 0.4,
+			"hazard_chance": 0.8
+		},
+		"13": {
+			"hazards": {
+				"spikes": 5,
+				"mud": 2
+			},
+			"barrels": {
+				"floor_chance": 0.8,
+				"camp_chance": 0.5,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"modifier_chance": 0.4,
+			"hazard_chance": 0.8
+		},
+		"14": {
+			"hazards": {
+				"spikes": 4,
+				"poison_pool": 3
+			},
+			"barrels": {
+				"floor_chance": 0.7,
+				"camp_chance": 0.4,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 1,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"darkness": 0.35,
+			"modifier_chance": 0.45,
+			"hazard_chance": 0.8
+		},
+		"15": {
+			"hazards": {
+				"spikes": 5,
+				"poison_pool": 2
+			},
+			"barrels": {
+				"floor_chance": 0.7,
+				"camp_chance": 0.4,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 1,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"darkness": 0.2,
+			"modifier_chance": 0.45,
+			"hazard_chance": 0.8
+		},
+		"16": {
+			"hazards": {
+				"poison_pool": 6,
+				"mud": 3
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.3,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 2
+			},
+			"modifier_chance": 0.45,
+			"hazard_chance": 0.8
+		},
+		"17": {
+			"hazards": {
+				"spikes": 5,
+				"poison_pool": 3
+			},
+			"barrels": {
+				"floor_chance": 0.6,
+				"camp_chance": 0.3,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"darkness": 0.3,
+			"modifier_chance": 0.5,
+			"hazard_chance": 0.8
+		},
+		"18": {
+			"hazards": {
+				"spikes": 6,
+				"poison_pool": 3
+			},
+			"barrels": {
+				"floor_chance": 0.8,
+				"camp_chance": 0.5,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 1,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"darkness": 0.5,
+			"modifier_chance": 0.5,
+			"hazard_chance": 0.8
+		},
+		"19": {
+			"hazards": {
+				"spikes": 8,
+				"poison_pool": 2
+			},
+			"barrels": {
+				"floor_chance": 0.8,
+				"camp_chance": 0.5,
+				"oil_share": 0.4
+			},
+			"notes": 2,
+			"events": 2,
+			"chests": {
+				"iron": 2
+			},
+			"vault": true,
+			"darkness": 0.45,
+			"modifier_chance": 0.5,
+			"hazard_chance": 0.8
+		}
+	}
+}

@@ -1,0 +1,265 @@
+{
+	"_doc": "Ecos de 'La Torre recuerda' (game/echoes.gd). Cada eco: deed = acto que lo dispara (data/events.json > remember), min_gap = pisos que deben pasar desde el acto, floor_min/floor_max = pisos donde puede salir, done_deed = acto que escribe el propio evento eco al usarlo (asi sale una sola vez), effects: echo_event{event} (coloca un evento con echo:true), lock_event{event} (cierra ese evento para siempre en esta partida), message{text}. Texto sin tildes. Reglas de largo alcance (min_gap 8-12 pisos, hasta el piso 100) y de reputacion: tag + tag_count en vez de deed (p.ej. 3 actos de misericordia). Las recompensas usan per_floor / pay per_floor y las claves de loot de items.json (event_reward, chest_iron...), asi escalan solas con el piso y el tier.",
+	"echoes": [
+		{
+			"id": "prisoner_thanks",
+			"deed": "freed_prisoner",
+			"min_gap": 2,
+			"floor_min": 4,
+			"floor_max": 9,
+			"done_deed": "echo_prisoner_thanks",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_prisoner_thanks"
+				},
+				{
+					"type": "message",
+					"text": "Alguien te espera en este piso. Huele a cadenas viejas."
+				}
+			]
+		},
+		{
+			"id": "scout_waits",
+			"deed": "helped_scout",
+			"min_gap": 1,
+			"floor_min": 4,
+			"floor_max": 9,
+			"done_deed": "echo_scout_waits",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_scout_waits"
+				},
+				{
+					"type": "message",
+					"text": "Hay una fogata apagada con tu marca en la corteza: un explorador ha pasado por aqui."
+				}
+			]
+		},
+		{
+			"id": "merchant_revenge",
+			"deed": "robbed_merchant",
+			"min_gap": 1,
+			"floor_min": 4,
+			"floor_max": 9,
+			"done_deed": "echo_bounty_hunters",
+			"effects": [
+				{
+					"type": "lock_event",
+					"event": "fugitive_merchant"
+				},
+				{
+					"type": "echo_event",
+					"event": "echo_bounty_hunters"
+				},
+				{
+					"type": "message",
+					"text": "Los mercaderes del camino ya no se acercan a ti. Alguien ha puesto precio a tu nombre."
+				}
+			]
+		},
+		{
+			"id": "prisoner_camp",
+			"deed": "freed_prisoner",
+			"min_gap": 10,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_prisoner_camp",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_prisoner_camp"
+				},
+				{
+					"type": "message",
+					"text": "Humo de una fogata que no es del Cuervo. Alguien te ha seguido de lejos, a pisos de distancia."
+				}
+			]
+		},
+		{
+			"id": "scout_map",
+			"deed": "helped_scout",
+			"min_gap": 8,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_scout_map",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_scout_map"
+				},
+				{
+					"type": "message",
+					"text": "Un hombre con una pierna vendada te hace una senal desde un risco."
+				}
+			]
+		},
+		{
+			"id": "orla_caravan",
+			"deed": "found_orla_pouch",
+			"min_gap": 8,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_orla_caravan",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_orla_caravan"
+				},
+				{
+					"type": "message",
+					"text": "Ruedas de carro y olor a especias: una caravana de Albor ha subido hasta aqui."
+				}
+			]
+		},
+		{
+			"id": "deserter_camp",
+			"deed": "opened_bridge",
+			"min_gap": 12,
+			"floor_min": 20,
+			"floor_max": 100,
+			"done_deed": "echo_deserter_camp",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_deserter_camp"
+				},
+				{
+					"type": "message",
+					"text": "Trapos granates colgados al reves de una cuerda: la senal de los que dejaron al Cuervo."
+				}
+			]
+		},
+		{
+			"id": "stranded_guards",
+			"deed": "closed_bridge",
+			"min_gap": 12,
+			"floor_min": 20,
+			"floor_max": 100,
+			"done_deed": "echo_stranded_guards",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_stranded_guards"
+				},
+				{
+					"type": "message",
+					"text": "Un grupo con el emblema del Cuervo te espera de pie. Saben que cerraste el puente."
+				}
+			]
+		},
+		{
+			"id": "ferryman_waits",
+			"deed": "delivered_ferry_letter",
+			"min_gap": 10,
+			"floor_min": 15,
+			"floor_max": 100,
+			"done_deed": "echo_ferryman_waits",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_ferryman_waits"
+				},
+				{
+					"type": "message",
+					"text": "Una barca vieja atada a una orilla que no deberia tener agua."
+				}
+			]
+		},
+		{
+			"id": "forge_embers",
+			"deed": "relit_forge",
+			"min_gap": 10,
+			"floor_min": 15,
+			"floor_max": 100,
+			"done_deed": "echo_forge_embers",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_forge_embers"
+				},
+				{
+					"type": "message",
+					"text": "El aire huele a hierro caliente, lejos de cualquier fragua."
+				}
+			]
+		},
+		{
+			"id": "reputation_mercy",
+			"tag": "mercy",
+			"tag_count": 3,
+			"min_gap": 6,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_debtors",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_debtors"
+				},
+				{
+					"type": "message",
+					"text": "Gente que no conoces te saluda por tu nombre."
+				}
+			]
+		},
+		{
+			"id": "reputation_cruelty",
+			"tag": "cruelty",
+			"tag_count": 3,
+			"min_gap": 6,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_bad_name",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_bad_name"
+				},
+				{
+					"type": "message",
+					"text": "El camino esta demasiado quieto. Alguien ha corrido la voz de lo que hiciste."
+				}
+			]
+		},
+		{
+			"id": "reputation_honest",
+			"tag": "honest",
+			"tag_count": 3,
+			"min_gap": 6,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_fair_word",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_fair_word"
+				},
+				{
+					"type": "message",
+					"text": "Un mercader del camino te hace sitio en su carro antes de que preguntes."
+				}
+			]
+		},
+		{
+			"id": "reputation_greed",
+			"tag": "greed",
+			"tag_count": 3,
+			"min_gap": 6,
+			"floor_min": 12,
+			"floor_max": 100,
+			"done_deed": "echo_gold_calls",
+			"effects": [
+				{
+					"type": "echo_event",
+					"event": "echo_gold_calls"
+				},
+				{
+					"type": "message",
+					"text": "Una moneda suena sola en algun sitio. Tu mano ya sabe cual."
+				}
+			]
+		}
+	]
+}

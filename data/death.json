@@ -1,0 +1,6 @@
+{
+	"_doc": "Muerte en un piso de la torre (no en la ciudad ni el patio). El jugador deja caer parte de su progreso en forma de ALMA en el sitio donde murio: xp_loss es la fraccion de la XP del nivel actual y gold_loss la del oro que lleva. El equipo y la mochila no se pierden nunca. El alma se recoge al volver a ese piso (el piso se regenera entero al reentrar, como siempre) y recoger devuelve lo caido; si mueres antes de recogerla, se pierde y se crea otra. Con las dos fracciones a 0 no hay castigo.",
+	"xp_loss": 1.0,
+	"gold_loss": 0.5,
+	"channel_seconds": 1.0
+}

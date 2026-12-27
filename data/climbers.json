@@ -1,0 +1,14 @@
+{
+	"_doc": "El Tablero de Albor: los Despiertos que suben la Torre y el piso mas alto que han superado (game/climber_board.gd). reached = base + floor(pisos superados por el jugador x pace): los de arriba suben mas despacio que tu, asi vas alcanzandolos. rival = id de data/rivals.json; mientras no lo venzas cuenta como escalador (reached = base) y al vencerlo cae del tablero. Texto sin tildes (fuente m6x11).",
+	"climbers": [
+		{"id": "maren", "name": "Maren Ostrava", "class": "rogue", "base": 28, "pace": 0.30, "note": "Sube de noche y no deja huellas."},
+		{"id": "doran", "name": "Doran Keel", "class": "warrior", "base": 22, "pace": 0.30, "note": "Dicen que cargo con tres companeros hasta el piso 20."},
+		{"id": "sael", "name": "Sael Vireth", "class": "archer", "base": 17, "pace": 0.25, "note": "Nunca aparece dos veces en la misma taberna."},
+		{"id": "hollis", "name": "Hollis Brandt", "class": "warrior", "base": 13, "pace": 0.0, "rival": "hollis", "note": "El Escolta. Cobra por escoltar, y cobra caro."},
+		{"id": "tamsin", "name": "Tamsin Rook", "class": "mage", "base": 9, "pace": 0.20, "note": "Colecciona relicarios que no sabe leer."},
+		{"id": "ilaria", "name": "Ilaria Venn", "class": "mage", "base": 5, "pace": 0.0, "rival": "ilaria", "note": "La Lectora. Compra relicarios del Cuervo."},
+		{"id": "odo", "name": "Odo Fenn", "class": "rogue", "base": 0, "pace": 0.50, "note": "Acaba de despertar; aun no sabe a donde sube."},
+		{"id": "brenna", "name": "Brenna Tull", "class": "archer", "base": 0, "pace": 0.40, "note": "Se ofrece a cargar tu mochila."},
+		{"id": "pip", "name": "Pip", "class": "mage", "base": 0, "pace": 0.30, "note": "Dice que es el mejor. Nadie le ha visto un hechizo."}
+	]
+}

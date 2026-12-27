@@ -1,0 +1,179 @@
+{
+	"floor": 20,
+	"size": [
+		100,
+		70
+	],
+	"anchors": {
+		"boss": [
+			[
+				72,
+				35
+			]
+		],
+		"seal": [
+			[
+				57,
+				30
+			],
+			[
+				75,
+				29
+			],
+			[
+				66,
+				48
+			]
+		],
+		"hunt": [
+			[
+				55,
+				38
+			],
+			[
+				78,
+				43
+			],
+			[
+				66,
+				27
+			]
+		],
+		"camp": [
+			[
+				31,
+				46
+			],
+			[
+				24,
+				30
+			],
+			[
+				46,
+				24
+			],
+			[
+				40,
+				10
+			],
+			[
+				84,
+				40
+			],
+			[
+				78,
+				62
+			]
+		],
+		"pack": [
+			[
+				16,
+				46
+			],
+			[
+				36,
+				38
+			],
+			[
+				52,
+				56
+			],
+			[
+				88,
+				50
+			]
+		],
+		"campfire": [
+			[
+				19,
+				52
+			],
+			[
+				50,
+				46
+			]
+		]
+	},
+	"props": [
+		{
+			"kind": "camp_watchtower",
+			"at": [
+				48,
+				27
+			],
+			"variant": 0
+		},
+		{
+			"kind": "camp_watchtower",
+			"at": [
+				84,
+				27
+			],
+			"variant": 0
+		},
+		{
+			"kind": "camp_watchtower",
+			"at": [
+				48,
+				50
+			],
+			"variant": 0
+		},
+		{
+			"kind": "camp_watchtower",
+			"at": [
+				84,
+				50
+			],
+			"variant": 0
+		},
+		{
+			"kind": "camp_banner",
+			"at": [
+				62,
+				25
+			],
+			"variant": 0
+		},
+		{
+			"kind": "camp_banner",
+			"at": [
+				70,
+				25
+			],
+			"variant": 0
+		},
+		{
+			"kind": "brazier",
+			"at": [
+				65,
+				31
+			],
+			"variant": 0
+		},
+		{
+			"kind": "brazier",
+			"at": [
+				79,
+				31
+			],
+			"variant": 0
+		},
+		{
+			"kind": "brazier",
+			"at": [
+				65,
+				39
+			],
+			"variant": 0
+		},
+		{
+			"kind": "brazier",
+			"at": [
+				79,
+				39
+			],
+			"variant": 0
+		}
+	]
+}

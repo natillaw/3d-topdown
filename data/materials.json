@@ -1,0 +1,1073 @@
+{
+	"_doc": "Materiales por ROL: cada `kind` (sin guion bajo) tiene un nombre por tier; un material concreto es '<kind>_t<tier>'. source: mine / herbalism / woodcutting (nodos del mapa, con `weight`, `floors` [min,max] y `only_floors`), monster (botin), refine (se fabrica) o reagent (se obtiene desencantando). rarity: common / uncommon / rare. Generado por tools/gen_materials.py (los tiers 2-10 de los materiales nuevos tienen nombres provisionales). Los rangos `floors` de los nodos llegan hasta el piso 20 (tiers 1 y 2: el material de cada piso lleva el tier de ese piso, `<tipo>_t<tier>`); los de un solo piso (`only_floors`) son del tier 1.",
+	"kinds": [
+		{
+			"id": "ore",
+			"name": "Mineral de cobre",
+			"source": "mine",
+			"rarity": "common",
+			"names": [
+				"Mineral de cobre",
+				"Mineral de hierro",
+				"Mineral de plata",
+				"Mineral de acero",
+				"Mithril en bruto",
+				"Adamantita en bruto",
+				"Oricalco en bruto",
+				"Cristal estelar",
+				"Obsidiana pura",
+				"Esquirla solar"
+			],
+			"gather_seconds": 1.8,
+			"weight": 16,
+			"node_look": "ore"
+		},
+		{
+			"id": "tin",
+			"name": "Mineral de estano",
+			"source": "mine",
+			"rarity": "common",
+			"names": [
+				"Mineral de estano",
+				"Mineral de zinc",
+				"Mineral de cobalto",
+				"Mineral de titanio",
+				"Mineral de tungsteno",
+				"Mineral de platino",
+				"Mineral de iridio",
+				"Mineral de osmio",
+				"Mineral de paladio",
+				"Mineral de rodio"
+			],
+			"gather_seconds": 1.8,
+			"weight": 7,
+			"node_look": "ore",
+			"floors": [
+				3,
+				20
+			]
+		},
+		{
+			"id": "coal",
+			"name": "Carbon",
+			"source": "mine",
+			"rarity": "common",
+			"names": [
+				"Carbon",
+				"Coque",
+				"Antracita",
+				"Hulla",
+				"Grafito",
+				"Carbon petreo",
+				"Carbon helado",
+				"Carbon infernal",
+				"Carbon cristalino",
+				"Brasa estelar"
+			],
+			"gather_seconds": 1.6,
+			"weight": 9,
+			"node_look": "ore",
+			"floors": [
+				1,
+				20
+			]
+		},
+		{
+			"id": "iron",
+			"name": "Hematita",
+			"source": "mine",
+			"rarity": "uncommon",
+			"names": [
+				"Hematita",
+				"Magnetita",
+				"Cromita",
+				"Siderita",
+				"Bauxita",
+				"Pirita",
+				"Ilmenita",
+				"Cinabrio",
+				"Molibdenita",
+				"Estelarita"
+			],
+			"gather_seconds": 2.2,
+			"weight": 2.5,
+			"node_look": "ore",
+			"floors": [
+				5,
+				20
+			]
+		},
+		{
+			"id": "sand",
+			"name": "Arena fina",
+			"source": "mine",
+			"rarity": "common",
+			"names": [
+				"Arena fina",
+				"Arena del desierto",
+				"Arena negra",
+				"Arena de cantera",
+				"Arena blanca",
+				"Arena de ruinas",
+				"Nieve vidriosa",
+				"Arena volcanica",
+				"Polvo de cristal",
+				"Polvo estelar"
+			],
+			"gather_seconds": 1.2,
+			"weight": 10,
+			"node_look": "ore"
+		},
+		{
+			"id": "quartz",
+			"name": "Cuarzo bruto",
+			"source": "mine",
+			"rarity": "rare",
+			"names": [
+				"Cuarzo bruto",
+				"Cuarzo rosa bruto",
+				"Cuarzo humeante bruto",
+				"Cuarzo citrino bruto",
+				"Amatista bruta",
+				"Cuarzo azul bruto",
+				"Cuarzo de hielo bruto",
+				"Cuarzo ardiente bruto",
+				"Cuarzo prismatico bruto",
+				"Cuarzo estelar bruto"
+			],
+			"gather_seconds": 2.4,
+			"weight": 5,
+			"node_look": "ore",
+			"floors": [
+				3,
+				20
+			]
+		},
+		{
+			"id": "garnet",
+			"name": "Granate bruto",
+			"source": "mine",
+			"rarity": "rare",
+			"names": [
+				"Granate bruto",
+				"Rubi bruto",
+				"Espinela bruta",
+				"Turmalina bruta",
+				"Topacio bruto",
+				"Zafiro bruto",
+				"Aguamarina bruta",
+				"Piropo bruto",
+				"Alejandrita bruta",
+				"Diamante bruto"
+			],
+			"gather_seconds": 2.4,
+			"weight": 1.6,
+			"node_look": "ore",
+			"floors": [
+				4,
+				20
+			]
+		},
+		{
+			"id": "jade",
+			"name": "Jade bruto",
+			"source": "mine",
+			"rarity": "rare",
+			"names": [
+				"Jade bruto",
+				"Jade imperial bruto",
+				"Jade verde bruto",
+				"Peridoto bruto",
+				"Esmeralda bruta",
+				"Malaquita bruta",
+				"Jadeita helada bruta",
+				"Jade de fuego bruto",
+				"Jade cristalino bruto",
+				"Jade estelar bruto"
+			],
+			"gather_seconds": 2.4,
+			"weight": 1.2,
+			"node_look": "ore",
+			"floors": [
+				6,
+				20
+			]
+		},
+		{
+			"id": "herb",
+			"name": "Hierba lunar",
+			"source": "herbalism",
+			"rarity": "common",
+			"names": [
+				"Hierba lunar",
+				"Flor de bruma",
+				"Raiz ambar",
+				"Hoja de escarcha",
+				"Brote espectral",
+				"Loto carmesi",
+				"Musgo abisal",
+				"Petalo de aurora",
+				"Espina de ceniza",
+				"Flor astral"
+			],
+			"gather_seconds": 1.4,
+			"weight": 16,
+			"node_look": "herb"
+		},
+		{
+			"id": "mist",
+			"name": "Flor de bruma",
+			"source": "herbalism",
+			"rarity": "common",
+			"names": [
+				"Flor de bruma",
+				"Flor de bruma del desierto",
+				"Flor de bruma del pantano",
+				"Flor de bruma de mina",
+				"Flor de bruma marchita",
+				"Flor de bruma de las ruinas",
+				"Flor de bruma helada",
+				"Flor de bruma infernal",
+				"Flor de bruma cristalina",
+				"Flor de bruma estelar"
+			],
+			"gather_seconds": 1.4,
+			"weight": 9,
+			"node_look": "herb",
+			"floors": [
+				1,
+				20
+			]
+		},
+		{
+			"id": "amber",
+			"name": "Raiz ambar",
+			"source": "herbalism",
+			"rarity": "common",
+			"names": [
+				"Raiz ambar",
+				"Raiz ambar del desierto",
+				"Raiz ambar del pantano",
+				"Raiz ambar de mina",
+				"Raiz ambar marchita",
+				"Raiz ambar de las ruinas",
+				"Raiz ambar helada",
+				"Raiz ambar infernal",
+				"Raiz ambar cristalina",
+				"Raiz ambar estelar"
+			],
+			"gather_seconds": 1.5,
+			"weight": 9,
+			"node_look": "herb",
+			"floors": [
+				3,
+				20
+			]
+		},
+		{
+			"id": "frost",
+			"name": "Hoja de escarcha",
+			"source": "herbalism",
+			"rarity": "uncommon",
+			"names": [
+				"Hoja de escarcha",
+				"Hoja de escarcha del desierto",
+				"Hoja de escarcha del pantano",
+				"Hoja de escarcha de mina",
+				"Hoja de escarcha marchita",
+				"Hoja de escarcha de las ruinas",
+				"Hoja de escarcha helada",
+				"Hoja de escarcha infernal",
+				"Hoja de escarcha cristalina",
+				"Hoja de escarcha estelar"
+			],
+			"gather_seconds": 1.8,
+			"weight": 3,
+			"node_look": "herb",
+			"floors": [
+				5,
+				20
+			]
+		},
+		{
+			"id": "crimson",
+			"name": "Loto carmesi",
+			"source": "herbalism",
+			"rarity": "rare",
+			"names": [
+				"Loto carmesi",
+				"Loto carmesi del desierto",
+				"Loto carmesi del pantano",
+				"Loto carmesi de mina",
+				"Loto carmesi marchita",
+				"Loto carmesi de las ruinas",
+				"Loto carmesi helada",
+				"Loto carmesi infernal",
+				"Loto carmesi cristalina",
+				"Loto carmesi estelar"
+			],
+			"gather_seconds": 2.4,
+			"weight": 1,
+			"node_look": "herb",
+			"floors": [
+				8,
+				20
+			]
+		},
+		{
+			"id": "spectral",
+			"name": "Brote espectral",
+			"source": "herbalism",
+			"rarity": "uncommon",
+			"names": [
+				"Brote espectral",
+				"Brote espectral del desierto",
+				"Brote espectral del pantano",
+				"Brote espectral de mina",
+				"Brote espectral marchita",
+				"Brote espectral de las ruinas",
+				"Brote espectral helada",
+				"Brote espectral infernal",
+				"Brote espectral cristalina",
+				"Brote espectral estelar"
+			],
+			"gather_seconds": 1.8,
+			"weight": 3,
+			"node_look": "herb",
+			"only_floors": [
+				6,
+				7
+			]
+		},
+		{
+			"id": "mossvigia",
+			"name": "Musgo de la Vigia",
+			"source": "herbalism",
+			"rarity": "uncommon",
+			"names": [
+				"Musgo de la Vigia",
+				"Musgo de la Vigia del desierto",
+				"Musgo de la Vigia del pantano",
+				"Musgo de la Vigia de mina",
+				"Musgo de la Vigia marchito",
+				"Musgo de la Vigia de las ruinas",
+				"Musgo de la Vigia helado",
+				"Musgo de la Vigia infernal",
+				"Musgo de la Vigia cristalino",
+				"Musgo de la Vigia estelar"
+			],
+			"gather_seconds": 1.8,
+			"weight": 4,
+			"node_look": "herb",
+			"only_floors": [
+				7
+			]
+		},
+		{
+			"id": "wood",
+			"name": "Madera de roble",
+			"source": "woodcutting",
+			"rarity": "common",
+			"names": [
+				"Madera de roble",
+				"Madera de pino",
+				"Madera de fresno",
+				"Madera de eben",
+				"Madera de sauce",
+				"Madera de cedro",
+				"Madera de baobab",
+				"Madera runica",
+				"Madera de ceniza",
+				"Madera astral"
+			],
+			"gather_seconds": 1.6,
+			"weight": 14,
+			"node_look": "wood"
+		},
+		{
+			"id": "ash",
+			"name": "Fresno joven",
+			"source": "woodcutting",
+			"rarity": "uncommon",
+			"names": [
+				"Fresno joven",
+				"Fresno joven del desierto",
+				"Fresno joven del pantano",
+				"Fresno joven de mina",
+				"Fresno joven marchita",
+				"Fresno joven de las ruinas",
+				"Fresno joven helada",
+				"Fresno joven infernal",
+				"Fresno joven cristalina",
+				"Fresno joven estelar"
+			],
+			"gather_seconds": 1.9,
+			"weight": 4,
+			"node_look": "wood",
+			"floors": [
+				5,
+				20
+			]
+		},
+		{
+			"id": "charwood",
+			"name": "Madera ennegrecida",
+			"source": "woodcutting",
+			"rarity": "uncommon",
+			"names": [
+				"Madera ennegrecida",
+				"Madera ennegrecida del desierto",
+				"Madera ennegrecida del pantano",
+				"Madera ennegrecida de mina",
+				"Madera ennegrecida marchita",
+				"Madera ennegrecida de las ruinas",
+				"Madera ennegrecida helada",
+				"Madera ennegrecida infernal",
+				"Madera ennegrecida cristalina",
+				"Madera ennegrecida estelar"
+			],
+			"gather_seconds": 1.9,
+			"weight": 4,
+			"node_look": "wood",
+			"only_floors": [
+				6,
+				8
+			]
+		},
+		{
+			"id": "hide",
+			"name": "Cuero basto",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Cuero basto",
+				"Cuero curtido",
+				"Cuero grueso",
+				"Cuero de escama",
+				"Cuero de bruma",
+				"Cuero carmesi",
+				"Cuero abisal",
+				"Cuero de aurora",
+				"Cuero de ceniza",
+				"Cuero astral"
+			]
+		},
+		{
+			"id": "chitin",
+			"name": "Quitina de nidada",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Quitina de nidada",
+				"Quitina oscura",
+				"Quitina de hierro",
+				"Quitina de escarcha",
+				"Quitina espectral",
+				"Quitina carmesi",
+				"Quitina abisal",
+				"Quitina de aurora",
+				"Quitina de ceniza",
+				"Quitina astral"
+			]
+		},
+		{
+			"id": "silk",
+			"name": "Seda de arana",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Seda de arana",
+				"Seda reforzada",
+				"Seda de cienaga",
+				"Seda de mina",
+				"Seda espectral",
+				"Seda de escarcha",
+				"Seda abisal",
+				"Seda lunar",
+				"Seda de ceniza",
+				"Seda estelar"
+			]
+		},
+		{
+			"id": "essence",
+			"name": "Esencia de limo",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Esencia de limo",
+				"Esencia fatua",
+				"Esencia de bruma",
+				"Esencia de cripta",
+				"Esencia espectral",
+				"Esencia carmesi",
+				"Esencia abisal",
+				"Esencia de aurora",
+				"Esencia de ceniza",
+				"Esencia astral"
+			]
+		},
+		{
+			"id": "gel",
+			"name": "Gelatina de limo",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Gelatina de limo",
+				"Gelatina de limo del desierto",
+				"Gelatina de limo del pantano",
+				"Gelatina de limo de mina",
+				"Gelatina de limo marchita",
+				"Gelatina de limo de las ruinas",
+				"Gelatina de limo helada",
+				"Gelatina de limo infernal",
+				"Gelatina de limo cristalina",
+				"Gelatina de limo estelar"
+			]
+		},
+		{
+			"id": "wing",
+			"name": "Ala de murcielago",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Ala de murcielago",
+				"Ala de murcielago del desierto",
+				"Ala de murcielago del pantano",
+				"Ala de murcielago de mina",
+				"Ala de murcielago marchita",
+				"Ala de murcielago de las ruinas",
+				"Ala de murcielago helada",
+				"Ala de murcielago infernal",
+				"Ala de murcielago cristalina",
+				"Ala de murcielago estelar"
+			]
+		},
+		{
+			"id": "stinger",
+			"name": "Aguijon de avispa",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Aguijon de avispa",
+				"Aguijon de avispa del desierto",
+				"Aguijon de avispa del pantano",
+				"Aguijon de avispa de mina",
+				"Aguijon de avispa marchita",
+				"Aguijon de avispa de las ruinas",
+				"Aguijon de avispa helada",
+				"Aguijon de avispa infernal",
+				"Aguijon de avispa cristalina",
+				"Aguijon de avispa estelar"
+			]
+		},
+		{
+			"id": "feather",
+			"name": "Pluma de cuervo",
+			"source": "monster",
+			"rarity": "common",
+			"names": [
+				"Pluma de cuervo",
+				"Pluma de cuervo del desierto",
+				"Pluma de cuervo del pantano",
+				"Pluma de cuervo de mina",
+				"Pluma de cuervo marchita",
+				"Pluma de cuervo de las ruinas",
+				"Pluma de cuervo helada",
+				"Pluma de cuervo infernal",
+				"Pluma de cuervo cristalina",
+				"Pluma de cuervo estelar"
+			]
+		},
+		{
+			"id": "fang",
+			"name": "Colmillo de arana",
+			"source": "monster",
+			"rarity": "rare",
+			"names": [
+				"Colmillo de arana",
+				"Colmillo de arana del desierto",
+				"Colmillo de arana del pantano",
+				"Colmillo de arana de mina",
+				"Colmillo de arana marchita",
+				"Colmillo de arana de las ruinas",
+				"Colmillo de arana helada",
+				"Colmillo de arana infernal",
+				"Colmillo de arana cristalina",
+				"Colmillo de arana estelar"
+			]
+		},
+		{
+			"id": "venom",
+			"name": "Glandula de veneno",
+			"source": "monster",
+			"rarity": "uncommon",
+			"names": [
+				"Glandula de veneno",
+				"Glandula de veneno del desierto",
+				"Glandula de veneno del pantano",
+				"Glandula de veneno de mina",
+				"Glandula de veneno marchita",
+				"Glandula de veneno de las ruinas",
+				"Glandula de veneno helada",
+				"Glandula de veneno infernal",
+				"Glandula de veneno cristalina",
+				"Glandula de veneno estelar"
+			]
+		},
+		{
+			"id": "soot",
+			"name": "Hollin ardiente",
+			"source": "monster",
+			"rarity": "uncommon",
+			"names": [
+				"Hollin ardiente",
+				"Hollin ardiente del desierto",
+				"Hollin ardiente del pantano",
+				"Hollin ardiente de mina",
+				"Hollin ardiente marchito",
+				"Hollin ardiente de las ruinas",
+				"Hollin ardiente helado",
+				"Hollin ardiente infernal",
+				"Hollin ardiente cristalino",
+				"Hollin ardiente estelar"
+			]
+		},
+		{
+			"id": "wispess",
+			"name": "Esencia fatua",
+			"source": "monster",
+			"rarity": "uncommon",
+			"names": [
+				"Esencia fatua",
+				"Esencia fatua del desierto",
+				"Esencia fatua del pantano",
+				"Esencia fatua de mina",
+				"Esencia fatua marchita",
+				"Esencia fatua de las ruinas",
+				"Esencia fatua helada",
+				"Esencia fatua infernal",
+				"Esencia fatua cristalina",
+				"Esencia fatua estelar"
+			]
+		},
+		{
+			"id": "insignia",
+			"name": "Insignia del Cuervo",
+			"source": "monster",
+			"rarity": "rare",
+			"names": [
+				"Insignia del Cuervo",
+				"Insignia de duna",
+				"Insignia de pantano",
+				"Insignia minera",
+				"Insignia marchita",
+				"Insignia de ruinas",
+				"Insignia helada",
+				"Insignia infernal",
+				"Insignia cristalina",
+				"Insignia estelar"
+			]
+		},
+		{
+			"id": "horn",
+			"name": "Cuerno del Escarabajo Madre",
+			"source": "monster",
+			"rarity": "rare",
+			"names": [
+				"Cuerno del Escarabajo Madre",
+				"Cuerno de jefe del desierto",
+				"Cuerno de jefe del pantano",
+				"Cuerno de jefe de mina",
+				"Cuerno de jefe marchito",
+				"Cuerno de jefe de las ruinas",
+				"Cuerno de jefe helado",
+				"Cuerno de jefe infernal",
+				"Cuerno de jefe cristalino",
+				"Cuerno de jefe estelar"
+			]
+		},
+		{
+			"id": "blackiron",
+			"name": "Hierro negro",
+			"source": "monster",
+			"rarity": "rare",
+			"names": [
+				"Hierro negro",
+				"Hierro negro del desierto",
+				"Hierro negro del pantano",
+				"Hierro negro de mina",
+				"Hierro negro marchito",
+				"Hierro negro de las ruinas",
+				"Hierro negro helado",
+				"Hierro negro infernal",
+				"Hierro negro cristalino",
+				"Hierro negro estelar"
+			]
+		},
+		{
+			"id": "bar",
+			"name": "Lingote de cobre",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Lingote de cobre",
+				"Lingote de hierro",
+				"Lingote de plata",
+				"Lingote de acero",
+				"Lingote de mithril",
+				"Lingote de adamantita",
+				"Lingote de oricalco",
+				"Lingote de cristal estelar",
+				"Lingote de obsidiana",
+				"Lingote de esquirla solar"
+			]
+		},
+		{
+			"id": "bronze",
+			"name": "Lingote de bronce",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Lingote de bronce",
+				"Lingote de laton",
+				"Lingote de electro",
+				"Lingote de aleacion fina",
+				"Lingote de mithril aleado",
+				"Lingote de adamantita aleada",
+				"Lingote de oricalco aleado",
+				"Lingote de cristal aleado",
+				"Lingote de obsidiana aleada",
+				"Lingote de sol aleado"
+			]
+		},
+		{
+			"id": "ironbar",
+			"name": "Lingote de hematita",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Lingote de hematita",
+				"Lingote de magnetita",
+				"Lingote de cromita",
+				"Lingote de siderita",
+				"Lingote de bauxita",
+				"Lingote de pirita",
+				"Lingote de ilmenita",
+				"Lingote de cinabrio",
+				"Lingote de molibdenita",
+				"Lingote de estelarita"
+			]
+		},
+		{
+			"id": "rivet",
+			"name": "Remaches",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Remaches de cobre",
+				"Remaches de hierro",
+				"Remaches de plata",
+				"Remaches de acero",
+				"Remaches de mithril",
+				"Remaches de adamantita",
+				"Remaches de oricalco",
+				"Remaches de cristal estelar",
+				"Remaches de obsidiana",
+				"Remaches de esquirla solar"
+			]
+		},
+		{
+			"id": "curedhide",
+			"name": "Cuero curtido",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Cuero curtido",
+				"Cuero curtido del desierto",
+				"Cuero curtido del pantano",
+				"Cuero curtido de mina",
+				"Cuero curtido marchita",
+				"Cuero curtido de las ruinas",
+				"Cuero curtido helada",
+				"Cuero curtido infernal",
+				"Cuero curtido cristalina",
+				"Cuero curtido estelar"
+			]
+		},
+		{
+			"id": "strap",
+			"name": "Correa de cuero",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Correa de cuero",
+				"Correa de cuero del desierto",
+				"Correa de cuero del pantano",
+				"Correa de cuero de mina",
+				"Correa de cuero marchita",
+				"Correa de cuero de las ruinas",
+				"Correa de cuero helada",
+				"Correa de cuero infernal",
+				"Correa de cuero cristalina",
+				"Correa de cuero estelar"
+			]
+		},
+		{
+			"id": "thread",
+			"name": "Hilo",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Hilo",
+				"Hilo del desierto",
+				"Hilo del pantano",
+				"Hilo de mina",
+				"Hilo marchita",
+				"Hilo de las ruinas",
+				"Hilo helada",
+				"Hilo infernal",
+				"Hilo cristalina",
+				"Hilo estelar"
+			]
+		},
+		{
+			"id": "silkroll",
+			"name": "Rollo de seda",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Rollo de seda",
+				"Rollo de seda del desierto",
+				"Rollo de seda del pantano",
+				"Rollo de seda de mina",
+				"Rollo de seda marchita",
+				"Rollo de seda de las ruinas",
+				"Rollo de seda helada",
+				"Rollo de seda infernal",
+				"Rollo de seda cristalina",
+				"Rollo de seda estelar"
+			]
+		},
+		{
+			"id": "dyer",
+			"name": "Tinte rojo",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Tinte rojo",
+				"Tinte rojo del desierto",
+				"Tinte rojo del pantano",
+				"Tinte rojo de mina",
+				"Tinte rojo marchita",
+				"Tinte rojo de las ruinas",
+				"Tinte rojo helada",
+				"Tinte rojo infernal",
+				"Tinte rojo cristalina",
+				"Tinte rojo estelar"
+			]
+		},
+		{
+			"id": "dyeb",
+			"name": "Tinte azul",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Tinte azul",
+				"Tinte azul del desierto",
+				"Tinte azul del pantano",
+				"Tinte azul de mina",
+				"Tinte azul marchita",
+				"Tinte azul de las ruinas",
+				"Tinte azul helada",
+				"Tinte azul infernal",
+				"Tinte azul cristalina",
+				"Tinte azul estelar"
+			]
+		},
+		{
+			"id": "plank",
+			"name": "Tablon de roble",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Tablon de roble",
+				"Tablon de pino",
+				"Tablon de fresno",
+				"Tablon de cedro",
+				"Tablon de teca",
+				"Tablon de ebano",
+				"Tablon de abeto helado",
+				"Tablon de madera ignea",
+				"Tablon de cristal vivo",
+				"Tablon de arbol estelar"
+			]
+		},
+		{
+			"id": "flexplank",
+			"name": "Tablon flexible",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Tablon flexible",
+				"Tablon flexible del desierto",
+				"Tablon flexible del pantano",
+				"Tablon flexible de mina",
+				"Tablon flexible marchita",
+				"Tablon flexible de las ruinas",
+				"Tablon flexible helada",
+				"Tablon flexible infernal",
+				"Tablon flexible cristalina",
+				"Tablon flexible estelar"
+			]
+		},
+		{
+			"id": "charplank",
+			"name": "Tablon ennegrecido",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Tablon ennegrecido",
+				"Tablon ennegrecido del desierto",
+				"Tablon ennegrecido del pantano",
+				"Tablon ennegrecido de mina",
+				"Tablon ennegrecido marchita",
+				"Tablon ennegrecido de las ruinas",
+				"Tablon ennegrecido helada",
+				"Tablon ennegrecido infernal",
+				"Tablon ennegrecido cristalina",
+				"Tablon ennegrecido estelar"
+			]
+		},
+		{
+			"id": "cutquartz",
+			"name": "Cuarzo tallado",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Cuarzo tallado",
+				"Cuarzo rosa tallado",
+				"Cuarzo humeante tallado",
+				"Cuarzo citrino tallado",
+				"Amatista tallada",
+				"Cuarzo azul tallado",
+				"Cuarzo de hielo tallado",
+				"Cuarzo ardiente tallado",
+				"Cuarzo prismatico tallado",
+				"Cuarzo estelar tallado"
+			]
+		},
+		{
+			"id": "cutgarnet",
+			"name": "Granate tallado",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Granate tallado",
+				"Rubi tallado",
+				"Espinela tallada",
+				"Turmalina tallada",
+				"Topacio tallado",
+				"Zafiro tallado",
+				"Aguamarina tallada",
+				"Piropo tallado",
+				"Alejandrita tallada",
+				"Diamante tallado"
+			]
+		},
+		{
+			"id": "cutjade",
+			"name": "Jade tallado",
+			"source": "refine",
+			"rarity": "uncommon",
+			"names": [
+				"Jade tallado",
+				"Jade imperial tallado",
+				"Jade verde tallado",
+				"Peridoto tallado",
+				"Esmeralda tallada",
+				"Malaquita tallada",
+				"Jadeita helada tallada",
+				"Jade de fuego tallado",
+				"Jade cristalino tallado",
+				"Jade estelar tallado"
+			]
+		},
+		{
+			"id": "vial",
+			"name": "Frasco de vidrio",
+			"source": "refine",
+			"rarity": "common",
+			"names": [
+				"Frasco de vidrio",
+				"Frasco de vidrio del desierto",
+				"Frasco de vidrio del pantano",
+				"Frasco de vidrio de mina",
+				"Frasco de vidrio marchita",
+				"Frasco de vidrio de las ruinas",
+				"Frasco de vidrio helada",
+				"Frasco de vidrio infernal",
+				"Frasco de vidrio cristalina",
+				"Frasco de vidrio estelar"
+			]
+		},
+		{
+			"id": "dust",
+			"name": "Polvo arcano",
+			"source": "reagent",
+			"rarity": "common",
+			"names": [
+				"Polvo arcano",
+				"Polvo arcano del desierto",
+				"Polvo arcano del pantano",
+				"Polvo arcano de mina",
+				"Polvo arcano marchita",
+				"Polvo arcano de las ruinas",
+				"Polvo arcano helada",
+				"Polvo arcano infernal",
+				"Polvo arcano cristalina",
+				"Polvo arcano estelar"
+			]
+		},
+		{
+			"id": "strongess",
+			"name": "Esencia fuerte",
+			"source": "reagent",
+			"rarity": "uncommon",
+			"names": [
+				"Esencia fuerte",
+				"Esencia fuerte del desierto",
+				"Esencia fuerte del pantano",
+				"Esencia fuerte de mina",
+				"Esencia fuerte marchita",
+				"Esencia fuerte de las ruinas",
+				"Esencia fuerte helada",
+				"Esencia fuerte infernal",
+				"Esencia fuerte cristalina",
+				"Esencia fuerte estelar"
+			]
+		},
+		{
+			"id": "core",
+			"name": "Nucleo brillante",
+			"source": "reagent",
+			"rarity": "rare",
+			"names": [
+				"Nucleo brillante",
+				"Nucleo brillante del desierto",
+				"Nucleo brillante del pantano",
+				"Nucleo brillante de mina",
+				"Nucleo brillante marchito",
+				"Nucleo brillante de las ruinas",
+				"Nucleo brillante helado",
+				"Nucleo brillante infernal",
+				"Nucleo brillante cristalino",
+				"Nucleo brillante estelar"
+			]
+		}
+	],
+	"gather_yield": {
+		"min": 1,
+		"max": 3,
+		"bonus_chance": 0.15
+	}
+}

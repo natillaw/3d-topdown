@@ -1,0 +1,1170 @@
+{
+	"_doc": "Eventos con decision de los pisos (data/floor_features.json > events). Cada evento son 1-2 opciones: al usar una, las demas se cierran. effects: pay{amount} (falla si no hay oro), gold{per_floor}, xp{per_floor}, heal{fraction}, item{key de items.json loot.rarity_bonus}, status{id,duration,strength}, ambush{count,elite_chance?}, gamble{chance,win[],lose[]}, message{text}. remember{deed,tags}: deja huella en la memoria de la Torre (game/world/world_memory.gd); los ecos (data/echoes.json) la leen en pisos posteriores. Los eventos con echo:true no salen al azar: solo los coloca un eco. condition{night|day} (opcional, en el evento): sus opciones solo se pueden usar a esa hora del mundo (GameClock); `fail` es el texto cuando no toca. pay{amount|per_floor}: oro que cuesta (per_floor x piso, como el oro que dan los eventos); la etiqueta de la opcion puede llevar {pay} y se sustituye por el precio real.",
+	"events": [
+		{
+			"id": "cursed_altar",
+			"title": "Altar maldito",
+			"min_floor": 2,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Tocarlo (maldicion a cambio de botin)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "touched_altar",
+							"tags": [
+								"greed"
+							]
+						},
+						{
+							"type": "status",
+							"id": "curse",
+							"duration": 150,
+							"strength": 0.25
+						},
+						{
+							"type": "item",
+							"key": "event_reward"
+						},
+						{
+							"type": "message",
+							"text": "El altar te marca. Recibes mas dano un rato, pero el botin brilla."
+						}
+					]
+				},
+				{
+					"label": "Dejarlo en paz",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "spared_altar",
+							"tags": [
+								"prudence"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Dejas el altar. Algo en el aire se relaja."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "prisoner",
+			"title": "Prisionero encadenado",
+			"min_floor": 2,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Liberarlo (una patrulla vuelve)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "freed_prisoner",
+							"tags": [
+								"mercy",
+								"helped"
+							]
+						},
+						{
+							"type": "heal",
+							"fraction": 0.6
+						},
+						{
+							"type": "xp",
+							"per_floor": 25
+						},
+						{
+							"type": "gold",
+							"per_floor": 3
+						},
+						{
+							"type": "ambush",
+							"count": 3
+						},
+						{
+							"type": "message",
+							"text": "Te da las gracias y una pista... pero la patrulla del Cuervo lo oyo todo."
+						}
+					]
+				},
+				{
+					"label": "Dejarlo atado",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "left_prisoner",
+							"tags": [
+								"cruelty"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Sigues adelante. Sus gritos se pierden entre los arboles."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fugitive_merchant",
+			"title": "Mercader fugitivo",
+			"min_floor": 3,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Comprarle (pagas {pay} de oro)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "paid_merchant",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "pay",
+							"per_floor": 3
+						},
+						{
+							"type": "item",
+							"key": "chest_iron"
+						},
+						{
+							"type": "message",
+							"text": "Cierras el trato sin hacer preguntas."
+						}
+					]
+				},
+				{
+					"label": "Robarle (te persiguen)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "robbed_merchant",
+							"tags": [
+								"theft",
+								"cruelty"
+							]
+						},
+						{
+							"type": "item",
+							"key": "chest_iron"
+						},
+						{
+							"type": "gold",
+							"per_floor": 2
+						},
+						{
+							"type": "ambush",
+							"count": 4,
+							"elite_chance": 0.25
+						},
+						{
+							"type": "message",
+							"text": "Se va gritando. Sus guardaespaldas no tardan."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "suspicious_chest",
+			"title": "Cofre sospechoso",
+			"min_floor": 2,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Abrirlo (puede ser trampa)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "opened_chest",
+							"tags": [
+								"greed"
+							]
+						},
+						{
+							"type": "gamble",
+							"chance": 0.5,
+							"win": [
+								{
+									"type": "item",
+									"key": "chest_iron"
+								},
+								{
+									"type": "gold",
+									"per_floor": 4
+								},
+								{
+									"type": "message",
+									"text": "No era trampa. Buen botin."
+								}
+							],
+							"lose": [
+								{
+									"type": "ambush",
+									"count": 5
+								},
+								{
+									"type": "gold",
+									"per_floor": 2
+								},
+								{
+									"type": "message",
+									"text": "Era un cebo del Cuervo. Salen de todas partes."
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "wounded_scout",
+			"title": "Explorador herido",
+			"min_floor": 3,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Ayudarle ({pay} de oro en vendas)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "helped_scout",
+							"tags": [
+								"mercy",
+								"helped"
+							]
+						},
+						{
+							"type": "pay",
+							"per_floor": 2
+						},
+						{
+							"type": "xp",
+							"per_floor": 30
+						},
+						{
+							"type": "heal",
+							"fraction": 0.4
+						},
+						{
+							"type": "item",
+							"key": "chest_wood"
+						},
+						{
+							"type": "message",
+							"text": "Te entrega su mapa de rutas y se despide."
+						}
+					]
+				},
+				{
+					"label": "Ignorarlo",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "ignored_scout",
+							"tags": [
+								"cruelty"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Pasas de largo."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "shrine",
+			"title": "Santuario antiguo",
+			"min_floor": 2,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Rezar (poder durante 3 min)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "prayed",
+							"tags": [
+								"faith"
+							]
+						},
+						{
+							"type": "status",
+							"id": "might",
+							"duration": 180,
+							"strength": 0.2
+						},
+						{
+							"type": "message",
+							"text": "Sientes la fuerza de quienes cayeron aqui."
+						}
+					]
+				},
+				{
+					"label": "Descansar (vida completa)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "rested_shrine",
+							"tags": []
+						},
+						{
+							"type": "heal",
+							"fraction": 1.0
+						},
+						{
+							"type": "message",
+							"text": "Duermes un instante junto a la piedra tibia."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "gambler",
+			"title": "Apostador del camino",
+			"min_floor": 4,
+			"max_floor": 20,
+			"options": [
+				{
+					"label": "Jugar una mano ({pay} de oro)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "gambled",
+							"tags": [
+								"greed"
+							]
+						},
+						{
+							"type": "pay",
+							"per_floor": 3
+						},
+						{
+							"type": "gamble",
+							"chance": 0.45,
+							"win": [
+								{
+									"type": "item",
+									"key": "chest_iron"
+								},
+								{
+									"type": "gold",
+									"per_floor": 6
+								},
+								{
+									"type": "message",
+									"text": "Ganas la mano. El apostador maldice entre dientes."
+								}
+							],
+							"lose": [
+								{
+									"type": "message",
+									"text": "Pierdes la mano. El apostador sonrie."
+								}
+							]
+						}
+					]
+				},
+				{
+					"label": "Rechazar",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "refused_gamble",
+							"tags": [
+								"prudence"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Declinas y sigues."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_prisoner_thanks",
+			"title": "El prisionero liberado",
+			"echo": true,
+			"options": [
+				{
+					"label": "Hablarle (comparte lo que tiene)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_prisoner_thanks",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "heal",
+							"fraction": 0.4
+						},
+						{
+							"type": "item",
+							"key": "event_reward"
+						},
+						{
+							"type": "message",
+							"text": "Es el prisionero al que soltaste. Te reconoce y comparte lo poco que ha conseguido."
+						}
+					]
+				},
+				{
+					"label": "Pasar de largo",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_prisoner_thanks",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "Lo dejas atras. El no dice nada, pero te sigue con la mirada."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_scout_waits",
+			"title": "El explorador te espera",
+			"echo": true,
+			"options": [
+				{
+					"label": "Escucharle (te marca un atajo)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_scout_waits",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "xp",
+							"per_floor": 8
+						},
+						{
+							"type": "gold",
+							"per_floor": 2
+						},
+						{
+							"type": "message",
+							"text": "El explorador al que vendaste te cuenta lo que ha visto: sus notas valen oro."
+						}
+					]
+				},
+				{
+					"label": "Seguir tu camino",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_scout_waits",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "Le haces un gesto y sigues. Le debes una."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_bounty_hunters",
+			"title": "Cazadores de recompensa",
+			"echo": true,
+			"options": [
+				{
+					"label": "Pagar la deuda ({pay} de oro)",
+					"effects": [
+						{
+							"type": "pay",
+							"per_floor": 6
+						},
+						{
+							"type": "remember",
+							"deed": "echo_bounty_hunters",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Cuentan las monedas sin sonreir. Esta vez te dejan en paz."
+						}
+					]
+				},
+				{
+					"label": "Negarte (pelea)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_bounty_hunters",
+							"tags": [
+								"cruelty"
+							]
+						},
+						{
+							"type": "ambush",
+							"count": 3,
+							"elite_chance": 0.3
+						},
+						{
+							"type": "message",
+							"text": "El mercader no olvida: los cazadores desenvainan."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "night_wisps",
+			"title": "Luces entre los arboles",
+			"min_floor": 2,
+			"max_floor": 20,
+			"condition": {
+				"night": true
+			},
+			"fail": "Solo se ven luces de noche. Vuelve cuando oscurezca.",
+			"options": [
+				{
+					"label": "Seguir las luces",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "followed_wisps",
+							"tags": [
+								"faith"
+							]
+						},
+						{
+							"type": "xp",
+							"per_floor": 10
+						},
+						{
+							"type": "gold",
+							"per_floor": 2
+						},
+						{
+							"type": "message",
+							"text": "Las luces te llevan a un claro con monedas viejas y se apagan al llegar. Alguien las dejo para que las encontraran."
+						}
+					]
+				},
+				{
+					"label": "Apartar la vista",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "ignored_wisps",
+							"tags": [
+								"prudence"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Miras al suelo y sigues. Las luces se apagan una a una, sin prisa."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "day_peddler",
+			"title": "Buhonero del camino",
+			"min_floor": 2,
+			"max_floor": 20,
+			"condition": {
+				"day": true
+			},
+			"fail": "El buhonero solo anda de dia. Ahora no se le ve.",
+			"options": [
+				{
+					"label": "Comprarle un tonico ({pay} de oro)",
+					"effects": [
+						{
+							"type": "pay",
+							"per_floor": 2
+						},
+						{
+							"type": "remember",
+							"deed": "bought_tonic",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "heal",
+							"fraction": 0.6
+						},
+						{
+							"type": "message",
+							"text": "El tonico sabe a menta y a hierro. Te sientes mejor."
+						}
+					]
+				},
+				{
+					"label": "Seguir tu camino",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "passed_peddler",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "El buhonero se encoge de hombros y vuelve a ordenar su carro."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_prisoner_camp",
+			"title": "Campamento de los liberados",
+			"echo": true,
+			"options": [
+				{
+					"label": "Sentarte a su fogata (descansar y comer)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_prisoner_camp",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "heal",
+							"fraction": 1.0
+						},
+						{
+							"type": "status",
+							"id": "fed",
+							"duration": 600,
+							"strength": 0.012
+						},
+						{
+							"type": "message",
+							"text": "Son los que sacaste de las cadenas hace muchos pisos. Te hacen sitio sin preguntar."
+						}
+					]
+				},
+				{
+					"label": "Pedirles provisiones para el camino",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_prisoner_camp",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "item",
+							"key": "event_reward"
+						},
+						{
+							"type": "message",
+							"text": "Te llenan la mochila de lo que tienen. 'Es lo minimo', dice uno."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_scout_map",
+			"title": "El mapa del explorador",
+			"echo": true,
+			"options": [
+				{
+					"label": "Comprar su mapa ({pay} de oro)",
+					"effects": [
+						{
+							"type": "pay",
+							"per_floor": 2
+						},
+						{
+							"type": "remember",
+							"deed": "echo_scout_map",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "xp",
+							"per_floor": 20
+						},
+						{
+							"type": "item",
+							"key": "chest_iron"
+						},
+						{
+							"type": "message",
+							"text": "El mapa esta lleno de tachaduras y de verdad. Te ahorra medio piso de dar vueltas."
+						}
+					]
+				},
+				{
+					"label": "Aceptarlo como regalo",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_scout_map",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "xp",
+							"per_floor": 10
+						},
+						{
+							"type": "message",
+							"text": "'Vendaste mi pierna cuando nadie lo hizo', dice. 'Esto no se paga.'"
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_orla_caravan",
+			"title": "La caravana de Orla",
+			"echo": true,
+			"options": [
+				{
+					"label": "Saludar a Orla",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_orla_caravan",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "item",
+							"key": "event_reward"
+						},
+						{
+							"type": "gold",
+							"per_floor": 2
+						},
+						{
+							"type": "message",
+							"text": "'La bolsa de las muestras, claro que me acuerdo.' Orla te regala una muestra de lo que lleva."
+						}
+					]
+				},
+				{
+					"label": "Seguir de largo",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_orla_caravan",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "Orla te saluda con la mano desde lejos. Sabe quien eres."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_deserter_camp",
+			"title": "Los desertores del puente",
+			"echo": true,
+			"options": [
+				{
+					"label": "Hablar con ellos",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_deserter_camp",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "xp",
+							"per_floor": 20
+						},
+						{
+							"type": "item",
+							"key": "event_reward"
+						},
+						{
+							"type": "message",
+							"text": "Cruzaron el puente que les abriste y levantaron un campamento. Te dan lo que robaron al Cuervo."
+						}
+					]
+				},
+				{
+					"label": "Dejarlos en paz",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_deserter_camp",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "Alzan una mano en silencio. No olvidan quien les abrio el paso."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_stranded_guards",
+			"title": "Los que no pudieron cruzar",
+			"echo": true,
+			"options": [
+				{
+					"label": "Pagarles el paso ({pay} de oro)",
+					"effects": [
+						{
+							"type": "pay",
+							"per_floor": 8
+						},
+						{
+							"type": "remember",
+							"deed": "echo_stranded_guards",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Cuentan las monedas. 'Esto no arregla lo del puente, pero ayuda.'"
+						}
+					]
+				},
+				{
+					"label": "Enfrentarlos",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_stranded_guards",
+							"tags": [
+								"cruelty"
+							]
+						},
+						{
+							"type": "ambush",
+							"count": 4,
+							"elite_chance": 0.3
+						},
+						{
+							"type": "item",
+							"key": "chest_iron"
+						},
+						{
+							"type": "message",
+							"text": "Aquel puente cerrado les costo la huida. Vienen a cobrarselo."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_ferryman_waits",
+			"title": "El barquero te espera",
+			"echo": true,
+			"options": [
+				{
+					"label": "Cruzar con el (gratis)",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_ferryman_waits",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "heal",
+							"fraction": 0.5
+						},
+						{
+							"type": "xp",
+							"per_floor": 15
+						},
+						{
+							"type": "message",
+							"text": "'Una carta a tiempo vale un viaje.' Cruzas sin pagar y sin mojarte."
+						}
+					]
+				},
+				{
+					"label": "Cruzar por tu cuenta",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_ferryman_waits",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "El barquero asiente. Otra vez sera."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_forge_embers",
+			"title": "Brasas que no se apagan",
+			"echo": true,
+			"options": [
+				{
+					"label": "Calentarte junto a la fragua",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_forge_embers",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "status",
+							"id": "might",
+							"duration": 240,
+							"strength": 0.2
+						},
+						{
+							"type": "message",
+							"text": "La fragua que reavivaste sigue ardiendo aqui, un eco de ceniza. Sientes fuerza en los brazos."
+						}
+					]
+				},
+				{
+					"label": "No acercarte",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_forge_embers",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "El calor te llama, pero sigues."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_debtors",
+			"title": "Los que te deben",
+			"echo": true,
+			"options": [
+				{
+					"label": "Aceptar su ayuda",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_debtors",
+							"tags": [
+								"helped"
+							]
+						},
+						{
+							"type": "heal",
+							"fraction": 0.5
+						},
+						{
+							"type": "item",
+							"key": "event_reward"
+						},
+						{
+							"type": "message",
+							"text": "Gente a la que ayudaste, en caminos distintos, se ha pasado la voz. Hoy te toca a ti recibir."
+						}
+					]
+				},
+				{
+					"label": "Rechazarla con una sonrisa",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_debtors",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "'Guardala para quien la necesite', dices. Se rien."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_bad_name",
+			"title": "Tu nombre te precede",
+			"echo": true,
+			"options": [
+				{
+					"label": "Comprar su silencio ({pay} de oro)",
+					"effects": [
+						{
+							"type": "pay",
+							"per_floor": 8
+						},
+						{
+							"type": "remember",
+							"deed": "echo_bad_name",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "message",
+							"text": "Cogen el oro y miran a otro lado. Por ahora."
+						}
+					]
+				},
+				{
+					"label": "Que lo intenten",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_bad_name",
+							"tags": [
+								"cruelty"
+							]
+						},
+						{
+							"type": "ambush",
+							"count": 3,
+							"elite_chance": 0.25
+						},
+						{
+							"type": "message",
+							"text": "Han oido lo que haces con quien no puede defenderse. Vienen a que lo hagas con ellos."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_fair_word",
+			"title": "Tu palabra vale",
+			"echo": true,
+			"options": [
+				{
+					"label": "Cerrar el trato",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_fair_word",
+							"tags": [
+								"honest"
+							]
+						},
+						{
+							"type": "item",
+							"key": "chest_iron"
+						},
+						{
+							"type": "gold",
+							"per_floor": 2
+						},
+						{
+							"type": "message",
+							"text": "Quien paga lo justo es bien recibido. Te ofrecen algo mejor que lo que se vende en el camino."
+						}
+					]
+				},
+				{
+					"label": "Declinar",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_fair_word",
+							"tags": []
+						},
+						{
+							"type": "message",
+							"text": "Estrechas manos y sigues. Quedara en la memoria de todos."
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "echo_gold_calls",
+			"title": "El oro llama al oro",
+			"echo": true,
+			"options": [
+				{
+					"label": "Jugarsela",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_gold_calls",
+							"tags": [
+								"greed"
+							]
+						},
+						{
+							"type": "gamble",
+							"chance": 0.5,
+							"win": [
+								{
+									"type": "item",
+									"key": "chest_iron"
+								},
+								{
+									"type": "gold",
+									"per_floor": 5
+								}
+							],
+							"lose": [
+								{
+									"type": "ambush",
+									"count": 2
+								}
+							]
+						},
+						{
+							"type": "message",
+							"text": "Una voz te ofrece doble o nada. Tu fama de codicioso viaja rapido."
+						}
+					]
+				},
+				{
+					"label": "Alejarte",
+					"effects": [
+						{
+							"type": "remember",
+							"deed": "echo_gold_calls",
+							"tags": [
+								"prudence"
+							]
+						},
+						{
+							"type": "message",
+							"text": "El oro brilla un poco mas al darle la espalda."
+						}
+					]
+				}
+			]
+		}
+	]
+}

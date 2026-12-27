@@ -1,0 +1,17 @@
+{
+	"_doc": "Oro del piso (docs/ECONOMIA.md): el oro solo se paga al COMPLETAR el piso, proporcional a lo que hiciste. base = base + per_floor x piso. La puntuacion (0-1) es la media ponderada de lo que el piso ofrecia (solo cuentan las partes que existen en ese piso): main = mision principal (siempre completa al terminar), optional = misiones secundarias hechas, combat = enemigos del piso derrotados, events = decisiones de eventos tomadas, finds = cofres, alijos, notas y pasos secretos encontrados. Pago = base x (min_share + (1 - min_share) x puntuacion), mas perfect_bonus si la puntuacion llega a perfect_at. Rejugar un piso ya completado paga replay_share. Matar, las misiones opcionales y los eventos ya no dan oro suelto. farming (contra el farmeo de pisos faciles): los encargos del Gremio solo cuentan bajas en pisos a menos de bounty_gap del mas alto abierto, y el botin normal cae loot_mult veces menos si el piso esta loot_gap o mas por debajo.",
+	"floor_gold": {
+		"base": 40,
+		"per_floor": 28,
+		"min_share": 0.4,
+		"perfect_at": 0.95,
+		"perfect_bonus": 0.1,
+		"replay_share": 0.25,
+		"weights": {"main": 0.4, "optional": 0.2, "combat": 0.2, "events": 0.06, "finds": 0.14}
+	},
+	"farming": {
+		"bounty_gap": 3,
+		"loot_gap": 4,
+		"loot_mult": 0.25
+	}
+}

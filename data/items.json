@@ -1,0 +1,6036 @@
+{
+	"_doc": "Items, rarezas y botin. Esquema en combat/item_catalog.gd. Numeros provisionales (tier 1, rareza comun). 'look' (opcional): capa LPC que muestra el item: slot (main_hand/head/chest/legs/feet), piece y variants (la rareza elige la variante). look.ladder (opcional): [{tier, piece, variants, by_tier?}] cambia el aspecto a piezas mejores desde ese tier (by_tier: la variante sube con el tier en vez de con la rareza); lo mejor se reserva para los tiers altos. 'tint' (anillos): color con el que se tine el icono. 'effects': afijos con efecto (stat = clave de bono de PlayerSim, min/max a escala 1, slots donde pueden salir); cada rareza fija cuantos lleva ('effects'). Generado por tools/gen_items.py. shop: el mercader solo vende objetos base marcados con `shop: true` (los mas basicos), un tier por detras del mas alto abierto (tier_lag) y casi siempre comunes (rarity_weights: verde ~14 %, azul ~2 %, nunca mas): lo bueno se fabrica.",
+	"bag_size": 40,
+	"tier_scale": 0.3,
+	"rarities": [
+		{
+			"id": "common",
+			"name": "Comun",
+			"color": [
+				0.78,
+				0.78,
+				0.8
+			],
+			"stat_mult": 1,
+			"affixes": 0,
+			"weight": 60,
+			"value_mult": 1,
+			"effects": 0
+		},
+		{
+			"id": "uncommon",
+			"name": "Poco comun",
+			"color": [
+				0.4,
+				0.85,
+				0.4
+			],
+			"stat_mult": 1.25,
+			"affixes": 1,
+			"weight": 28,
+			"value_mult": 2,
+			"effects": 0
+		},
+		{
+			"id": "rare",
+			"name": "Raro",
+			"color": [
+				0.35,
+				0.6,
+				1
+			],
+			"stat_mult": 1.55,
+			"affixes": 2,
+			"weight": 9,
+			"value_mult": 5,
+			"effects": 1
+		},
+		{
+			"id": "epic",
+			"name": "Epico",
+			"color": [
+				0.72,
+				0.38,
+				0.95
+			],
+			"stat_mult": 1.9,
+			"affixes": 3,
+			"weight": 1.5,
+			"value_mult": 12,
+			"effects": 2
+		},
+		{
+			"id": "unique",
+			"name": "Unico",
+			"color": [
+				0.25,
+				0.9,
+				0.85
+			],
+			"stat_mult": 2.1,
+			"affixes": 3,
+			"weight": 0.3,
+			"value_mult": 25,
+			"effects": 0
+		},
+		{
+			"id": "legendary",
+			"name": "Legendario",
+			"color": [
+				1,
+				0.62,
+				0.15
+			],
+			"stat_mult": 2.3,
+			"affixes": 4,
+			"weight": 0.01,
+			"value_mult": 60,
+			"effects": 3
+		}
+	],
+	"slots": [
+		{
+			"id": "weapon",
+			"name": "Arma"
+		},
+		{
+			"id": "offhand",
+			"name": "Mano izquierda"
+		},
+		{
+			"id": "head",
+			"name": "Cabeza"
+		},
+		{
+			"id": "chest",
+			"name": "Pecho"
+		},
+		{
+			"id": "legs",
+			"name": "Piernas"
+		},
+		{
+			"id": "feet",
+			"name": "Pies"
+		},
+		{
+			"id": "ring",
+			"name": "Anillo"
+		},
+		{
+			"id": "back",
+			"name": "Capa"
+		},
+		{
+			"id": "shoulders",
+			"name": "Hombreras"
+		}
+	],
+	"items": [
+		{
+			"id": "iron_sword",
+			"name": "Espada de hierro",
+			"slot": "weapon",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 5,
+				"strength": 2
+			},
+			"value": 20,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_arming",
+				"variants": [
+					"default"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "weapon_longsword",
+						"variants": [
+							"default"
+						]
+					}
+				]
+			},
+			"hands": 1,
+			"shop": true
+		},
+		{
+			"id": "hunting_knife",
+			"name": "Cuchillo de caza",
+			"slot": "weapon",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"weapon_min": 2.5,
+				"weapon_max": 4,
+				"agility": 2
+			},
+			"value": 20,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_dagger",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1,
+			"shop": true
+		},
+		{
+			"id": "oak_staff",
+			"name": "Baston de roble",
+			"slot": "weapon",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"weapon_min": 2.5,
+				"weapon_max": 4,
+				"intellect": 2
+			},
+			"value": 20,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_staff",
+				"variants": [
+					"default"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "weapon_staff_red",
+						"variants": [
+							"default"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "weapon_staff_green",
+						"variants": [
+							"default"
+						]
+					}
+				]
+			},
+			"hands": 2,
+			"shop": true
+		},
+		{
+			"id": "short_bow",
+			"name": "Arco corto",
+			"slot": "weapon",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"weapon_min": 2.5,
+				"weapon_max": 4,
+				"agility": 2
+			},
+			"value": 20,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_bow",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 2,
+			"shop": true
+		},
+		{
+			"id": "leather_cap",
+			"name": "Gorro de cuero",
+			"slot": "head",
+			"stats": {
+				"armor": 4,
+				"stamina": 1
+			},
+			"value": 12,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"brown",
+					"forest"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "helmet_barbuta",
+						"variants": [
+							"copper",
+							"iron",
+							"steel",
+							"silver",
+							"gold"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "cloth_hood",
+			"name": "Capucha de tela",
+			"slot": "head",
+			"stats": {
+				"armor": 2,
+				"intellect": 1.5
+			},
+			"value": 12,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"forest",
+					"brown"
+				]
+			},
+			"classes": [
+				"mage"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "leather_vest",
+			"name": "Jubon de cuero",
+			"slot": "chest",
+			"stats": {
+				"armor": 8,
+				"stamina": 2
+			},
+			"value": 18,
+			"look": {
+				"slot": "chest",
+				"piece": "armour_leather",
+				"variants": [
+					"walnut_iron",
+					"black_iron"
+				],
+				"ladder": [
+					{
+						"tier": 4,
+						"piece": "chainmail",
+						"variants": [
+							"copper",
+							"iron",
+							"steel",
+							"silver",
+							"gold"
+						],
+						"by_tier": true
+					},
+					{
+						"tier": 8,
+						"piece": "armour_plate",
+						"variants": [
+							"copper",
+							"iron",
+							"steel",
+							"silver",
+							"gold"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "padded_robe",
+			"name": "Tunica acolchada",
+			"slot": "chest",
+			"stats": {
+				"armor": 4,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 18,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"tan",
+					"navy"
+				]
+			},
+			"classes": [
+				"mage"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "leather_pants",
+			"name": "Pantalon de cuero",
+			"slot": "legs",
+			"stats": {
+				"armor": 6,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"brown",
+					"charcoal"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "legs_plate",
+						"variants": [
+							"copper",
+							"iron",
+							"steel",
+							"silver",
+							"gold"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "cloth_trousers",
+			"name": "Calzas de tela",
+			"slot": "legs",
+			"stats": {
+				"armor": 3,
+				"intellect": 1.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "pants_dyed",
+				"variants": [
+					"walnut",
+					"navy"
+				]
+			},
+			"classes": [
+				"mage"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "worn_boots",
+			"name": "Botas gastadas",
+			"slot": "feet",
+			"stats": {
+				"armor": 3,
+				"agility": 1
+			},
+			"value": 10,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"leather",
+					"black"
+				]
+			},
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "traveler_shoes",
+			"name": "Zapatos de viajero",
+			"slot": "feet",
+			"stats": {
+				"armor": 2,
+				"stamina": 1.5
+			},
+			"value": 10,
+			"look": {
+				"slot": "feet",
+				"piece": "shoes_basic",
+				"variants": [
+					"leather"
+				]
+			},
+			"classes": [
+				"mage",
+				"rogue",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "copper_ring",
+			"name": "Anillo de cobre",
+			"slot": "ring",
+			"stats": {
+				"crit_chance": 0.01,
+				"stamina": 1
+			},
+			"value": 16,
+			"tint": [
+				0.85,
+				0.55,
+				0.3
+			],
+			"shop": true
+		},
+		{
+			"id": "bone_ring",
+			"name": "Anillo de hueso",
+			"slot": "ring",
+			"stats": {
+				"attack_power_bonus": 3
+			},
+			"value": 16,
+			"tint": [
+				0.92,
+				0.9,
+				0.8
+			]
+		},
+		{
+			"id": "mystic_ring",
+			"name": "Anillo mistico",
+			"slot": "ring",
+			"stats": {
+				"spell_power_bonus": 3
+			},
+			"value": 16,
+			"tint": [
+				0.6,
+				0.45,
+				0.95
+			]
+		},
+		{
+			"id": "militia_mace",
+			"name": "Maza de milicia",
+			"slot": "weapon",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 3.5,
+				"weapon_max": 5.5,
+				"strength": 2.5
+			},
+			"value": 22,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_mace",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1
+		},
+		{
+			"id": "hunter_crossbow",
+			"name": "Ballesta de cazador",
+			"slot": "weapon",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 4.5,
+				"agility": 2.5
+			},
+			"value": 22,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_crossbow",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 2
+		},
+		{
+			"id": "apprentice_wand",
+			"name": "Varita de aprendiz",
+			"slot": "weapon",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"weapon_min": 2,
+				"weapon_max": 3.5,
+				"intellect": 3
+			},
+			"value": 22,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_wand",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1,
+			"shop": true
+		},
+		{
+			"id": "crow_bandana",
+			"name": "Panuelo del Cuervo",
+			"slot": "head",
+			"stats": {
+				"armor": 3,
+				"agility": 1,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "bandana",
+				"variants": [
+					"maroon"
+				]
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "crow_hood",
+			"name": "Capucha del Cuervo",
+			"slot": "head",
+			"stats": {
+				"armor": 2,
+				"intellect": 1,
+				"agility": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"maroon"
+				]
+			},
+			"classes": [
+				"rogue",
+				"mage"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "crow_vest",
+			"name": "Jubon del Cuervo",
+			"slot": "chest",
+			"stats": {
+				"armor": 6,
+				"strength": 1.5,
+				"stamina": 1.5
+			},
+			"value": 18,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_sleeveless",
+				"variants": [
+					"charcoal"
+				]
+			},
+			"classes": [
+				"warrior",
+				"rogue"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "crow_breeches",
+			"name": "Calzas del Cuervo",
+			"slot": "legs",
+			"stats": {
+				"armor": 4,
+				"agility": 1.5,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"charcoal"
+				]
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "crow_boots",
+			"name": "Botas del Cuervo",
+			"slot": "feet",
+			"stats": {
+				"armor": 3,
+				"agility": 1.5,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"black"
+				]
+			},
+			"classes": [
+				"rogue",
+				"archer",
+				"warrior"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "crow_signet",
+			"name": "Sello del Cuervo",
+			"slot": "ring",
+			"stats": {
+				"crit_chance": 0.015,
+				"attack_power_bonus": 2
+			},
+			"value": 20,
+			"tint": [
+				0.35,
+				0.35,
+				0.45
+			]
+		},
+		{
+			"id": "plain_tunic",
+			"name": "Tunica sencilla",
+			"slot": "chest",
+			"stats": {
+				"armor": 5,
+				"stamina": 2,
+				"strength": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"tan",
+					"navy"
+				]
+			},
+			"classes": [
+				"warrior",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "traveler_breeches",
+			"name": "Calzas de viajero",
+			"slot": "legs",
+			"stats": {
+				"armor": 5,
+				"stamina": 1.5,
+				"agility": 1
+			},
+			"value": 12,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"brown",
+					"charcoal"
+				]
+			},
+			"classes": [
+				"warrior",
+				"mage",
+				"archer"
+			],
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "rask_cleaver",
+			"name": "Tajador de Rask",
+			"slot": "weapon",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 4.5,
+				"weapon_max": 6.5,
+				"strength": 3
+			},
+			"value": 60,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_mace",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1
+		},
+		{
+			"id": "veyra_wand",
+			"name": "Varita de Veyra",
+			"slot": "weapon",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 4.5,
+				"intellect": 4
+			},
+			"value": 60,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_wand",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1
+		},
+		{
+			"id": "blackhand_signet",
+			"name": "Sello de Mano Negra",
+			"slot": "ring",
+			"stats": {
+				"crit_chance": 0.02,
+				"attack_power_bonus": 3,
+				"spell_power_bonus": 3
+			},
+			"value": 80
+		},
+		{
+			"id": "silk_hood",
+			"name": "Capucha de seda",
+			"slot": "head",
+			"stats": {
+				"armor": 2.5,
+				"intellect": 2,
+				"stamina": 0.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"forest",
+					"brown"
+				]
+			},
+			"classes": [
+				"mage"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "silk_robe",
+			"name": "Tunica de seda",
+			"slot": "chest",
+			"stats": {
+				"armor": 5,
+				"intellect": 3,
+				"stamina": 1
+			},
+			"value": 20,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"navy",
+					"tan"
+				]
+			},
+			"classes": [
+				"mage"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "chitin_vest",
+			"name": "Peto de quitina",
+			"slot": "chest",
+			"stats": {
+				"armor": 10,
+				"stamina": 2.5
+			},
+			"value": 20,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_sleeveless",
+				"variants": [
+					"charcoal"
+				]
+			},
+			"classes": [
+				"warrior"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "chitin_greaves",
+			"name": "Grebas de quitina",
+			"slot": "legs",
+			"stats": {
+				"armor": 7,
+				"stamina": 1.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"charcoal",
+					"brown"
+				]
+			},
+			"classes": [
+				"warrior"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "slime_boots",
+			"name": "Botas de limo",
+			"slot": "feet",
+			"stats": {
+				"armor": 2,
+				"agility": 2,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"leather",
+					"black"
+				]
+			},
+			"classes": [
+				"rogue",
+				"mage",
+				"archer"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "wisp_ring",
+			"name": "Anillo de fuego fatuo",
+			"slot": "ring",
+			"stats": {
+				"spell_power_bonus": 4,
+				"intellect": 1
+			},
+			"value": 18,
+			"tint": [
+				0.5,
+				0.95,
+				0.95
+			]
+		},
+		{
+			"id": "deserter_medal",
+			"name": "Medalla del Desertor",
+			"slot": "ring",
+			"stats": {
+				"armor": 3,
+				"stamina": 2,
+				"attack_power_bonus": 2
+			},
+			"value": 70
+		},
+		{
+			"id": "deserter_coat",
+			"name": "Capote del Desertor",
+			"slot": "chest",
+			"stats": {
+				"armor": 9,
+				"stamina": 2.5,
+				"strength": 1.5,
+				"agility": 1
+			},
+			"value": 70,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"navy",
+					"tan"
+				]
+			},
+			"classes": [
+				"warrior",
+				"rogue"
+			],
+			"tier_max": 3
+		},
+		{
+			"id": "bone_dagger",
+			"name": "Daga de hueso",
+			"slot": "weapon",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"weapon_min": 2.5,
+				"weapon_max": 4.2,
+				"agility": 2.5
+			},
+			"value": 20,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_dagger",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1
+		},
+		{
+			"id": "tajanombres",
+			"name": "Tajanombres",
+			"slot": "weapon",
+			"classes": [
+				"warrior"
+			],
+			"unique": true,
+			"passive": "scraped_name",
+			"stats": {
+				"weapon_min": 4.5,
+				"weapon_max": 6.5,
+				"strength": 3
+			},
+			"value": 300,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_mace",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1
+		},
+		{
+			"id": "moneda_ultimo_aliento",
+			"name": "Moneda del Ultimo Aliento",
+			"slot": "ring",
+			"unique": true,
+			"passive": "last_breath",
+			"stats": {
+				"stamina": 3,
+				"armor": 4
+			},
+			"value": 300
+		},
+		{
+			"id": "colmillo_silente",
+			"name": "Colmillo Silente",
+			"slot": "weapon",
+			"classes": [
+				"rogue"
+			],
+			"unique": true,
+			"passive": "silent_fang",
+			"stats": {
+				"weapon_min": 3.0,
+				"weapon_max": 4.8,
+				"agility": 3
+			},
+			"value": 300,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_dagger",
+				"variants": [
+					"default"
+				]
+			},
+			"hands": 1
+		},
+		{
+			"id": "short_sword",
+			"name": "Espada corta",
+			"slot": "weapon",
+			"hands": 1,
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 4.5,
+				"strength": 2
+			},
+			"value": 18,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_arming",
+				"variants": [
+					"default"
+				]
+			},
+			"shop": true
+		},
+		{
+			"id": "great_sword",
+			"name": "Espadon de hierro",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 6.5,
+				"weapon_max": 9.5,
+				"strength": 4
+			},
+			"value": 40,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_longsword",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "wooden_shield",
+			"name": "Rodela de madera",
+			"slot": "offhand",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 6,
+				"stamina": 1.5
+			},
+			"value": 20,
+			"look": {
+				"slot": "off_hand",
+				"piece": "shield_round",
+				"variants": [
+					"default"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "shield_spartan",
+						"variants": [
+							"default"
+						]
+					}
+				]
+			},
+			"shop": true
+		},
+		{
+			"id": "parrying_dagger",
+			"name": "Daga de parada",
+			"slot": "offhand",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"agility": 2,
+				"crit_chance": 0.01
+			},
+			"value": 20,
+			"look": {
+				"slot": "off_hand",
+				"piece": "weapon_dagger_offhand",
+				"variants": [
+					"default"
+				]
+			},
+			"shop": true
+		},
+		{
+			"id": "spell_tome",
+			"name": "Libro de hechizos",
+			"slot": "offhand",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"intellect": 2.5,
+				"stamina": 1
+			},
+			"value": 20,
+			"icon_fallback": "orb",
+			"shop": true
+		},
+		{
+			"id": "hunter_quiver",
+			"name": "Carcaj de cazador",
+			"slot": "offhand",
+			"free_hand": true,
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"agility": 2,
+				"crit_chance": 0.01
+			},
+			"value": 20,
+			"icon_fallback": "feather",
+			"shop": true
+		},
+		{
+			"id": "barbarian_helm",
+			"name": "Yelmo de barbaro",
+			"slot": "head",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 5,
+				"strength": 1.5,
+				"stamina": 1.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "head",
+				"piece": "helmet_barbarian",
+				"variants": [
+					"iron_maroon"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "iron_barbuta",
+			"name": "Barbuta de hierro",
+			"slot": "head",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 6,
+				"stamina": 2
+			},
+			"value": 20,
+			"look": {
+				"slot": "head",
+				"piece": "helmet_barbarian",
+				"variants": [
+					"iron_maroon"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "helmet_barbuta",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "chain_hauberk",
+			"name": "Cota de malla",
+			"slot": "chest",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 9,
+				"strength": 1.5,
+				"stamina": 2
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "armour_leather",
+				"variants": [
+					"walnut_iron"
+				],
+				"ladder": [
+					{
+						"tier": 4,
+						"piece": "chainmail",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "plate_cuirass",
+			"name": "Coraza de placas",
+			"slot": "chest",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 12,
+				"stamina": 3
+			},
+			"value": 28,
+			"look": {
+				"slot": "chest",
+				"piece": "armour_leather",
+				"variants": [
+					"black_iron"
+				],
+				"ladder": [
+					{
+						"tier": 4,
+						"piece": "chainmail",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "armour_plate",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "plate_greaves",
+			"name": "Grebas de placas",
+			"slot": "legs",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 8,
+				"stamina": 2
+			},
+			"value": 20,
+			"look": {
+				"slot": "legs",
+				"piece": "pants_dyed",
+				"variants": [
+					"walnut"
+				],
+				"ladder": [
+					{
+						"tier": 5,
+						"piece": "legs_plate",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "mail_leggings",
+			"name": "Calzas de malla",
+			"slot": "legs",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 7,
+				"strength": 1,
+				"stamina": 1.5
+			},
+			"value": 18,
+			"look": {
+				"slot": "legs",
+				"piece": "pants_dyed",
+				"variants": [
+					"walnut"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "iron_boots",
+			"name": "Botas de hierro",
+			"slot": "feet",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 5,
+				"stamina": 2
+			},
+			"value": 16,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"black"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "shadow_hood",
+			"name": "Capucha de sombras",
+			"slot": "head",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 2.5,
+				"agility": 2,
+				"stamina": 0.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"forest",
+					"maroon"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scout_vest",
+			"name": "Jubon de explorador",
+			"slot": "chest",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 6,
+				"agility": 2,
+				"stamina": 1.5
+			},
+			"value": 20,
+			"look": {
+				"slot": "chest",
+				"piece": "armour_leather",
+				"variants": [
+					"walnut_iron",
+					"black_iron"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "nightwalker_tunic",
+			"name": "Tunica del noctambulo",
+			"slot": "chest",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 5,
+				"agility": 3,
+				"crit_chance": 0.01
+			},
+			"value": 24,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_sleeveless",
+				"variants": [
+					"charcoal"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "ranger_breeches",
+			"name": "Calzas de montaraz",
+			"slot": "legs",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 4.5,
+				"agility": 1.5,
+				"stamina": 1.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants_dyed",
+				"variants": [
+					"navy",
+					"walnut"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "quiet_boots",
+			"name": "Botas silenciosas",
+			"slot": "feet",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "feet",
+				"piece": "shoes_basic",
+				"variants": [
+					"leather"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "seer_hood",
+			"name": "Capucha de vidente",
+			"slot": "head",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2.5,
+				"intellect": 2.5,
+				"stamina": 0.5
+			},
+			"value": 18,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"maroon",
+					"forest"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scholar_robe",
+			"name": "Tunica de erudito",
+			"slot": "chest",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 4.5,
+				"intellect": 3.5,
+				"stamina": 1
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"navy",
+					"tan"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scholar_trousers",
+			"name": "Pantalon de erudito",
+			"slot": "legs",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 3.5,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants_dyed",
+				"variants": [
+					"navy"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scribe_slippers",
+			"name": "Babuchas de escriba",
+			"slot": "feet",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2,
+				"intellect": 2,
+				"agility": 0.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "shoes_basic",
+				"variants": [
+					"leather"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "broad_sword",
+			"name": "Espada ancha",
+			"slot": "weapon",
+			"hands": 1,
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 3.5,
+				"weapon_max": 5.5,
+				"strength": 2.5
+			},
+			"value": 26,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_arming",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "flanged_mace",
+			"name": "Maza de puas",
+			"slot": "weapon",
+			"hands": 1,
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 4,
+				"weapon_max": 6,
+				"strength": 2.5
+			},
+			"value": 28,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_mace",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "war_hammer",
+			"name": "Martillo de guerra",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 7,
+				"weapon_max": 10.5,
+				"strength": 4.5
+			},
+			"value": 44,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_mace",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "claymore",
+			"name": "Mandoble",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"weapon_min": 7.5,
+				"weapon_max": 11,
+				"strength": 4.5
+			},
+			"value": 48,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_longsword",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "stiletto",
+			"name": "Estilete",
+			"slot": "weapon",
+			"hands": 1,
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"weapon_min": 2.5,
+				"weapon_max": 4,
+				"agility": 3,
+				"crit_chance": 0.01
+			},
+			"value": 24,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_dagger",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "cutthroat_knife",
+			"name": "Cuchillo de degollador",
+			"slot": "weapon",
+			"hands": 1,
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 4.8,
+				"agility": 2.5
+			},
+			"value": 26,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_dagger",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "birch_staff",
+			"name": "Baston de abedul",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"weapon_min": 2.5,
+				"weapon_max": 4.2,
+				"intellect": 3
+			},
+			"value": 24,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_staff",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "ember_staff",
+			"name": "Baston de brasas",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 5,
+				"intellect": 3.5
+			},
+			"value": 34,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_staff_red",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "hazel_wand",
+			"name": "Varita de avellano",
+			"slot": "weapon",
+			"hands": 1,
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"weapon_min": 2.2,
+				"weapon_max": 3.8,
+				"intellect": 3.2
+			},
+			"value": 24,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_wand",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "long_bow",
+			"name": "Arco largo",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"weapon_min": 3,
+				"weapon_max": 5,
+				"agility": 2.5
+			},
+			"value": 28,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_bow",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "light_crossbow",
+			"name": "Ballesta ligera",
+			"slot": "weapon",
+			"hands": 2,
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"weapon_min": 3.2,
+				"weapon_max": 4.8,
+				"agility": 2.5
+			},
+			"value": 28,
+			"look": {
+				"slot": "main_hand",
+				"piece": "weapon_crossbow",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "spartan_shield",
+			"name": "Escudo espartano",
+			"slot": "offhand",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 8,
+				"stamina": 2,
+				"strength": 1
+			},
+			"value": 30,
+			"look": {
+				"slot": "off_hand",
+				"piece": "shield_spartan",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "main_gauche",
+			"name": "Daga de guardia",
+			"slot": "offhand",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"agility": 2.5,
+				"crit_chance": 0.015
+			},
+			"value": 24,
+			"look": {
+				"slot": "off_hand",
+				"piece": "weapon_dagger_offhand",
+				"variants": [
+					"default"
+				]
+			}
+		},
+		{
+			"id": "garnet_ring",
+			"name": "Anillo de granate",
+			"slot": "ring",
+			"stats": {
+				"attack_power_bonus": 4
+			},
+			"value": 24,
+			"tint": [
+				0.95,
+				0.35,
+				0.3
+			]
+		},
+		{
+			"id": "jade_ring",
+			"name": "Anillo de jade",
+			"slot": "ring",
+			"stats": {
+				"stamina": 2,
+				"armor": 2
+			},
+			"value": 22,
+			"tint": [
+				0.4,
+				0.9,
+				0.5
+			]
+		},
+		{
+			"id": "sapphire_ring",
+			"name": "Anillo de zafiro",
+			"slot": "ring",
+			"stats": {
+				"spell_power_bonus": 4
+			},
+			"value": 24,
+			"tint": [
+				0.4,
+				0.6,
+				1.0
+			]
+		},
+		{
+			"id": "topaz_ring",
+			"name": "Anillo de topacio",
+			"slot": "ring",
+			"stats": {
+				"agility": 2,
+				"crit_chance": 0.01
+			},
+			"value": 24,
+			"tint": [
+				1.0,
+				0.8,
+				0.3
+			]
+		},
+		{
+			"id": "onyx_ring",
+			"name": "Anillo de onice",
+			"slot": "ring",
+			"stats": {
+				"strength": 2,
+				"stamina": 1.5
+			},
+			"value": 22,
+			"tint": [
+				0.55,
+				0.55,
+				0.65
+			]
+		},
+		{
+			"id": "opal_ring",
+			"name": "Anillo de opalo",
+			"slot": "ring",
+			"stats": {
+				"intellect": 2.5,
+				"stamina": 1
+			},
+			"value": 22,
+			"tint": [
+				0.85,
+				0.9,
+				1.0
+			]
+		},
+		{
+			"id": "traveler_cloak",
+			"name": "Capa de viajero",
+			"slot": "back",
+			"stats": {
+				"armor": 2,
+				"stamina": 1
+			},
+			"value": 10,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"brown"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "knight_mantle",
+			"name": "Manto de caballero",
+			"slot": "back",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 4,
+				"strength": 1.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"gray"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "hunter_cloak",
+			"name": "Capa de cazador",
+			"slot": "back",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"forest"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scholar_mantle",
+			"name": "Manto de erudito",
+			"slot": "back",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 1,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"navy"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "traveler_pads",
+			"name": "Hombreras de viajero",
+			"slot": "shoulders",
+			"stats": {
+				"armor": 1,
+				"stamina": 1
+			},
+			"value": 10,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_epaulets",
+				"variants": [
+					"brown"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"shop": true,
+			"tier_max": 3
+		},
+		{
+			"id": "squire_pauldrons",
+			"name": "Hombreras de escudero",
+			"slot": "shoulders",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 3,
+				"strength": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_legion",
+				"variants": [
+					"brass"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_legion",
+						"variants": [
+							"bronze",
+							"iron",
+							"steel",
+							"silver",
+							"gold"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scout_epaulets",
+			"name": "Charreteras de explorador",
+			"slot": "shoulders",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 1,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_epaulets",
+				"variants": [
+					"brown"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scholar_epaulets",
+			"name": "Charreteras de erudito",
+			"slot": "shoulders",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 1,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_epaulets",
+				"variants": [
+					"navy"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"tan",
+							"forest",
+							"navy",
+							"teal",
+							"purple",
+							"gray",
+							"black"
+						],
+						"by_tier": true
+					}
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "sara_tunic",
+			"name": "Tunica larga",
+			"slot": "chest",
+			"classes": [
+				"mage",
+				"archer"
+			],
+			"stats": {
+				"armor": 4,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 18,
+			"look": {
+				"slot": "chest",
+				"piece": "torso_clothes_tunic_sara",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scribe_blouse",
+			"name": "Blusa de escriba",
+			"slot": "chest",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 3.5,
+				"intellect": 2.5,
+				"agility": 0.5
+			},
+			"value": 18,
+			"look": {
+				"slot": "chest",
+				"piece": "torso_clothes_blouse_longsleeve",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "sorcerer_dress",
+			"name": "Vestido de hechicera",
+			"slot": "chest",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 4,
+				"intellect": 3,
+				"stamina": 1
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "dress_bodice",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "ember_kimono",
+			"name": "Kimono de brasa",
+			"slot": "chest",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 3.5,
+				"intellect": 2.5,
+				"agility": 1
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "dress_kimono",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "wind_kimono",
+			"name": "Kimono de viento",
+			"slot": "chest",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 3.5,
+				"agility": 2.5,
+				"stamina": 0.5
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "dress_kimono_split",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "court_dress",
+			"name": "Vestido de corte",
+			"slot": "chest",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 3,
+				"intellect": 2,
+				"agility": 1.5
+			},
+			"value": 20,
+			"look": {
+				"slot": "chest",
+				"piece": "dress_slit",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "study_cardigan",
+			"name": "Cardigan de estudio",
+			"slot": "chest",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 3,
+				"intellect": 2.5,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "chest",
+				"piece": "torso_clothes_shortsleeve_cardigan",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "herald_tabard",
+			"name": "Tabardo de heraldo",
+			"slot": "chest",
+			"classes": [
+				"warrior",
+				"archer"
+			],
+			"stats": {
+				"armor": 6,
+				"stamina": 1.5,
+				"strength": 1
+			},
+			"value": 20,
+			"look": {
+				"slot": "chest",
+				"piece": "torso_jacket_tabard",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scholar_longskirt",
+			"name": "Falda larga de erudito",
+			"slot": "legs",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 3.5,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_skirt_belle",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "pants_dyed",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "straight_skirt",
+			"name": "Falda recta",
+			"slot": "legs",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 3,
+				"intellect": 1.5,
+				"agility": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_skirt_straight",
+				"variants": [
+					"base"
+				],
+				"fallback": {
+					"piece": "pants_dyed",
+					"variant": "navy"
+				}
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "plain_skirt",
+			"name": "Falda de tela",
+			"slot": "legs",
+			"classes": [
+				"mage",
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 1.5,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_skirts_plain",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "slit_skirt",
+			"name": "Falda abierta",
+			"slot": "legs",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_skirts_slit",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "legion_skirt",
+			"name": "Falda de legionario",
+			"slot": "legs",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 6,
+				"stamina": 1.5,
+				"strength": 0.5
+			},
+			"value": 20,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_skirts_legion",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "formal_trousers",
+			"name": "Pantalon de corte",
+			"slot": "legs",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 3,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_formal",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "snug_leggings",
+			"name": "Mallas ajustadas",
+			"slot": "legs",
+			"classes": [
+				"rogue",
+				"archer",
+				"mage"
+			],
+			"stats": {
+				"armor": 2.5,
+				"agility": 2,
+				"stamina": 0.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_leggings",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "cuffed_pants",
+			"name": "Pantalon vuelto",
+			"slot": "legs",
+			"classes": [
+				"warrior",
+				"archer"
+			],
+			"stats": {
+				"armor": 5,
+				"stamina": 1.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_cuffed",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "hunter_pantaloons",
+			"name": "Bombachos de cazador",
+			"slot": "legs",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 3.5,
+				"agility": 2
+			},
+			"value": 15,
+			"look": {
+				"slot": "legs",
+				"piece": "legs_pantaloons",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "celestial_hat",
+			"name": "Sombrero celestial",
+			"slot": "head",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2.5,
+				"intellect": 3,
+				"stamina": 0.5
+			},
+			"value": 24,
+			"look": {
+				"slot": "head",
+				"piece": "hat_magic_celestial",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "moon_hat",
+			"name": "Sombrero lunar",
+			"slot": "head",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2.5,
+				"intellect": 3.5,
+				"stamina": 0.5
+			},
+			"value": 26,
+			"look": {
+				"slot": "head",
+				"piece": "hat_magic_celestial_moon",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "tied_band",
+			"name": "Cinta atada",
+			"slot": "head",
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 1.5,
+				"stamina": 0.5
+			},
+			"value": 10,
+			"look": {
+				"slot": "head",
+				"piece": "hat_headband_tied",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "rogue_kerchief",
+			"name": "Panuelo de bandolero",
+			"slot": "head",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 2
+			},
+			"value": 12,
+			"look": {
+				"slot": "head",
+				"piece": "hat_headband_kerchief",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "cloth_bandana",
+			"name": "Bandana de tela",
+			"slot": "head",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 1.5,
+				"stamina": 0.5
+			},
+			"value": 10,
+			"look": {
+				"slot": "head",
+				"piece": "hat_bandana2",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "veil_hood",
+			"name": "Velo de tela",
+			"slot": "head",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2,
+				"intellect": 2,
+				"stamina": 0.5
+			},
+			"value": 12,
+			"look": {
+				"slot": "head",
+				"piece": "hat_hood_hijab",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "leather_cap2",
+			"name": "Gorro de cuero",
+			"slot": "head",
+			"classes": [
+				"archer",
+				"rogue"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 1.5
+			},
+			"value": 12,
+			"look": {
+				"slot": "head",
+				"piece": "hat_cap_leather",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "feather_cap",
+			"name": "Gorro con pluma",
+			"slot": "head",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2,
+				"stamina": 0.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "head",
+				"piece": "hat_cap_leather_feather",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "tricorne_hat",
+			"name": "Tricornio",
+			"slot": "head",
+			"classes": [
+				"rogue",
+				"warrior"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 1.5,
+				"strength": 0.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "head",
+				"piece": "hat_tricorne",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "cavalier_cap",
+			"name": "Sombrero de cavalier",
+			"slot": "head",
+			"classes": [
+				"archer",
+				"rogue"
+			],
+			"stats": {
+				"armor": 2.5,
+				"agility": 2
+			},
+			"value": 16,
+			"look": {
+				"slot": "head",
+				"piece": "hat_cap_cavalier_feather",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "folded_boots",
+			"name": "Botas con vuelta",
+			"slot": "feet",
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 1.5,
+				"stamina": 0.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "feet_boots_fold",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "revised_boots",
+			"name": "Botas de campo",
+			"slot": "feet",
+			"classes": [
+				"warrior",
+				"rogue",
+				"archer",
+				"mage"
+			],
+			"stats": {
+				"armor": 3,
+				"stamina": 1.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "feet_boots_revised",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "rimmed_boots",
+			"name": "Botas reforzadas",
+			"slot": "feet",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 4.5,
+				"stamina": 1.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "feet",
+				"piece": "feet_boots_rim",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "pilgrim_sandals",
+			"name": "Sandalias de peregrino",
+			"slot": "feet",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 1.5,
+				"intellect": 1.5,
+				"agility": 1
+			},
+			"value": 10,
+			"look": {
+				"slot": "feet",
+				"piece": "feet_sandals",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "soft_shoes",
+			"name": "Zapatos blandos",
+			"slot": "feet",
+			"classes": [
+				"mage",
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 1.5
+			},
+			"value": 10,
+			"look": {
+				"slot": "feet",
+				"piece": "feet_shoes_revised",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "court_shoes",
+			"name": "Zapatos de corte",
+			"slot": "feet",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2,
+				"intellect": 2,
+				"agility": 0.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "feet_shoes_sara",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "scholar_mantal",
+			"name": "Manto de hombros",
+			"slot": "shoulders",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 1,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_mantal",
+				"variants": [
+					"navy"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "plate_pauldrons",
+			"name": "Hombreras de placas",
+			"slot": "shoulders",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 4,
+				"strength": 1.5,
+				"stamina": 1
+			},
+			"value": 20,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_pauldrons",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "trimmed_cape",
+			"name": "Capa con ribete",
+			"slot": "back",
+			"stats": {
+				"armor": 2,
+				"intellect": 1,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape_trim",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "ragged_cloak",
+			"name": "Capa raida",
+			"slot": "back",
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 2
+			},
+			"value": 12,
+			"look": {
+				"slot": "bag",
+				"piece": "cape_tattered",
+				"variants": [
+					"gray"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "mage_tie",
+			"name": "Lazo de mago",
+			"slot": "head",
+			"classes": [
+				"mage",
+				"rogue"
+			],
+			"stats": {
+				"armor": 1.5,
+				"intellect": 2,
+				"agility": 0.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "hat_headband_hairtie",
+				"variants": [
+					"base"
+				]
+			},
+			"tier_max": 3
+		},
+		{
+			"id": "line_warrior_head",
+			"name": "Casco de bronce",
+			"slot": "head",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 5,
+				"strength": 1,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "hat_helmet_nasal",
+				"variants": [
+					"bronze",
+					"iron"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "hat_helmet_norman",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "hat_helmet_bascinet",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "hat_helmet_armet",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "hat_helmet_greathelm",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "hat_helmet_maximus",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "hat_helmet_xeon",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "hat_helmet_maximus",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "hat_helmet_greathelm",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "hat_helmet_xeon",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Casco de bronce",
+				"Casco normando",
+				"Bacinete de acero",
+				"Armet de acero",
+				"Yelmo cerrado",
+				"Yelmo de legionario",
+				"Yelmo de centurion",
+				"Yelmo dorado",
+				"Gran yelmo dorado",
+				"Yelmo del campeon"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_warrior_chest",
+			"name": "Coraza de cuero reforzado",
+			"slot": "chest",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 8,
+				"strength": 1.5,
+				"stamina": 1.5
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "armour_leather",
+				"variants": [
+					"walnut_iron",
+					"black_iron"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "armour_leather",
+						"variants": [
+							"black_iron",
+							"black_iron"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "torso_jacket_tabard",
+						"variants": [
+							"gray",
+							"navy"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "chainmail",
+						"variants": [
+							"copper",
+							"iron"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "chainmail",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "chainmail",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "chainmail",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "armour_plate",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "armour_plate",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "armour_plate",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Coraza de cuero reforzado",
+				"Coraza de cuero negro",
+				"Tabardo de heraldo",
+				"Cota de malla de cobre",
+				"Cota de malla de hierro",
+				"Cota de malla de acero",
+				"Cota de malla de plata",
+				"Coraza de hierro",
+				"Coraza de acero",
+				"Coraza del campeon"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_warrior_legs",
+			"name": "Calzas de soldado",
+			"slot": "legs",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 6,
+				"stamina": 1.5,
+				"strength": 0.5
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"brown",
+					"charcoal"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "pants_dyed",
+						"variants": [
+							"walnut",
+							"navy"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "legs_cuffed",
+						"variants": [
+							"brown",
+							"leather"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "legs_skirts_legion",
+						"variants": [
+							"brown",
+							"leather"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "legs_plate",
+						"variants": [
+							"copper",
+							"iron"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "legs_plate",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "legs_plate",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "legs_plate",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "legs_plate",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "legs_plate",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Calzas de soldado",
+				"Pantalon de guarnicion",
+				"Pantalon vuelto",
+				"Falda de legionario",
+				"Grebas de cobre",
+				"Grebas de hierro",
+				"Grebas de acero",
+				"Grebas de plata",
+				"Grebas de oro",
+				"Grebas del campeon"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_warrior_feet",
+			"name": "Botas de recluta",
+			"slot": "feet",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 4,
+				"stamina": 1.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"leather",
+					"black"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "feet_boots_rim",
+						"variants": [
+							"leather",
+							"black"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "feet_plate_toe",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "feet_plate_toe",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "feet_plate_toe",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "feet_plate_toe",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "feet_plate_toe_thick",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "feet_plate_toe_thick",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "feet_plate_toe_thick",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Botas de recluta",
+				"Botas reforzadas",
+				"Botas con vuelta",
+				"Botas de hierro",
+				"Botas de acero",
+				"Botas de plata",
+				"Botas de oro",
+				"Botas reales",
+				"Botas del vigia",
+				"Botas del campeon"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_warrior_shoulders",
+			"name": "Hombreras de laton",
+			"slot": "shoulders",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 4,
+				"strength": 1.5,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_legion",
+				"variants": [
+					"brass",
+					"bronze"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_legion",
+						"variants": [
+							"bronze",
+							"iron"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "shoulders_legion",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "shoulders_legion",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "shoulders_legion",
+						"variants": [
+							"silver",
+							"silver"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "shoulders_legion",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "shoulders_legion",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "shoulders_pauldrons",
+						"variants": [
+							"yellow",
+							"orange"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "shoulders_pauldrons",
+						"variants": [
+							"orange",
+							"red"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "shoulders_pauldrons",
+						"variants": [
+							"red",
+							"maroon"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Hombreras de laton",
+				"Hombreras de bronce",
+				"Hombreras de hierro",
+				"Hombreras de acero",
+				"Hombreras de plata",
+				"Hombreras de legion",
+				"Hombreras de oro",
+				"Hombreras reales",
+				"Hombreras del vigia",
+				"Hombreras del campeon"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_warrior_back",
+			"name": "Capa de recluta",
+			"slot": "back",
+			"classes": [
+				"warrior"
+			],
+			"stats": {
+				"armor": 3,
+				"strength": 1,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"brown",
+					"tan"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"tan",
+							"gray"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "cape",
+						"variants": [
+							"gray",
+							"navy"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "cape",
+						"variants": [
+							"navy",
+							"maroon"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "cape",
+						"variants": [
+							"maroon",
+							"purple"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "cape",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "cape",
+						"variants": [
+							"black",
+							"black"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "cape_trim",
+						"variants": [
+							"red",
+							"maroon"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "cape_trim",
+						"variants": [
+							"yellow",
+							"red"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "cape_trim",
+						"variants": [
+							"yellow",
+							"white"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Capa de recluta",
+				"Capa de arena",
+				"Capa gris",
+				"Capa azul",
+				"Capa granate",
+				"Capa purpura",
+				"Capa negra",
+				"Capa de gala",
+				"Capa dorada",
+				"Capa del campeon"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_rogue_head",
+			"name": "Capucha de ladron",
+			"slot": "head",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"brown",
+					"forest"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "hood",
+						"variants": [
+							"forest",
+							"maroon"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "hat_bandana2",
+						"variants": [
+							"charcoal",
+							"black"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "hat_tricorne",
+						"variants": [
+							"charcoal",
+							"black"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "hat_visor_slit",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "hat_visor_slit",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "hat_tricorne_captain",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "hat_visor_pigface",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "hat_visor_slit_narrow",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "hat_tricorne_captain",
+						"variants": [
+							"black",
+							"maroon"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Capucha de ladron",
+				"Capucha del bosque",
+				"Bandana negra",
+				"Tricornio oscuro",
+				"Visera de hierro",
+				"Visera de acero",
+				"Tricornio de capitan",
+				"Visera de jabali",
+				"Visera dorada",
+				"Tricornio de sombra"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_rogue_chest",
+			"name": "Camisa de callejon",
+			"slot": "chest",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 5,
+				"agility": 2.5,
+				"stamina": 1
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"tan",
+					"navy"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "armour_leather",
+						"variants": [
+							"walnut_iron",
+							"black_iron"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "armour_leather",
+						"variants": [
+							"black_iron",
+							"black_iron"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "torso_jacket_tabard",
+						"variants": [
+							"black",
+							"gray"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "chainmail",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "chainmail",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "armour_leather",
+						"variants": [
+							"black_iron",
+							"black_iron"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "torso_jacket_tabard",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "chainmail",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "armour_leather",
+						"variants": [
+							"black_iron",
+							"black_iron"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Camisa de callejon",
+				"Cuero de ladron",
+				"Cuero oscuro",
+				"Tabardo negro",
+				"Malla ligera",
+				"Malla de acero",
+				"Cuero de sombra",
+				"Tabardo de gala",
+				"Malla de plata",
+				"Armadura de sombra"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_rogue_legs",
+			"name": "Pantalon de ladron",
+			"slot": "legs",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 4,
+				"agility": 2
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"charcoal",
+					"brown"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "legs_leggings",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "legs_pantaloons",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "legs_leggings2",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "legs_hose",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "legs_pants2",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "legs_cuffed",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "legs_leggings",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "legs_pantaloons",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "legs_leggings2",
+						"variants": [
+							"black",
+							"black"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Pantalon de ladron",
+				"Mallas negras",
+				"Bombachos negros",
+				"Mallas de sombra",
+				"Calzas de ladron",
+				"Pantalon largo",
+				"Pantalon vuelto",
+				"Mallas granate",
+				"Bombachos purpura",
+				"Mallas del silencio"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_rogue_feet",
+			"name": "Botas de ladron",
+			"slot": "feet",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"black",
+					"leather"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "feet_boots_rim",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "feet_boots_revised",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"charcoal",
+							"black"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "feet_boots_rim",
+						"variants": [
+							"black",
+							"maroon"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "feet_boots_revised",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "feet_boots_rim",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "feet_boots_revised",
+						"variants": [
+							"black",
+							"black"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Botas de ladron",
+				"Botas con vuelta",
+				"Botas reforzadas",
+				"Botas de campo",
+				"Botas de sigilo",
+				"Botas de cuero negro",
+				"Botas granate",
+				"Botas de sombra",
+				"Botas purpura",
+				"Botas del silencio"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_rogue_shoulders",
+			"name": "Charreteras negras",
+			"slot": "shoulders",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 2
+			},
+			"value": 16,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_epaulets",
+				"variants": [
+					"black",
+					"gray"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"gray",
+							"navy"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"black",
+							"gray"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"gray",
+							"navy"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "shoulders_pauldrons",
+						"variants": [
+							"black",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "shoulders_pauldrons",
+						"variants": [
+							"black",
+							"black"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Charreteras negras",
+				"Charreteras grises",
+				"Manto negro",
+				"Manto gris",
+				"Charreteras granate",
+				"Manto granate",
+				"Charreteras purpura",
+				"Manto purpura",
+				"Hombreras de sombra",
+				"Hombreras del silencio"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_rogue_back",
+			"name": "Capa raida",
+			"slot": "back",
+			"classes": [
+				"rogue"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 2.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape_tattered",
+				"variants": [
+					"brown",
+					"gray"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape_tattered",
+						"variants": [
+							"gray",
+							"black"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "cape_tattered",
+						"variants": [
+							"black",
+							"black"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "cape",
+						"variants": [
+							"black",
+							"black"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "cape",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "cape",
+						"variants": [
+							"maroon",
+							"purple"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "cape_trim",
+						"variants": [
+							"black",
+							"maroon"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "cape_trim",
+						"variants": [
+							"charcoal",
+							"red"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "cape_trim",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "cape_trim",
+						"variants": [
+							"black",
+							"yellow"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Capa raida",
+				"Capa de ceniza",
+				"Capa de noche",
+				"Capa negra",
+				"Capa de sombra",
+				"Capa granate",
+				"Capa de cuervo",
+				"Capa de gala",
+				"Capa purpura",
+				"Capa del silencio"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_archer_head",
+			"name": "Gorro de cuero",
+			"slot": "head",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "hat_cap_leather",
+				"variants": [
+					"leather",
+					"brown"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "hat_cap_leather",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "hat_cap_leather_feather",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "hat_cap_cavalier_feather",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "hat_helmet_nasal",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "hat_helmet_pointed",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "hat_helmet_pointed",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "hat_helmet_sugarloaf",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "hat_helmet_sugarloaf",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "hat_helmet_xeon",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Gorro de cuero",
+				"Gorro del bosque",
+				"Gorro con pluma",
+				"Sombrero de cavalier",
+				"Casco ligero",
+				"Casco apuntado",
+				"Casco de vigia",
+				"Casco de plata",
+				"Casco dorado",
+				"Casco del cazador"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_archer_chest",
+			"name": "Camisa de cazador",
+			"slot": "chest",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 5,
+				"agility": 2,
+				"stamina": 1.5
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"tan",
+					"navy"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "armour_leather",
+						"variants": [
+							"walnut_iron",
+							"black_iron"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "armour_leather",
+						"variants": [
+							"walnut_iron",
+							"black_iron"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "torso_jacket_tabard",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "chainmail",
+						"variants": [
+							"copper",
+							"iron"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "chainmail",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "chainmail",
+						"variants": [
+							"steel",
+							"silver"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "torso_jacket_tabard",
+						"variants": [
+							"navy",
+							"teal"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "chainmail",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "chainmail",
+						"variants": [
+							"gold",
+							"gold"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Camisa de cazador",
+				"Cuero de cazador",
+				"Cuero del bosque",
+				"Tabardo verde",
+				"Malla de cobre",
+				"Malla de hierro",
+				"Malla de acero",
+				"Tabardo de gala",
+				"Malla de plata",
+				"Armadura del cazador"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_archer_legs",
+			"name": "Pantalon de cazador",
+			"slot": "legs",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 4,
+				"agility": 1.5,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants",
+				"variants": [
+					"brown",
+					"charcoal"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "legs_pantaloons",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "legs_cuffed",
+						"variants": [
+							"brown",
+							"forest"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "legs_leggings",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "legs_pantaloons",
+						"variants": [
+							"brown",
+							"tan"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "legs_hose",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "legs_leggings2",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "legs_pantaloons",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "legs_hose",
+						"variants": [
+							"gray",
+							"black"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "legs_leggings2",
+						"variants": [
+							"black",
+							"teal"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Pantalon de cazador",
+				"Bombachos verdes",
+				"Pantalon vuelto",
+				"Mallas del bosque",
+				"Bombachos de cuero",
+				"Calzas largas",
+				"Mallas de cazador",
+				"Bombachos de gala",
+				"Calzas de plata",
+				"Mallas del cazador"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_archer_feet",
+			"name": "Botas de cazador",
+			"slot": "feet",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 3,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "boots_basic",
+				"variants": [
+					"leather",
+					"black"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"leather",
+							"walnut"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "feet_boots_rim",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "feet_boots_revised",
+						"variants": [
+							"leather",
+							"walnut"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "feet_plate_toe",
+						"variants": [
+							"iron",
+							"steel"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "feet_boots_rim",
+						"variants": [
+							"green",
+							"forest"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "feet_boots_revised",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "feet_plate_toe",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "feet_boots_fold",
+						"variants": [
+							"black",
+							"gray"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Botas de cazador",
+				"Botas con vuelta",
+				"Botas del bosque",
+				"Botas reforzadas",
+				"Botas de campo",
+				"Botas de acero",
+				"Botas verdes",
+				"Botas de vigia",
+				"Botas de plata",
+				"Botas del cazador"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_archer_shoulders",
+			"name": "Charreteras de cuero",
+			"slot": "shoulders",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 1.5,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_epaulets",
+				"variants": [
+					"brown",
+					"tan"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"forest",
+							"green"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"forest",
+							"teal"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"forest",
+							"teal"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "shoulders_legion",
+						"variants": [
+							"silver",
+							"silver"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "shoulders_legion",
+						"variants": [
+							"silver",
+							"gold"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"teal",
+							"black"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Charreteras de cuero",
+				"Charreteras verdes",
+				"Manto verde",
+				"Charreteras del bosque",
+				"Manto del bosque",
+				"Charreteras de vigia",
+				"Manto de vigia",
+				"Charreteras de plata",
+				"Manto de plata",
+				"Manto del cazador"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_archer_back",
+			"name": "Capa verde",
+			"slot": "back",
+			"classes": [
+				"archer"
+			],
+			"stats": {
+				"armor": 2,
+				"agility": 2
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"forest",
+					"teal"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"teal",
+							"forest"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "cape",
+						"variants": [
+							"forest",
+							"navy"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "cape",
+						"variants": [
+							"forest",
+							"gray"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "cape",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "cape",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "cape_trim",
+						"variants": [
+							"green",
+							"forest"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "cape_trim",
+						"variants": [
+							"teal",
+							"sky"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "cape_trim",
+						"variants": [
+							"gray",
+							"white"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "cape_trim",
+						"variants": [
+							"forest",
+							"yellow"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Capa verde",
+				"Capa del bosque",
+				"Capa de cazador",
+				"Capa musgo",
+				"Capa verde oscuro",
+				"Capa turquesa",
+				"Capa de vigia",
+				"Capa de gala",
+				"Capa de plata",
+				"Capa del cazador"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_mage_head",
+			"name": "Capucha de aprendiz",
+			"slot": "head",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2.5,
+				"intellect": 3,
+				"stamina": 0.5
+			},
+			"value": 14,
+			"look": {
+				"slot": "head",
+				"piece": "hood",
+				"variants": [
+					"forest",
+					"brown"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "hat_hood_hijab",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "hat_magic_celestial",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "hat_magic_celestial",
+						"variants": [
+							"purple",
+							"lavender"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "hat_magic_celestial_moon",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "hat_magic_celestial_moon",
+						"variants": [
+							"purple",
+							"lavender"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "hat_magic_celestial_moon",
+						"variants": [
+							"teal",
+							"sky"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "hat_magic_celestial_moon",
+						"variants": [
+							"maroon",
+							"red"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "hat_magic_celestial_moon",
+						"variants": [
+							"black",
+							"purple"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "hat_magic_celestial_moon",
+						"variants": [
+							"yellow",
+							"white"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Capucha de aprendiz",
+				"Velo azul",
+				"Sombrero celestial",
+				"Sombrero de erudito",
+				"Sombrero lunar",
+				"Sombrero de hechicero",
+				"Sombrero estelar",
+				"Sombrero carmesi",
+				"Sombrero de archimago",
+				"Corona del vigia"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_mage_chest",
+			"name": "Tunica de aprendiz",
+			"slot": "chest",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 4,
+				"intellect": 3.5,
+				"stamina": 1
+			},
+			"value": 22,
+			"look": {
+				"slot": "chest",
+				"piece": "shirt_longsleeve",
+				"variants": [
+					"navy",
+					"tan"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "torso_clothes_tunic_sara",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "torso_clothes_blouse_longsleeve",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "dress_bodice",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "dress_kimono",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "dress_kimono",
+						"variants": [
+							"purple",
+							"lavender"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "dress_kimono",
+						"variants": [
+							"maroon",
+							"red"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "dress_kimono_split",
+						"variants": [
+							"teal",
+							"sky"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "dress_kimono_split",
+						"variants": [
+							"black",
+							"purple"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "dress_kimono_split",
+						"variants": [
+							"yellow",
+							"white"
+						]
+					}
+				],
+				"fallback": {
+					"piece": "shirt_longsleeve",
+					"variant": "navy"
+				}
+			},
+			"tier_names": [
+				"Tunica de aprendiz",
+				"Tunica larga",
+				"Blusa de erudito",
+				"Vestido de hechicera",
+				"Kimono de erudito",
+				"Kimono bordado",
+				"Kimono de brasa",
+				"Kimono de gala",
+				"Kimono estelar",
+				"Vestido del archimago"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_mage_legs",
+			"name": "Calzas de aprendiz",
+			"slot": "legs",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 3,
+				"intellect": 2.5,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "legs",
+				"piece": "pants_dyed",
+				"variants": [
+					"navy",
+					"walnut"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "legs_formal",
+						"variants": [
+							"navy",
+							"charcoal"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "legs_skirts_plain",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "legs_skirt_belle",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "legs_skirt_belle",
+						"variants": [
+							"purple",
+							"lavender"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "legs_formal",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "legs_skirt_belle",
+						"variants": [
+							"teal",
+							"sky"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "legs_skirt_belle",
+						"variants": [
+							"maroon",
+							"red"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "legs_skirt_belle",
+						"variants": [
+							"black",
+							"purple"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "legs_skirt_belle",
+						"variants": [
+							"yellow",
+							"white"
+						]
+					}
+				],
+				"fallback": {
+					"piece": "pants_dyed",
+					"variant": "navy"
+				}
+			},
+			"tier_names": [
+				"Calzas de aprendiz",
+				"Pantalon de corte",
+				"Falda de erudito",
+				"Falda larga",
+				"Falda bordada",
+				"Pantalon de gala",
+				"Falda estelar",
+				"Falda carmesi",
+				"Falda de archimago",
+				"Falda del vigia"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_mage_feet",
+			"name": "Zapatos de aprendiz",
+			"slot": "feet",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2,
+				"intellect": 2,
+				"agility": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "feet",
+				"piece": "shoes_basic",
+				"variants": [
+					"leather",
+					"leather"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "feet_shoes_sara",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "feet_sandals",
+						"variants": [
+							"leather",
+							"walnut"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "feet_shoes_revised",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "feet_shoes_sara",
+						"variants": [
+							"purple",
+							"lavender"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "feet_shoes_revised",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "feet_shoes_sara",
+						"variants": [
+							"teal",
+							"sky"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "feet_shoes_revised",
+						"variants": [
+							"maroon",
+							"red"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "feet_shoes_sara",
+						"variants": [
+							"black",
+							"purple"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "feet_shoes_revised",
+						"variants": [
+							"yellow",
+							"white"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Zapatos de aprendiz",
+				"Zapatos de corte",
+				"Sandalias de peregrino",
+				"Zapatos de erudito",
+				"Zapatos bordados",
+				"Zapatos de gala",
+				"Zapatos estelares",
+				"Zapatos carmesi",
+				"Zapatos de archimago",
+				"Zapatos del vigia"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_mage_shoulders",
+			"name": "Manto de aprendiz",
+			"slot": "shoulders",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 2,
+				"intellect": 2.5,
+				"stamina": 1
+			},
+			"value": 16,
+			"look": {
+				"slot": "shoulders",
+				"piece": "shoulders_mantal",
+				"variants": [
+					"brown",
+					"tan"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"gray",
+							"navy"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"purple",
+							"navy"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "shoulders_epaulets",
+						"variants": [
+							"navy",
+							"purple"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"maroon",
+							"black"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"black",
+							"purple"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "shoulders_mantal",
+						"variants": [
+							"tan",
+							"gray"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Manto de aprendiz",
+				"Manto azul",
+				"Manto de erudito",
+				"Manto purpura",
+				"Manto bordado",
+				"Manto de hechicero",
+				"Manto estelar",
+				"Manto carmesi",
+				"Manto de archimago",
+				"Manto del vigia"
+			],
+			"shop": true
+		},
+		{
+			"id": "line_mage_back",
+			"name": "Capa de aprendiz",
+			"slot": "back",
+			"classes": [
+				"mage"
+			],
+			"stats": {
+				"armor": 1.5,
+				"intellect": 2,
+				"stamina": 1
+			},
+			"value": 14,
+			"look": {
+				"slot": "bag",
+				"piece": "cape",
+				"variants": [
+					"navy",
+					"teal"
+				],
+				"ladder": [
+					{
+						"tier": 2,
+						"piece": "cape",
+						"variants": [
+							"navy",
+							"teal"
+						]
+					},
+					{
+						"tier": 3,
+						"piece": "cape",
+						"variants": [
+							"gray",
+							"navy"
+						]
+					},
+					{
+						"tier": 4,
+						"piece": "cape",
+						"variants": [
+							"purple",
+							"navy"
+						]
+					},
+					{
+						"tier": 5,
+						"piece": "cape",
+						"variants": [
+							"teal",
+							"navy"
+						]
+					},
+					{
+						"tier": 6,
+						"piece": "cape",
+						"variants": [
+							"purple",
+							"black"
+						]
+					},
+					{
+						"tier": 7,
+						"piece": "cape_trim",
+						"variants": [
+							"navy",
+							"blue"
+						]
+					},
+					{
+						"tier": 8,
+						"piece": "cape_trim",
+						"variants": [
+							"maroon",
+							"red"
+						]
+					},
+					{
+						"tier": 9,
+						"piece": "cape_trim",
+						"variants": [
+							"black",
+							"purple"
+						]
+					},
+					{
+						"tier": 10,
+						"piece": "cape_trim",
+						"variants": [
+							"yellow",
+							"white"
+						]
+					}
+				]
+			},
+			"tier_names": [
+				"Capa de aprendiz",
+				"Capa azul",
+				"Capa de erudito",
+				"Capa purpura",
+				"Capa bordada",
+				"Capa de hechicero",
+				"Capa estelar",
+				"Capa carmesi",
+				"Capa de archimago",
+				"Capa del vigia"
+			],
+			"shop": true
+		}
+	],
+	"affixes": [
+		{
+			"stat": "strength",
+			"min": 1,
+			"max": 2
+		},
+		{
+			"stat": "agility",
+			"min": 1,
+			"max": 2
+		},
+		{
+			"stat": "intellect",
+			"min": 1,
+			"max": 2
+		},
+		{
+			"stat": "stamina",
+			"min": 1,
+			"max": 3
+		},
+		{
+			"stat": "armor",
+			"min": 2,
+			"max": 5
+		},
+		{
+			"stat": "crit_chance",
+			"min": 0.005,
+			"max": 0.015
+		},
+		{
+			"stat": "attack_power_bonus",
+			"min": 2,
+			"max": 5
+		},
+		{
+			"stat": "spell_power_bonus",
+			"min": 2,
+			"max": 5
+		}
+	],
+	"loot": {
+		"normal_chance": 0.18,
+		"boss_chance": 1,
+		"rarity_bonus": {
+			"normal": 0,
+			"mid_boss": 1.5,
+			"boss": 3,
+			"floor_chest": 0.5,
+			"floor_chest_mid_boss": 1.5,
+			"floor_chest_boss": 3,
+			"chest_wood": 0.3,
+			"chest_iron": 1.0,
+			"chest_vault": 2.2,
+			"event_reward": 1.2
+		},
+		"gold_per_xp": 0.0,
+		"rarity_gates": {
+			"rare": {"floor": 5, "mult": 0.15, "bypass": ["mid_boss", "boss", "floor_chest_mid_boss", "floor_chest_boss", "chest_iron", "chest_vault"]},
+			"epic": {"floor": 8, "mult": 0.0, "bypass": ["boss", "floor_chest_boss", "chest_vault"]}
+		},
+		"boss_epic_chance": 0.45,
+		"potion_chance": 0.07,
+		"resource_potion_chance": 0.04
+	},
+	"crafting": {
+		"_doc": "Equipo fabricado (docs/ECONOMIA.md): rarity_floor = piso mas alto abierto desde el que la fabricacion puede dar esa rareza (como loot.rarity_gates: lo azul no llega antes del piso 5 ni lo morado antes del 8; la probabilidad bloqueada pasa a la rareza inferior); sell_mult = fraccion del valor de venta que da lo fabricado (evita que fabricar imprima oro).",
+		"rarity_floor": {"rare": 5, "epic": 8},
+		"sell_mult": 0.25
+	},
+	"effects": [
+		{
+			"id": "executioner",
+			"name": "del Verdugo",
+			"stat": "damage_pct",
+			"min": 0.03,
+			"max": 0.06,
+			"slots": [
+				"weapon",
+				"offhand",
+				"ring"
+			],
+			"text": "+{v} % de dano"
+		},
+		{
+			"id": "hunter",
+			"name": "del Cazador",
+			"stat": "crit_damage_pct",
+			"min": 0.08,
+			"max": 0.16,
+			"slots": [
+				"weapon",
+				"ring"
+			],
+			"text": "+{v} % de dano critico"
+		},
+		{
+			"id": "finisher",
+			"name": "del Rematador",
+			"stat": "execute_damage_pct",
+			"min": 0.1,
+			"max": 0.2,
+			"slots": [
+				"weapon",
+				"offhand"
+			],
+			"text": "+{v} % de dano a enemigos casi muertos"
+		},
+		{
+			"id": "vampiric",
+			"name": "Vampirico",
+			"stat": "heal_on_hit_pct",
+			"min": 0.002,
+			"max": 0.004,
+			"slots": [
+				"weapon"
+			],
+			"text": "Te curas un {v} % de vida al golpear"
+		},
+		{
+			"id": "colossus",
+			"name": "del Coloso",
+			"stat": "max_health_pct",
+			"min": 0.03,
+			"max": 0.06,
+			"slots": [
+				"back",
+				"shoulders",
+				"head",
+				"chest",
+				"legs",
+				"feet"
+			],
+			"text": "+{v} % de vida maxima"
+		},
+		{
+			"id": "bulwark",
+			"name": "de la Guardia",
+			"stat": "damage_taken_pct",
+			"min": -0.04,
+			"max": -0.02,
+			"slots": [
+				"back",
+				"shoulders",
+				"head",
+				"chest",
+				"legs",
+				"feet",
+				"offhand"
+			],
+			"text": "{v} % de dano recibido"
+		},
+		{
+			"id": "scavenger",
+			"name": "del Carronero",
+			"stat": "kill_heal_pct",
+			"min": 0.004,
+			"max": 0.009,
+			"slots": [
+				"back",
+				"head",
+				"chest",
+				"legs",
+				"feet",
+				"ring"
+			],
+			"text": "Te curas un {v} % de vida al matar"
+		},
+		{
+			"id": "condemned",
+			"name": "del Condenado",
+			"stat": "low_health_damage_pct",
+			"min": 0.06,
+			"max": 0.12,
+			"slots": [
+				"chest",
+				"legs",
+				"ring",
+				"weapon"
+			],
+			"text": "+{v} % de dano con poca vida"
+		},
+		{
+			"id": "apprentice",
+			"name": "del Aprendiz",
+			"stat": "cooldown_pct",
+			"min": -0.06,
+			"max": -0.03,
+			"slots": [
+				"back",
+				"head",
+				"ring",
+				"offhand"
+			],
+			"text": "{v} % de enfriamiento de habilidades"
+		},
+		{
+			"id": "fugitive",
+			"name": "del Fugitivo",
+			"stat": "mobility_cooldown_pct",
+			"min": -0.1,
+			"max": -0.05,
+			"slots": [
+				"back",
+				"feet",
+				"ring"
+			],
+			"text": "{v} % de enfriamiento de movilidad"
+		},
+		{
+			"id": "fury",
+			"name": "de la Furia",
+			"stat": "ult_charge_pct",
+			"min": 0.08,
+			"max": 0.16,
+			"slots": [
+				"back",
+				"ring",
+				"chest",
+				"offhand"
+			],
+			"text": "+{v} % de carga de ultimate"
+		},
+		{
+			"id": "precision",
+			"name": "de Punteria",
+			"stat": "crit_chance",
+			"min": 0.01,
+			"max": 0.02,
+			"slots": [
+				"weapon",
+				"ring",
+				"head"
+			],
+			"text": "+{v} % de probabilidad de critico"
+		}
+	],
+	"shop": {
+		"stock": 6,
+		"tier_lag": 1,
+		"rarity_weights": {
+			"common": 84,
+			"uncommon": 14,
+			"rare": 2
+		}
+	}
+}

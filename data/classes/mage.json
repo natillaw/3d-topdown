@@ -1,0 +1,92 @@
+{
+	"id": "mage",
+	"order": 3,
+	"name": "Mage",
+	"role": "Daño a distancia / control",
+	"description": "Burst y control con hechizos. Mucho daño, poca resistencia. El Mana apenas se regenera en combate.",
+	"main_stat": "intellect",
+	"resource": {
+		"name": "Mana",
+		"kind": "mana",
+		"max": 100,
+		"start": 100,
+		"regen_per_second": 4, "regen_per_second_pvp": 7,
+		"regen_out_of_combat": 12,
+		"display_name": "Mana"
+	},
+	"stats": {
+		"strength": 6,
+		"agility": 12,
+		"stamina": 14,
+		"intellect": 20,
+		"armor": 40,
+		"crit_chance": 0.08,
+		"weapon_min": 10,
+		"weapon_max": 14,
+		"weapon_speed": 2
+	},
+	"passive": "arcane_surge",
+	"default_loadout": {
+		"M1": "arcane_bolt",
+		"M2": "charged_arcane_blast",
+		"S1": "fireball",
+		"S2": "frost_nova",
+		"S3": "arcane_orb",
+		"ULTIMATE": "cataclysm"
+	},
+	"look": {
+		"body": "male",
+		"skin": "light",
+		"eyes": "green",
+		"head": "head_human_male",
+		"hair": "hair_bob",
+		"hair_color": "gray",
+		"beard": "",
+		"equipment": {
+			"chest": [
+				"shirt_longsleeve",
+				"navy"
+			],
+			"legs": [
+				"pants_dyed",
+				"navy"
+			],
+			"feet": [
+				"shoes_basic",
+				"leather"
+			],
+			"main_hand": [
+				"weapon_staff",
+				"default"
+			]
+		}
+	},
+	"planned": [],
+	"mobility": {
+		"name": "Blink",
+		"kind": "blink",
+		"description": "Teletransporte corto hacia donde te mueves (o al cursor). Cuesta 8 de mana.",
+		"dir": "move_aim",
+		"duration": 0.12,
+		"distance": 190,
+		"iframe_start": 0.0,
+		"iframe_end": 0.12,
+		"cooldown": 7.0,
+		"icon": "perfect_evasion",
+		"cost": 8,
+		"display_name": "Destello"
+	},
+	"ult_charge": {
+		"hit_scale": 0.0,
+		"on_cast": {
+			"flat": 3.0,
+			"per_cost": 0.25
+		},
+		"on_kill": 6.0,
+		"_doc": "Lanza hechizos (mas cuanto mas mana gastas) y remata; los golpes sueltos no cargan."
+	},
+	"passive_level": 8,
+	"slot_gates": true,
+	"caster": true, "after_cast_move_cap": 0.3,
+	"display_name": "Mago"
+}

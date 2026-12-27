@@ -1,0 +1,18 @@
+{
+	"_doc": "Novedades y creditos de la pantalla del menu principal. news: lo ultimo que se anadio (el mas nuevo primero). credits: autores y licencias de los assets en uso (ver docs/ASSET_REGISTRY.md; las hojas LPC se acreditan ademas pieza a pieza en assets/pixel/lpc/CREDITS.csv, que la pantalla resume en tiempo de ejecucion). Lo lee game/ui/credits_screen.gd.",
+	"news": [
+		{"title": "Reloj del mundo", "text": "5 horas de dia y 5 de noche en hora real, igual para todos."},
+		{"title": "Objetos unicos", "text": "Solo uno por servidor: el primero que descubra su cadena secreta se lo queda."},
+		{"title": "Sigilo y suministros", "text": "Agachate para pasar sin ser visto y sabotea los suministros de los campamentos."},
+		{"title": "Arqueros y magos", "text": "Barra de lanzamiento: se detienen un instante al lanzar."}
+	],
+	"credits": [
+		{"name": "Universal LPC Spritesheet Character Generator", "by": "Liberated Pixel Cup y colaboradores (autores por pieza en CREDITS.csv)", "license": "CC0 / CC-BY / OGA-BY"},
+		{"name": "Fuentes m5x7 y m6x11", "by": "Daniel Linssen", "license": "m5x7 CC0; m6x11 licencia del proyecto"},
+		{"name": "Ninja Adventure Asset Pack", "by": "pixel-boy y AAA", "license": "CC0 1.0"},
+		{"name": "Dragon Regalia (marcos y botones de la interfaz)", "by": "Dragon Regalia", "license": "CC0"},
+		{"name": "Iconos y marcos ts_kit", "by": "el proyecto", "license": "original"},
+		{"name": "Free Basic Pixel Art UI for RPG, Animated Magic Book", "by": "CraftPix", "license": "CraftPix free license"},
+		{"name": "PixelRPGCursors Lite", "by": "Indigolay", "license": "uso comercial gratuito"}
+	]
+}

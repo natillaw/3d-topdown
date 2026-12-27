@@ -1,0 +1,2482 @@
+{
+	"_doc": "Estaciones de crafting (edificios de la ciudad) y recetas. Esquema en combat/recipe_catalog.gd. El coste son ROLES de material en el tier elegido. Campos nuevos: skill (maestria de la estacion a partir de la cual la receta es 'naranja'), learn (default | trainer | drop), material+yield (refinado), consumable (pociones). Generado por tools/gen_materials.py.",
+	"stations": [
+		{
+			"id": "blacksmith",
+			"name": "Herreria"
+		},
+		{
+			"id": "alchemist",
+			"name": "Alquimia"
+		},
+		{
+			"id": "carpenter",
+			"name": "Carpinteria"
+		},
+		{
+			"id": "tailor",
+			"name": "Sastreria"
+		},
+		{
+			"id": "tavern",
+			"name": "Taberna"
+		}
+	],
+	"gold_per_tier_scale": true,
+	"recipes": [
+		{
+			"id": "refine_bar",
+			"station": "blacksmith",
+			"material": "bar",
+			"yield": 1,
+			"cost": {
+				"ore": 2,
+				"coal": 1
+			},
+			"gold": 2,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "refine_bronze",
+			"station": "blacksmith",
+			"material": "bronze",
+			"yield": 1,
+			"cost": {
+				"ore": 1,
+				"tin": 1,
+				"coal": 1
+			},
+			"gold": 4,
+			"skill": 20,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_ironbar",
+			"station": "blacksmith",
+			"material": "ironbar",
+			"yield": 1,
+			"cost": {
+				"iron": 2,
+				"coal": 2
+			},
+			"gold": 6,
+			"skill": 30,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_rivet",
+			"station": "blacksmith",
+			"material": "rivet",
+			"yield": 4,
+			"cost": {
+				"bar": 1
+			},
+			"gold": 1,
+			"skill": 5,
+			"learn": "default"
+		},
+		{
+			"id": "cut_quartz",
+			"station": "blacksmith",
+			"material": "cutquartz",
+			"yield": 1,
+			"cost": {
+				"quartz": 1
+			},
+			"gold": 6,
+			"skill": 10,
+			"learn": "trainer"
+		},
+		{
+			"id": "cut_garnet",
+			"station": "blacksmith",
+			"material": "cutgarnet",
+			"yield": 1,
+			"cost": {
+				"garnet": 1
+			},
+			"gold": 8,
+			"skill": 20,
+			"learn": "trainer"
+		},
+		{
+			"id": "cut_jade",
+			"station": "blacksmith",
+			"material": "cutjade",
+			"yield": 1,
+			"cost": {
+				"jade": 1
+			},
+			"gold": 10,
+			"skill": 30,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_thread",
+			"station": "tailor",
+			"material": "thread",
+			"yield": 4,
+			"cost": {
+				"silk": 1
+			},
+			"gold": 1,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "refine_silkroll",
+			"station": "tailor",
+			"material": "silkroll",
+			"yield": 1,
+			"cost": {
+				"silk": 1,
+				"thread": 2
+			},
+			"gold": 3,
+			"skill": 5,
+			"learn": "default"
+		},
+		{
+			"id": "refine_curedhide",
+			"station": "tailor",
+			"material": "curedhide",
+			"yield": 1,
+			"cost": {
+				"hide": 2,
+				"herb": 1
+			},
+			"gold": 2,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "refine_strap",
+			"station": "tailor",
+			"material": "strap",
+			"yield": 2,
+			"cost": {
+				"curedhide": 1
+			},
+			"gold": 1,
+			"skill": 3,
+			"learn": "default"
+		},
+		{
+			"id": "refine_dyer",
+			"station": "tailor",
+			"material": "dyer",
+			"yield": 1,
+			"cost": {
+				"amber": 2
+			},
+			"gold": 2,
+			"skill": 5,
+			"learn": "default"
+		},
+		{
+			"id": "refine_dyeb",
+			"station": "tailor",
+			"material": "dyeb",
+			"yield": 1,
+			"cost": {
+				"mist": 2
+			},
+			"gold": 2,
+			"skill": 5,
+			"learn": "default"
+		},
+		{
+			"id": "refine_dyer_crimson",
+			"station": "tailor",
+			"material": "dyer",
+			"yield": 3,
+			"cost": {
+				"crimson": 1
+			},
+			"gold": 4,
+			"skill": 20,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_dyeb_frost",
+			"station": "tailor",
+			"material": "dyeb",
+			"yield": 3,
+			"cost": {
+				"frost": 1
+			},
+			"gold": 4,
+			"skill": 20,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_plank",
+			"station": "carpenter",
+			"material": "plank",
+			"yield": 1,
+			"cost": {
+				"wood": 1
+			},
+			"gold": 1,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "refine_flexplank",
+			"station": "carpenter",
+			"material": "flexplank",
+			"yield": 1,
+			"cost": {
+				"ash": 2
+			},
+			"gold": 3,
+			"skill": 25,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_charplank",
+			"station": "carpenter",
+			"material": "charplank",
+			"yield": 1,
+			"cost": {
+				"charwood": 2
+			},
+			"gold": 3,
+			"skill": 25,
+			"learn": "trainer"
+		},
+		{
+			"id": "refine_vial",
+			"station": "alchemist",
+			"material": "vial",
+			"yield": 3,
+			"cost": {
+				"sand": 2,
+				"coal": 1
+			},
+			"gold": 2,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "refine_strongess",
+			"station": "alchemist",
+			"material": "strongess",
+			"yield": 1,
+			"cost": {
+				"dust": 4
+			},
+			"gold": 6,
+			"skill": 10,
+			"learn": "default"
+		},
+		{
+			"id": "forge_iron_boots",
+			"station": "blacksmith",
+			"item": "iron_boots",
+			"cost": {
+				"bar": 3,
+				"strap": 2
+			},
+			"gold": 14,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_barbarian_helm",
+			"station": "blacksmith",
+			"item": "barbarian_helm",
+			"cost": {
+				"bar": 4,
+				"strap": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_mail_leggings",
+			"station": "blacksmith",
+			"item": "mail_leggings",
+			"cost": {
+				"bar": 4,
+				"rivet": 2,
+				"strap": 1
+			},
+			"gold": 16,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_chain_hauberk",
+			"station": "blacksmith",
+			"item": "chain_hauberk",
+			"cost": {
+				"bar": 6,
+				"rivet": 4,
+				"strap": 2
+			},
+			"gold": 22,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_iron_barbuta",
+			"station": "blacksmith",
+			"item": "iron_barbuta",
+			"cost": {
+				"ironbar": 3,
+				"strap": 1
+			},
+			"gold": 20,
+			"skill": 35,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_plate_greaves",
+			"station": "blacksmith",
+			"item": "plate_greaves",
+			"cost": {
+				"ironbar": 4,
+				"rivet": 2,
+				"strap": 2
+			},
+			"gold": 24,
+			"skill": 45,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_plate_cuirass",
+			"station": "blacksmith",
+			"item": "plate_cuirass",
+			"cost": {
+				"ironbar": 6,
+				"rivet": 4,
+				"strap": 3,
+				"insignia": 1
+			},
+			"gold": 36,
+			"skill": 55,
+			"learn": "drop",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_chitin_greaves",
+			"station": "blacksmith",
+			"item": "chitin_greaves",
+			"cost": {
+				"chitin": 4,
+				"bar": 1,
+				"strap": 1
+			},
+			"gold": 14,
+			"skill": 15,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_worn_boots",
+			"station": "blacksmith",
+			"item": "worn_boots",
+			"cost": {
+				"bar": 2,
+				"curedhide": 1
+			},
+			"gold": 10,
+			"skill": 3,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_leather_cap",
+			"station": "tailor",
+			"item": "leather_cap",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_leather_pants",
+			"station": "tailor",
+			"item": "leather_pants",
+			"cost": {
+				"curedhide": 3,
+				"thread": 1
+			},
+			"gold": 10,
+			"skill": 3,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_leather_vest",
+			"station": "tailor",
+			"item": "leather_vest",
+			"cost": {
+				"curedhide": 4,
+				"thread": 2,
+				"strap": 1
+			},
+			"gold": 14,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_plain_tunic",
+			"station": "tailor",
+			"item": "plain_tunic",
+			"cost": {
+				"curedhide": 3,
+				"thread": 2
+			},
+			"gold": 12,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_traveler_breeches",
+			"station": "tailor",
+			"item": "traveler_breeches",
+			"cost": {
+				"curedhide": 3,
+				"thread": 2
+			},
+			"gold": 10,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_traveler_shoes",
+			"station": "tailor",
+			"item": "traveler_shoes",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_slime_boots",
+			"station": "tailor",
+			"item": "slime_boots",
+			"cost": {
+				"gel": 3,
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 12,
+			"skill": 15,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_chitin_vest",
+			"station": "tailor",
+			"item": "chitin_vest",
+			"cost": {
+				"chitin": 5,
+				"curedhide": 2,
+				"thread": 2
+			},
+			"gold": 16,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_shadow_hood",
+			"station": "tailor",
+			"item": "shadow_hood",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"dyeb": 1
+			},
+			"gold": 14,
+			"skill": 30,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scout_vest",
+			"station": "tailor",
+			"item": "scout_vest",
+			"cost": {
+				"curedhide": 5,
+				"thread": 2,
+				"strap": 2,
+				"dyer": 1
+			},
+			"gold": 18,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_ranger_breeches",
+			"station": "tailor",
+			"item": "ranger_breeches",
+			"cost": {
+				"curedhide": 4,
+				"thread": 2,
+				"dyer": 1
+			},
+			"gold": 14,
+			"skill": 30,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_quiet_boots",
+			"station": "tailor",
+			"item": "quiet_boots",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"feather": 1,
+				"wing": 1
+			},
+			"gold": 14,
+			"skill": 25,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_nightwalker_tunic",
+			"station": "tailor",
+			"item": "nightwalker_tunic",
+			"cost": {
+				"curedhide": 4,
+				"thread": 3,
+				"venom": 1,
+				"dyeb": 1
+			},
+			"gold": 22,
+			"skill": 45,
+			"learn": "drop",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_hunter_quiver",
+			"station": "tailor",
+			"item": "hunter_quiver",
+			"cost": {
+				"curedhide": 3,
+				"thread": 2,
+				"feather": 2
+			},
+			"gold": 16,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_cloth_hood",
+			"station": "tailor",
+			"item": "cloth_hood",
+			"cost": {
+				"silkroll": 1,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_cloth_trousers",
+			"station": "tailor",
+			"item": "cloth_trousers",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 10,
+			"skill": 3,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_padded_robe",
+			"station": "tailor",
+			"item": "padded_robe",
+			"cost": {
+				"silkroll": 2,
+				"thread": 2,
+				"dyeb": 1
+			},
+			"gold": 14,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_silk_hood",
+			"station": "tailor",
+			"item": "silk_hood",
+			"cost": {
+				"silkroll": 2,
+				"thread": 2,
+				"dyeb": 1
+			},
+			"gold": 12,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_silk_robe",
+			"station": "tailor",
+			"item": "silk_robe",
+			"cost": {
+				"silkroll": 4,
+				"thread": 3,
+				"dyeb": 1
+			},
+			"gold": 16,
+			"skill": 30,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_seer_hood",
+			"station": "tailor",
+			"item": "seer_hood",
+			"cost": {
+				"silkroll": 2,
+				"thread": 2,
+				"wispess": 1,
+				"spectral": 1
+			},
+			"gold": 16,
+			"skill": 35,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scholar_trousers",
+			"station": "tailor",
+			"item": "scholar_trousers",
+			"cost": {
+				"silkroll": 3,
+				"thread": 2,
+				"dyeb": 1
+			},
+			"gold": 14,
+			"skill": 35,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scribe_slippers",
+			"station": "tailor",
+			"item": "scribe_slippers",
+			"cost": {
+				"silkroll": 1,
+				"thread": 2,
+				"wispess": 1
+			},
+			"gold": 12,
+			"skill": 30,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scholar_robe",
+			"station": "tailor",
+			"item": "scholar_robe",
+			"cost": {
+				"silkroll": 5,
+				"thread": 3,
+				"dyeb": 2,
+				"wispess": 1,
+				"mossvigia": 1
+			},
+			"gold": 22,
+			"skill": 45,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_traveler_cloak",
+			"station": "tailor",
+			"item": "traveler_cloak",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_hunter_cloak",
+			"station": "tailor",
+			"item": "hunter_cloak",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"feather": 1
+			},
+			"gold": 14,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scholar_mantle",
+			"station": "tailor",
+			"item": "scholar_mantle",
+			"cost": {
+				"silkroll": 2,
+				"thread": 2,
+				"dyeb": 1
+			},
+			"gold": 14,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_knight_mantle",
+			"station": "tailor",
+			"item": "knight_mantle",
+			"cost": {
+				"curedhide": 3,
+				"thread": 3,
+				"strap": 1
+			},
+			"gold": 16,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_spell_tome",
+			"station": "tailor",
+			"item": "spell_tome",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"cutquartz": 1,
+				"wispess": 1
+			},
+			"gold": 16,
+			"skill": 25,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_iron_sword",
+			"station": "blacksmith",
+			"item": "iron_sword",
+			"cost": {
+				"bar": 4,
+				"plank": 1,
+				"strap": 1
+			},
+			"gold": 20,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_short_sword",
+			"station": "blacksmith",
+			"item": "short_sword",
+			"cost": {
+				"bar": 3,
+				"plank": 1,
+				"strap": 1
+			},
+			"gold": 18,
+			"skill": 3,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_militia_mace",
+			"station": "blacksmith",
+			"item": "militia_mace",
+			"cost": {
+				"bar": 4,
+				"plank": 2
+			},
+			"gold": 20,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_hunting_knife",
+			"station": "blacksmith",
+			"item": "hunting_knife",
+			"cost": {
+				"bar": 2,
+				"strap": 1
+			},
+			"gold": 16,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_bone_dagger",
+			"station": "blacksmith",
+			"item": "bone_dagger",
+			"cost": {
+				"chitin": 3,
+				"bar": 1,
+				"strap": 1
+			},
+			"gold": 18,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_broad_sword",
+			"station": "blacksmith",
+			"item": "broad_sword",
+			"cost": {
+				"bronze": 4,
+				"plank": 1,
+				"strap": 1
+			},
+			"gold": 24,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_flanged_mace",
+			"station": "blacksmith",
+			"item": "flanged_mace",
+			"cost": {
+				"bronze": 4,
+				"plank": 2,
+				"rivet": 2
+			},
+			"gold": 26,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_great_sword",
+			"station": "blacksmith",
+			"item": "great_sword",
+			"cost": {
+				"bronze": 6,
+				"plank": 2,
+				"strap": 2
+			},
+			"gold": 36,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_war_hammer",
+			"station": "blacksmith",
+			"item": "war_hammer",
+			"cost": {
+				"ironbar": 6,
+				"plank": 3,
+				"strap": 2,
+				"horn": 1
+			},
+			"gold": 44,
+			"skill": 50,
+			"learn": "drop",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_claymore",
+			"station": "blacksmith",
+			"item": "claymore",
+			"cost": {
+				"ironbar": 7,
+				"plank": 2,
+				"strap": 2,
+				"blackiron": 1
+			},
+			"gold": 48,
+			"skill": 55,
+			"learn": "drop",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_stiletto",
+			"station": "blacksmith",
+			"item": "stiletto",
+			"cost": {
+				"bronze": 2,
+				"strap": 1,
+				"fang": 1
+			},
+			"gold": 22,
+			"skill": 35,
+			"learn": "drop",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_cutthroat_knife",
+			"station": "blacksmith",
+			"item": "cutthroat_knife",
+			"cost": {
+				"bronze": 3,
+				"strap": 1,
+				"venom": 1
+			},
+			"gold": 24,
+			"skill": 40,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_parrying_dagger",
+			"station": "blacksmith",
+			"item": "parrying_dagger",
+			"cost": {
+				"bar": 2,
+				"strap": 1
+			},
+			"gold": 16,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_main_gauche",
+			"station": "blacksmith",
+			"item": "main_gauche",
+			"cost": {
+				"bronze": 3,
+				"strap": 1
+			},
+			"gold": 22,
+			"skill": 30,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_spartan_shield",
+			"station": "blacksmith",
+			"item": "spartan_shield",
+			"cost": {
+				"ironbar": 3,
+				"plank": 3,
+				"rivet": 2,
+				"strap": 1
+			},
+			"gold": 28,
+			"skill": 45,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_wooden_shield",
+			"station": "carpenter",
+			"item": "wooden_shield",
+			"cost": {
+				"plank": 4,
+				"strap": 1
+			},
+			"gold": 18,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_short_bow",
+			"station": "carpenter",
+			"item": "short_bow",
+			"cost": {
+				"plank": 3,
+				"thread": 2
+			},
+			"gold": 20,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_long_bow",
+			"station": "carpenter",
+			"item": "long_bow",
+			"cost": {
+				"flexplank": 4,
+				"thread": 3
+			},
+			"gold": 26,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_hunter_crossbow",
+			"station": "carpenter",
+			"item": "hunter_crossbow",
+			"cost": {
+				"plank": 3,
+				"bar": 2,
+				"thread": 1
+			},
+			"gold": 22,
+			"skill": 15,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_light_crossbow",
+			"station": "carpenter",
+			"item": "light_crossbow",
+			"cost": {
+				"flexplank": 3,
+				"bar": 2,
+				"thread": 2
+			},
+			"gold": 26,
+			"skill": 35,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_oak_staff",
+			"station": "carpenter",
+			"item": "oak_staff",
+			"cost": {
+				"plank": 3,
+				"thread": 1
+			},
+			"gold": 20,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_birch_staff",
+			"station": "carpenter",
+			"item": "birch_staff",
+			"cost": {
+				"plank": 3,
+				"thread": 2,
+				"wispess": 1
+			},
+			"gold": 22,
+			"skill": 15,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_ember_staff",
+			"station": "carpenter",
+			"item": "ember_staff",
+			"cost": {
+				"charplank": 2,
+				"plank": 2,
+				"cutgarnet": 1,
+				"soot": 2
+			},
+			"gold": 32,
+			"skill": 40,
+			"learn": "drop",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_apprentice_wand",
+			"station": "carpenter",
+			"item": "apprentice_wand",
+			"cost": {
+				"plank": 1,
+				"cutquartz": 1,
+				"wispess": 1
+			},
+			"gold": 22,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "carve_hazel_wand",
+			"station": "carpenter",
+			"item": "hazel_wand",
+			"cost": {
+				"plank": 1,
+				"cutjade": 1,
+				"wispess": 2
+			},
+			"gold": 22,
+			"skill": 30,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_crow_bandana",
+			"station": "tailor",
+			"item": "crow_bandana",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"dyer": 1,
+				"feather": 1
+			},
+			"gold": 14,
+			"skill": 20,
+			"learn": "secret",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_crow_boots",
+			"station": "tailor",
+			"item": "crow_boots",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"strap": 1,
+				"feather": 1
+			},
+			"gold": 14,
+			"skill": 22,
+			"learn": "secret",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_crow_hood",
+			"station": "tailor",
+			"item": "crow_hood",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"dyeb": 1,
+				"feather": 2
+			},
+			"gold": 14,
+			"skill": 28,
+			"learn": "secret",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_crow_breeches",
+			"station": "tailor",
+			"item": "crow_breeches",
+			"cost": {
+				"curedhide": 3,
+				"thread": 2,
+				"dyer": 1,
+				"feather": 1
+			},
+			"gold": 14,
+			"skill": 28,
+			"learn": "secret",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_crow_vest",
+			"station": "tailor",
+			"item": "crow_vest",
+			"cost": {
+				"curedhide": 4,
+				"strap": 2,
+				"thread": 2,
+				"insignia": 1
+			},
+			"gold": 18,
+			"skill": 35,
+			"learn": "secret",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_crow_signet",
+			"station": "blacksmith",
+			"item": "crow_signet",
+			"cost": {
+				"bar": 2,
+				"cutgarnet": 1,
+				"insignia": 1
+			},
+			"gold": 20,
+			"skill": 30,
+			"learn": "secret",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_copper_ring",
+			"station": "blacksmith",
+			"item": "copper_ring",
+			"cost": {
+				"bar": 2
+			},
+			"gold": 15,
+			"skill": 1,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_bone_ring",
+			"station": "blacksmith",
+			"item": "bone_ring",
+			"cost": {
+				"chitin": 3,
+				"bar": 1
+			},
+			"gold": 15,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_wisp_ring",
+			"station": "blacksmith",
+			"item": "wisp_ring",
+			"cost": {
+				"bar": 1,
+				"wispess": 3
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_mystic_ring",
+			"station": "blacksmith",
+			"item": "mystic_ring",
+			"cost": {
+				"bar": 1,
+				"cutquartz": 1,
+				"wispess": 1
+			},
+			"gold": 15,
+			"skill": 15,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_garnet_ring",
+			"station": "blacksmith",
+			"item": "garnet_ring",
+			"cost": {
+				"bronze": 1,
+				"cutgarnet": 1
+			},
+			"gold": 18,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_jade_ring",
+			"station": "blacksmith",
+			"item": "jade_ring",
+			"cost": {
+				"bronze": 1,
+				"cutjade": 1
+			},
+			"gold": 16,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_sapphire_ring",
+			"station": "blacksmith",
+			"item": "sapphire_ring",
+			"cost": {
+				"bronze": 1,
+				"cutquartz": 2
+			},
+			"gold": 18,
+			"skill": 30,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_topaz_ring",
+			"station": "blacksmith",
+			"item": "topaz_ring",
+			"cost": {
+				"bronze": 1,
+				"cutgarnet": 1,
+				"strongess": 1
+			},
+			"gold": 18,
+			"skill": 35,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_onyx_ring",
+			"station": "blacksmith",
+			"item": "onyx_ring",
+			"cost": {
+				"ironbar": 1,
+				"soot": 2
+			},
+			"gold": 16,
+			"skill": 35,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_opal_ring",
+			"station": "blacksmith",
+			"item": "opal_ring",
+			"cost": {
+				"bronze": 1,
+				"cutquartz": 1,
+				"strongess": 1
+			},
+			"gold": 18,
+			"skill": 40,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "brew_health_potion",
+			"station": "alchemist",
+			"consumable": "health_potion",
+			"cost": {
+				"herb": 2,
+				"vial": 1
+			},
+			"gold": 10,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "brew_mana_potion",
+			"station": "alchemist",
+			"consumable": "mana_potion",
+			"cost": {
+				"mist": 2,
+				"essence": 1,
+				"vial": 1
+			},
+			"gold": 12,
+			"skill": 5,
+			"learn": "default",
+			"classes": [
+				"mage"
+			]
+		},
+		{
+			"id": "brew_resource_potion",
+			"station": "alchemist",
+			"consumable": "resource_potion",
+			"cost": {
+				"amber": 1,
+				"mist": 1,
+				"vial": 1
+			},
+			"gold": 12,
+			"skill": 5,
+			"learn": "default",
+			"classes": [
+				"rogue",
+				"archer"
+			]
+		},
+		{
+			"id": "brew_elixir_strength",
+			"station": "alchemist",
+			"consumable": "elixir_strength",
+			"cost": {
+				"amber": 1,
+				"coal": 1,
+				"vial": 1
+			},
+			"gold": 16,
+			"skill": 15,
+			"learn": "trainer",
+			"classes": [
+				"warrior"
+			]
+		},
+		{
+			"id": "brew_elixir_agility",
+			"station": "alchemist",
+			"consumable": "elixir_agility",
+			"cost": {
+				"frost": 1,
+				"stinger": 1,
+				"vial": 1
+			},
+			"gold": 16,
+			"skill": 35,
+			"learn": "trainer",
+			"classes": [
+				"rogue",
+				"archer"
+			]
+		},
+		{
+			"id": "brew_elixir_intellect",
+			"station": "alchemist",
+			"consumable": "elixir_intellect",
+			"cost": {
+				"mist": 1,
+				"wispess": 1,
+				"vial": 1
+			},
+			"gold": 16,
+			"skill": 20,
+			"learn": "trainer",
+			"classes": [
+				"mage"
+			]
+		},
+		{
+			"id": "carve_campfire_kit",
+			"station": "carpenter",
+			"consumable": "campfire_kit",
+			"cost": {
+				"plank": 2,
+				"coal": 1,
+				"herb": 1
+			},
+			"gold": 6,
+			"skill": 1,
+			"learn": "default"
+		},
+		{
+			"id": "sew_traveler_pads",
+			"station": "tailor",
+			"item": "traveler_pads",
+			"cost": {
+				"plank": 2
+			},
+			"gold": 6,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scout_epaulets",
+			"station": "tailor",
+			"item": "scout_epaulets",
+			"cost": {
+				"curedhide": 2,
+				"thread": 2,
+				"strap": 1
+			},
+			"gold": 14,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scholar_epaulets",
+			"station": "tailor",
+			"item": "scholar_epaulets",
+			"cost": {
+				"silkroll": 2,
+				"thread": 2,
+				"dyeb": 1
+			},
+			"gold": 14,
+			"skill": 25,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_squire_pauldrons",
+			"station": "blacksmith",
+			"item": "squire_pauldrons",
+			"cost": {
+				"bar": 3,
+				"strap": 2,
+				"rivet": 1
+			},
+			"gold": 16,
+			"skill": 20,
+			"learn": "trainer",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_sara_tunic",
+			"station": "tailor",
+			"item": "sara_tunic",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 9,
+			"skill": 17,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scribe_blouse",
+			"station": "tailor",
+			"item": "scribe_blouse",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 9,
+			"skill": 17,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_sorcerer_dress",
+			"station": "tailor",
+			"item": "sorcerer_dress",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 11,
+			"skill": 23,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_ember_kimono",
+			"station": "tailor",
+			"item": "ember_kimono",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 11,
+			"skill": 23,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_wind_kimono",
+			"station": "tailor",
+			"item": "wind_kimono",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 11,
+			"skill": 23,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_court_dress",
+			"station": "tailor",
+			"item": "court_dress",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 10,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_study_cardigan",
+			"station": "tailor",
+			"item": "study_cardigan",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_herald_tabard",
+			"station": "tailor",
+			"item": "herald_tabard",
+			"cost": {
+				"curedhide": 2,
+				"strap": 1,
+				"thread": 1
+			},
+			"gold": 10,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scholar_longskirt",
+			"station": "tailor",
+			"item": "scholar_longskirt",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_straight_skirt",
+			"station": "tailor",
+			"item": "straight_skirt",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_plain_skirt",
+			"station": "tailor",
+			"item": "plain_skirt",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_slit_skirt",
+			"station": "tailor",
+			"item": "slit_skirt",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_legion_skirt",
+			"station": "tailor",
+			"item": "legion_skirt",
+			"cost": {
+				"curedhide": 2,
+				"strap": 1,
+				"thread": 1
+			},
+			"gold": 10,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_formal_trousers",
+			"station": "tailor",
+			"item": "formal_trousers",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_snug_leggings",
+			"station": "tailor",
+			"item": "snug_leggings",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_cuffed_pants",
+			"station": "tailor",
+			"item": "cuffed_pants",
+			"cost": {
+				"curedhide": 2,
+				"strap": 1,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_hunter_pantaloons",
+			"station": "tailor",
+			"item": "hunter_pantaloons",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 12,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_celestial_hat",
+			"station": "tailor",
+			"item": "celestial_hat",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 12,
+			"skill": 26,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_moon_hat",
+			"station": "tailor",
+			"item": "moon_hat",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 13,
+			"skill": 29,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_tied_band",
+			"station": "tailor",
+			"item": "tied_band",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_rogue_kerchief",
+			"station": "tailor",
+			"item": "rogue_kerchief",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_cloth_bandana",
+			"station": "tailor",
+			"item": "cloth_bandana",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_veil_hood",
+			"station": "tailor",
+			"item": "veil_hood",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 6,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_leather_cap2",
+			"station": "tailor",
+			"item": "leather_cap2",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_feather_cap",
+			"station": "tailor",
+			"item": "feather_cap",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_tricorne_hat",
+			"station": "tailor",
+			"item": "tricorne_hat",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_cavalier_cap",
+			"station": "tailor",
+			"item": "cavalier_cap",
+			"cost": {
+				"curedhide": 1,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_folded_boots",
+			"station": "tailor",
+			"item": "folded_boots",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_revised_boots",
+			"station": "tailor",
+			"item": "revised_boots",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_rimmed_boots",
+			"station": "tailor",
+			"item": "rimmed_boots",
+			"cost": {
+				"curedhide": 2,
+				"strap": 1,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_pilgrim_sandals",
+			"station": "tailor",
+			"item": "pilgrim_sandals",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_soft_shoes",
+			"station": "tailor",
+			"item": "soft_shoes",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 5,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_court_shoes",
+			"station": "tailor",
+			"item": "court_shoes",
+			"cost": {
+				"silkroll": 2,
+				"thread": 1,
+				"dyeb": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_scholar_mantal",
+			"station": "tailor",
+			"item": "scholar_mantal",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 8,
+			"skill": 14,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_plate_pauldrons",
+			"station": "blacksmith",
+			"item": "plate_pauldrons",
+			"cost": {
+				"bar": 3,
+				"strap": 2,
+				"rivet": 1
+			},
+			"gold": 10,
+			"skill": 20,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_trimmed_cape",
+			"station": "tailor",
+			"item": "trimmed_cape",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_ragged_cloak",
+			"station": "tailor",
+			"item": "ragged_cloak",
+			"cost": {
+				"curedhide": 2,
+				"thread": 1
+			},
+			"gold": 6,
+			"skill": 8,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_mage_tie",
+			"station": "tailor",
+			"item": "mage_tie",
+			"cost": {
+				"silkroll": 1,
+				"thread": 1
+			},
+			"gold": 7,
+			"skill": 11,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_line_warrior_head",
+			"station": "blacksmith",
+			"item": "line_warrior_head",
+			"cost": {
+				"bar": 3,
+				"strap": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_line_warrior_chest",
+			"station": "blacksmith",
+			"item": "line_warrior_chest",
+			"cost": {
+				"bar": 5,
+				"strap": 2
+			},
+			"gold": 22,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_line_warrior_legs",
+			"station": "blacksmith",
+			"item": "line_warrior_legs",
+			"cost": {
+				"bar": 4,
+				"strap": 1
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_line_warrior_feet",
+			"station": "blacksmith",
+			"item": "line_warrior_feet",
+			"cost": {
+				"bar": 3,
+				"strap": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "forge_line_warrior_shoulders",
+			"station": "blacksmith",
+			"item": "line_warrior_shoulders",
+			"cost": {
+				"bar": 3,
+				"strap": 2,
+				"rivet": 1
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_warrior_back",
+			"station": "tailor",
+			"item": "line_warrior_back",
+			"cost": {
+				"thread": 1,
+				"curedhide": 2
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_rogue_head",
+			"station": "tailor",
+			"item": "line_rogue_head",
+			"cost": {
+				"thread": 1,
+				"curedhide": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_rogue_chest",
+			"station": "tailor",
+			"item": "line_rogue_chest",
+			"cost": {
+				"thread": 2,
+				"curedhide": 3
+			},
+			"gold": 22,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_rogue_legs",
+			"station": "tailor",
+			"item": "line_rogue_legs",
+			"cost": {
+				"thread": 2,
+				"curedhide": 2
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_rogue_feet",
+			"station": "tailor",
+			"item": "line_rogue_feet",
+			"cost": {
+				"thread": 1,
+				"curedhide": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_rogue_shoulders",
+			"station": "tailor",
+			"item": "line_rogue_shoulders",
+			"cost": {
+				"thread": 1,
+				"curedhide": 2
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_rogue_back",
+			"station": "tailor",
+			"item": "line_rogue_back",
+			"cost": {
+				"thread": 1,
+				"curedhide": 2
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_archer_head",
+			"station": "tailor",
+			"item": "line_archer_head",
+			"cost": {
+				"thread": 1,
+				"curedhide": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_archer_chest",
+			"station": "tailor",
+			"item": "line_archer_chest",
+			"cost": {
+				"thread": 2,
+				"curedhide": 3
+			},
+			"gold": 22,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_archer_legs",
+			"station": "tailor",
+			"item": "line_archer_legs",
+			"cost": {
+				"thread": 2,
+				"curedhide": 2
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_archer_feet",
+			"station": "tailor",
+			"item": "line_archer_feet",
+			"cost": {
+				"thread": 1,
+				"curedhide": 1
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_archer_shoulders",
+			"station": "tailor",
+			"item": "line_archer_shoulders",
+			"cost": {
+				"thread": 1,
+				"curedhide": 2
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_archer_back",
+			"station": "tailor",
+			"item": "line_archer_back",
+			"cost": {
+				"thread": 1,
+				"curedhide": 2
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_mage_head",
+			"station": "tailor",
+			"item": "line_mage_head",
+			"cost": {
+				"thread": 1,
+				"silkroll": 1,
+				"dyeb": 2
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_mage_chest",
+			"station": "tailor",
+			"item": "line_mage_chest",
+			"cost": {
+				"thread": 1,
+				"silkroll": 2,
+				"dyeb": 2
+			},
+			"gold": 22,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_mage_legs",
+			"station": "tailor",
+			"item": "line_mage_legs",
+			"cost": {
+				"thread": 1,
+				"silkroll": 1,
+				"dyeb": 2
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_mage_feet",
+			"station": "tailor",
+			"item": "line_mage_feet",
+			"cost": {
+				"thread": 1,
+				"silkroll": 1,
+				"dyeb": 2
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_mage_shoulders",
+			"station": "tailor",
+			"item": "line_mage_shoulders",
+			"cost": {
+				"thread": 1,
+				"silkroll": 1,
+				"dyeb": 2
+			},
+			"gold": 16,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "sew_line_mage_back",
+			"station": "tailor",
+			"item": "line_mage_back",
+			"cost": {
+				"thread": 1,
+				"silkroll": 1,
+				"dyeb": 2
+			},
+			"gold": 14,
+			"skill": 10,
+			"learn": "default",
+			"quality_bonus": 1.0
+		},
+		{
+			"id": "craft_orb_reach",
+			"station": "alchemist",
+			"orb": "reach",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 96,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_burst",
+			"station": "alchemist",
+			"orb": "burst",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 120,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_tempo",
+			"station": "alchemist",
+			"orb": "tempo",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 112,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_weight",
+			"station": "alchemist",
+			"orb": "weight",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 120,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_embers",
+			"station": "alchemist",
+			"orb": "embers",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 104,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_frost",
+			"station": "alchemist",
+			"orb": "frost",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 104,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_thirst",
+			"station": "alchemist",
+			"orb": "thirst",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 136,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_ward",
+			"station": "alchemist",
+			"orb": "ward",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 128,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_prey",
+			"station": "alchemist",
+			"orb": "prey",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 136,
+			"skill": 25,
+			"learn": "default"
+		},
+		{
+			"id": "craft_orb_thrift",
+			"station": "alchemist",
+			"orb": "thrift",
+			"cost": {
+				"strongess": 2,
+				"dust": 3
+			},
+			"gold": 88,
+			"skill": 25,
+			"learn": "default"
+		}
+	],
+	"timing": {
+		"base": {
+			"refine": 10,
+			"consumable": 20,
+			"item": 40
+		},
+		"tier_growth": 1.45,
+		"skill_factor": 0.03,
+		"secret_multiplier": 3.0,
+		"mastery_discount": 0.4,
+		"min": 5,
+		"max": 3600,
+		"slots": {
+			"base": 2,
+			"per_mastery": 40,
+			"max": 4
+		},
+		"refund": 0.5
+	}
+}

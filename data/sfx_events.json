@@ -1,0 +1,246 @@
+{
+	"_doc": "Sonido de los eventos del mundo (los efectos visuales estan en data/fx.json > events). Cada evento: files (rutas dentro de assets/audio/sfx/ninja/; se elige una al azar), volume (dB) y pitch_jitter (variacion de tono). Lo reproduce Arena.play_event via game/world/sfx_events.gd. Pack Ninja Adventure (CC0). cast_<elemento> / hit_<elemento>: sonido al lanzar y al acertar con las habilidades de ese elemento (fire, ice, arcane, lightning, shadow, holy, nature, arrow, wind); el elemento sale del efecto que la habilidad tiene en data/fx.json (Arena.skill_element). Los golpes fisicos sin elemento usan los sonidos fijos del actor.",
+	"events": {
+		"interact_chest": {
+			"files": [
+				"Bonus/Coin.wav",
+				"Bonus/Coin2.wav",
+				"Bonus/Coin3.wav"
+			],
+			"volume": -5,
+			"pitch_jitter": 0.06
+		},
+		"interact_vault": {
+			"files": [
+				"Bonus/Gold1.wav",
+				"Bonus/Gold2.wav"
+			],
+			"volume": -4,
+			"pitch_jitter": 0.04
+		},
+		"interact_key": {
+			"files": [
+				"Bonus/Bonus2.wav"
+			],
+			"volume": -5,
+			"pitch_jitter": 0.04
+		},
+		"interact_cache": {
+			"files": [
+				"Bonus/Bonus.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.05
+		},
+		"interact_supplies": {
+			"files": [
+				"Hit_Impact/Impact3.wav",
+				"Hit_Impact/Impact4.wav"
+			],
+			"volume": -5,
+			"pitch_jitter": 0.08
+		},
+		"interact_secret": {
+			"files": [
+				"Magic_Skill/Strange.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.03
+		},
+		"interact_note": {
+			"files": [
+				"Magic_Skill/Spirit.wav"
+			],
+			"volume": -9,
+			"pitch_jitter": 0.03
+		},
+		"interact_event_option": {
+			"files": [
+				"Magic_Skill/Magic1.wav"
+			],
+			"volume": -7,
+			"pitch_jitter": 0.04
+		},
+		"interact_campfire": {
+			"files": [
+				"Magic_Skill/Heal.wav"
+			],
+			"volume": -7,
+			"pitch_jitter": 0.02
+		},
+		"alert": {
+			"files": [
+				"Alert/Alert3.wav"
+			],
+			"volume": -11,
+			"pitch_jitter": 0.1
+		},
+		"explosion": {
+			"files": [
+				"Hit_Impact/Impact5.wav",
+				"Hit_Impact/Impact2.wav"
+			],
+			"volume": -2,
+			"pitch_jitter": 0.1
+		},
+		"unique_found": {
+			"files": [
+				"Bonus/Bonus3.wav",
+				"Magic_Skill/Magic5.wav"
+			],
+			"volume": -2,
+			"pitch_jitter": 0.0
+		},
+		"passive": {
+			"files": [
+				"Magic_Skill/Magic3.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.04
+		},
+		"talent_spend": {
+			"files": [
+				"Bonus/Bonus3.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.05
+		},
+		"talent_refund": {
+			"files": [
+				"Magic_Skill/Spirit.wav"
+			],
+			"volume": -8,
+			"pitch_jitter": 0.05
+		},
+		"subclass_chosen": {
+			"files": [
+				"Bonus/PowerUp1.wav",
+				"Bonus/PowerUp2.wav"
+			],
+			"volume": -3,
+			"pitch_jitter": 0.0
+		},
+		"cast_fire": {
+			"files": [
+				"Magic_Skill/Magic2.wav",
+				"Whoosh_Slash/Launch.wav"
+			],
+			"volume": -8,
+			"pitch_jitter": 0.08
+		},
+		"cast_ice": {
+			"files": [
+				"Magic_Skill/Magic4.wav"
+			],
+			"volume": -9,
+			"pitch_jitter": 0.08
+		},
+		"cast_arcane": {
+			"files": [
+				"Magic_Skill/Magic1.wav",
+				"Magic_Skill/Magic3.wav"
+			],
+			"volume": -9,
+			"pitch_jitter": 0.08
+		},
+		"cast_lightning": {
+			"files": [
+				"Magic_Skill/Fx.wav"
+			],
+			"volume": -9,
+			"pitch_jitter": 0.1
+		},
+		"cast_shadow": {
+			"files": [
+				"Magic_Skill/Strange.wav",
+				"Magic_Skill/Spirit.wav"
+			],
+			"volume": -10,
+			"pitch_jitter": 0.06
+		},
+		"cast_holy": {
+			"files": [
+				"Magic_Skill/Heal.wav",
+				"Magic_Skill/Heal3.wav"
+			],
+			"volume": -9,
+			"pitch_jitter": 0.04
+		},
+		"cast_nature": {
+			"files": [
+				"Magic_Skill/Heal2.wav"
+			],
+			"volume": -10,
+			"pitch_jitter": 0.06
+		},
+		"cast_arrow": {
+			"files": [
+				"Whoosh_Slash/Whoosh2.wav",
+				"Whoosh_Slash/Launch.wav"
+			],
+			"volume": -8,
+			"pitch_jitter": 0.12
+		},
+		"cast_wind": {
+			"files": [
+				"Whoosh_Slash/Whoosh.wav",
+				"Whoosh_Slash/Whoosh2.wav"
+			],
+			"volume": -8,
+			"pitch_jitter": 0.1
+		},
+		"hit_fire": {
+			"files": [
+				"Hit_Impact/Impact2.wav",
+				"Hit_Impact/Impact4.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.08
+		},
+		"hit_ice": {
+			"files": [
+				"Hit_Impact/Hit7.wav",
+				"Hit_Impact/Hit8.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.1
+		},
+		"hit_arcane": {
+			"files": [
+				"Hit_Impact/Hit5.wav",
+				"Hit_Impact/Hit6.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.1
+		},
+		"hit_lightning": {
+			"files": [
+				"Hit_Impact/Impact4.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.12
+		},
+		"hit_shadow": {
+			"files": [
+				"Hit_Impact/Hit9.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.1
+		},
+		"hit_holy": {
+			"files": [
+				"Hit_Impact/Hit6.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.08
+		},
+		"hit_arrow": {
+			"files": [
+				"Hit_Impact/Hit1.wav",
+				"Hit_Impact/Hit3.wav"
+			],
+			"volume": -6,
+			"pitch_jitter": 0.1
+		}
+	}
+}

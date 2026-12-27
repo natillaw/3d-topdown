@@ -1,0 +1,42 @@
+{
+	"_doc": "Curva de niveles y crecimiento de stats por clase. Esquema en combat/progression.gd. Numeros provisionales. reward_xp_scale: multiplicador de la XP de misiones del gremio y encargos (sus numeros se escribieron cuando un nivel costaba 60 XP; con la curva actual cuestan miles). max_level 100: el nivel que se puede alcanzar lo limita el piso desbloqueado (level_cap), asi la beta (pisos 1-10) llega al 10 y la torre completa al 100. streak: racha de bajas (cada baja dentro de `window` segundos sin recibir dano suma `step` de XP extra hasta `max_steps` pasos). glory: al tope de nivel la XP sobrante se queda fuera (gold_per_xp = 0 desde el 18 nov: antes la convertia en oro y rejugar el piso mas alto daba ~10 veces mas que su pago; docs/ECONOMIA.md).",
+	"max_level": 100,
+	"xp_curve": {
+		"base": 2400,
+		"exponent": 0.8
+	},
+	"classes": {
+		"warrior": {
+			"strength_per_level": 2,
+			"stamina_per_level": 1,
+			"armor_per_level": 1
+		},
+		"rogue": {
+			"agility_per_level": 2.4,
+			"strength_per_level": 1,
+			"stamina_per_level": 0.8,
+			"armor_per_level": 0.6
+		},
+		"mage": {
+			"intellect_per_level": 2.4,
+			"agility_per_level": 0.8,
+			"stamina_per_level": 0.7,
+			"armor_per_level": 0.4
+		},
+		"archer": {
+			"agility_per_level": 2.4,
+			"strength_per_level": 1,
+			"stamina_per_level": 0.8,
+			"armor_per_level": 0.6
+		}
+	},
+	"reward_xp_scale": 10,
+	"streak": {
+		"window": 8.0,
+		"step": 0.05,
+		"max_steps": 10
+	},
+	"glory": {
+		"gold_per_xp": 0.0
+	}
+}

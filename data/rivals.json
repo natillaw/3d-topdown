@@ -1,0 +1,66 @@
+{
+	"_doc": "Heroes rivales: otros Despiertos que suben la Torre, llevados por la IA como si fueran un jugador (misma clase y mismas skills que un jugador: esquivan, usan movilidad y disparan al momento). Se enfrentan SOLOS, sin esbirros alrededor. level y gear_rarity fijan su poder (equipo completo de su clase); tuning multiplica su vida y su dano (ajustado con tools/balance/run_rival.gd: el bot del jugador usa el MISMO cerebro (RivalBrain) y las mismas skills y equipo que la rival; con vida x1.1 y dano x1.25 la rival es algo mas dura que un jugador-bot). loadout: skill por hueco (se valida contra la clase y su nivel). ai: aggro = px a los que nota al jugador, leash = px de su sitio a los que se rinde y vuelve a curarse. reward: xp_mult sobre la XP de completar el piso (0 = la paga solo la mision de duelo), gold_per_floor (oro = esto x piso, como el oro de los eventos), item_rarity del objeto que suelta y flag que queda en las banderas de la historia. Textos en BORRADOR pendiente de revision del dueno (docs/LORE_COMPETENCIA.md); sin tildes porque la fuente m6x11 no las tiene. Esquema validado en combat/rival_catalog.gd y tests/test_rivals.gd.",
+	"rivals": [
+		{
+			"id": "ilaria",
+			"name": "Ilaria Venn",
+			"title": "la Lectora",
+			"class": "mage",
+			"level": 8,
+			"gear_rarity": "common",
+			"tuning": {"health": 0.9, "damage": 0.9},
+			"appearance": {
+				"body": "female",
+				"head": "head_human_female",
+				"skin": "olive",
+				"eyes": "gray",
+				"hair": "hair_long_tied",
+				"hair_color": "white",
+				"beard": ""
+			},
+			"loadout": {
+				"M1": "arcane_bolt",
+				"M2": "charged_arcane_blast",
+				"S1": "fireball",
+				"S2": "frost_nova",
+				"S3": "arcane_orb",
+				"SPECIAL": "arcane_overload",
+				"ULTIMATE": "cataclysm"
+			},
+			"ai": {
+				"aggro": 420,
+				"leash": 760
+			},
+			"dialogue": {
+				"enter": "Ilaria: \"Tu eres el que sube sin parar. En el Tablero de Albor yo soy el seis y tu el siete. Lo siento por ti.\"",
+				"phase": "Ilaria: \"Cada piso que subes le devuelve un recuerdo a la Torre. Cada relicario que leo me lo devuelve a mi. Dime, Despierto: a quien ayudas tu?\"",
+				"death": "Ilaria: \"Sube, entonces. Pero cuando llegues arriba y puedas elegir que se recuerda... acuerdate de quien te dejo pasar.\""
+			},
+			"reward": {
+				"xp_mult": 0.0,
+				"gold": 60,
+				"item_rarity": "rare",
+				"flag": "rival_ilaria_defeated"
+			}
+		},
+		{
+			"id": "hollis",
+			"name": "Hollis Brandt",
+			"title": "el Escolta",
+			"class": "warrior",
+			"floor": 13,
+			"level": 13,
+			"gear_rarity": "rare",
+			"tuning": {"health": 1.0, "damage": 1.0},
+			"appearance": {"body": "male", "head": "head_human_male", "skin": "bronze", "eyes": "brown", "hair": "hair_flat_top_fade", "hair_color": "gray", "beard": "beard_winter"},
+			"loadout": {"M1": "warrior_m1", "M2": "warrior_m2", "S1": "charge", "S2": "war_cry", "S3": "shockwave", "ULTIMATE": "war_gods_descent"},
+			"ai": {"aggro": 420, "leash": 760},
+			"dialogue": {
+				"enter": "Hollis: \"Quinto en el Tablero y subiendo. Yo soy el cuatro. Aqui todo se cobra: el paso, el consejo y la espalda cubierta. Tu me debes un poco de todo.\"",
+				"phase": "Hollis: \"Escolte a tres Despiertos hasta el piso veinte. Ninguno llego a la cima, pero ninguno murio sin pagarme antes.\"",
+				"death": "Hollis: \"Cuatro... cinco... el Tablero no se queda quieto. Cobra tu tambien, Despierto: aqui nadie sube gratis.\""
+			},
+			"reward": {"xp_mult": 0.0, "gold_per_floor": 12, "item_rarity": "rare", "flag": "rival_hollis_defeated"}
+		}
+	]
+}

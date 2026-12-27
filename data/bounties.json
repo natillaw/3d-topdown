@@ -1,0 +1,234 @@
+{
+	"_doc": "Encargos del Gremio (tablon). Cada visita al tablon ofrece 3 encargos distintos, sorteados con la semilla del mundo y el contador de encargos. kinds: kill_group (prefijo de id de enemigo bandit_ o el grupo beast), kill_type (un tipo concreto), collect (un tipo de material), clear_floors (pisos completados). Recompensas: oro, XP y a veces consumibles; suben con el tier. Numeros provisionales. Cada plantilla tiene `tier` [min,max]: solo sale en el tablon si el tier mas alto abierto esta dentro. Para los tiers 2 en adelante el tablon genera ademas un encargo de caza por cada enemigo cazable del tier (ver Bounties.tier_templates).",
+	"max_active": 3,
+	"groups": {
+		"beast": ["slime", "acid_slime", "bat", "ember_bat", "spider", "web_spider", "beetle", "stone_beetle", "wisp", "hornet", "carrion_crow"]
+	},
+	"templates": [
+		{
+			"id": "road_clearing",
+			"kind": "kill_group",
+			"name": "Despejar el camino",
+			"text": "Derrota a {count} bandidos del Cuervo.",
+			"group": "bandit_",
+			"count": [
+				8,
+				14
+			],
+			"gold": 45,
+			"xp": 90,
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "beast_cull",
+			"kind": "kill_group",
+			"name": "Plaga del bosque",
+			"text": "Caza {count} bestias del bosque (limos, murcielagos, aranas, escarabajos, avispas y fuegos fatuos).",
+			"group": "beast",
+			"count": [
+				8,
+				12
+			],
+			"gold": 35,
+			"xp": 70,
+			"consumable": "health_potion",
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "hunt_swordsmen",
+			"kind": "kill_type",
+			"name": "Cazar espadachines",
+			"text": "Derrota a {count} espadachines del Cuervo.",
+			"enemy": "bandit_swordsman",
+			"count": [
+				5,
+				8
+			],
+			"gold": 40,
+			"xp": 80,
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "hunt_archers",
+			"kind": "kill_type",
+			"name": "Silenciar arqueros",
+			"text": "Derrota a {count} arqueros del Cuervo.",
+			"enemy": "bandit_archer",
+			"count": [
+				5,
+				8
+			],
+			"gold": 40,
+			"xp": 80,
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "hunt_hexers",
+			"kind": "kill_type",
+			"name": "Romper hechizos",
+			"text": "Derrota a {count} hechiceros del Cuervo.",
+			"enemy": "bandit_hexer",
+			"count": [
+				4,
+				7
+			],
+			"gold": 50,
+			"xp": 95,
+			"consumable": "resource_potion",
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "hunt_cutthroats",
+			"kind": "kill_type",
+			"name": "Cuchillos en la sombra",
+			"text": "Derrota a {count} degolladores del Cuervo.",
+			"enemy": "bandit_cutthroat",
+			"count": [
+				5,
+				8
+			],
+			"gold": 45,
+			"xp": 85,
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "hunt_shieldmen",
+			"kind": "kill_type",
+			"name": "Romper el muro",
+			"text": "Derrota a {count} escuderos del Cuervo.",
+			"enemy": "bandit_shieldman",
+			"count": [
+				3,
+				5
+			],
+			"gold": 50,
+			"xp": 100,
+			"tier": [
+				1,
+				1
+			]
+		},
+		{
+			"id": "supply_ore",
+			"kind": "collect",
+			"name": "Suministro de mineral",
+			"text": "Reune {count} de mineral.",
+			"material": "ore",
+			"count": [
+				10,
+				16
+			],
+			"gold": 40,
+			"xp": 60,
+			"tier": [
+				1,
+				10
+			]
+		},
+		{
+			"id": "supply_herb",
+			"kind": "collect",
+			"name": "Suministro de hierbas",
+			"text": "Reune {count} de hierba.",
+			"material": "herb",
+			"count": [
+				10,
+				16
+			],
+			"gold": 35,
+			"xp": 60,
+			"consumable": "herb_bread",
+			"tier": [
+				1,
+				10
+			]
+		},
+		{
+			"id": "supply_wood",
+			"kind": "collect",
+			"name": "Suministro de madera",
+			"text": "Reune {count} de madera.",
+			"material": "wood",
+			"count": [
+				10,
+				16
+			],
+			"gold": 35,
+			"xp": 60,
+			"tier": [
+				1,
+				10
+			]
+		},
+		{
+			"id": "supply_silk",
+			"kind": "collect",
+			"name": "Seda para el gremio",
+			"text": "Reune {count} de seda de arana.",
+			"material": "silk",
+			"count": [
+				4,
+				7
+			],
+			"gold": 45,
+			"xp": 70,
+			"tier": [
+				1,
+				10
+			]
+		},
+		{
+			"id": "supply_essence",
+			"kind": "collect",
+			"name": "Esencia para el gremio",
+			"text": "Reune {count} de esencia.",
+			"material": "essence",
+			"count": [
+				4,
+				7
+			],
+			"gold": 45,
+			"xp": 70,
+			"consumable": "silk_tea",
+			"tier": [
+				1,
+				10
+			]
+		},
+		{
+			"id": "climb_floors",
+			"kind": "clear_floors",
+			"name": "Subir la Torre",
+			"text": "Completa {count} pisos de la Torre.",
+			"count": [
+				2,
+				3
+			],
+			"gold": 70,
+			"xp": 160,
+			"consumable": "health_potion_t2",
+			"tier": [
+				1,
+				10
+			]
+		}
+	]
+}

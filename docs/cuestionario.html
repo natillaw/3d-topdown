@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuestionario de diseño del juego 3D</title>
+<meta name="claude:search" content="Cuestionario de diseño para un RPG de acción 3D: cámara, combate, clases, progresión, torre, ciudad, multijugador y alcance. Se marcan opciones, se añaden notas y se copian las respuestas como texto.">
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2025;--muted:#6b6a66;--line:#ddd7ca;--accent:#9c2b22;--soft:#f3e4e1}
+@media (prefers-color-scheme:dark){:root{--bg:#15171b;--card:#1d2026;--ink:#e9e6df;--muted:#9a988f;--line:#31353d;--accent:#e0756a;--soft:#33211f}}
+:root[data-theme="dark"]{--bg:#15171b;--card:#1d2026;--ink:#e9e6df;--muted:#9a988f;--line:#31353d;--accent:#e0756a;--soft:#33211f}
+:root[data-theme="light"]{--bg:#f4f1ea;--card:#fffdf8;--ink:#1e2025;--muted:#6b6a66;--line:#ddd7ca;--accent:#9c2b22;--soft:#f3e4e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 140px}
+h1{font-size:1.6rem;margin:0 0 4px;text-wrap:balance}
+header p{color:var(--muted);margin:0 0 16px}
+h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:36px 0 10px;border-bottom:2px solid var(--line);padding-bottom:6px}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:14px 16px;min-width:0}
+legend{float:left;width:100%;font-weight:600;padding:0;margin-bottom:8px}
+fieldset>*:not(legend){clear:both}
+label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:7px;cursor:pointer}
+label:has(input:checked){background:var(--soft)}
+input{margin-top:5px;accent-color:var(--accent);flex:none}
+.rec{font-size:.72rem;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:0 7px;margin-left:6px;white-space:nowrap}
+textarea{width:100%;background:transparent;color:inherit;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:.92rem;resize:vertical;margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
+.bar div{max-width:760px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar span{flex:1;color:var(--muted);font-size:.9rem;min-width:130px}
+button{font:inherit;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;padding:8px 14px;cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+#out{display:none;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Cuestionario de diseño del juego 3D</h1>
+<p>Marca lo que quieras. Puedes dejar preguntas en blanco y escribir notas en cualquiera. Al final pulsa <b>Copiar respuestas</b> y pégalas en el chat. «Recomendada» es solo mi sugerencia.</p>
+</header>
+<div id="form"></div>
+<textarea id="out" rows="14" readonly aria-label="Respuestas en texto"></textarea>
+</main>
+<div class="bar"><div><span id="count"></span><button id="recs" type="button">Rellenar vacías con las recomendadas</button><button id="copy" class="main" type="button">Copiar respuestas</button></div></div>
+<script>
+// [id, pregunta, opciones, índice recomendado (-1 = ninguna), permite varias]
+const Q = {
+"Visión general": [
+ ["fantasia","¿Qué quieres que sienta el jugador ante todo?",["Dominar un combate difícil","Subir la torre y descubrir qué hay arriba","Hacerse fuerte y coleccionar equipo","Vivir en un mundo que reacciona"],0],
+ ["refs","Juegos de referencia",["Battlerite (skillshots)","Lost Ark / Diablo","WoW","Souls / Elden Ring","Albion Online","Hades"],-1,true],
+ ["sesion","¿Cuánto dura una partida típica?",["10-20 minutos","30-45 minutos","Una hora o más"],1],
+ ["port","Respecto al pixel art, ¿qué es este juego?",["El mismo juego en 3D, con los mismos sistemas","Mismos sistemas, pero rediseñando lo que no funcione en 3D","Un juego nuevo que solo comparte el mundo"],1]],
+"Cámara y controles": [
+ ["camara","Cámara",["Híbrida: alta en combate, cercana en ciudad","Alta en 3/4 siempre","3ª persona siempre","3ª persona con fijar objetivo"],0],
+ ["giro","Con la cámara alta, ¿se puede girar?",["Fija","Giro libre","Giro en pasos de 45°"],0],
+ ["mover","Movimiento",["WASD y apuntar con el ratón","Clic para moverse (estilo MOBA)","Las dos, a elegir"],0],
+ ["mando","Mando",["Desde el principio","Más adelante","No hace falta"],1]],
+"Combate": [
+ ["apuntar","Apuntado",["Libre: todo son skillshots","Fijar objetivo","Skillshots con ayuda leve de puntería"],2],
+ ["ritmo","Ritmo",["Rápido y agresivo (Hades)","Táctico, leer y castigar (Battlerite)","Lento y pesado (Souls)"],1],
+ ["esquiva","Defensa principal",["Esquiva con cargas o enfriamiento","Esquiva con aguante (stamina)","Bloqueo y parry","Depende de la clase"],3],
+ ["postura","Barra de postura / aturdir enemigos (lo descartaste para la beta)",["Seguir sin ella","Solo en jefes","En todos los enemigos"],0],
+ ["curacion","Curación",["Pociones que se compran o fabrican","Frasco que se recarga (lo descartaste para la beta)","Solo habilidades y zonas"],0],
+ ["habilidades","Habilidades por clase",["5 como ahora","4 más la definitiva","6 u 8, con más variedad"],0],
+ ["cancelar","¿Se pueden cancelar los ataques?",["Sí, con la esquiva","Solo en la recuperación","No: cada golpe compromete"],1],
+ ["impacto","Peso de los golpes",["Mucho: congelación, sacudida y empujón","Medio","Limpio, casi sin efectos"],0]],
+"Clases y progresión": [
+ ["clases","¿Con cuántas clases empezamos en 3D?",["Solo guerrero hasta que quede bien","Guerrero y mago","Las cuatro a la vez"],0],
+ ["nigromante","Clase nigromante (tu idea)",["Después de las cuatro","Antes, en lugar de otra","Descartarla"],0],
+ ["talentos","Árbol de talentos",["Como ahora: grafo grande estilo Path of Exile","Árbol pequeño y claro","Sin árbol, solo equipo"],0],
+ ["subclases","Subclases",["Cambian cómo funcionan las habilidades","Añaden habilidades nuevas","Más adelante"],0],
+ ["multiclase","Personajes",["Varios, uno por clase","Uno que cambia de clase","Uno y una sola clase para siempre"],0],
+ ["armas","Armas por clase",["Cada clase con sus armas fijas","Varias opciones que cambian las habilidades","Cualquiera puede usar todo"],1]],
+"Equipo, botín y oficios": [
+ ["apariencia","¿El equipo se ve en el personaje?",["Sí, cada pieza tal cual","Sí, con transfiguración (elegir aspecto)","Solo el set completo"],1],
+ ["sets","Variedad de armaduras",["Una línea por tier y clase","Pocas bases con muchos colores","Muchos sets únicos"],0],
+ ["rareza","Lo que hace especial un objeto raro",["Mejores números","Efectos que cambian cómo juegas","Ambos"],2],
+ ["origen","¿De dónde sale el mejor equipo?",["De los jefes","Del crafteo","Mitad y mitad"],2],
+ ["oficios","Oficios y recolección",["Como ahora, completos","Simplificados","Fuera de la primera versión"],1],
+ ["tiempo","Crafteo con tiempo de espera",["Se mantiene","Instantáneo"],1],
+ ["muerte","Al morir",["Vuelves a la ciudad y pierdes parte del botín","Recuperas lo tuyo donde caíste","Muerte permanente","Sin castigo"],0]],
+"Torre, ciudad y mundo": [
+ ["pisos","Mapas de la torre",["Hechos a mano","Salas hechas a mano y combinadas al azar","Aleatorios"],0],
+ ["objetivo","Objetivo de cada piso",["Misiones variadas","Llegar a la salida y matar al jefe","Exploración abierta con secretos"],0],
+ ["vertical","Aprovechar el 3D con alturas",["Plano, como el pixel art","Desniveles y rampas sin salto","Con salto y plataformas"],1],
+ ["ciudad","Ciudad",["Caminable, con NPC y horarios","Pequeña y compacta","Menús rápidos sin caminar"],1],
+ ["memoria","El mundo recuerda (aldeas, rivales, únicos)",["Pilar del juego","Se porta después","Fuera"],0],
+ ["historia","Peso de la historia",["Alto: diálogos y decisiones","Medio: notas y misiones","Mínimo"],1],
+ ["tono","Tono",["Fantasía oscura","Aventura heroica","Ligero y con humor"],0]],
+"Arte y sonido": [
+ ["estilo","Estilo visual",["Caras planas y colores lisos, como el maniquí","Lo mismo con contorno (toon)","Con texturas pintadas"],0],
+ ["entorno","Escenarios",["Packs low poly que ya tienes","Todo generado con nuestros scripts","Mezcla: packs y piezas propias"],2],
+ ["audio","Audio",["Packs gratuitos por ahora","Buscar música con identidad desde ya"],0]],
+"Multijugador y alcance": [
+ ["online","Multijugador",["Solo un jugador","Cooperativo en la torre","PvP primero","Mundo compartido tipo MMO pequeño"],0],
+ ["pvp","Coliseo PvP",["Contra bots por ahora","Entre jugadores pronto","Quitarlo"],0],
+ ["plataforma","Plataforma",["PC Windows","PC y Linux","También móvil"],1],
+ ["rendimiento","Objetivo de rendimiento",["60 FPS en tu equipo actual","30 FPS basta","Calidad visual primero"],0],
+ ["demo","Primera meta jugable",["Piso 1 completo con el guerrero","Arena de combate para pulir sensaciones","Ciudad y creador de personaje"],1],
+ ["prioridad","Lo que más importa pulir (elige hasta tres)",["Combate","Aspecto del personaje","Mapas","Botín","Historia","Multijugador"],0,true]]
+};
+const KEY = "cuestionario-3d";
+const $ = s => document.querySelector(s);
+let saved = {};
+const all = Object.values(Q).flat();
+
+function build() {
+  for (const [section, list] of Object.entries(Q)) {
+    $("#form").insertAdjacentHTML("beforeend", `<h2>${section}</h2>` + list.map(([id, text, opts, rec, multi]) =>
+      `<fieldset><legend>${text}</legend>` + opts.map((o, i) =>
+        `<label><input type="${multi ? "checkbox" : "radio"}" name="${id}" value="${i}"><span>${o}${i === rec ? '<span class="rec">Recomendada</span>' : ""}</span></label>`).join("") +
+      `<textarea name="${id}_nota" rows="1" placeholder="Nota u otra opción" aria-label="Nota: ${text}"></textarea></fieldset>`).join(""));
+  }
+}
+const picked = id => [...document.querySelectorAll(`input[name="${id}"]:checked`)].map(e => +e.value);
+const note = id => $(`textarea[name="${id}_nota"]`).value.trim();
+const state = () => Object.fromEntries(all.map(q => [q[0], [picked(q[0]), note(q[0])]]));
+function changed() {
+  saved = state();
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  $("#count").textContent = `${all.filter(q => picked(q[0]).length || note(q[0])).length} de ${all.length} respondidas`;
+  $("#out").style.display = "none";
+}
+function restore(data) {
+  for (const [id, [values, text]] of Object.entries(data || {})) {
+    for (const v of values) { const e = $(`input[name="${id}"][value="${v}"]`); if (e) e.checked = true; }
+    const n = $(`textarea[name="${id}_nota"]`); if (n) n.value = text;
+  }
+}
+function answers() {
+  return Object.entries(Q).map(([section, list]) => {
+    const lines = list.filter(q => picked(q[0]).length || note(q[0])).map(([id, text, opts]) =>
+      `- ${text}: ${picked(id).map(i => opts[i]).join(", ") || "(sin marcar)"}${note(id) ? ` | Nota: ${note(id)}` : ""}`);
+    return lines.length ? `## ${section}\n${lines.join("\n")}` : "";
+  }).filter(Boolean).join("\n\n") || "Sin respuestas todavía.";
+}
+function start(hot) {
+  build();
+  let local = {};
+  try { local = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  restore(hot && hot.answers ? hot.answers : local);
+  changed();
+  $("#form").addEventListener("input", changed);
+  $("#recs").onclick = () => {
+    for (const [id, , , rec] of all) if (rec >= 0 && !picked(id).length) $(`input[name="${id}"][value="${rec}"]`).checked = true;
+    changed();
+  };
+  $("#copy").onclick = async () => {
+    const out = $("#out"), button = $("#copy");
+    out.value = answers();
+    try { await navigator.clipboard.writeText(out.value); button.textContent = "Copiado"; }
+    catch (e) { out.style.display = "block"; out.focus(); out.select(); button.textContent = "Cópialo del cuadro"; }
+    setTimeout(() => button.textContent = "Copiar respuestas", 2500);
+  };
+}
+window.claude?.hot?.snapshot(() => ({ answers: saved }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>

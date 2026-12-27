@@ -1,0 +1,1637 @@
+{
+	"_doc": "Consumibles: pociones (vida y recurso, enfriamiento compartido) y comida (mejoras de larga duracion, solo una activa por tipo). Esquema y validacion en combat/consumable_catalog.gd. 'cook' = receta de la taberna (materiales por tipo + oro); 'price' = lo que cuesta en la taberna o el mercader (0 = no se vende). Numeros provisionales. 'book' (tomo de habilidad): al leerlo ensena una skill de mundo de la clase; no se vende ni se cocina, solo lo sueltan jefes y elite (loot.consumables en los enemigos). flask: frasco de vida recargable (charges, heal_pct de la vida maxima); se rellena en hogueras, taberna, ciudad y patio, y comparte enfriamiento con las pociones. potion_stack: tope de pociones sueltas en la mochila (la comida y lo demas usan max_stack). cooldowns: enfriamiento en segundos de cada categoria (health, resource, elixir, flask); las pociones no se pueden spamear. Las pociones y elixires salen por tiers (id base = tier 1, `_tN` = tier N), con cantidades exactas; las genera tools/gen_potions.py. kit_stack: tope de kits de hoguera. Las pociones se fabrican en la alquimia (data/recipes.json, campo `consumable`), no se venden.",
+	"max_stack": 20,
+	"consumables": [
+		{
+			"id": "health_potion",
+			"name": "Pocion de vida",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 1,
+			"description": "Cura 100 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 100
+			},
+			"price": 0,
+			"value": 10,
+			"quick": "health",
+			"group": "health",
+			"icon": "health_potion"
+		},
+		{
+			"id": "mana_potion",
+			"name": "Pocion de mana",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 1,
+			"description": "Devuelve 40 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 40,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 7,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion",
+			"name": "Elixir de energia",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 1,
+			"description": "Devuelve 40 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 40,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 7,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength",
+			"name": "Elixir de fuerza",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 1,
+			"description": "+25 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 25,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 11,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility",
+			"name": "Elixir de agilidad",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 1,
+			"description": "+25 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 25,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 11,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect",
+			"name": "Elixir de intelecto",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 1,
+			"description": "+25 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 25,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 11,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t2",
+			"name": "Pocion de vida II",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 2,
+			"description": "Cura 140 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 140
+			},
+			"price": 0,
+			"value": 14,
+			"quick": "health",
+			"group": "health",
+			"icon": "health_potion"
+		},
+		{
+			"id": "mana_potion_t2",
+			"name": "Pocion de mana II",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 2,
+			"description": "Devuelve 50 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 50,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 9,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t2",
+			"name": "Elixir de energia II",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 2,
+			"description": "Devuelve 50 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 50,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 9,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t2",
+			"name": "Elixir de fuerza II",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 2,
+			"description": "+35 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 35,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 14,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t2",
+			"name": "Elixir de agilidad II",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 2,
+			"description": "+35 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 35,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 14,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t2",
+			"name": "Elixir de intelecto II",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 2,
+			"description": "+35 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 35,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 14,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t3",
+			"name": "Pocion de vida III",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 3,
+			"description": "Cura 190 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 190
+			},
+			"price": 0,
+			"value": 19,
+			"quick": "health",
+			"group": "health",
+			"icon": "health_potion"
+		},
+		{
+			"id": "mana_potion_t3",
+			"name": "Pocion de mana III",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 3,
+			"description": "Devuelve 60 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 60,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 11,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t3",
+			"name": "Elixir de energia III",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 3,
+			"description": "Devuelve 60 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 60,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 11,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t3",
+			"name": "Elixir de fuerza III",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 3,
+			"description": "+50 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 50,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 17,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t3",
+			"name": "Elixir de agilidad III",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 3,
+			"description": "+50 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 50,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 17,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t3",
+			"name": "Elixir de intelecto III",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 3,
+			"description": "+50 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 50,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 17,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t4",
+			"name": "Pocion de vida IV",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 4,
+			"description": "Cura 250 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 250
+			},
+			"price": 0,
+			"value": 25,
+			"quick": "health",
+			"group": "health",
+			"icon": "health_potion"
+		},
+		{
+			"id": "mana_potion_t4",
+			"name": "Pocion de mana IV",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 4,
+			"description": "Devuelve 70 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 70,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 13,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t4",
+			"name": "Elixir de energia IV",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 4,
+			"description": "Devuelve 70 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 70,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 13,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t4",
+			"name": "Elixir de fuerza IV",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 4,
+			"description": "+65 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 65,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 20,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t4",
+			"name": "Elixir de agilidad IV",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 4,
+			"description": "+65 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 65,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 20,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t4",
+			"name": "Elixir de intelecto IV",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 4,
+			"description": "+65 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 65,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 20,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t5",
+			"name": "Pocion de vida V",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 5,
+			"description": "Cura 320 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 320
+			},
+			"price": 0,
+			"value": 32,
+			"quick": "health",
+			"group": "health",
+			"icon": "greater_health_potion"
+		},
+		{
+			"id": "mana_potion_t5",
+			"name": "Pocion de mana V",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 5,
+			"description": "Devuelve 80 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 80,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 15,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t5",
+			"name": "Elixir de energia V",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 5,
+			"description": "Devuelve 80 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 80,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 15,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t5",
+			"name": "Elixir de fuerza V",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 5,
+			"description": "+85 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 85,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 23,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t5",
+			"name": "Elixir de agilidad V",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 5,
+			"description": "+85 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 85,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 23,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t5",
+			"name": "Elixir de intelecto V",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 5,
+			"description": "+85 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 85,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 23,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t6",
+			"name": "Pocion de vida VI",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 6,
+			"description": "Cura 400 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 400
+			},
+			"price": 0,
+			"value": 40,
+			"quick": "health",
+			"group": "health",
+			"icon": "greater_health_potion"
+		},
+		{
+			"id": "mana_potion_t6",
+			"name": "Pocion de mana VI",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 6,
+			"description": "Devuelve 90 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 90,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 17,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t6",
+			"name": "Elixir de energia VI",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 6,
+			"description": "Devuelve 90 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 90,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 17,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t6",
+			"name": "Elixir de fuerza VI",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 6,
+			"description": "+110 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 110,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 26,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t6",
+			"name": "Elixir de agilidad VI",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 6,
+			"description": "+110 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 110,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 26,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t6",
+			"name": "Elixir de intelecto VI",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 6,
+			"description": "+110 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 110,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 26,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t7",
+			"name": "Pocion de vida VII",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 7,
+			"description": "Cura 490 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 490
+			},
+			"price": 0,
+			"value": 49,
+			"quick": "health",
+			"group": "health",
+			"icon": "greater_health_potion"
+		},
+		{
+			"id": "mana_potion_t7",
+			"name": "Pocion de mana VII",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 7,
+			"description": "Devuelve 100 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 19,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t7",
+			"name": "Elixir de energia VII",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 7,
+			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 19,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t7",
+			"name": "Elixir de fuerza VII",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 7,
+			"description": "+140 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 140,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 29,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t7",
+			"name": "Elixir de agilidad VII",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 7,
+			"description": "+140 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 140,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 29,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t7",
+			"name": "Elixir de intelecto VII",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 7,
+			"description": "+140 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 140,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 29,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t8",
+			"name": "Pocion de vida VIII",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 8,
+			"description": "Cura 590 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 590
+			},
+			"price": 0,
+			"value": 59,
+			"quick": "health",
+			"group": "health",
+			"icon": "greater_health_potion"
+		},
+		{
+			"id": "mana_potion_t8",
+			"name": "Pocion de mana VIII",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 8,
+			"description": "Devuelve 100 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 21,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t8",
+			"name": "Elixir de energia VIII",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 8,
+			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 21,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t8",
+			"name": "Elixir de fuerza VIII",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 8,
+			"description": "+175 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 175,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 32,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t8",
+			"name": "Elixir de agilidad VIII",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 8,
+			"description": "+175 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 175,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 32,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t8",
+			"name": "Elixir de intelecto VIII",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 8,
+			"description": "+175 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 175,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 32,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t9",
+			"name": "Pocion de vida IX",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 9,
+			"description": "Cura 700 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 700
+			},
+			"price": 0,
+			"value": 70,
+			"quick": "health",
+			"group": "health",
+			"icon": "greater_health_potion"
+		},
+		{
+			"id": "mana_potion_t9",
+			"name": "Pocion de mana IX",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 9,
+			"description": "Devuelve 100 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 23,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t9",
+			"name": "Elixir de energia IX",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 9,
+			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 23,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t9",
+			"name": "Elixir de fuerza IX",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 9,
+			"description": "+215 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 215,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 35,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t9",
+			"name": "Elixir de agilidad IX",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 9,
+			"description": "+215 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 215,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 35,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t9",
+			"name": "Elixir de intelecto IX",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 9,
+			"description": "+215 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 215,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 35,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "health_potion_t10",
+			"name": "Pocion de vida X",
+			"kind": "potion",
+			"family": "health_potion",
+			"tier": 10,
+			"description": "Cura 820 de vida. Se fabrica en la alquimia.",
+			"effect": {
+				"heal": 820
+			},
+			"price": 0,
+			"value": 82,
+			"quick": "health",
+			"group": "health",
+			"icon": "greater_health_potion"
+		},
+		{
+			"id": "mana_potion_t10",
+			"name": "Pocion de mana X",
+			"kind": "potion",
+			"family": "mana_potion",
+			"tier": 10,
+			"description": "Devuelve 100 de mana (solo el Mago).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "mana"
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 25,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "resource_potion_t10",
+			"name": "Elixir de energia X",
+			"kind": "potion",
+			"family": "resource_potion",
+			"tier": 10,
+			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"effect": {
+				"resource_flat": 100,
+				"resource_kind": "energy"
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 25,
+			"quick": "resource",
+			"group": "resource",
+			"icon": "resource_potion"
+		},
+		{
+			"id": "elixir_strength_t10",
+			"name": "Elixir de fuerza X",
+			"kind": "potion",
+			"family": "elixir_strength",
+			"tier": 10,
+			"description": "+260 de fuerza durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "strength",
+				"amount": 260,
+				"duration": 20
+			},
+			"classes": [
+				"warrior"
+			],
+			"price": 0,
+			"value": 38,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_agility_t10",
+			"name": "Elixir de agilidad X",
+			"kind": "potion",
+			"family": "elixir_agility",
+			"tier": 10,
+			"description": "+260 de agilidad durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "agility",
+				"amount": 260,
+				"duration": 20
+			},
+			"classes": [
+				"rogue",
+				"archer"
+			],
+			"price": 0,
+			"value": 38,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "elixir_intellect_t10",
+			"name": "Elixir de intelecto X",
+			"kind": "potion",
+			"family": "elixir_intellect",
+			"tier": 10,
+			"description": "+260 de intelecto durante 20 s. Se fabrica en la alquimia.",
+			"effect": {
+				"elixir": "intellect",
+				"amount": 260,
+				"duration": 20
+			},
+			"classes": [
+				"mage"
+			],
+			"price": 0,
+			"value": 38,
+			"quick": "elixir",
+			"group": "elixir",
+			"icon": "silk_tea"
+		},
+		{
+			"id": "campfire_kit",
+			"name": "Kit de hoguera",
+			"kind": "kit",
+			"family": "campfire_kit",
+			"tier": 1,
+			"description": "Coloca una hoguera en el suelo (solo en la torre, sin enemigos cerca): cura, rellena el frasco y hace volver a parte de los enemigos. Un solo uso.",
+			"effect": {
+				"place": "campfire"
+			},
+			"price": 0,
+			"value": 12,
+			"quick": "kit",
+			"group": "kit",
+			"icon": "herb_bread"
+		},
+		{
+			"id": "herb_bread",
+			"name": "Pan de hierbas",
+			"kind": "food",
+			"description": "Regenera vida durante 10 minutos (+1,2 % de vida por segundo, fuera de combate). La vida no se recupera sola: come, bebe o descansa.",
+			"effect": {
+				"status": "fed",
+				"duration": 600,
+				"strength": 0.012
+			},
+			"price": 18,
+			"value": 6,
+			"cook": {
+				"cost": {
+					"herb": 2
+				},
+				"gold": 4
+			},
+			"icon": "herb_bread"
+		},
+		{
+			"id": "travel_ration",
+			"name": "Racion de viaje",
+			"kind": "food",
+			"description": "Cura el 30 % de la vida en 10 segundos, tambien en combate. Se come con la tecla 3.",
+			"effect": {
+				"status": "mend",
+				"duration": 10,
+				"strength": 0.03
+			},
+			"price": 22,
+			"value": 8,
+			"cook": {
+				"cost": {
+					"herb": 1
+				},
+				"gold": 3
+			},
+			"quick": "food",
+			"icon": "herb_bread"
+		},
+		{
+			"id": "roast_meal",
+			"name": "Asado del camino",
+			"kind": "food",
+			"description": "Cura el 40 % de la vida en 8 segundos, tambien en combate. Se come con la tecla 3.",
+			"effect": {
+				"status": "mend",
+				"duration": 8,
+				"strength": 0.05
+			},
+			"price": 40,
+			"value": 14,
+			"cook": {
+				"cost": {
+					"hide": 2,
+					"herb": 1
+				},
+				"gold": 10
+			},
+			"quick": "food",
+			"icon": "hunters_stew"
+		},
+		{
+			"id": "hunters_stew",
+			"name": "Estofado del cazador",
+			"kind": "food",
+			"description": "+8 % de dano durante 10 minutos.",
+			"effect": {
+				"status": "might",
+				"duration": 600,
+				"strength": 0.08
+			},
+			"price": 32,
+			"value": 12,
+			"cook": {
+				"cost": {
+					"hide": 2,
+					"herb": 1
+				},
+				"gold": 8
+			},
+			"icon": "hunters_stew"
+		},
+		{
+			"id": "silk_tea",
+			"name": "Infusion de seda",
+			"kind": "food",
+			"description": "+8 % de velocidad de movimiento durante 10 minutos.",
+			"effect": {
+				"status": "haste",
+				"duration": 600,
+				"strength": 0.08
+			},
+			"price": 32,
+			"value": 12,
+			"cook": {
+				"cost": {
+					"silk": 1,
+					"essence": 1
+				},
+				"gold": 8
+			},
+			"icon": "silk_tea"
+		},
+		{
+			"id": "skill_tome",
+			"name": "Tomo de habilidad",
+			"kind": "book",
+			"description": "Ensena una habilidad de mundo de tu clase que aun no conozcas (la mas facil primero). Lo sueltan los jefes y el elite.",
+			"effect": {
+				"learn": "world_skill"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_ground_stomp",
+			"name": "Libro: Pisoton",
+			"kind": "book",
+			"description": "Ensena la habilidad Ground Stomp del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "ground_stomp"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_iron_counter",
+			"name": "Libro: Contragolpe",
+			"kind": "book",
+			"description": "Ensena la habilidad Counterstrike del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "iron_counter"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_whirlwind",
+			"name": "Libro: Torbellino",
+			"kind": "book",
+			"description": "Ensena la habilidad Whirlwind del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "whirlwind"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_throwing_axe",
+			"name": "Libro: Hacha arrojadiza",
+			"kind": "book",
+			"description": "Ensena la habilidad Throwing Axe del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "throwing_axe"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_execute",
+			"name": "Libro: Remate",
+			"kind": "book",
+			"description": "Ensena la habilidad Execute del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "execute"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_second_wind",
+			"name": "Libro: Segundo aliento",
+			"kind": "book",
+			"description": "Ensena la habilidad Second Wind del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "second_wind"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_poisoned_blades",
+			"name": "Libro: Hojas envenenadas",
+			"kind": "book",
+			"description": "Ensena la habilidad Poisoned Blades del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "poisoned_blades"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_blade_flurry",
+			"name": "Libro: Rafaga de cuchillas",
+			"kind": "book",
+			"description": "Ensena la habilidad Blade Flurry del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "blade_flurry"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_smoke_bomb",
+			"name": "Libro: Bomba de humo",
+			"kind": "book",
+			"description": "Ensena la habilidad Smoke Bomb del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "smoke_bomb"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_caltrops",
+			"name": "Libro: Abrojos",
+			"kind": "book",
+			"description": "Ensena la habilidad Caltrops del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "caltrops"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_vanish",
+			"name": "Libro: Desvanecerse",
+			"kind": "book",
+			"description": "Ensena la habilidad Vanish del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "vanish"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_disarm",
+			"name": "Libro: Desarmar",
+			"kind": "book",
+			"description": "Ensena la habilidad Disarm del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "disarm"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_rend",
+			"name": "Libro: Desgarro",
+			"kind": "book",
+			"description": "Ensena la habilidad Rend del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "rend"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_ice_lance",
+			"name": "Libro: Lanza de hielo",
+			"kind": "book",
+			"description": "Ensena la habilidad Ice Lance del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "ice_lance"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_arcane_explosion",
+			"name": "Libro: Explosion arcana",
+			"kind": "book",
+			"description": "Ensena la habilidad Arcane Explosion del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "arcane_explosion"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_meteor",
+			"name": "Libro: Meteoro",
+			"kind": "book",
+			"description": "Ensena la habilidad Meteor del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "meteor"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "book_mana_shield",
+			"name": "Libro: Escudo de mana",
+			"kind": "book",
+			"description": "Ensena la habilidad Mana Shield del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"effect": {
+				"learn": "mana_shield"
+			},
+			"price": 0,
+			"value": 60,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "scroll_forge_plate_cuirass",
+			"name": "Pergamino: Plate Cuirass",
+			"kind": "recipe",
+			"description": "Ensena una receta rara. Se lee una vez.",
+			"effect": {
+				"learn": "forge_plate_cuirass"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "scroll_forge_claymore",
+			"name": "Pergamino: Claymore",
+			"kind": "recipe",
+			"description": "Ensena una receta rara. Se lee una vez.",
+			"effect": {
+				"learn": "forge_claymore"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "scroll_forge_war_hammer",
+			"name": "Pergamino: War Hammer",
+			"kind": "recipe",
+			"description": "Ensena una receta rara. Se lee una vez.",
+			"effect": {
+				"learn": "forge_war_hammer"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "scroll_sew_nightwalker_tunic",
+			"name": "Pergamino: Nightwalker Tunic",
+			"kind": "recipe",
+			"description": "Ensena una receta rara. Se lee una vez.",
+			"effect": {
+				"learn": "sew_nightwalker_tunic"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "scroll_carve_ember_staff",
+			"name": "Pergamino: Ember Staff",
+			"kind": "recipe",
+			"description": "Ensena una receta rara. Se lee una vez.",
+			"effect": {
+				"learn": "carve_ember_staff"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		},
+		{
+			"id": "scroll_forge_stiletto",
+			"name": "Pergamino: Stiletto",
+			"kind": "recipe",
+			"description": "Ensena una receta rara. Se lee una vez.",
+			"effect": {
+				"learn": "forge_stiletto"
+			},
+			"price": 0,
+			"value": 40,
+			"icon": "skill_tome"
+		}
+	],
+	"flask": {
+		"charges": 3,
+		"heal_pct": 0.35
+	},
+	"potion_stack": 5,
+	"cooldowns": {
+		"health": 120.0,
+		"resource": 90.0,
+		"elixir": 120.0,
+		"flask": 10.0
+	},
+	"kit_stack": 5
+}

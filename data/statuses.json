@@ -1,0 +1,390 @@
+{
+	"_doc": "Estados alterados (stun, slow, veneno, sangrado, silencio, escudo y empuje). Esquema y validacion en combat/status_catalog.gd. Numeros provisionales.",
+	"statuses": [
+		{
+			"id": "stun",
+			"name": "Aturdido",
+			"kind": "control",
+			"description": "No puede actuar ni moverse. Cancela lo que estuviera haciendo.",
+			"max_duration": 2.0,
+			"immune_after": 2.5,
+			"color": [
+				1.0,
+				0.9,
+				0.3,
+				1.0
+			]
+		},
+		{
+			"id": "slow",
+			"name": "Ralentizado",
+			"kind": "control",
+			"description": "Reduce la velocidad de movimiento (strength = fraccion perdida, tope 0,6).",
+			"max_duration": 4.0,
+			"max_strength": 0.6,
+			"immune_after": 0.0,
+			"color": [
+				0.45,
+				0.75,
+				1.0,
+				1.0
+			]
+		},
+		{
+			"id": "poison",
+			"name": "Veneno",
+			"kind": "damage",
+			"description": "Dano continuo que ignora i-frames y posturas (strength = dano por segundo).",
+			"max_duration": 8.0,
+			"tick": 0.5,
+			"immune_after": 0.0,
+			"color": [
+				0.5,
+				0.9,
+				0.3,
+				1.0
+			]
+		},
+		{
+			"id": "bleed",
+			"name": "Sangrado",
+			"kind": "damage",
+			"description": "Dano continuo mas fuerte que el veneno y mas corto (strength = dano por segundo).",
+			"max_duration": 5.0,
+			"tick": 0.5,
+			"immune_after": 0.0,
+			"color": [
+				0.85,
+				0.1,
+				0.15,
+				1.0
+			]
+		},
+		{
+			"id": "silence",
+			"name": "Silencio",
+			"kind": "control",
+			"description": "El jugador no puede usar skills (solo M1, M2 y la movilidad).",
+			"max_duration": 3.0,
+			"immune_after": 3.0,
+			"color": [
+				0.7,
+				0.45,
+				0.95,
+				1.0
+			]
+		},
+		{
+			"id": "shield",
+			"name": "Escudo",
+			"kind": "buff",
+			"description": "Absorbe dano antes que la vida (strength = puntos absorbidos).",
+			"max_duration": 8.0,
+			"max_strength": 400.0,
+			"immune_after": 0.0,
+			"color": [
+				0.4,
+				0.85,
+				1.0,
+				1.0
+			]
+		},
+		{
+			"id": "knockback",
+			"name": "Empuje",
+			"kind": "push",
+			"description": "Empuja lejos del origen del golpe (strength = distancia en px).",
+			"max_duration": 0.3,
+			"max_strength": 160.0,
+			"immune_after": 0.0,
+			"color": [
+				1.0,
+				0.6,
+				0.2,
+				1.0
+			]
+		},
+		{
+			"id": "fed",
+			"name": "Bien comido",
+			"kind": "buff",
+			"description": "Regeneracion de vida extra fuera de combate (strength = fraccion de la vida maxima por segundo).",
+			"max_duration": 900.0,
+			"max_strength": 0.05,
+			"immune_after": 0.0,
+			"color": [
+				0.9,
+				0.75,
+				0.35,
+				1.0
+			]
+		},
+		{
+			"id": "might",
+			"name": "Poder",
+			"kind": "buff",
+			"description": "Dano aumentado (strength = fraccion extra).",
+			"max_duration": 900.0,
+			"max_strength": 0.4,
+			"immune_after": 0.0,
+			"color": [
+				1.0,
+				0.45,
+				0.3,
+				1.0
+			]
+		},
+		{
+			"id": "haste",
+			"name": "Prisa",
+			"kind": "buff",
+			"description": "Velocidad de movimiento aumentada (strength = fraccion extra).",
+			"max_duration": 900.0,
+			"max_strength": 0.4,
+			"immune_after": 0.0,
+			"color": [
+				0.6,
+				1.0,
+				0.7,
+				1.0
+			]
+		},
+		{
+			"id": "warcry",
+			"name": "Grito de guerra",
+			"kind": "buff",
+			"description": "Mas dano y armadura (strength = fraccion extra de dano; armadura +0,75 x strength).",
+			"max_duration": 12.0,
+			"max_strength": 0.5,
+			"immune_after": 0.0,
+			"color": [
+				1.0,
+				0.55,
+				0.2,
+				1.0
+			]
+		},
+		{
+			"id": "pull",
+			"name": "Atraccion",
+			"kind": "push",
+			"description": "Atrae hacia el origen del golpe (strength = distancia en px).",
+			"max_duration": 0.3,
+			"max_strength": 160.0,
+			"immune_after": 0.0,
+			"color": [
+				0.8,
+				0.8,
+				1.0,
+				1.0
+			]
+		},
+		{
+			"id": "stealth",
+			"name": "Sigilo",
+			"kind": "buff",
+			"description": "Invisible para los enemigos normales (strength = bonus del primer golpe).",
+			"max_duration": 20.0,
+			"max_strength": 1.0,
+			"immune_after": 0.0,
+			"color": [
+				0.6,
+				0.6,
+				0.75,
+				1.0
+			]
+		},
+		{
+			"id": "vanish",
+			"name": "Desaparecer",
+			"kind": "buff",
+			"description": "Invisible, mas rapido y sobrevives al primer golpe (strength = bonus de velocidad).",
+			"max_duration": 6.0,
+			"max_strength": 0.6,
+			"immune_after": 0.0,
+			"color": [
+				0.7,
+				0.5,
+				0.9,
+				1.0
+			]
+		},
+		{
+			"id": "concealed",
+			"name": "Oculto",
+			"kind": "buff",
+			"description": "Oculto por el humo unos segundos.",
+			"max_duration": 5.0,
+			"immune_after": 0.0,
+			"color": [
+				0.5,
+				0.5,
+				0.55,
+				1.0
+			]
+		},
+		{
+			"id": "backstab",
+			"name": "Punalada",
+			"kind": "buff",
+			"description": "El siguiente golpe hace dano extra (strength = fraccion).",
+			"max_duration": 4.0,
+			"max_strength": 1.0,
+			"immune_after": 0.0,
+			"color": [
+				0.9,
+				0.4,
+				0.4,
+				1.0
+			]
+		},
+		{
+			"id": "disarm",
+			"name": "Desarme",
+			"kind": "control",
+			"description": "No puede atacar (los jefes son inmunes).",
+			"max_duration": 3.0,
+			"immune_after": 0.0,
+			"color": [
+				0.9,
+				0.75,
+				0.4,
+				1.0
+			]
+		},
+		{
+			"id": "stagger",
+			"name": "Tambaleo",
+			"kind": "control",
+			"description": "Tambaleo corto (el parry a un jefe): pausa breve, no es un stun.",
+			"max_duration": 0.6,
+			"immune_after": 3.0,
+			"color": [
+				1.0,
+				0.85,
+				0.5,
+				1.0
+			]
+		},
+		{
+			"id": "burn",
+			"name": "Quemadura",
+			"kind": "damage",
+			"description": "Quema: dano por segundo (strength).",
+			"max_duration": 6.0,
+			"tick": 0.5,
+			"immune_after": 0.0,
+			"color": [
+				1.0,
+				0.5,
+				0.15,
+				1.0
+			]
+		},
+		{
+			"id": "surge",
+			"name": "Oleada arcana",
+			"kind": "buff",
+			"description": "El siguiente basico sale gratis y +50 %.",
+			"max_duration": 8.0,
+			"max_strength": 1.0,
+			"immune_after": 0.0,
+			"color": [
+				0.6,
+				0.5,
+				1.0,
+				1.0
+			]
+		},
+		{
+			"id": "manashield",
+			"name": "Escudo de mana",
+			"kind": "buff",
+			"description": "Parte del dano se paga con mana (strength = fraccion).",
+			"max_duration": 8.0,
+			"max_strength": 1.0,
+			"immune_after": 0.0,
+			"color": [
+				0.4,
+				0.6,
+				1.0,
+				1.0
+			]
+		},
+		{
+			"id": "curse",
+			"name": "Maldicion",
+			"kind": "control",
+			"description": "Recibes mas dano (strength = fraccion extra).",
+			"max_duration": 600.0,
+			"max_strength": 1.0,
+			"immune_after": 0.0,
+			"color": [
+				0.7,
+				0.25,
+				0.85,
+				1.0
+			]
+		},
+		{
+			"id": "mend",
+			"name": "Recuperacion",
+			"kind": "buff",
+			"description": "Cura la vida poco a poco, tambien en combate (strength = fraccion de vida maxima por segundo).",
+			"max_duration": 60.0,
+			"max_strength": 0.12,
+			"immune_after": 0.0,
+			"color": [
+				0.45,
+				0.95,
+				0.55,
+				1.0
+			]
+		},
+		{
+			"id": "elixir_strength",
+			"name": "Fuerza elixir",
+			"kind": "buff",
+			"description": "Atributo strength aumentado en una cantidad exacta (strength = puntos). Viene de un elixir de alquimia.",
+			"max_duration": 120.0,
+			"max_strength": 5000.0,
+			"immune_after": 0.0,
+			"color": [
+				1.0,
+				0.55,
+				0.3,
+				1.0
+			]
+		},
+		{
+			"id": "elixir_agility",
+			"name": "Agilidad elixir",
+			"kind": "buff",
+			"description": "Atributo agility aumentado en una cantidad exacta (strength = puntos). Viene de un elixir de alquimia.",
+			"max_duration": 120.0,
+			"max_strength": 5000.0,
+			"immune_after": 0.0,
+			"color": [
+				0.45,
+				0.95,
+				0.55,
+				1.0
+			]
+		},
+		{
+			"id": "elixir_intellect",
+			"name": "Intelecto elixir",
+			"kind": "buff",
+			"description": "Atributo intellect aumentado en una cantidad exacta (strength = puntos). Viene de un elixir de alquimia.",
+			"max_duration": 120.0,
+			"max_strength": 5000.0,
+			"immune_after": 0.0,
+			"color": [
+				0.5,
+				0.6,
+				1.0,
+				1.0
+			]
+		}
+	]
+}

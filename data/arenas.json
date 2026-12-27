@@ -1,0 +1,304 @@
+{
+	"_doc": "Arenas del Coliseo de Albor (PvP). Esquema y validacion en combat/arena_catalog.gd. Cada arena: id, name, text (aviso al entrar), biome (bioma de data/biomes.json con el que se dibuja: suelo y pared de roca del tileset de terreno), size [ancho, alto] en px, wall (grosor del anillo de roca exterior, donde esta el publico), spawns (dos puntos de salida, uno por bando), pillars (atalayas del campamento: cortan el paso y los proyectiles), walls (empalizadas rectas [x1, y1, x2, y2], solo horizontales o verticales: cortan el paso, la vision de la IA y los proyectiles) y theme (colores [r, g, b] como en data/tower.json). match: countdown (segundos de preparacion antes de que entre el rival), rest (pausa entre rondas), wins (rondas para ganar el duelo) y max_seconds (una ronda que se alarga la gana quien conserve mas vida). Las reglas del combate son las del modo `pvp` de data/rules.json (personajes normalizados). Referencia de diseno: las arenas de WoW (columnas de Nagrand, tumba central de Ruinas de Lordaeron y el muro partido de Filo de la Espada).",
+	"match": {
+		"countdown": 4.0,
+		"rest": 4.0,
+		"wins": 3,
+		"max_seconds": 120.0
+	},
+	"default": "pilares",
+	"arenas": [
+		{
+			"id": "pilares",
+			"name": "Las Cuatro Atalayas",
+			"text": "Cuatro atalayas para cortar la linea de tiro. Quien las use mejor, gana.",
+			"size": [
+				1280,
+				832
+			],
+			"wall": 88,
+			"spawns": [
+				[
+					220,
+					416
+				],
+				[
+					1060,
+					416
+				]
+			],
+			"pillars": [
+				[
+					450,
+					286
+				],
+				[
+					830,
+					286
+				],
+				[
+					450,
+					546
+				],
+				[
+					830,
+					546
+				]
+			],
+			"walls": [],
+			"theme": {
+				"name": "Coliseo",
+				"background": [
+					0.07,
+					0.05,
+					0.04
+				],
+				"floor": [
+					0.42,
+					0.34,
+					0.24
+				],
+				"floor_dark": [
+					0.36,
+					0.29,
+					0.2
+				],
+				"floor_light": [
+					0.48,
+					0.4,
+					0.29
+				],
+				"wall": [
+					0.3,
+					0.26,
+					0.22
+				],
+				"wall_dark": [
+					0.18,
+					0.15,
+					0.13
+				],
+				"wall_light": [
+					0.44,
+					0.39,
+					0.33
+				],
+				"accent": [
+					0.9,
+					0.7,
+					0.3
+				],
+				"emblem": true
+			},
+			"biome": "arena_sand"
+		},
+		{
+			"id": "tumba",
+			"name": "El Fortin",
+			"text": "Un fortin de empalizada en el centro y dos vallas bajas: rodealos para romper la persecucion.",
+			"size": [
+				1280,
+				832
+			],
+			"wall": 88,
+			"spawns": [
+				[
+					220,
+					620
+				],
+				[
+					1060,
+					212
+				]
+			],
+			"pillars": [
+				[
+					330,
+					250
+				],
+				[
+					950,
+					582
+				]
+			],
+			"walls": [
+				[
+					560,
+					384,
+					720,
+					384
+				],
+				[
+					560,
+					408,
+					720,
+					408
+				],
+				[
+					560,
+					432,
+					720,
+					432
+				],
+				[
+					860,
+					250,
+					1000,
+					250
+				],
+				[
+					280,
+					582,
+					420,
+					582
+				]
+			],
+			"theme": {
+				"name": "Coliseo",
+				"background": [
+					0.05,
+					0.05,
+					0.06
+				],
+				"floor": [
+					0.3,
+					0.31,
+					0.33
+				],
+				"floor_dark": [
+					0.25,
+					0.26,
+					0.28
+				],
+				"floor_light": [
+					0.36,
+					0.37,
+					0.4
+				],
+				"wall": [
+					0.24,
+					0.25,
+					0.29
+				],
+				"wall_dark": [
+					0.14,
+					0.15,
+					0.18
+				],
+				"wall_light": [
+					0.36,
+					0.38,
+					0.44
+				],
+				"accent": [
+					0.6,
+					0.8,
+					0.95
+				],
+				"emblem": false
+			},
+			"biome": "arena_crypt"
+		},
+		{
+			"id": "paso",
+			"name": "El Paso Partido",
+			"text": "Una empalizada divide la arena y solo deja un paso central. Vigila quien cruza primero.",
+			"size": [
+				1280,
+				832
+			],
+			"wall": 88,
+			"spawns": [
+				[
+					220,
+					416
+				],
+				[
+					1060,
+					416
+				]
+			],
+			"pillars": [
+				[
+					500,
+					416
+				],
+				[
+					780,
+					416
+				]
+			],
+			"walls": [
+				[
+					640,
+					100,
+					640,
+					300
+				],
+				[
+					640,
+					532,
+					640,
+					732
+				],
+				[
+					360,
+					220,
+					460,
+					220
+				],
+				[
+					820,
+					612,
+					920,
+					612
+				]
+			],
+			"theme": {
+				"name": "Coliseo",
+				"background": [
+					0.06,
+					0.04,
+					0.04
+				],
+				"floor": [
+					0.36,
+					0.24,
+					0.2
+				],
+				"floor_dark": [
+					0.3,
+					0.2,
+					0.17
+				],
+				"floor_light": [
+					0.42,
+					0.29,
+					0.24
+				],
+				"wall": [
+					0.28,
+					0.2,
+					0.18
+				],
+				"wall_dark": [
+					0.17,
+					0.11,
+					0.1
+				],
+				"wall_light": [
+					0.42,
+					0.31,
+					0.27
+				],
+				"accent": [
+					1.0,
+					0.55,
+					0.3
+				],
+				"emblem": true
+			},
+			"biome": "arena_ember"
+		}
+	]
+}

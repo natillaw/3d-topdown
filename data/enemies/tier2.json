@@ -1,0 +1,1789 @@
+{
+	"_doc": "Mineros del Eco (goblins y trolls), tier 2. Generado por tools/gen_tier2.py a partir de plantillas del tier 1. Cabezas LPC goblin/troll sobre cuerpo humano: PLACEHOLDER de arte. Mismo esquema que bandits.json.",
+	"enemies": [
+		{
+			"id": "goblin_scrapper",
+			"name": "Goblin chatarrero",
+			"tier": 2,
+			"role": "Cuerpo a cuerpo veloz",
+			"description": "Un goblin con un cuchillo de mineria. Rapido y cobarde: ataca en grupo y huye si lo miras.",
+			"stats": {
+				"health": 112,
+				"speed": 86,
+				"radius": 10,
+				"damage": 16,
+				"armor": 8,
+				"xp": 44
+			},
+			"ai": {
+				"aggro_range": 230,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "chestnut",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"skin": [
+							0.2,
+							0.64,
+							0.3
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "slash",
+					"shape": "cone",
+					"windup": 0.55,
+					"active": 0.1,
+					"recovery": 0.55,
+					"cooldown": 1.3,
+					"damage_mult": 1.0,
+					"trigger_range": 44,
+					"weight": 1,
+					"anim": "slash",
+					"range": 50,
+					"arc": 90
+				},
+				{
+					"id": "lunge",
+					"shape": "line",
+					"windup": 0.65,
+					"active": 0.2,
+					"recovery": 0.8,
+					"cooldown": 3.5,
+					"damage_mult": 1.1,
+					"trigger_range": 130,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 120,
+					"width": 22,
+					"dash_distance": 105
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"chest",
+					"legs"
+				]
+			},
+			"materials": {
+				"hide": 0.2
+			},
+			"plural": "Goblins chatarreros"
+		},
+		{
+			"id": "goblin_slinger",
+			"name": "Goblin hondero",
+			"tier": 2,
+			"role": "A distancia",
+			"description": "Lanza piedras afiladas desde la sombra de los puntales. Pocas vidas, mucha punteria.",
+			"stats": {
+				"health": 74,
+				"speed": 71,
+				"radius": 9,
+				"damage": 15,
+				"armor": 0,
+				"xp": 42
+			},
+			"ai": {
+				"aggro_range": 280,
+				"leash": 1.6,
+				"keep_distance": 170
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "ginger",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"brown"
+						],
+						"main_hand": [
+							"weapon_bow",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"skin": [
+							0.2,
+							0.64,
+							0.3
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "arrow",
+					"shape": "projectile",
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 1.8,
+					"damage_mult": 1.0,
+					"trigger_range": 290,
+					"weight": 1,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 279,
+						"range": 330,
+						"radius": 5,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "stinger"
+					}
+				},
+				{
+					"id": "volley",
+					"shape": "projectile",
+					"windup": 1.0,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 4.5,
+					"damage_mult": 0.7,
+					"trigger_range": 270,
+					"weight": 1,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 252,
+						"range": 300,
+						"radius": 5,
+						"count": 3,
+						"spread": 34,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.0,
+							"strength": 0.2
+						}
+					]
+				}
+			],
+			"loot": {
+				"chance": 0.28,
+				"slots": [
+					"weapon",
+					"head",
+					"feet"
+				]
+			},
+			"materials": {
+				"hide": 0.2,
+				"feather": 0.35
+			},
+			"plural": "Goblins honderos"
+		},
+		{
+			"id": "goblin_blaster",
+			"name": "Goblin dinamitero",
+			"tier": 2,
+			"role": "Bombas y derrumbes",
+			"description": "Siembra polvora en los pasillos. Si lo dejas, la cueva se te viene encima.",
+			"stats": {
+				"health": 76,
+				"speed": 58,
+				"radius": 9,
+				"damage": 17,
+				"armor": 0,
+				"xp": 56
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 1.6,
+				"keep_distance": 130
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "ginger",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"brown"
+						],
+						"main_hand": [
+							"weapon_dagger",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"skin": [
+							0.2,
+							0.64,
+							0.3
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "powder_bomb",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 3.2,
+					"damage_mult": 1.2,
+					"trigger_range": 250,
+					"weight": 2,
+					"anim": "thrust",
+					"projectile": {
+						"speed": 150,
+						"range": 280,
+						"radius": 9,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "burn",
+							"duration": 2.5,
+							"strength": 3.0
+						}
+					]
+				},
+				{
+					"id": "caltrops",
+					"shape": "circle",
+					"range": 60,
+					"windup": 0.8,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 7.0,
+					"damage_mult": 0.5,
+					"trigger_range": 90,
+					"weight": 1,
+					"anim": "thrust",
+					"zone": {
+						"radius": 70,
+						"duration": 5.0,
+						"tick": 0.6,
+						"damage_mult": 0.2,
+						"visual": "fire",
+						"status": [
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.35
+							}
+						]
+					}
+				}
+			],
+			"materials": {
+				"herb": 0.2
+			},
+			"plural": "Goblins dinamiteros",
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"head",
+					"feet",
+					"chest"
+				]
+			}
+		},
+		{
+			"id": "goblin_shaman",
+			"name": "Chaman goblin",
+			"tier": 2,
+			"role": "Apoyo (prioridad)",
+			"description": "Repite en voz baja lo que dijo su victima y cura a los suyos con ecos. Matalo primero.",
+			"stats": {
+				"health": 86,
+				"speed": 56,
+				"radius": 9,
+				"damage": 12,
+				"armor": 0,
+				"xp": 67
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 1.6,
+				"keep_distance": 170
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "female",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "gray",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants_dyed",
+							"navy"
+						],
+						"feet": [
+							"shoes_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"brown"
+						],
+						"main_hand": [
+							"weapon_staff",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"skin": [
+							0.2,
+							0.64,
+							0.3
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "rally",
+					"shape": "buff",
+					"range": 170,
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 9.0,
+					"damage_mult": 0.5,
+					"trigger_range": 300,
+					"weight": 3,
+					"anim": "spellcast",
+					"cast": [
+						{
+							"id": "shield",
+							"duration": 5,
+							"strength": 35
+						},
+						{
+							"id": "haste",
+							"duration": 5,
+							"strength": 0.25
+						}
+					]
+				},
+				{
+					"id": "curse_bolt",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.0,
+					"damage_mult": 0.8,
+					"trigger_range": 260,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 170,
+						"range": 300,
+						"radius": 7,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.4,
+							"strength": 0.25
+						}
+					]
+				}
+			],
+			"materials": {
+				"herb": 0.5,
+				"wispess": 0.4
+			},
+			"plural": "Chamanes goblin",
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"ring",
+					"head"
+				]
+			}
+		},
+		{
+			"id": "goblin_digger",
+			"name": "Goblin cavador",
+			"tier": 2,
+			"role": "Emboscada veloz",
+			"description": "Sale del suelo, apunala y vuelve a esconderse. No lo pierdas de vista.",
+			"stats": {
+				"health": 79,
+				"speed": 110,
+				"radius": 8,
+				"damage": 14,
+				"armor": 0,
+				"xp": 47
+			},
+			"ai": {
+				"aggro_range": 250,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"hood",
+							"brown"
+						],
+						"main_hand": [
+							"weapon_dagger",
+							"default"
+						],
+						"off_hand": [
+							"weapon_dagger_offhand",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"skin": [
+							0.2,
+							0.64,
+							0.3
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "stab",
+					"shape": "line",
+					"windup": 0.5,
+					"active": 0.22,
+					"recovery": 0.7,
+					"cooldown": 2.8,
+					"damage_mult": 1.0,
+					"trigger_range": 140,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 135,
+					"width": 22,
+					"dash_distance": 125,
+					"on_hit": [
+						{
+							"id": "bleed",
+							"duration": 3,
+							"strength": 4
+						}
+					]
+				},
+				{
+					"id": "flurry",
+					"shape": "cone",
+					"windup": 0.45,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 1.4,
+					"damage_mult": 0.8,
+					"trigger_range": 38,
+					"weight": 1,
+					"anim": "slash",
+					"range": 44,
+					"arc": 110
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"feet",
+					"ring"
+				]
+			},
+			"materials": {
+				"hide": 0.25
+			},
+			"plural": "Goblins cavadores"
+		},
+		{
+			"id": "troll_brute",
+			"name": "Troll bruto",
+			"tier": 2,
+			"role": "Tanque lento",
+			"description": "Un troll de roca: aguanta cualquier cosa y golpea como un derrumbe.",
+			"stats": {
+				"health": 528,
+				"speed": 38,
+				"radius": 21,
+				"damage": 31,
+				"armor": 25,
+				"xp": 94
+			},
+			"ai": {
+				"aggro_range": 200,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "troll",
+						"eyes": "brown",
+						"head": "head_troll",
+						"hair": "",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"main_hand": [
+							"weapon_mace",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"moss": true,
+						"tusks": true
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "overhead",
+					"shape": "cone",
+					"range": 60,
+					"arc": 90,
+					"windup": 1.25,
+					"active": 0.12,
+					"recovery": 1.0,
+					"cooldown": 3.0,
+					"damage_mult": 1.8,
+					"trigger_range": 54,
+					"weight": 2,
+					"anim": "slash",
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.7
+						}
+					]
+				},
+				{
+					"id": "stomp",
+					"shape": "circle",
+					"range": 72,
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 5.0,
+					"damage_mult": 1.0,
+					"trigger_range": 66,
+					"weight": 1,
+					"anim": "slash",
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 120
+						}
+					]
+				}
+			],
+			"materials": {
+				"hide": 0.3
+			},
+			"plural": "Trolls brutos",
+			"loot": {
+				"chance": 0.35,
+				"slots": [
+					"weapon",
+					"chest",
+					"feet"
+				]
+			}
+		},
+		{
+			"id": "troll_thrower",
+			"name": "Troll lanzarrocas",
+			"tier": 2,
+			"role": "Tirador pesado",
+			"description": "Arranca cantos de la pared y los lanza. Lento al recargar, letal si das el primer paso.",
+			"stats": {
+				"health": 126,
+				"speed": 48,
+				"radius": 16,
+				"damage": 33,
+				"armor": 0,
+				"xp": 78
+			},
+			"ai": {
+				"aggro_range": 330,
+				"leash": 1.5,
+				"keep_distance": 230
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "troll",
+						"eyes": "brown",
+						"head": "head_troll",
+						"hair": "",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"hood",
+							"brown"
+						],
+						"main_hand": [
+							"weapon_bow",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"moss": true,
+						"tusks": true
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "aimed_shot",
+					"shape": "projectile",
+					"windup": 1.15,
+					"active": 0.1,
+					"recovery": 0.8,
+					"cooldown": 3.6,
+					"damage_mult": 1.5,
+					"trigger_range": 330,
+					"weight": 1,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 430,
+						"range": 460,
+						"radius": 6,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "arrow"
+					}
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"head",
+					"feet"
+				]
+			},
+			"materials": {
+				"hide": 0.2
+			},
+			"plural": "Trolls lanzarrocas"
+		},
+		{
+			"id": "goblin_foreman",
+			"name": "Pico Roto, el capataz",
+			"tier": 2,
+			"role": "Mini-jefe del tier 2",
+			"description": "El capataz de las minas del eco: un goblin que ya vendio su voz y manda con el eco de la ajena.",
+			"stats": {
+				"health": 560,
+				"speed": 72,
+				"radius": 15,
+				"damage": 23,
+				"armor": 25,
+				"xp": 150
+			},
+			"ai": {
+				"aggro_range": 280,
+				"leash": 2
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"main_hand": [
+							"weapon_mace",
+							"default"
+						],
+						"off_hand": [
+							"shield_round",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"skin": [
+							0.2,
+							0.64,
+							0.3
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "cleave",
+					"shape": "cone",
+					"windup": 0.9,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 2.2,
+					"damage_mult": 1.2,
+					"trigger_range": 80,
+					"weight": 1,
+					"anim": "slash",
+					"range": 86,
+					"arc": 130,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 80
+						}
+					]
+				},
+				{
+					"id": "charge",
+					"shape": "line",
+					"windup": 0.8,
+					"active": 0.3,
+					"recovery": 0.9,
+					"cooldown": 4.5,
+					"damage_mult": 1.2,
+					"trigger_range": 220,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 200,
+					"width": 40,
+					"dash_distance": 200
+				},
+				{
+					"id": "ground_pound",
+					"shape": "circle",
+					"windup": 1.2,
+					"active": 0.15,
+					"recovery": 1.0,
+					"cooldown": 6.0,
+					"damage_mult": 1.4,
+					"trigger_range": 90,
+					"weight": 1,
+					"anim": "slash",
+					"range": 100,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.4
+						}
+					],
+					"zone": {
+						"radius": 75,
+						"duration": 4.5,
+						"tick": 0.6,
+						"damage_mult": 0.25,
+						"visual": "fire",
+						"status": [
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.35
+							}
+						]
+					}
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Pico Roto, el capataz",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"cleave",
+						"charge"
+					]
+				},
+				{
+					"name": "Rask enfurecido",
+					"hp_below": 0.5,
+					"speed_mult": 1.25,
+					"attacks": [
+						"cleave",
+						"charge",
+						"ground_pound"
+					],
+					"summons": [
+						{
+							"id": "bandit_thug",
+							"count": 2
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 0.5
+			},
+			"loot": {
+				"slots": [
+					"head",
+					"legs",
+					"weapon",
+					"chest"
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 0.3
+					}
+				]
+			},
+			"materials": {
+				"hide": 1
+			},
+			"plural": "Pico Roto, el capataz"
+		},
+		{
+			"id": "troll_stonecaller",
+			"name": "Madre Roca",
+			"tier": 2,
+			"role": "Mini-jefe del tier 2",
+			"description": "Una chamana troll que hace hablar a la piedra. Lo que la roca repite, ella lo recuerda.",
+			"stats": {
+				"health": 517,
+				"speed": 74,
+				"radius": 20,
+				"damage": 20,
+				"armor": 10,
+				"xp": 140
+			},
+			"ai": {
+				"aggro_range": 330,
+				"leash": 2,
+				"keep_distance": 230
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "female",
+						"skin": "troll",
+						"eyes": "brown",
+						"head": "head_troll",
+						"hair": "",
+						"hair_color": "red",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants_dyed",
+							"navy"
+						],
+						"feet": [
+							"shoes_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"brown"
+						],
+						"main_hand": [
+							"weapon_staff",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"moss": true,
+						"tusks": true
+					}
+				},
+				"scale": 2.0
+			},
+			"attacks": [
+				{
+					"id": "barrage",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 3.0,
+					"damage_mult": 0.8,
+					"trigger_range": 340,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 225,
+						"range": 400,
+						"radius": 7,
+						"count": 5,
+						"spread": 56,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.5,
+							"strength": 0.3
+						}
+					]
+				},
+				{
+					"id": "nova",
+					"shape": "circle",
+					"windup": 1.1,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 5.0,
+					"damage_mult": 1.3,
+					"trigger_range": 100,
+					"weight": 1,
+					"anim": "spellcast",
+					"range": 110,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 120
+						}
+					],
+					"zone": {
+						"radius": 90,
+						"duration": 5.0,
+						"tick": 0.7,
+						"damage_mult": 0.2,
+						"visual": "dark",
+						"status": [
+							{
+								"id": "silence",
+								"duration": 1.2
+							},
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.3
+							}
+						]
+					}
+				},
+				{
+					"id": "hex_bolt",
+					"shape": "projectile",
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 2.2,
+					"damage_mult": 1.0,
+					"trigger_range": 330,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 252,
+						"range": 380,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					}
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Madre Roca",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"barrage",
+						"hex_bolt"
+					]
+				},
+				{
+					"name": "Veyra desatada",
+					"hp_below": 0.5,
+					"speed_mult": 1.25,
+					"attacks": [
+						"barrage",
+						"hex_bolt",
+						"nova"
+					],
+					"summons": [
+						{
+							"id": "bandit_archer",
+							"count": 2
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 0.5
+			},
+			"loot": {
+				"slots": [
+					"head",
+					"ring",
+					"weapon",
+					"legs"
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 0.3
+					}
+				]
+			},
+			"materials": {
+				"herb": 1
+			},
+			"plural": "Madre Roca"
+		},
+		{
+			"id": "goblin_king",
+			"name": "Gorrum, el Rey Goblin",
+			"tier": 2,
+			"role": "Jefe del tier 2",
+			"description": "El rey de los goblins: cavo el Pozo Hondo y se quedo con todo lo que cayo dentro (voces, nombres, recuerdos hablados). Manda a trolls y goblins con el eco de lo que robo.",
+			"stats": {
+				"health": 2185,
+				"speed": 54,
+				"radius": 21,
+				"damage": 35,
+				"armor": 35,
+				"xp": 400
+			},
+			"ai": {
+				"aggro_range": 340,
+				"leash": 2
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "green",
+						"eyes": "brown",
+						"head": "head_goblin",
+						"hair": "",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						],
+						"off_hand": [
+							"shield_round",
+							"default"
+						]
+					},
+					"morph": {
+						"body_x": 1.0,
+						"body_y": 1.0,
+						"head_scale": 1.0,
+						"ears": true,
+						"crown": true
+					}
+				},
+				"scale": 2.0
+			},
+			"attacks": [
+				{
+					"id": "crush",
+					"shape": "cone",
+					"windup": 0.95,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 2.0,
+					"damage_mult": 1.1,
+					"trigger_range": 100,
+					"weight": 3,
+					"anim": "slash",
+					"range": 104,
+					"arc": 130,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.35
+						}
+					]
+				},
+				{
+					"id": "backhand",
+					"shape": "cone",
+					"windup": 0.5,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 1.6,
+					"damage_mult": 0.8,
+					"trigger_range": 76,
+					"weight": 2,
+					"anim": "slash",
+					"range": 80,
+					"arc": 200
+				},
+				{
+					"id": "whirlwind",
+					"shape": "circle",
+					"windup": 1.0,
+					"active": 0.2,
+					"recovery": 0.9,
+					"cooldown": 5.5,
+					"damage_mult": 1.3,
+					"trigger_range": 100,
+					"weight": 2,
+					"anim": "slash",
+					"range": 120,
+					"on_hit": [
+						{
+							"id": "bleed",
+							"duration": 3,
+							"strength": 5
+						}
+					]
+				},
+				{
+					"id": "charge",
+					"shape": "line",
+					"windup": 0.8,
+					"active": 0.35,
+					"recovery": 1.0,
+					"cooldown": 5.0,
+					"damage_mult": 1.2,
+					"trigger_range": 250,
+					"weight": 2,
+					"anim": "thrust",
+					"range": 240,
+					"width": 48,
+					"dash_distance": 240
+				},
+				{
+					"id": "leap_slam",
+					"shape": "line",
+					"windup": 0.9,
+					"active": 0.4,
+					"recovery": 1.0,
+					"cooldown": 7.0,
+					"damage_mult": 1.4,
+					"trigger_range": 340,
+					"weight": 3,
+					"anim": "thrust",
+					"range": 340,
+					"width": 60,
+					"dash_distance": 320,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 110
+						}
+					]
+				},
+				{
+					"id": "throwing_knives",
+					"shape": "projectile",
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.0,
+					"damage_mult": 0.5,
+					"trigger_range": 300,
+					"weight": 3,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 270,
+						"range": 330,
+						"radius": 6,
+						"count": 3,
+						"spread": 30,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"on_hit": [
+						{
+							"id": "poison",
+							"duration": 3,
+							"strength": 3
+						}
+					]
+				},
+				{
+					"id": "crossbow_volley",
+					"shape": "projectile",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 4.5,
+					"damage_mult": 0.5,
+					"trigger_range": 330,
+					"weight": 2,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 234,
+						"range": 360,
+						"radius": 7,
+						"count": 7,
+						"spread": 90,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.2,
+							"strength": 0.25
+						}
+					]
+				},
+				{
+					"id": "quake",
+					"shape": "circle",
+					"windup": 1.3,
+					"active": 0.15,
+					"recovery": 1.0,
+					"cooldown": 6.5,
+					"damage_mult": 1.5,
+					"trigger_range": 125,
+					"weight": 2,
+					"anim": "slash",
+					"range": 150,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.4
+						}
+					],
+					"zone": {
+						"radius": 120,
+						"duration": 6.0,
+						"tick": 0.6,
+						"damage_mult": 0.3,
+						"visual": "blood",
+						"status": [
+							{
+								"id": "bleed",
+								"duration": 2.0,
+								"strength": 4
+							}
+						]
+					}
+				},
+				{
+					"id": "war_cry",
+					"shape": "buff",
+					"windup": 1.0,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 14.0,
+					"damage_mult": 0.5,
+					"trigger_range": 320,
+					"weight": 2,
+					"anim": "spellcast",
+					"range": 220,
+					"cast": [
+						{
+							"id": "shield",
+							"duration": 7,
+							"strength": 70
+						}
+					]
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Gorrum, el Rey Goblin",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"crush",
+						"backhand",
+						"leap_slam",
+						"throwing_knives"
+					]
+				},
+				{
+					"name": "La llamada del Cuervo",
+					"hp_below": 0.75,
+					"speed_mult": 1.15,
+					"attacks": [
+						"crush",
+						"backhand",
+						"whirlwind",
+						"charge",
+						"leap_slam",
+						"throwing_knives",
+						"crossbow_volley",
+						"war_cry"
+					],
+					"summons": [
+						{
+							"id": "bandit_swordsman",
+							"count": 2
+						},
+						{
+							"id": "bandit_archer",
+							"count": 1
+						}
+					]
+				},
+				{
+					"name": "La ira de Mano Negra",
+					"hp_below": 0.5,
+					"speed_mult": 1.3,
+					"attacks": [
+						"crush",
+						"backhand",
+						"whirlwind",
+						"charge",
+						"leap_slam",
+						"throwing_knives",
+						"crossbow_volley",
+						"war_cry",
+						"quake"
+					],
+					"summons": [
+						{
+							"id": "bandit_cutthroat",
+							"count": 2
+						},
+						{
+							"id": "bandit_hexer",
+							"count": 1
+						}
+					]
+				},
+				{
+					"name": "Ultimo aliento",
+					"hp_below": 0.25,
+					"speed_mult": 1.55,
+					"attacks": [
+						"backhand",
+						"whirlwind",
+						"charge",
+						"leap_slam",
+						"throwing_knives",
+						"crossbow_volley",
+						"war_cry",
+						"quake"
+					],
+					"summons": [
+						{
+							"id": "bandit_shieldman",
+							"count": 1
+						},
+						{
+							"id": "bandit_thug",
+							"count": 2
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 1,
+				"slow": 0.5
+			},
+			"loot": {
+				"slots": [
+					"weapon",
+					"chest",
+					"ring",
+					"head",
+					"legs"
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 1.0
+					}
+				]
+			},
+			"materials": {
+				"hide": 1
+			},
+			"plural": "Gorrum, el Rey Goblin"
+		},
+		{
+			"id": "goblin_burrow",
+			"name": "Madriguera goblin",
+			"tier": 2,
+			"role": "Nido (mision de destruccion)",
+			"description": "Una madriguera de la que no paran de salir goblins. Destruyela.",
+			"stats": {
+				"health": 260,
+				"speed": 0,
+				"radius": 24,
+				"damage": 8,
+				"armor": 5,
+				"xp": 60
+			},
+			"ai": {
+				"aggro_range": 260,
+				"leash": 1.5
+			},
+			"respawn_seconds": 0,
+			"stationary": true,
+			"spawner": {
+				"id": "slime",
+				"interval": 7,
+				"max_alive": 3,
+				"range": 520
+			},
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/slime-32px_strip10.png",
+				"frame": 32,
+				"frames": 10,
+				"fps": 8,
+				"scale": 2.0,
+				"tint": [
+					0.85,
+					0.62,
+					0.38,
+					1.0
+				]
+			},
+			"attacks": [
+				{
+					"id": "pulse",
+					"shape": "circle",
+					"range": 75,
+					"windup": 1,
+					"active": 0.1,
+					"recovery": 1,
+					"cooldown": 3.5,
+					"damage_mult": 1,
+					"trigger_range": 60,
+					"weight": 1
+				}
+			],
+			"plural": "Madrigueras goblin"
+		},
+		{
+			"id": "echo_totem",
+			"name": "Totem del eco",
+			"tier": 2,
+			"role": "Estandarte (mision de destruccion)",
+			"description": "Un totem que repite los gritos de guerra. Rompelo para callarlos.",
+			"stats": {
+				"health": 260,
+				"speed": 0,
+				"radius": 16,
+				"damage": 14,
+				"armor": 15,
+				"xp": 60
+			},
+			"ai": {
+				"aggro_range": 300,
+				"leash": 1.6
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "bronze",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "rally_shout",
+					"shape": "circle",
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 4.0,
+					"damage_mult": 1.0,
+					"trigger_range": 78,
+					"weight": 1,
+					"anim": "spellcast",
+					"range": 80,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 90
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 1.0
+			},
+			"loot": {
+				"chance": 0.4,
+				"slots": [
+					"head",
+					"chest",
+					"ring"
+				],
+				"items": [
+					{
+						"id": "crow_bandana",
+						"chance": 0.12
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.6
+			},
+			"stationary": true,
+			"spawner": {
+				"id": "bandit_cutthroat",
+				"interval": 12,
+				"max_alive": 2,
+				"range": 480
+			},
+			"plural": "Totems del eco"
+		}
+	]
+}

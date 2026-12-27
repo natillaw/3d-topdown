@@ -1,0 +1,2878 @@
+{
+	"_doc": "Skills de subclase (generadas por tools/gen_subclass_skills.py a partir de skills de clase). No se ensenan ni se ofrecen: las trae elegir la subclase (campo subclass).",
+	"skills": [
+		{
+			"id": "berserker_frenzy",
+			"name": "Frenesi sangriento",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Dano / sangrado",
+			"description": "Tajo ancho y feroz que hace sangrar mucho. | Cuesta un 4 % de tu vida y te cura un 25 % del dano.",
+			"hud_label": "FRENESI",
+			"shape": "cone",
+			"windup": 0.22,
+			"active": 0.12,
+			"recovery": 0.3,
+			"cooldown": 6,
+			"cost": 15,
+			"damage_mult": 1.7,
+			"resource_gain": 4,
+			"resource_cap": 16,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.3,
+				"active": 0.1,
+				"recovery": 0.35
+			},
+			"anim": "slash",
+			"implemented": true,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"range": 74,
+			"arc": 100,
+			"on_hit": [
+				{
+					"id": "bleed",
+					"duration": 4,
+					"strength": 8
+				}
+			],
+			"source": "book",
+			"display_name": "Frenesi sangriento",
+			"hud_label_es": "FRENESI",
+			"subclass": "berserker",
+			"icon_from": "rend",
+			"subclass_order": 0,
+			"twist": "Cuesta un 4 % de tu vida y te cura un 25 % del dano.",
+			"hp_cost_pct": 0.04,
+			"lifesteal_pct": 0.25,
+			"pose": {
+				"lunge": 14,
+				"squash": 0.12
+			}
+		},
+		{
+			"id": "berserker_bloodcry",
+			"name": "Grito de sangre",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Mejora / ofensiva",
+			"description": "Un grito que te potencia mucho tiempo y llena la Furia. | Devuelve al instante tu movilidad.",
+			"hud_label": "GRITO",
+			"shape": "self",
+			"windup": 0.3,
+			"active": 0.3,
+			"recovery": 0.2,
+			"cooldown": 16,
+			"cost": 0,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.6,
+				"active": 0.6,
+				"recovery": 0.8
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"self_status": {
+				"id": "warcry",
+				"duration": 8.0,
+				"strength": 0.35
+			},
+			"resource_burst": 45,
+			"display_name": "Grito de sangre",
+			"hud_label_es": "GRITO",
+			"subclass": "berserker",
+			"icon_from": "war_cry",
+			"subclass_order": 1,
+			"twist": "Devuelve al instante tu movilidad.",
+			"refund_mobility": true,
+			"pose": {
+				"hop": 6,
+				"squash": 0.1,
+				"seconds": 0.5
+			}
+		},
+		{
+			"id": "berserker_leap",
+			"name": "Salto salvaje",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Movilidad / control",
+			"description": "Salto largo que aturde al objetivo y lo hace sangrar. | Si mata, recupera la mitad del enfriamiento.",
+			"hud_label": "SALTO",
+			"shape": "circle",
+			"windup": 0.2,
+			"active": 0.15,
+			"recovery": 0.3,
+			"cooldown": 9,
+			"cost": 0,
+			"damage_mult": 1.5,
+			"resource_gain": 6,
+			"resource_cap": 12,
+			"max_targets": 1,
+			"move": {
+				"windup": 0.3,
+				"active": 0.1,
+				"recovery": 0.35
+			},
+			"anim": "thrust",
+			"implemented": true,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"range": 46,
+			"anchor": "aim_leap",
+			"leap_distance": 230,
+			"telegraph": true,
+			"uncancelable": true,
+			"on_hit": [
+				{
+					"id": "stun",
+					"duration": 0.8
+				},
+				{
+					"id": "bleed",
+					"duration": 3,
+					"strength": 6
+				}
+			],
+			"display_name": "Salto salvaje",
+			"hud_label_es": "SALTO",
+			"subclass": "berserker",
+			"icon_from": "charge",
+			"subclass_order": 2,
+			"twist": "Si mata, recupera la mitad del enfriamiento.",
+			"kill_refund": 0.5,
+			"pose": {
+				"squash": 0.15
+			}
+		},
+		{
+			"id": "protector_bulwark",
+			"name": "Parada del baluarte",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Contraataque",
+			"description": "Postura de escudo: anula un golpe frontal y contraataca. | Te da un escudo del 15 % de tu vida.",
+			"hud_label": "PARADA",
+			"shape": "cone",
+			"windup": 0.08,
+			"active": 0.6,
+			"recovery": 0.35,
+			"cooldown": 9,
+			"cost": 25,
+			"range": 95,
+			"arc": 140,
+			"damage_mult": 2.2,
+			"resource_gain": 12,
+			"resource_cap": 12,
+			"max_targets": 0,
+			"ult_gain": 6,
+			"ult_cap": 6,
+			"move": {
+				"windup": 0,
+				"active": 0.25,
+				"recovery": 0.4
+			},
+			"stance": {
+				"arc": 160,
+				"counter_recovery": 0.25
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"implemented": true,
+			"class": "warrior",
+			"damage_type": "physical",
+			"on_hit": [
+				{
+					"id": "stun",
+					"duration": 0.7
+				}
+			],
+			"legacy_special": true,
+			"source": "book",
+			"display_name": "Parada del baluarte",
+			"hud_label_es": "PARADA",
+			"subclass": "protector",
+			"icon_from": "iron_counter",
+			"subclass_order": 0,
+			"twist": "Te da un escudo del 15 % de tu vida.",
+			"shield_pct": 0.15,
+			"shield_duration": 5.0,
+			"pose": {
+				"squash": 0.18
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 10,
+			"max_targets": 0,
+			"resource_gain": 6,
+			"resource_cap": 12,
+			"ult_gain": 4,
+			"ult_cap": 10,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "protector_quake",
+			"name": "Pisoton sismico",
+			"class": "warrior",
+			"role": "Control / AoE",
+			"description": "Pisoton amplio que frena mucho a todos los cercanos. | +40 % de dano a los frenados.",
+			"hud_label": "SISMO",
+			"shape": "circle",
+			"range": 115,
+			"windup": 0.35,
+			"active": 0.1,
+			"recovery": 0.4,
+			"damage_mult": 1.5,
+			"telegraph": true,
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 3.0,
+					"strength": 0.6
+				},
+				{
+					"id": "pull",
+					"duration": 0.2,
+					"strength": 60
+				}
+			],
+			"move": {
+				"windup": 0.2,
+				"active": 0.1,
+				"recovery": 0.3
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"source": "book",
+			"display_name": "Pisoton sismico",
+			"hud_label_es": "SISMO",
+			"subclass": "protector",
+			"icon_from": "ground_stomp",
+			"subclass_order": 1,
+			"bonus_vs": {
+				"status": "slow",
+				"mult": 1.4
+			},
+			"twist": "+40 % de dano a los frenados.",
+			"pose": {
+				"hop": 10,
+				"squash": 0.2,
+				"seconds": 0.38
+			}
+		},
+		{
+			"id": "protector_line",
+			"name": "Mantener la linea",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Mejora / ofensiva",
+			"description": "Te plantas y curas vida cada segundo durante 7 s. | Ademas, escudo del 8 % de tu vida.",
+			"hud_label": "LINEA",
+			"shape": "self",
+			"windup": 0.3,
+			"active": 0.3,
+			"recovery": 0.2,
+			"cooldown": 18,
+			"cost": 20,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.6,
+				"active": 0.6,
+				"recovery": 0.8
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"self_status": {
+				"id": "mend",
+				"duration": 7.0,
+				"strength": 0.03
+			},
+			"resource_burst": 0,
+			"display_name": "Mantener la linea",
+			"hud_label_es": "LINEA",
+			"subclass": "protector",
+			"icon_from": "war_cry",
+			"subclass_order": 2,
+			"twist": "Ademas, escudo del 8 % de tu vida.",
+			"shield_pct": 0.08,
+			"shield_duration": 7.0,
+			"pose": {
+				"squash": 0.12,
+				"seconds": 0.5
+			}
+		},
+		{
+			"id": "knight_lance",
+			"name": "Embestida de lanza",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Control / empuje",
+			"description": "Estocada larga que empuja a los enemigos en linea. | Si mata, recupera el 40 % del enfriamiento.",
+			"hud_label": "LANZA",
+			"shape": "line",
+			"windup": 0.3,
+			"active": 0.12,
+			"recovery": 0.3,
+			"cooldown": 9,
+			"cost": 25,
+			"damage_mult": 1.9,
+			"resource_gain": 4,
+			"resource_cap": 16,
+			"max_targets": 4,
+			"move": {
+				"windup": 0.3,
+				"active": 0.1,
+				"recovery": 0.35
+			},
+			"anim": "thrust",
+			"implemented": true,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"range": 290,
+			"width": 44,
+			"on_hit": [
+				{
+					"id": "knockback",
+					"duration": 0.2,
+					"strength": 110
+				},
+				{
+					"id": "stun",
+					"duration": 0.4
+				}
+			],
+			"display_name": "Embestida de lanza",
+			"hud_label_es": "LANZA",
+			"subclass": "knight",
+			"icon_from": "shockwave",
+			"subclass_order": 0,
+			"twist": "Si mata, recupera el 40 % del enfriamiento.",
+			"kill_refund": 0.4,
+			"pose": {
+				"lunge": 28
+			}
+		},
+		{
+			"id": "knight_verdict",
+			"name": "Veredicto",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Dano / remate",
+			"description": "Golpe de justicia: remata a los enemigos heridos. | Si mata, recupera el 60 % del enfriamiento.",
+			"hud_label": "VEREDICTO",
+			"shape": "cone",
+			"windup": 0.35,
+			"active": 0.12,
+			"recovery": 0.3,
+			"cooldown": 7,
+			"cost": 25,
+			"damage_mult": 1.9,
+			"resource_gain": 4,
+			"resource_cap": 16,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.3,
+				"active": 0.1,
+				"recovery": 0.35
+			},
+			"anim": "slash",
+			"implemented": true,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"source": "book",
+			"range": 72,
+			"arc": 70,
+			"execute": {
+				"below": 0.35,
+				"mult": 2.4
+			},
+			"display_name": "Veredicto",
+			"hud_label_es": "VEREDICTO",
+			"subclass": "knight",
+			"icon_from": "execute",
+			"subclass_order": 1,
+			"twist": "Si mata, recupera el 60 % del enfriamiento.",
+			"kill_refund": 0.6,
+			"pose": {
+				"lunge": 12,
+				"hop": 4
+			}
+		},
+		{
+			"id": "knight_oath",
+			"name": "Juramento",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Mejora / ofensiva",
+			"description": "Un juramento que aumenta tu dano durante unos segundos. | Ademas, escudo del 10 % de tu vida.",
+			"hud_label": "JURAMENTO",
+			"shape": "self",
+			"windup": 0.3,
+			"active": 0.3,
+			"recovery": 0.2,
+			"cooldown": 15,
+			"cost": 0,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.6,
+				"active": 0.6,
+				"recovery": 0.8
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"self_status": {
+				"id": "might",
+				"duration": 8.0,
+				"strength": 0.25
+			},
+			"resource_burst": 20,
+			"display_name": "Juramento",
+			"hud_label_es": "JURAMENTO",
+			"subclass": "knight",
+			"icon_from": "war_cry",
+			"subclass_order": 2,
+			"twist": "Ademas, escudo del 10 % de tu vida.",
+			"shield_pct": 0.1,
+			"shield_duration": 8.0,
+			"pose": {
+				"hop": 6,
+				"seconds": 0.5
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 6,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"damage_type": "magic",
+			"implemented": true,
+			"id": "pyromancer_magma",
+			"name": "Bola de magma",
+			"class": "mage",
+			"role": "Daño",
+			"description": "Bola de fuego mayor: explosion amplia y quemadura. | Si mata, la quemadura salta a los cercanos.",
+			"hud_label": "MAGMA",
+			"shape": "projectile",
+			"windup": 0.25,
+			"active": 0.05,
+			"recovery": 0.3,
+			"damage_mult": 2.2,
+			"projectile": {
+				"speed": 300,
+				"range": 330,
+				"radius": 10,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"explode": {
+					"radius": 70,
+					"mult": 0.9
+				},
+				"visual": "fire"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "spellcast",
+			"unlock_level": 10,
+			"on_hit": [
+				{
+					"id": "burn",
+					"duration": 4.0,
+					"strength": 7.0
+				}
+			],
+			"display_name": "Bola de magma",
+			"hud_label_es": "MAGMA",
+			"subclass": "pyromancer",
+			"icon_from": "fireball",
+			"subclass_order": 0,
+			"twist": "Si mata, la quemadura salta a los cercanos.",
+			"spread_status": {
+				"id": "burn",
+				"duration": 3.0,
+				"strength": 6.0,
+				"radius": 100.0
+			},
+			"pose": {
+				"lunge": -6
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "OLEADA",
+			"shape": "cone",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "pyromancer_wave",
+			"name": "Oleada ignea",
+			"role": "Dano / area",
+			"description": "Abanico de llamas que quema todo lo que alcanza. | Si mata, la quemadura salta a los cercanos.",
+			"slot": "S",
+			"cost": 30,
+			"cooldown": 8,
+			"damage_mult": 1.6,
+			"unlock_level": 10,
+			"windup": 0.3,
+			"recovery": 0.35,
+			"range": 135,
+			"arc": 140,
+			"telegraph": true,
+			"on_hit": [
+				{
+					"id": "burn",
+					"duration": 4.0,
+					"strength": 8.0
+				}
+			],
+			"anim": "spellcast",
+			"damage_type": "magic",
+			"class": "mage",
+			"display_name": "Oleada ignea",
+			"hud_label_es": "OLEADA",
+			"subclass": "pyromancer",
+			"icon_from": "flame_wave",
+			"subclass_order": 1,
+			"twist": "Si mata, la quemadura salta a los cercanos.",
+			"spread_status": {
+				"id": "burn",
+				"duration": 3.0,
+				"strength": 6.0,
+				"radius": 100.0
+			},
+			"pose": {
+				"lunge": -4,
+				"squash": -0.06
+			}
+		},
+		{
+			"id": "pyromancer_ash",
+			"name": "Lluvia de ceniza",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Dano / area",
+			"description": "Un meteoro mas grande y mas fuerte sobre el punto marcado. | +40 % de dano a los que arden.",
+			"hud_label": "CENIZA",
+			"shape": "circle",
+			"windup": 1.0,
+			"active": 0.05,
+			"recovery": 0.3,
+			"cooldown": 14,
+			"cost": 40,
+			"damage_mult": 3.6,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.4,
+				"active": 0.2,
+				"recovery": 0.5
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"unlock_level": 10,
+			"class": "mage",
+			"damage_type": "magic",
+			"source": "book",
+			"range": 92,
+			"anchor": "aim_point",
+			"point_distance": 190,
+			"telegraph": true,
+			"on_hit": [
+				{
+					"id": "burn",
+					"duration": 4.0,
+					"strength": 8.0
+				}
+			],
+			"display_name": "Lluvia de ceniza",
+			"hud_label_es": "CENIZA",
+			"subclass": "pyromancer",
+			"icon_from": "meteor",
+			"subclass_order": 2,
+			"bonus_vs": {
+				"status": "burn",
+				"mult": 1.4
+			},
+			"twist": "+40 % de dano a los que arden.",
+			"pose": {
+				"hop": 8,
+				"seconds": 0.45
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 15,
+			"cooldown": 3.5,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 4,
+			"ult_cap": 8,
+			"damage_type": "magic",
+			"implemented": true,
+			"id": "cryomancer_lance",
+			"name": "Lanza de escarcha",
+			"class": "mage",
+			"role": "Daño preciso",
+			"description": "Atraviesa a varios y rompe a los ralentizados. | Si mata, recupera el 40 % del enfriamiento.",
+			"hud_label": "LANZA",
+			"shape": "projectile",
+			"windup": 0.15,
+			"active": 0.05,
+			"recovery": 0.25,
+			"damage_mult": 1.6,
+			"projectile": {
+				"speed": 580,
+				"range": 400,
+				"radius": 5,
+				"count": 1,
+				"spread": 0,
+				"pierce": 4,
+				"visual": "ice"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "spellcast",
+			"unlock_level": 10,
+			"source": "book",
+			"bonus_vs": {
+				"status": "slow",
+				"mult": 2.5
+			},
+			"display_name": "Lanza de escarcha",
+			"hud_label_es": "LANZA",
+			"subclass": "cryomancer",
+			"icon_from": "ice_lance",
+			"subclass_order": 0,
+			"twist": "Si mata, recupera el 40 % del enfriamiento.",
+			"kill_refund": 0.4,
+			"pose": {
+				"lunge": -5
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 11,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"damage_type": "magic",
+			"implemented": true,
+			"id": "cryomancer_zero",
+			"name": "Cero absoluto",
+			"class": "mage",
+			"role": "Control",
+			"description": "Nova helada: casi inmoviliza y aturde un instante. | Te cubre de hielo: escudo del 8 % de tu vida.",
+			"hud_label": "CERO",
+			"shape": "circle",
+			"range": 105,
+			"windup": 0.3,
+			"active": 0.08,
+			"recovery": 0.35,
+			"damage_mult": 1.3,
+			"telegraph": true,
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 3.5,
+					"strength": 0.95
+				},
+				{
+					"id": "stun",
+					"duration": 0.6
+				}
+			],
+			"move": {
+				"windup": 0.2,
+				"active": 0.1,
+				"recovery": 0.4
+			},
+			"anim": "spellcast",
+			"unlock_level": 10,
+			"display_name": "Cero absoluto",
+			"hud_label_es": "CERO",
+			"subclass": "cryomancer",
+			"icon_from": "frost_nova",
+			"subclass_order": 1,
+			"twist": "Te cubre de hielo: escudo del 8 % de tu vida.",
+			"shield_pct": 0.08,
+			"shield_duration": 5.0,
+			"pose": {
+				"squash": 0.12,
+				"hop": 4
+			}
+		},
+		{
+			"id": "cryomancer_orb",
+			"name": "Orbe gelido",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Dano / zona",
+			"description": "Orbe lento que frena a todo lo que atraviesa. | +30 % de dano a los frenados.",
+			"hud_label": "ORBE",
+			"shape": "projectile",
+			"windup": 0.3,
+			"active": 0.05,
+			"recovery": 0.3,
+			"cooldown": 9,
+			"cost": 30,
+			"damage_mult": 1.7,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.4,
+				"active": 0.2,
+				"recovery": 0.5
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"unlock_level": 10,
+			"class": "mage",
+			"damage_type": "magic",
+			"projectile": {
+				"speed": 150,
+				"range": 300,
+				"radius": 14,
+				"count": 1,
+				"spread": 0,
+				"pierce": 6,
+				"visual": "orb"
+			},
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 3.0,
+					"strength": 0.5
+				}
+			],
+			"display_name": "Orbe gelido",
+			"hud_label_es": "ORBE",
+			"subclass": "cryomancer",
+			"icon_from": "arcane_orb",
+			"subclass_order": 2,
+			"bonus_vs": {
+				"status": "slow",
+				"mult": 1.3
+			},
+			"twist": "+30 % de dano a los frenados.",
+			"pose": {
+				"hop": 4
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "RAFAGA",
+			"shape": "projectile",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "aeromancer_gust",
+			"name": "Rafaga",
+			"role": "Dano multiple",
+			"description": "Cinco proyectiles de viento que empujan a los enemigos. | Devuelve al instante tu movilidad.",
+			"slot": "S",
+			"cost": 28,
+			"cooldown": 6,
+			"damage_mult": 0.9,
+			"unlock_level": 10,
+			"windup": 0.3,
+			"recovery": 0.3,
+			"projectile": {
+				"speed": 420,
+				"range": 340,
+				"radius": 6,
+				"count": 5,
+				"spread": 22,
+				"pierce": 0,
+				"visual": "orb"
+			},
+			"anim": "spellcast",
+			"damage_type": "magic",
+			"class": "mage",
+			"display_name": "Rafaga",
+			"hud_label_es": "RAFAGA",
+			"on_hit": [
+				{
+					"id": "knockback",
+					"duration": 0.2,
+					"strength": 70
+				}
+			],
+			"subclass": "aeromancer",
+			"icon_from": "arcane_missiles",
+			"subclass_order": 0,
+			"twist": "Devuelve al instante tu movilidad.",
+			"refund_mobility": true,
+			"pose": {
+				"lunge": -5
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "CICLON",
+			"shape": "circle",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "aeromancer_cyclone",
+			"name": "Ciclon",
+			"role": "Control de zona",
+			"description": "Un ciclon en el suelo que frena y dana a los que entran. | +25 % de dano a los frenados.",
+			"slot": "S",
+			"cost": 32,
+			"cooldown": 13,
+			"damage_mult": 0.5,
+			"unlock_level": 10,
+			"windup": 0.35,
+			"recovery": 0.3,
+			"range": 82,
+			"anchor": "aim_point",
+			"point_distance": 220,
+			"telegraph": true,
+			"zone": {
+				"radius": 82,
+				"duration": 5.0,
+				"tick": 0.5,
+				"damage_mult": 0.45,
+				"visual": "dark",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.2,
+						"strength": 0.6
+					}
+				]
+			},
+			"anim": "spellcast",
+			"damage_type": "magic",
+			"class": "mage",
+			"display_name": "Ciclon",
+			"hud_label_es": "CICLON",
+			"subclass": "aeromancer",
+			"icon_from": "gravity_well",
+			"subclass_order": 1,
+			"bonus_vs": {
+				"status": "slow",
+				"mult": 1.25
+			},
+			"twist": "+25 % de dano a los frenados.",
+			"pose": {
+				"spin": 2,
+				"seconds": 0.45
+			}
+		},
+		{
+			"id": "aeromancer_barrier",
+			"name": "Escudo de viento",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Defensa",
+			"description": "El mana absorbe mucho mas dano durante unos segundos. | Devuelve al instante tu movilidad.",
+			"hud_label": "VIENTO",
+			"shape": "self",
+			"windup": 0.2,
+			"active": 0.05,
+			"recovery": 0.3,
+			"cooldown": 18,
+			"cost": 20,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.4,
+				"active": 0.2,
+				"recovery": 0.5
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "mage",
+			"damage_type": "magic",
+			"source": "book",
+			"self_status": {
+				"id": "manashield",
+				"duration": 7.0,
+				"strength": 0.75
+			},
+			"display_name": "Escudo de viento",
+			"hud_label_es": "VIENTO",
+			"subclass": "aeromancer",
+			"icon_from": "mana_shield",
+			"subclass_order": 2,
+			"twist": "Devuelve al instante tu movilidad.",
+			"refund_mobility": true,
+			"pose": {
+				"spin": 1,
+				"hop": 4
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 15,
+			"cooldown": 6,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 4,
+			"ult_cap": 8,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "sniper_pierce",
+			"name": "Disparo perforante",
+			"class": "archer",
+			"role": "Daño lineal",
+			"description": "Flecha larguisima que atraviesa a cuatro enemigos. | Si mata, recupera el 40 % del enfriamiento.",
+			"hud_label": "PERFORA",
+			"shape": "projectile",
+			"windup": 0.15,
+			"active": 0.05,
+			"recovery": 0.25,
+			"damage_mult": 2.0,
+			"projectile": {
+				"speed": 720,
+				"range": 520,
+				"radius": 4,
+				"count": 1,
+				"spread": 0,
+				"pierce": 4,
+				"visual": "arrow"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "shoot",
+			"unlock_level": 10,
+			"display_name": "Disparo perforante",
+			"hud_label_es": "PERFORA",
+			"subclass": "sniper",
+			"icon_from": "piercing_arrow",
+			"subclass_order": 0,
+			"twist": "Si mata, recupera el 40 % del enfriamiento.",
+			"kill_refund": 0.4,
+			"pose": {
+				"lunge": -8
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "MARCA",
+			"shape": "self",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "sniper_mark",
+			"name": "Presa marcada",
+			"role": "Preparacion",
+			"description": "Tu siguiente disparo hace muchisimo dano. | El siguiente disparo es critico seguro.",
+			"slot": "S",
+			"cost": 20,
+			"cooldown": 12,
+			"damage_mult": 0,
+			"unlock_level": 10,
+			"windup": 0.25,
+			"recovery": 0.2,
+			"buff": {
+				"next_damage_mult": 3.0,
+				"duration": 7
+			},
+			"anim": "shoot",
+			"damage_type": "physical",
+			"class": "archer",
+			"display_name": "Presa marcada",
+			"hud_label_es": "MARCA",
+			"subclass": "sniper",
+			"icon_from": "marked_prey",
+			"subclass_order": 1,
+			"twist": "El siguiente disparo es critico seguro.",
+			"force_crit": true,
+			"pose": {
+				"squash": 0.1,
+				"seconds": 0.45
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "ATURDE",
+			"shape": "projectile",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "sniper_stun",
+			"name": "Flecha aturdidora",
+			"role": "Control",
+			"description": "Flecha de largo alcance que aturde al objetivo. | Si mata, recupera el 30 % del enfriamiento.",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 11,
+			"damage_mult": 1.3,
+			"unlock_level": 10,
+			"windup": 0.25,
+			"recovery": 0.3,
+			"projectile": {
+				"speed": 540,
+				"range": 400,
+				"radius": 5,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"visual": "ice"
+			},
+			"on_hit": [
+				{
+					"id": "stun",
+					"duration": 1.4
+				}
+			],
+			"anim": "shoot",
+			"damage_type": "physical",
+			"class": "archer",
+			"display_name": "Flecha aturdidora",
+			"hud_label_es": "ATURDE",
+			"subclass": "sniper",
+			"icon_from": "stunning_arrow",
+			"subclass_order": 2,
+			"twist": "Si mata, recupera el 30 % del enfriamiento.",
+			"kill_refund": 0.3,
+			"pose": {
+				"lunge": -4
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "VENENO",
+			"shape": "projectile",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "ranger_venom",
+			"name": "Flecha venenosa mortal",
+			"role": "Dano / veneno",
+			"description": "Veneno potente que dura mucho. | Si mata, el veneno salta a los cercanos.",
+			"slot": "S",
+			"cost": 20,
+			"cooldown": 6,
+			"damage_mult": 1.0,
+			"unlock_level": 10,
+			"windup": 0.2,
+			"recovery": 0.25,
+			"projectile": {
+				"speed": 500,
+				"range": 340,
+				"radius": 5,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"visual": "wisp"
+			},
+			"on_hit": [
+				{
+					"id": "poison",
+					"duration": 6.0,
+					"strength": 7.0
+				}
+			],
+			"anim": "shoot",
+			"damage_type": "physical",
+			"class": "archer",
+			"display_name": "Flecha venenosa mortal",
+			"hud_label_es": "VENENO",
+			"subclass": "ranger",
+			"icon_from": "poison_arrow",
+			"subclass_order": 0,
+			"twist": "Si mata, el veneno salta a los cercanos.",
+			"spread_status": {
+				"id": "poison",
+				"duration": 4.0,
+				"strength": 5.0,
+				"radius": 100.0
+			},
+			"pose": {
+				"lunge": -4
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "TRAMPA",
+			"shape": "circle",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "ranger_trap",
+			"name": "Trampa de cazador",
+			"role": "Control de zona",
+			"description": "Trampa amplia que frena y dana a los que pisan. | Devuelve al instante tu movilidad.",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 12,
+			"damage_mult": 0.5,
+			"unlock_level": 10,
+			"windup": 0.3,
+			"recovery": 0.3,
+			"range": 72,
+			"anchor": "aim_point",
+			"point_distance": 210,
+			"telegraph": true,
+			"zone": {
+				"radius": 72,
+				"duration": 7.0,
+				"tick": 0.5,
+				"damage_mult": 0.35,
+				"visual": "frost",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.2,
+						"strength": 0.65
+					}
+				]
+			},
+			"anim": "shoot",
+			"damage_type": "physical",
+			"class": "archer",
+			"display_name": "Trampa de cazador",
+			"hud_label_es": "TRAMPA",
+			"subclass": "ranger",
+			"icon_from": "snare_trap",
+			"subclass_order": 1,
+			"twist": "Devuelve al instante tu movilidad.",
+			"refund_mobility": true,
+			"pose": {
+				"squash": 0.15,
+				"seconds": 0.4
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "LLUVIA",
+			"shape": "projectile",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "ranger_rain",
+			"name": "Lluvia de flechas",
+			"role": "Dano en abanico",
+			"description": "Nueve flechas en abanico amplio. | +30 % de dano a los envenenados.",
+			"slot": "S",
+			"cost": 30,
+			"cooldown": 9,
+			"damage_mult": 0.75,
+			"unlock_level": 10,
+			"windup": 0.3,
+			"recovery": 0.35,
+			"projectile": {
+				"speed": 480,
+				"range": 310,
+				"radius": 5,
+				"count": 9,
+				"spread": 55,
+				"pierce": 0,
+				"visual": "fire"
+			},
+			"anim": "shoot",
+			"damage_type": "physical",
+			"class": "archer",
+			"display_name": "Lluvia de flechas",
+			"hud_label_es": "LLUVIA",
+			"subclass": "ranger",
+			"icon_from": "volley",
+			"subclass_order": 2,
+			"bonus_vs": {
+				"status": "poison",
+				"mult": 1.3
+			},
+			"twist": "+30 % de dano a los envenenados.",
+			"pose": {
+				"hop": 6
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 8,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 4,
+			"ult_cap": 12,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "sentinel_siege",
+			"name": "Flecha de asedio",
+			"class": "archer",
+			"role": "Área",
+			"description": "Flecha con gran explosion. | +40 % de dano a los frenados.",
+			"hud_label": "ASEDIO",
+			"shape": "projectile",
+			"windup": 0.25,
+			"active": 0.05,
+			"recovery": 0.3,
+			"damage_mult": 2.0,
+			"projectile": {
+				"speed": 460,
+				"range": 350,
+				"radius": 6,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"explode": {
+					"radius": 72,
+					"mult": 1.0
+				},
+				"visual": "fire"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "shoot",
+			"unlock_level": 10,
+			"display_name": "Flecha de asedio",
+			"hud_label_es": "ASEDIO",
+			"subclass": "sentinel",
+			"icon_from": "explosive_arrow",
+			"subclass_order": 0,
+			"bonus_vs": {
+				"status": "slow",
+				"mult": 1.4
+			},
+			"twist": "+40 % de dano a los frenados.",
+			"pose": {
+				"lunge": -8,
+				"squash": 0.08
+			}
+		},
+		{
+			"kind": "skill",
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 9,
+			"implemented": true,
+			"hud_label": "BARRICADA",
+			"shape": "circle",
+			"active": 0.05,
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"id": "sentinel_barricade",
+			"name": "Barricada",
+			"role": "Control de zona",
+			"description": "Zona que frena mucho a los enemigos durante 8 s. | Te cubre con un escudo del 10 % de tu vida.",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 13,
+			"damage_mult": 0.5,
+			"unlock_level": 10,
+			"windup": 0.3,
+			"recovery": 0.3,
+			"range": 64,
+			"anchor": "aim_point",
+			"point_distance": 210,
+			"telegraph": true,
+			"zone": {
+				"radius": 64,
+				"duration": 8.0,
+				"tick": 0.5,
+				"damage_mult": 0.5,
+				"visual": "frost",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.2,
+						"strength": 0.75
+					}
+				]
+			},
+			"anim": "shoot",
+			"damage_type": "physical",
+			"class": "archer",
+			"display_name": "Barricada",
+			"hud_label_es": "BARRICADA",
+			"subclass": "sentinel",
+			"icon_from": "snare_trap",
+			"subclass_order": 1,
+			"twist": "Te cubre con un escudo del 10 % de tu vida.",
+			"shield_pct": 0.1,
+			"shield_duration": 8.0,
+			"pose": {
+				"squash": 0.15,
+				"seconds": 0.4
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 20,
+			"cooldown": 8,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 3,
+			"ult_cap": 6,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "sentinel_hold",
+			"name": "Flecha de contencion",
+			"class": "archer",
+			"role": "Control",
+			"description": "Flecha que frena al objetivo casi por completo. | +25 % de dano a los ya frenados.",
+			"hud_label": "CONTIENE",
+			"shape": "projectile",
+			"windup": 0.18,
+			"active": 0.05,
+			"recovery": 0.25,
+			"damage_mult": 1.3,
+			"projectile": {
+				"speed": 520,
+				"range": 340,
+				"radius": 5,
+				"count": 1,
+				"spread": 0,
+				"pierce": 0,
+				"visual": "ice"
+			},
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 4,
+					"strength": 0.6
+				}
+			],
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "shoot",
+			"unlock_level": 10,
+			"display_name": "Flecha de contencion",
+			"hud_label_es": "CONTIENE",
+			"subclass": "sentinel",
+			"icon_from": "crippling_arrow",
+			"subclass_order": 2,
+			"bonus_vs": {
+				"status": "slow",
+				"mult": 1.25
+			},
+			"twist": "+25 % de dano a los ya frenados.",
+			"pose": {
+				"lunge": -4
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 30,
+			"cooldown": 7,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "assassin_whirl",
+			"name": "Remolino de acero",
+			"class": "rogue",
+			"role": "Daño / AoE",
+			"description": "Seis tajos giratorios muy rapidos. | Te cura un 10 % del dano.",
+			"hud_label": "REMOLINO",
+			"shape": "circle",
+			"range": 64,
+			"windup": 0.12,
+			"active": 0.45,
+			"recovery": 0.3,
+			"damage_mult": 1.0,
+			"strikes": {
+				"count": 6,
+				"interval": 0.07,
+				"final_mult": 1.3
+			},
+			"telegraph": true,
+			"move": {
+				"windup": 0.3,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"source": "book",
+			"display_name": "Remolino de acero",
+			"hud_label_es": "REMOLINO",
+			"subclass": "assassin",
+			"icon_from": "blade_flurry",
+			"subclass_order": 0,
+			"twist": "Te cura un 10 % del dano.",
+			"lifesteal_pct": 0.1,
+			"pose": {
+				"spin": 3,
+				"seconds": 0.45
+			}
+		},
+		{
+			"id": "assassin_cut",
+			"name": "Tajo del verdugo",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Control",
+			"description": "Tajo que remata a los enemigos heridos. | Critico seguro; si mata, recupera la mitad del enfriamiento.",
+			"hud_label": "TAJO",
+			"shape": "cone",
+			"windup": 0.2,
+			"active": 0.1,
+			"recovery": 0.3,
+			"cooldown": 8,
+			"cost": 25,
+			"damage_mult": 1.6,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.5,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "slash",
+			"implemented": true,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"unlock_level": 10,
+			"class": "rogue",
+			"damage_type": "physical",
+			"source": "book",
+			"range": 58,
+			"arc": 70,
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 1.5,
+					"strength": 0.3
+				}
+			],
+			"display_name": "Tajo del verdugo",
+			"hud_label_es": "TAJO",
+			"execute": {
+				"below": 0.3,
+				"mult": 2.2
+			},
+			"subclass": "assassin",
+			"icon_from": "disarm",
+			"subclass_order": 1,
+			"twist": "Critico seguro; si mata, recupera la mitad del enfriamiento.",
+			"kill_refund": 0.5,
+			"force_crit": true,
+			"pose": {
+				"lunge": 22
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 5,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "assassin_fan",
+			"name": "Abanico letal",
+			"class": "rogue",
+			"role": "Área",
+			"description": "Cuchillas que hacen sangrar. | Si mata, el sangrado salta a los cercanos.",
+			"hud_label": "ABANICO",
+			"shape": "projectile",
+			"windup": 0.15,
+			"active": 0.05,
+			"recovery": 0.25,
+			"damage_mult": 1.2,
+			"projectile": {
+				"speed": 420,
+				"range": 200,
+				"radius": 5,
+				"count": 5,
+				"spread": 70,
+				"pierce": 0,
+				"visual": "knife"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"on_hit": [
+				{
+					"id": "bleed",
+					"duration": 3,
+					"strength": 5
+				}
+			],
+			"display_name": "Abanico letal",
+			"hud_label_es": "ABANICO",
+			"subclass": "assassin",
+			"icon_from": "fan_of_knives",
+			"subclass_order": 2,
+			"twist": "Si mata, el sangrado salta a los cercanos.",
+			"spread_status": {
+				"id": "bleed",
+				"duration": 3.0,
+				"strength": 5.0,
+				"radius": 100.0
+			},
+			"pose": {
+				"spin": 1,
+				"seconds": 0.3
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 30,
+			"cooldown": 5,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "duelist_thrusts",
+			"name": "Estocadas rapidas",
+			"class": "rogue",
+			"role": "Daño / AoE",
+			"description": "Cuatro estocadas veloces alrededor. | Devuelve al instante tu movilidad.",
+			"hud_label": "ESTOCADAS",
+			"shape": "circle",
+			"range": 52,
+			"windup": 0.12,
+			"active": 0.45,
+			"recovery": 0.3,
+			"damage_mult": 1.1,
+			"strikes": {
+				"count": 4,
+				"interval": 0.07,
+				"final_mult": 1.2
+			},
+			"telegraph": true,
+			"move": {
+				"windup": 0.3,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"source": "book",
+			"display_name": "Estocadas rapidas",
+			"hud_label_es": "ESTOCADAS",
+			"subclass": "duelist",
+			"icon_from": "blade_flurry",
+			"subclass_order": 0,
+			"twist": "Devuelve al instante tu movilidad.",
+			"refund_mobility": true,
+			"pose": {
+				"lunge": 20
+			}
+		},
+		{
+			"id": "duelist_disarm",
+			"name": "Desarme",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Control",
+			"description": "Golpe que desarma al enemigo mucho tiempo. | +50 % de dano a los desarmados.",
+			"hud_label": "DESARME",
+			"shape": "cone",
+			"windup": 0.2,
+			"active": 0.1,
+			"recovery": 0.3,
+			"cooldown": 12,
+			"cost": 25,
+			"damage_mult": 1.3,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.5,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "slash",
+			"implemented": true,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"unlock_level": 10,
+			"class": "rogue",
+			"damage_type": "physical",
+			"source": "book",
+			"range": 58,
+			"arc": 70,
+			"on_hit": [
+				{
+					"id": "disarm",
+					"duration": 3.5
+				}
+			],
+			"display_name": "Desarme",
+			"hud_label_es": "DESARME",
+			"subclass": "duelist",
+			"icon_from": "disarm",
+			"subclass_order": 1,
+			"bonus_vs": {
+				"status": "disarm",
+				"mult": 1.5
+			},
+			"twist": "+50 % de dano a los desarmados.",
+			"pose": {
+				"lunge": 12
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 5,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "duelist_twins",
+			"name": "Cuchillas gemelas",
+			"class": "rogue",
+			"role": "Área",
+			"description": "Tres cuchillas que atraviesan a un enemigo. | Critico seguro en la primera cuchilla.",
+			"hud_label": "GEMELAS",
+			"shape": "projectile",
+			"windup": 0.15,
+			"active": 0.05,
+			"recovery": 0.25,
+			"damage_mult": 1.5,
+			"projectile": {
+				"speed": 460,
+				"range": 230,
+				"radius": 5,
+				"count": 3,
+				"spread": 30,
+				"pierce": 1,
+				"visual": "knife"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"on_hit": [
+				{
+					"id": "poison",
+					"duration": 3,
+					"strength": 4
+				}
+			],
+			"display_name": "Cuchillas gemelas",
+			"hud_label_es": "GEMELAS",
+			"subclass": "duelist",
+			"icon_from": "fan_of_knives",
+			"subclass_order": 2,
+			"twist": "Critico seguro en la primera cuchilla.",
+			"force_crit": true,
+			"pose": {
+				"spin": 1,
+				"lunge": 8
+			}
+		},
+		{
+			"id": "shadow_smoke",
+			"name": "Cortina de humo",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Control / sigilo",
+			"description": "Humo amplio que esconde y frena. | Devuelve tu movilidad y el siguiente golpe es critico.",
+			"hud_label": "HUMO",
+			"shape": "self",
+			"windup": 0.2,
+			"active": 0.1,
+			"recovery": 0.3,
+			"cooldown": 13,
+			"cost": 20,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.5,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "spellcast",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "rogue",
+			"damage_type": "physical",
+			"source": "book",
+			"self_status": {
+				"id": "concealed",
+				"duration": 4.0,
+				"strength": 0.0
+			},
+			"zone": {
+				"radius": 100,
+				"duration": 5.0,
+				"tick": 0.5,
+				"damage_mult": 0.0,
+				"visual": "dark",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.0,
+						"strength": 0.5
+					}
+				]
+			},
+			"display_name": "Cortina de humo",
+			"hud_label_es": "HUMO",
+			"subclass": "shadow",
+			"icon_from": "smoke_bomb",
+			"subclass_order": 0,
+			"twist": "Devuelve tu movilidad y el siguiente golpe es critico.",
+			"refund_mobility": true,
+			"force_crit": true,
+			"pose": {
+				"fade": 0.35,
+				"seconds": 0.5
+			}
+		},
+		{
+			"id": "shadow_caltrops",
+			"name": "Abrojos sangrientos",
+			"slot": "S",
+			"kind": "skill",
+			"role": "Control / trampa",
+			"description": "Abrojos que hacen sangrar mas tiempo. | Si mata, el sangrado salta a los cercanos.",
+			"hud_label": "ABROJOS",
+			"shape": "self",
+			"windup": 0.2,
+			"active": 0.1,
+			"recovery": 0.3,
+			"cooldown": 11,
+			"cost": 20,
+			"damage_mult": 0.1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.5,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "thrust",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "rogue",
+			"damage_type": "physical",
+			"source": "book",
+			"zone": {
+				"radius": 74,
+				"duration": 8.0,
+				"tick": 0.6,
+				"damage_mult": 0.4,
+				"offset": 90,
+				"visual": "blood",
+				"status": [
+					{
+						"id": "bleed",
+						"duration": 2.5,
+						"strength": 4
+					},
+					{
+						"id": "slow",
+						"duration": 1.0,
+						"strength": 0.4
+					}
+				]
+			},
+			"display_name": "Abrojos sangrientos",
+			"hud_label_es": "ABROJOS",
+			"subclass": "shadow",
+			"icon_from": "caltrops",
+			"subclass_order": 1,
+			"twist": "Si mata, el sangrado salta a los cercanos.",
+			"spread_status": {
+				"id": "bleed",
+				"duration": 3.0,
+				"strength": 5.0,
+				"radius": 100.0
+			},
+			"pose": {
+				"squash": 0.12
+			}
+		},
+		{
+			"kind": "skill",
+			"slot": "S",
+			"cost": 25,
+			"cooldown": 5,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 2,
+			"ult_cap": 8,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "shadow_knives",
+			"name": "Cuchillas sombrias",
+			"class": "rogue",
+			"role": "Área",
+			"description": "Cuatro cuchillas que hacen sangrar. | +30 % de dano a los que sangran.",
+			"hud_label": "SOMBRIAS",
+			"shape": "projectile",
+			"windup": 0.15,
+			"active": 0.05,
+			"recovery": 0.25,
+			"damage_mult": 1.3,
+			"projectile": {
+				"speed": 430,
+				"range": 220,
+				"radius": 5,
+				"count": 4,
+				"spread": 45,
+				"pierce": 0,
+				"visual": "knife"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.6
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"on_hit": [
+				{
+					"id": "bleed",
+					"duration": 3,
+					"strength": 6
+				}
+			],
+			"display_name": "Cuchillas sombrias",
+			"hud_label_es": "SOMBRIAS",
+			"subclass": "shadow",
+			"icon_from": "fan_of_knives",
+			"subclass_order": 2,
+			"bonus_vs": {
+				"status": "bleed",
+				"mult": 1.3
+			},
+			"twist": "+30 % de dano a los que sangran.",
+			"pose": {
+				"lunge": -3
+			}
+		},
+		{
+			"id": "berserker_rampage",
+			"name": "Furia desatada",
+			"slot": "ULTIMATE",
+			"kind": "ultimate",
+			"role": "Ultimate de subclase",
+			"description": "Estallas en una furia que sangra a todos a tu alrededor, te potencia 10 s y deja el suelo ensangrentado.",
+			"hud_label": "FURIA",
+			"shape": "circle",
+			"windup": 0.5,
+			"active": 0.15,
+			"recovery": 0.5,
+			"cooldown": 0,
+			"cost": 0,
+			"charge": 100,
+			"range": 105,
+			"damage_mult": 1.8,
+			"center_radius": 32,
+			"center_mult": 1.5,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0.2
+			},
+			"telegraph": true,
+			"uncancelable": true,
+			"anim": "slash",
+			"implemented": true,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"zone": {
+				"radius": 105,
+				"duration": 6.0,
+				"tick": 0.5,
+				"damage_mult": 0.25,
+				"visual": "blood",
+				"status": [
+					{
+						"id": "bleed",
+						"duration": 2.0,
+						"strength": 8.0
+					}
+				]
+			},
+			"display_name": "Furia desatada",
+			"hud_label_es": "FURIA",
+			"subclass": "berserker",
+			"subclass_order": 3,
+			"icon_from": "war_gods_descent",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "bleed",
+					"duration": 5.0,
+					"strength": 9.0
+				}
+			],
+			"self_status": {
+				"id": "warcry",
+				"duration": 10.0,
+				"strength": 0.5
+			},
+			"pose": {
+				"hop": 12,
+				"squash": 0.2,
+				"seconds": 0.55,
+				"speed": 0.7
+			}
+		},
+		{
+			"id": "protector_aegis",
+			"name": "Egida inquebrantable",
+			"slot": "ULTIMATE",
+			"kind": "ultimate",
+			"role": "Ultimate de subclase",
+			"description": "Clavas el escudo: aturde a los cercanos, te curas 8 s y creas una zona que frena a los enemigos.",
+			"hud_label": "EGIDA",
+			"shape": "circle",
+			"windup": 0.5,
+			"active": 0.15,
+			"recovery": 0.5,
+			"cooldown": 0,
+			"cost": 0,
+			"charge": 100,
+			"range": 125,
+			"damage_mult": 2.0,
+			"center_radius": 32,
+			"center_mult": 1.5,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0.2
+			},
+			"telegraph": true,
+			"uncancelable": true,
+			"anim": "slash",
+			"implemented": true,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"zone": {
+				"radius": 125,
+				"duration": 8.0,
+				"tick": 0.6,
+				"damage_mult": 0.25,
+				"visual": "frost",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.2,
+						"strength": 0.55
+					}
+				]
+			},
+			"display_name": "Egida inquebrantable",
+			"hud_label_es": "EGIDA",
+			"subclass": "protector",
+			"subclass_order": 3,
+			"icon_from": "war_gods_descent",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "stun",
+					"duration": 1.2
+				}
+			],
+			"self_status": {
+				"id": "mend",
+				"duration": 8.0,
+				"strength": 0.04
+			},
+			"pose": {
+				"squash": 0.25,
+				"seconds": 0.55,
+				"speed": 0.7
+			}
+		},
+		{
+			"id": "knight_judgement",
+			"name": "Juicio del alba",
+			"slot": "ULTIMATE",
+			"kind": "ultimate",
+			"role": "Ultimate de subclase",
+			"description": "Un rayo de justicia atraviesa la linea entera; los enemigos heridos reciben mucho mas dano.",
+			"hud_label": "JUICIO",
+			"shape": "line",
+			"windup": 0.6,
+			"active": 0.12,
+			"recovery": 0.3,
+			"cooldown": 0,
+			"cost": 0,
+			"damage_mult": 4.5,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"move": {
+				"windup": 0.3,
+				"active": 0.1,
+				"recovery": 0.35
+			},
+			"anim": "thrust",
+			"implemented": true,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"unlock_level": 10,
+			"class": "warrior",
+			"damage_type": "physical",
+			"range": 400,
+			"width": 76,
+			"on_hit": [
+				{
+					"id": "stun",
+					"duration": 0.8
+				}
+			],
+			"display_name": "Juicio del alba",
+			"hud_label_es": "JUICIO",
+			"subclass": "knight",
+			"subclass_order": 3,
+			"icon_from": "shockwave",
+			"charge": 100,
+			"source": "book",
+			"telegraph": true,
+			"uncancelable": true,
+			"execute": {
+				"below": 0.3,
+				"mult": 2.0
+			},
+			"self_status": {
+				"id": "might",
+				"duration": 8.0,
+				"strength": 0.3
+			},
+			"pose": {
+				"hop": 8,
+				"lunge": 10,
+				"seconds": 0.5,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "magic",
+			"implemented": true,
+			"id": "pyromancer_inferno",
+			"name": "Infierno",
+			"class": "mage",
+			"role": "Ultimate de subclase",
+			"description": "Una columna de fuego arrasa el punto marcado y lo deja ardiendo 6 s.",
+			"hud_label": "INFIERNO",
+			"shape": "circle",
+			"range": 130,
+			"windup": 1,
+			"active": 0.2,
+			"recovery": 0.5,
+			"charge": 100,
+			"damage_mult": 4.2,
+			"center_radius": 40,
+			"center_mult": 1.4,
+			"anchor": "aim_point",
+			"point_distance": 200,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0.1,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"anim": "spellcast",
+			"unlock_level": 10,
+			"display_name": "Infierno",
+			"hud_label_es": "INFIERNO",
+			"subclass": "pyromancer",
+			"subclass_order": 3,
+			"icon_from": "cataclysm",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "burn",
+					"duration": 6.0,
+					"strength": 10.0
+				}
+			],
+			"zone": {
+				"radius": 130,
+				"duration": 6.0,
+				"tick": 0.5,
+				"damage_mult": 0.4,
+				"visual": "fire",
+				"status": [
+					{
+						"id": "burn",
+						"duration": 2.0,
+						"strength": 8.0
+					}
+				]
+			},
+			"pose": {
+				"hop": 10,
+				"seconds": 0.55,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "magic",
+			"implemented": true,
+			"id": "cryomancer_blizzard",
+			"name": "Ventisca eterna",
+			"class": "mage",
+			"role": "Ultimate de subclase",
+			"description": "Una ventisca inmoviliza y aturde a todo el area durante varios segundos.",
+			"hud_label": "VENTISCA",
+			"shape": "circle",
+			"range": 150,
+			"windup": 1,
+			"active": 0.2,
+			"recovery": 0.5,
+			"charge": 100,
+			"damage_mult": 3.6,
+			"center_radius": 40,
+			"center_mult": 1.4,
+			"anchor": "aim_point",
+			"point_distance": 200,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0.1,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"anim": "spellcast",
+			"unlock_level": 10,
+			"display_name": "Ventisca eterna",
+			"hud_label_es": "VENTISCA",
+			"subclass": "cryomancer",
+			"subclass_order": 3,
+			"icon_from": "cataclysm",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 4.0,
+					"strength": 0.9
+				},
+				{
+					"id": "stun",
+					"duration": 2.0
+				}
+			],
+			"zone": {
+				"radius": 150,
+				"duration": 6.0,
+				"tick": 0.5,
+				"damage_mult": 0.35,
+				"visual": "frost",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.2,
+						"strength": 0.6
+					}
+				]
+			},
+			"pose": {
+				"hop": 10,
+				"spin": 1,
+				"seconds": 0.55,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "magic",
+			"implemented": true,
+			"id": "aeromancer_tempest",
+			"name": "Tormenta",
+			"class": "mage",
+			"role": "Ultimate de subclase",
+			"description": "Una tormenta empuja y frena a los enemigos mientras ganas velocidad.",
+			"hud_label": "TORMENTA",
+			"shape": "circle",
+			"range": 130,
+			"windup": 1,
+			"active": 0.2,
+			"recovery": 0.5,
+			"charge": 100,
+			"damage_mult": 3.0,
+			"center_radius": 40,
+			"center_mult": 1.4,
+			"anchor": "aim_point",
+			"point_distance": 200,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0.1,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"anim": "spellcast",
+			"unlock_level": 10,
+			"display_name": "Tormenta",
+			"hud_label_es": "TORMENTA",
+			"subclass": "aeromancer",
+			"subclass_order": 3,
+			"icon_from": "cataclysm",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "knockback",
+					"duration": 0.2,
+					"strength": 120
+				}
+			],
+			"self_status": {
+				"id": "haste",
+				"duration": 6.0,
+				"strength": 0.3
+			},
+			"zone": {
+				"radius": 130,
+				"duration": 7.0,
+				"tick": 0.4,
+				"damage_mult": 0.3,
+				"visual": "dark",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.0,
+						"strength": 0.6
+					}
+				]
+			},
+			"pose": {
+				"spin": 3,
+				"hop": 10,
+				"seconds": 0.6,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "sniper_deadeye",
+			"name": "Tiro mortal",
+			"class": "archer",
+			"role": "Ultimate de subclase",
+			"description": "Un disparo enorme que atraviesa todo y remata a los heridos.",
+			"hud_label": "MORTAL",
+			"shape": "projectile",
+			"windup": 0.7,
+			"active": 0.05,
+			"recovery": 0.5,
+			"damage_mult": 8.0,
+			"projectile": {
+				"speed": 950,
+				"range": 760,
+				"radius": 7,
+				"count": 1,
+				"spread": 0,
+				"pierce": 10,
+				"visual": "arrow"
+			},
+			"move": {
+				"windup": 0.4,
+				"active": 0.3,
+				"recovery": 0.5
+			},
+			"anim": "shoot",
+			"unlock_level": 10,
+			"display_name": "Tiro mortal",
+			"hud_label_es": "MORTAL",
+			"subclass": "sniper",
+			"subclass_order": 3,
+			"icon_from": "piercing_arrow",
+			"charge": 100,
+			"source": "book",
+			"telegraph": true,
+			"uncancelable": true,
+			"execute": {
+				"below": 0.25,
+				"mult": 2.0
+			},
+			"pose": {
+				"lunge": -14,
+				"squash": 0.1,
+				"seconds": 0.5,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "ranger_swarm",
+			"name": "Plaga del bosque",
+			"class": "archer",
+			"role": "Ultimate de subclase",
+			"description": "Una nube de flechas envenenadas cae sobre la zona marcada.",
+			"hud_label": "PLAGA",
+			"shape": "circle",
+			"range": 125,
+			"windup": 0.8,
+			"active": 1.62,
+			"recovery": 0.4,
+			"charge": 100,
+			"damage_mult": 0.55,
+			"strikes": {
+				"count": 8,
+				"interval": 0.2,
+				"final_mult": 1.2
+			},
+			"anchor": "aim_point",
+			"point_distance": 220,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0.2,
+				"active": 0.2,
+				"recovery": 0.4
+			},
+			"anim": "shoot",
+			"unlock_level": 10,
+			"display_name": "Plaga del bosque",
+			"hud_label_es": "PLAGA",
+			"subclass": "ranger",
+			"subclass_order": 3,
+			"icon_from": "rain_of_arrows",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "poison",
+					"duration": 8.0,
+					"strength": 8.0
+				}
+			],
+			"zone": {
+				"radius": 125,
+				"duration": 6.0,
+				"tick": 0.6,
+				"damage_mult": 0.3,
+				"visual": "poison",
+				"status": [
+					{
+						"id": "poison",
+						"duration": 2.0,
+						"strength": 6.0
+					}
+				]
+			},
+			"pose": {
+				"hop": 8,
+				"seconds": 0.5,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "sentinel_fortress",
+			"name": "Fortaleza",
+			"class": "archer",
+			"role": "Ultimate de subclase",
+			"description": "Levantas una fortaleza de hielo y espinas a tu alrededor que frena y hiere a quien se acerca.",
+			"hud_label": "FORTALEZA",
+			"shape": "circle",
+			"range": 160,
+			"windup": 0.6,
+			"active": 1.52,
+			"recovery": 0.4,
+			"charge": 100,
+			"damage_mult": 0.8,
+			"strikes": {
+				"count": 5,
+				"interval": 0.3,
+				"final_mult": 1.2
+			},
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0.2,
+				"active": 0.2,
+				"recovery": 0.4
+			},
+			"anim": "shoot",
+			"unlock_level": 10,
+			"display_name": "Fortaleza",
+			"hud_label_es": "FORTALEZA",
+			"subclass": "sentinel",
+			"subclass_order": 3,
+			"icon_from": "rain_of_arrows",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "slow",
+					"duration": 3.0,
+					"strength": 0.6
+				}
+			],
+			"self_status": {
+				"id": "mend",
+				"duration": 6.0,
+				"strength": 0.03
+			},
+			"zone": {
+				"radius": 160,
+				"duration": 8.0,
+				"tick": 0.5,
+				"damage_mult": 0.25,
+				"visual": "frost",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.2,
+						"strength": 0.6
+					}
+				]
+			},
+			"pose": {
+				"squash": 0.25,
+				"seconds": 0.55,
+				"speed": 0.7
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "assassin_reaper",
+			"name": "Cosecha final",
+			"class": "rogue",
+			"role": "Ultimate de subclase",
+			"description": "Siete tajos mortales; remata al instante a los que estan bajo el 35 % de vida (no a jefes).",
+			"hud_label": "COSECHA",
+			"shape": "circle",
+			"range": 64,
+			"windup": 0.35,
+			"active": 0.72,
+			"recovery": 0.4,
+			"charge": 100,
+			"damage_mult": 2.0,
+			"strikes": {
+				"count": 7,
+				"interval": 0.1,
+				"final_mult": 5.5
+			},
+			"anchor": "aim_leap",
+			"leap_distance": 150,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"execute": {
+				"below": 0.35,
+				"mult": 1.0,
+				"kill": true
+			},
+			"display_name": "Cosecha final",
+			"hud_label_es": "COSECHA",
+			"subclass": "assassin",
+			"subclass_order": 3,
+			"icon_from": "death_sentence",
+			"source": "book",
+			"pose": {
+				"spin": 4,
+				"seconds": 0.8,
+				"speed": 1.2
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 1,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "duelist_duel",
+			"name": "Duelo a muerte",
+			"class": "rogue",
+			"role": "Ultimate de subclase",
+			"description": "Te enfrentas a un solo enemigo: seis tajos, lo desarmas y lo rematas si esta por debajo del 25 %.",
+			"hud_label": "DUELO",
+			"shape": "circle",
+			"range": 52,
+			"windup": 0.35,
+			"active": 0.74,
+			"recovery": 0.4,
+			"charge": 100,
+			"damage_mult": 2.4,
+			"strikes": {
+				"count": 6,
+				"interval": 0.12,
+				"final_mult": 4.0
+			},
+			"anchor": "aim_leap",
+			"leap_distance": 150,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"execute": {
+				"below": 0.25,
+				"mult": 1.0,
+				"kill": true
+			},
+			"display_name": "Duelo a muerte",
+			"hud_label_es": "DUELO",
+			"subclass": "duelist",
+			"subclass_order": 3,
+			"icon_from": "death_sentence",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "disarm",
+					"duration": 5.0
+				}
+			],
+			"pose": {
+				"lunge": 18,
+				"spin": 2,
+				"seconds": 0.7,
+				"speed": 1.2
+			}
+		},
+		{
+			"kind": "ultimate",
+			"slot": "ULTIMATE",
+			"cost": 0,
+			"cooldown": 0,
+			"max_targets": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"ult_gain": 0,
+			"ult_cap": 0,
+			"damage_type": "physical",
+			"implemented": true,
+			"id": "shadow_eclipse",
+			"name": "Eclipse",
+			"class": "rogue",
+			"role": "Ultimate de subclase",
+			"description": "Te fundes con la sombra 6 s, frenas a los cercanos y golpeas sin ser visto.",
+			"hud_label": "ECLIPSE",
+			"shape": "circle",
+			"range": 110,
+			"windup": 0.35,
+			"active": 0.6,
+			"recovery": 0.4,
+			"charge": 100,
+			"damage_mult": 1.4,
+			"strikes": {
+				"count": 4,
+				"interval": 0.12,
+				"final_mult": 3.0
+			},
+			"anchor": "aim_leap",
+			"leap_distance": 150,
+			"telegraph": true,
+			"uncancelable": true,
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0.3
+			},
+			"anim": "slash",
+			"unlock_level": 10,
+			"execute": {
+				"below": 0.3,
+				"mult": 1.0,
+				"kill": true
+			},
+			"display_name": "Eclipse",
+			"hud_label_es": "ECLIPSE",
+			"subclass": "shadow",
+			"subclass_order": 3,
+			"icon_from": "death_sentence",
+			"source": "book",
+			"on_hit": [
+				{
+					"id": "bleed",
+					"duration": 3.0,
+					"strength": 6.0
+				}
+			],
+			"self_status": {
+				"id": "concealed",
+				"duration": 5.0,
+				"strength": 0.0
+			},
+			"zone": {
+				"radius": 120,
+				"duration": 6.0,
+				"tick": 0.5,
+				"damage_mult": 0.0,
+				"visual": "dark",
+				"status": [
+					{
+						"id": "slow",
+						"duration": 1.0,
+						"strength": 0.6
+					}
+				]
+			},
+			"pose": {
+				"fade": 0.2,
+				"spin": 2,
+				"seconds": 0.7
+			}
+		}
+	]
+}

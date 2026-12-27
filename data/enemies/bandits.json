@@ -1,0 +1,3132 @@
+{
+	"_doc": "Bandidos del Cuervo (pisos 1-10): los enemigos reales del tier 1. Personajes LPC compuestos (sprite.lpc: look + equipment) con su propio kit de ataques; el atuendo granate es el color de la banda. Generado por tools/gen_bandits.py. Numeros provisionales.",
+	"enemies": [
+		{
+			"id": "bandit_thug",
+			"name": "Maton del Cuervo",
+			"tier": 1,
+			"role": "Maton de maza",
+			"description": "Un bruto del Cuervo con una maza. Golpe alto con aviso largo y, si te alejas, una embestida de hombro corta.",
+			"stats": {
+				"health": 150,
+				"speed": 61,
+				"radius": 13,
+				"damage": 14,
+				"armor": 10,
+				"xp": 34
+			},
+			"ai": {
+				"aggro_range": 210,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "olive",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "dark_brown",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_mace",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "smash",
+					"shape": "cone",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 1.6,
+					"damage_mult": 1.0,
+					"trigger_range": 48,
+					"weight": 1,
+					"anim": "slash",
+					"range": 54,
+					"arc": 110,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.3
+						}
+					]
+				},
+				{
+					"id": "shoulder",
+					"shape": "line",
+					"windup": 0.6,
+					"active": 0.25,
+					"recovery": 0.8,
+					"cooldown": 4.0,
+					"damage_mult": 0.9,
+					"trigger_range": 120,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 110,
+					"width": 28,
+					"dash_distance": 100,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 90
+						}
+					]
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"chest",
+					"head"
+				],
+				"items": [
+					{
+						"id": "militia_mace",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_bandana",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Matones del Cuervo"
+		},
+		{
+			"id": "bandit_swordsman",
+			"name": "Espadachin del Cuervo",
+			"tier": 1,
+			"role": "Espadachin",
+			"description": "Rapido con la espada: tajo en arco y, desde media distancia, una estocada con salto hacia delante.",
+			"stats": {
+				"health": 125,
+				"speed": 78,
+				"radius": 12,
+				"damage": 13,
+				"armor": 8,
+				"xp": 34
+			},
+			"ai": {
+				"aggro_range": 230,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "chestnut",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "slash",
+					"shape": "cone",
+					"windup": 0.55,
+					"active": 0.1,
+					"recovery": 0.55,
+					"cooldown": 1.3,
+					"damage_mult": 1.0,
+					"trigger_range": 44,
+					"weight": 1,
+					"anim": "slash",
+					"range": 50,
+					"arc": 90
+				},
+				{
+					"id": "lunge",
+					"shape": "line",
+					"windup": 0.65,
+					"active": 0.2,
+					"recovery": 0.8,
+					"cooldown": 3.5,
+					"damage_mult": 1.1,
+					"trigger_range": 130,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 120,
+					"width": 22,
+					"dash_distance": 105
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"chest",
+					"legs"
+				],
+				"items": [
+					{
+						"id": "crow_bandana",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_breeches",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					},
+					{
+						"id": "plain_tunic",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Espadachines del Cuervo"
+		},
+		{
+			"id": "bandit_archer",
+			"name": "Arquero del Cuervo",
+			"tier": 1,
+			"role": "Arquero a distancia",
+			"description": "Mantiene la distancia. Una flecha rapida y, cada pocos segundos, una descarga de tres flechas en abanico.",
+			"stats": {
+				"health": 82,
+				"speed": 71,
+				"radius": 11,
+				"damage": 12,
+				"armor": 0,
+				"xp": 32
+			},
+			"ai": {
+				"aggro_range": 280,
+				"leash": 1.6,
+				"keep_distance": 170
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "taupe",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_bob",
+						"hair_color": "ginger",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_bow",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "arrow",
+					"shape": "projectile",
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 1.8,
+					"damage_mult": 1.0,
+					"trigger_range": 290,
+					"weight": 1,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 279,
+						"range": 330,
+						"radius": 5,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "stinger"
+					}
+				},
+				{
+					"id": "volley",
+					"shape": "projectile",
+					"windup": 1.0,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 4.5,
+					"damage_mult": 0.7,
+					"trigger_range": 270,
+					"weight": 1,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 252,
+						"range": 300,
+						"radius": 5,
+						"count": 3,
+						"spread": 34,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.0,
+							"strength": 0.2
+						}
+					]
+				}
+			],
+			"loot": {
+				"chance": 0.28,
+				"slots": [
+					"weapon",
+					"head",
+					"feet"
+				],
+				"items": [
+					{
+						"id": "hunter_crossbow",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_breeches",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Arqueros del Cuervo"
+		},
+		{
+			"id": "bandit_hexer",
+			"name": "Hechicero del Cuervo",
+			"tier": 1,
+			"role": "Hechicero a distancia",
+			"description": "Un renegado que estudio las grietas de la Torre. Lanza orbes lentos que frenan y, si te acercas, una onda que aturde.",
+			"stats": {
+				"health": 78,
+				"speed": 63,
+				"radius": 11,
+				"damage": 14,
+				"armor": 0,
+				"xp": 36
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 1.6,
+				"keep_distance": 150
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "green",
+						"head": "head_human_male",
+						"hair": "hair_bob",
+						"hair_color": "gray",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants_dyed",
+							"navy"
+						],
+						"feet": [
+							"shoes_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_staff",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "hex_orb",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 2.4,
+					"damage_mult": 1.0,
+					"trigger_range": 270,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 180,
+						"range": 310,
+						"radius": 7,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.6,
+							"strength": 0.3
+						}
+					]
+				},
+				{
+					"id": "nova",
+					"shape": "circle",
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 5.0,
+					"damage_mult": 1.2,
+					"trigger_range": 70,
+					"weight": 1,
+					"anim": "spellcast",
+					"range": 78,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 110
+						}
+					]
+				},
+				{
+					"id": "silence_orb",
+					"shape": "projectile",
+					"windup": 1.0,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 9.0,
+					"damage_mult": 0.6,
+					"trigger_range": 260,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 171,
+						"range": 300,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "silence",
+							"duration": 2.0
+						}
+					]
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"ring",
+					"head"
+				],
+				"items": [
+					{
+						"id": "apprentice_wand",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.05
+					},
+					{
+						"id": "plain_tunic",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.3,
+				"wispess": 0.4
+			},
+			"plural": "Hechiceros del Cuervo"
+		},
+		{
+			"id": "bandit_cutthroat",
+			"name": "Degollador del Cuervo",
+			"tier": 1,
+			"role": "Degollador veloz",
+			"description": "Veloz y fragil: una embestida en linea con daga envenenada y un doble tajo corto.",
+			"stats": {
+				"health": 88,
+				"speed": 100,
+				"radius": 10,
+				"damage": 12,
+				"armor": 0,
+				"xp": 36
+			},
+			"ai": {
+				"aggro_range": 250,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "olive",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_dagger",
+							"default"
+						],
+						"off_hand": [
+							"weapon_dagger_offhand",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "stab",
+					"shape": "line",
+					"windup": 0.5,
+					"active": 0.22,
+					"recovery": 0.7,
+					"cooldown": 2.8,
+					"damage_mult": 1.0,
+					"trigger_range": 140,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 135,
+					"width": 22,
+					"dash_distance": 125,
+					"on_hit": [
+						{
+							"id": "bleed",
+							"duration": 3,
+							"strength": 4
+						}
+					]
+				},
+				{
+					"id": "flurry",
+					"shape": "cone",
+					"windup": 0.45,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 1.4,
+					"damage_mult": 0.8,
+					"trigger_range": 38,
+					"weight": 1,
+					"anim": "slash",
+					"range": 44,
+					"arc": 110
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"feet",
+					"ring"
+				],
+				"items": [
+					{
+						"id": "crow_hood",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.06
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Degolladores del Cuervo"
+		},
+		{
+			"id": "bandit_shieldman",
+			"name": "Escudero del Cuervo",
+			"tier": 1,
+			"role": "Escudero resistente",
+			"description": "Muy resistente con su escudo: un empujon que aturde y un barrido a su alrededor. Hay que rodearlo.",
+			"stats": {
+				"health": 240,
+				"speed": 48,
+				"radius": 14,
+				"damage": 20,
+				"armor": 40,
+				"xp": 56
+			},
+			"ai": {
+				"aggro_range": 200,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "brown",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						],
+						"off_hand": [
+							"shield_round",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "bash",
+					"shape": "cone",
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 2.6,
+					"damage_mult": 1.0,
+					"trigger_range": 46,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 52,
+					"arc": 80,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.5
+						}
+					]
+				},
+				{
+					"id": "sweep",
+					"shape": "circle",
+					"windup": 1.1,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 4.5,
+					"damage_mult": 1.1,
+					"trigger_range": 64,
+					"weight": 1,
+					"anim": "slash",
+					"range": 70
+				},
+				{
+					"id": "raise_shield",
+					"shape": "buff",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 11.0,
+					"damage_mult": 0.5,
+					"trigger_range": 260,
+					"weight": 2,
+					"anim": "thrust",
+					"range": 120,
+					"cast": [
+						{
+							"id": "shield",
+							"duration": 6,
+							"strength": 45
+						}
+					]
+				}
+			],
+			"loot": {
+				"chance": 0.35,
+				"slots": [
+					"chest",
+					"head",
+					"weapon",
+					"legs"
+				],
+				"items": [
+					{
+						"id": "militia_mace",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_bandana",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_breeches",
+						"chance": 0.08
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Escuderos del Cuervo"
+		},
+		{
+			"id": "bandit_rask",
+			"name": "Rask el Tajador",
+			"tier": 1,
+			"role": "Mini-jefe del tier 1",
+			"description": "Teniente del Cuervo. Tajos amplios y una carga; por debajo de la mitad llama a sus matones y golpea el suelo.",
+			"stats": {
+				"health": 560,
+				"speed": 68,
+				"radius": 17,
+				"damage": 22,
+				"armor": 25,
+				"xp": 150
+			},
+			"ai": {
+				"aggro_range": 280,
+				"leash": 2
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "bronze",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_mace",
+							"default"
+						],
+						"off_hand": [
+							"shield_round",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "cleave",
+					"shape": "cone",
+					"windup": 0.9,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 2.2,
+					"damage_mult": 1.2,
+					"trigger_range": 80,
+					"weight": 1,
+					"anim": "slash",
+					"range": 86,
+					"arc": 130,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 80
+						}
+					]
+				},
+				{
+					"id": "charge",
+					"shape": "line",
+					"windup": 0.8,
+					"active": 0.3,
+					"recovery": 0.9,
+					"cooldown": 4.5,
+					"damage_mult": 1.2,
+					"trigger_range": 220,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 200,
+					"width": 40,
+					"dash_distance": 200
+				},
+				{
+					"id": "ground_pound",
+					"shape": "circle",
+					"windup": 1.2,
+					"active": 0.15,
+					"recovery": 1.0,
+					"cooldown": 6.0,
+					"damage_mult": 1.4,
+					"trigger_range": 90,
+					"weight": 1,
+					"anim": "slash",
+					"range": 100,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.4
+						}
+					],
+					"zone": {
+						"radius": 75,
+						"duration": 4.5,
+						"tick": 0.6,
+						"damage_mult": 0.25,
+						"visual": "fire",
+						"status": [
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.35
+							}
+						]
+					}
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Rask el Tajador",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"cleave",
+						"charge"
+					]
+				},
+				{
+					"name": "Rask enfurecido",
+					"hp_below": 0.5,
+					"speed_mult": 1.25,
+					"attacks": [
+						"cleave",
+						"charge",
+						"ground_pound"
+					],
+					"summons": [
+						{
+							"id": "bandit_thug",
+							"count": 2
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 0.5
+			},
+			"loot": {
+				"slots": [
+					"head",
+					"legs",
+					"weapon",
+					"chest"
+				],
+				"items": [
+					{
+						"id": "rask_cleaver",
+						"chance": 0.45
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.3
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.2
+					}
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 0.3
+					},
+					{
+						"id": "scroll_forge_war_hammer",
+						"chance": 0.4
+					}
+				]
+			},
+			"materials": {
+				"insignia": 1.0,
+				"hide": 0.6
+			},
+			"plural": "Rask el Tajador"
+		},
+		{
+			"id": "bandit_veyra",
+			"name": "Veyra la Hechicera",
+			"tier": 1,
+			"role": "Mini-jefe del tier 1",
+			"description": "Teniente del Cuervo. Descargas de orbes desde lejos; por debajo de la mitad se rodea de arqueros y suelta una onda.",
+			"stats": {
+				"health": 470,
+				"speed": 78,
+				"radius": 15,
+				"damage": 18,
+				"armor": 10,
+				"xp": 140
+			},
+			"ai": {
+				"aggro_range": 330,
+				"leash": 2,
+				"keep_distance": 230
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "female",
+						"skin": "light",
+						"eyes": "green",
+						"head": "head_human_female",
+						"hair": "hair_bob",
+						"hair_color": "red",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants_dyed",
+							"navy"
+						],
+						"feet": [
+							"shoes_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_staff",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "barrage",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 3.0,
+					"damage_mult": 0.8,
+					"trigger_range": 340,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 225,
+						"range": 400,
+						"radius": 7,
+						"count": 5,
+						"spread": 56,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.5,
+							"strength": 0.3
+						}
+					]
+				},
+				{
+					"id": "nova",
+					"shape": "circle",
+					"windup": 1.1,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 5.0,
+					"damage_mult": 1.3,
+					"trigger_range": 100,
+					"weight": 1,
+					"anim": "spellcast",
+					"range": 110,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 120
+						}
+					],
+					"zone": {
+						"radius": 90,
+						"duration": 5.0,
+						"tick": 0.7,
+						"damage_mult": 0.2,
+						"visual": "dark",
+						"status": [
+							{
+								"id": "silence",
+								"duration": 1.2
+							},
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.3
+							}
+						]
+					}
+				},
+				{
+					"id": "hex_bolt",
+					"shape": "projectile",
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 2.2,
+					"damage_mult": 1.0,
+					"trigger_range": 330,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 252,
+						"range": 380,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					}
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Veyra la Hechicera",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"barrage",
+						"hex_bolt"
+					]
+				},
+				{
+					"name": "Veyra desatada",
+					"hp_below": 0.5,
+					"speed_mult": 1.25,
+					"attacks": [
+						"barrage",
+						"hex_bolt",
+						"nova"
+					],
+					"summons": [
+						{
+							"id": "bandit_archer",
+							"count": 2
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 0.5
+			},
+			"loot": {
+				"slots": [
+					"head",
+					"ring",
+					"weapon",
+					"legs"
+				],
+				"items": [
+					{
+						"id": "veyra_wand",
+						"chance": 0.45
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.3
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.2
+					}
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 0.3
+					},
+					{
+						"id": "scroll_sew_nightwalker_tunic",
+						"chance": 0.4
+					},
+					{
+						"id": "scroll_carve_ember_staff",
+						"chance": 0.4
+					}
+				]
+			},
+			"materials": {
+				"insignia": 1.0,
+				"wispess": 0.8
+			},
+			"plural": "Veyra la Hechicera"
+		},
+		{
+			"id": "bandit_garrick",
+			"name": "Garrick Mano Negra",
+			"tier": 1,
+			"role": "Jefe del tier 1",
+			"description": "El jefe del Cuervo, enorme y con muchos recursos: elige el golpe segun la distancia (salto sobre ti si huyes, cuchillos a media distancia, torbellino y tajos si te pegas) y llama a su banda al entrar en cada fase (una pareja de apoyo, no una horda). Cada fase cambia uno o dos golpes: 1 base (cuerpo a cuerpo, salto, cuchillos), 2 embestida y grito de guerra, 3 torbellino y descarga de ballesta, 4 temblor del suelo.",
+			"stats": {
+				"health": 1000,
+				"speed": 54,
+				"radius": 24,
+				"damage": 32,
+				"armor": 35,
+				"xp": 400
+			},
+			"ai": {
+				"aggro_range": 340,
+				"leash": 2
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "gray",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						],
+						"off_hand": [
+							"shield_round",
+							"default"
+						]
+					}
+				},
+				"scale": 2.0
+			},
+			"attacks": [
+				{
+					"id": "crush",
+					"shape": "cone",
+					"windup": 0.95,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 2.0,
+					"damage_mult": 1.1,
+					"trigger_range": 100,
+					"weight": 3,
+					"anim": "slash",
+					"range": 104,
+					"arc": 130,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.35
+						}
+					]
+				},
+				{
+					"id": "backhand",
+					"shape": "cone",
+					"windup": 0.5,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 1.6,
+					"damage_mult": 0.8,
+					"trigger_range": 76,
+					"weight": 2,
+					"anim": "slash",
+					"range": 80,
+					"arc": 200
+				},
+				{
+					"id": "whirlwind",
+					"shape": "circle",
+					"windup": 1.0,
+					"active": 0.2,
+					"recovery": 0.9,
+					"cooldown": 5.5,
+					"damage_mult": 1.3,
+					"trigger_range": 100,
+					"weight": 2,
+					"anim": "slash",
+					"range": 120,
+					"on_hit": [
+						{
+							"id": "bleed",
+							"duration": 3,
+							"strength": 5
+						}
+					]
+				},
+				{
+					"id": "charge",
+					"shape": "line",
+					"windup": 0.8,
+					"active": 0.35,
+					"recovery": 1.0,
+					"cooldown": 5.0,
+					"damage_mult": 1.2,
+					"trigger_range": 250,
+					"weight": 2,
+					"anim": "thrust",
+					"range": 240,
+					"width": 48,
+					"dash_distance": 240
+				},
+				{
+					"id": "leap_slam",
+					"shape": "line",
+					"windup": 0.9,
+					"active": 0.4,
+					"recovery": 1.0,
+					"cooldown": 7.0,
+					"damage_mult": 1.4,
+					"trigger_range": 340,
+					"weight": 3,
+					"anim": "thrust",
+					"range": 340,
+					"width": 60,
+					"dash_distance": 320,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 110
+						}
+					]
+				},
+				{
+					"id": "throwing_knives",
+					"shape": "projectile",
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.0,
+					"damage_mult": 0.5,
+					"trigger_range": 300,
+					"weight": 3,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 270,
+						"range": 330,
+						"radius": 6,
+						"count": 3,
+						"spread": 30,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"on_hit": [
+						{
+							"id": "poison",
+							"duration": 3,
+							"strength": 3
+						}
+					]
+				},
+				{
+					"id": "crossbow_volley",
+					"shape": "projectile",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 4.5,
+					"damage_mult": 0.5,
+					"trigger_range": 330,
+					"weight": 2,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 234,
+						"range": 360,
+						"radius": 7,
+						"count": 7,
+						"spread": 90,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.2,
+							"strength": 0.25
+						}
+					]
+				},
+				{
+					"id": "quake",
+					"shape": "circle",
+					"windup": 1.3,
+					"active": 0.15,
+					"recovery": 1.0,
+					"cooldown": 6.5,
+					"damage_mult": 1.5,
+					"trigger_range": 125,
+					"weight": 2,
+					"anim": "slash",
+					"range": 150,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.4
+						}
+					],
+					"zone": {
+						"radius": 120,
+						"duration": 6.0,
+						"tick": 0.6,
+						"damage_mult": 0.3,
+						"visual": "blood",
+						"status": [
+							{
+								"id": "bleed",
+								"duration": 2.0,
+								"strength": 4
+							}
+						]
+					}
+				},
+				{
+					"id": "war_cry",
+					"shape": "buff",
+					"windup": 1.0,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 14.0,
+					"damage_mult": 0.5,
+					"trigger_range": 320,
+					"weight": 2,
+					"anim": "spellcast",
+					"range": 220,
+					"cast": [
+						{
+							"id": "shield",
+							"duration": 7,
+							"strength": 70
+						}
+					]
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Garrick Mano Negra",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"crush",
+						"backhand",
+						"leap_slam",
+						"throwing_knives"
+					]
+				},
+				{
+					"name": "La llamada del Cuervo",
+					"hp_below": 0.75,
+					"speed_mult": 1.1,
+					"attacks": [
+						"crush",
+						"backhand",
+						"leap_slam",
+						"throwing_knives",
+						"charge",
+						"war_cry"
+					],
+					"summons": [
+						{
+							"id": "bandit_swordsman",
+							"count": 1
+						},
+						{
+							"id": "bandit_archer",
+							"count": 1
+						}
+					]
+				},
+				{
+					"name": "La ira de Mano Negra",
+					"hp_below": 0.5,
+					"speed_mult": 1.2,
+					"attacks": [
+						"crush",
+						"backhand",
+						"leap_slam",
+						"charge",
+						"whirlwind",
+						"crossbow_volley"
+					],
+					"summons": [
+						{
+							"id": "bandit_cutthroat",
+							"count": 1
+						},
+						{
+							"id": "bandit_hexer",
+							"count": 1
+						}
+					]
+				},
+				{
+					"name": "Ultimo aliento",
+					"hp_below": 0.25,
+					"speed_mult": 1.3,
+					"attacks": [
+						"backhand",
+						"leap_slam",
+						"charge",
+						"whirlwind",
+						"crossbow_volley",
+						"quake"
+					],
+					"summons": [
+						{
+							"id": "bandit_thug",
+							"count": 1
+						},
+						{
+							"id": "bandit_shieldman",
+							"count": 1
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 1,
+				"slow": 0.5
+			},
+			"loot": {
+				"slots": [
+					"weapon",
+					"chest",
+					"ring",
+					"head",
+					"legs"
+				],
+				"items": [
+					{
+						"id": "blackhand_signet",
+						"chance": 0.55
+					},
+					{
+						"id": "rask_cleaver",
+						"chance": 0.15
+					},
+					{
+						"id": "veyra_wand",
+						"chance": 0.15
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.3
+					},
+					{
+						"id": "crow_bandana",
+						"chance": 0.25
+					}
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 1.0
+					},
+					{
+						"id": "scroll_forge_plate_cuirass",
+						"chance": 0.5
+					},
+					{
+						"id": "scroll_forge_claymore",
+						"chance": 0.5
+					}
+				]
+			},
+			"materials": {
+				"blackiron": 1.0,
+				"insignia": 1.0
+			},
+			"plural": "Garrick Mano Negra"
+		},
+		{
+			"id": "bandit_deserter",
+			"name": "Cornelius el Desertor",
+			"tier": 1,
+			"role": "Elite errante del tier 1",
+			"description": "Un antiguo capitan que huyo del Cuervo y ahora vaga por el Bosque; aparece una sola vez y no perdona. Escudo, empujon y sangrado; al caer a la mitad llama a su vieja escolta.",
+			"stats": {
+				"health": 720,
+				"speed": 63,
+				"radius": 15,
+				"damage": 22,
+				"armor": 30,
+				"xp": 180
+			},
+			"ai": {
+				"aggro_range": 300,
+				"leash": 2
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "blue",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "gray",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						],
+						"off_hand": [
+							"shield_round",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "shield_bash",
+					"shape": "cone",
+					"windup": 0.8,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 2.4,
+					"damage_mult": 1.1,
+					"trigger_range": 64,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 70,
+					"arc": 100,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 110
+						}
+					]
+				},
+				{
+					"id": "rend",
+					"shape": "cone",
+					"windup": 0.6,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 1.6,
+					"damage_mult": 0.9,
+					"trigger_range": 56,
+					"weight": 1,
+					"anim": "slash",
+					"range": 62,
+					"arc": 110,
+					"on_hit": [
+						{
+							"id": "bleed",
+							"duration": 3,
+							"strength": 5
+						}
+					]
+				},
+				{
+					"id": "rush",
+					"shape": "line",
+					"windup": 0.7,
+					"active": 0.3,
+					"recovery": 0.9,
+					"cooldown": 5.0,
+					"damage_mult": 1.1,
+					"trigger_range": 190,
+					"weight": 1,
+					"anim": "thrust",
+					"range": 170,
+					"width": 34,
+					"dash_distance": 170
+				},
+				{
+					"id": "hold_the_line",
+					"shape": "buff",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 12.0,
+					"damage_mult": 0.5,
+					"trigger_range": 240,
+					"weight": 2,
+					"anim": "thrust",
+					"range": 140,
+					"cast": [
+						{
+							"id": "shield",
+							"duration": 6,
+							"strength": 55
+						}
+					]
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Cornelius el Desertor",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"shield_bash",
+						"rend",
+						"rush",
+						"hold_the_line"
+					]
+				},
+				{
+					"name": "La vieja guardia",
+					"hp_below": 0.5,
+					"speed_mult": 1.2,
+					"attacks": [
+						"shield_bash",
+						"rend",
+						"rush",
+						"hold_the_line"
+					],
+					"summons": [
+						{
+							"id": "bandit_swordsman",
+							"count": 1
+						},
+						{
+							"id": "bandit_shieldman",
+							"count": 1
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 0.5
+			},
+			"loot": {
+				"slots": [
+					"weapon",
+					"chest",
+					"head",
+					"ring"
+				],
+				"items": [
+					{
+						"id": "deserter_medal",
+						"chance": 0.6
+					},
+					{
+						"id": "deserter_coat",
+						"chance": 0.5
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.3
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.3
+					}
+				],
+				"consumables": [
+					{
+						"id": "skill_tome",
+						"chance": 0.6
+					},
+					{
+						"id": "scroll_forge_stiletto",
+						"chance": 0.5
+					}
+				]
+			},
+			"materials": {
+				"insignia": 1.0
+			},
+			"elite_boss": true,
+			"plural": "Cornelius el Desertor"
+		},
+		{
+			"id": "crow_standard",
+			"name": "Portaestandarte del Cuervo",
+			"tier": 1,
+			"role": "Estandarte (mision de destruccion)",
+			"description": "Un portaestandarte inmovil del Cuervo: mientras viva llama refuerzos. Derribarlo corta su bandera.",
+			"stats": {
+				"health": 260,
+				"speed": 0,
+				"radius": 16,
+				"damage": 14,
+				"armor": 15,
+				"xp": 60
+			},
+			"ai": {
+				"aggro_range": 300,
+				"leash": 1.6
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "bronze",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "rally_shout",
+					"shape": "circle",
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 4.0,
+					"damage_mult": 1.0,
+					"trigger_range": 78,
+					"weight": 1,
+					"anim": "spellcast",
+					"range": 80,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 90
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 1.0
+			},
+			"loot": {
+				"chance": 0.4,
+				"slots": [
+					"head",
+					"chest",
+					"ring"
+				],
+				"items": [
+					{
+						"id": "crow_bandana",
+						"chance": 0.12
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.6
+			},
+			"stationary": true,
+			"spawner": {
+				"id": "bandit_cutthroat",
+				"interval": 16,
+				"max_alive": 1,
+				"range": 480
+			},
+			"plural": "Portaestandartes del Cuervo"
+		},
+		{
+			"id": "bandit_brute",
+			"name": "Bruto del Cuervo",
+			"tier": 1,
+			"role": "Tanque lento",
+			"description": "Enorme y lento. Su golpe cenital tarda en caer y deja aturdido: rodéalo y castiga cuando falla.",
+			"stats": {
+				"health": 330,
+				"speed": 42,
+				"radius": 15,
+				"damage": 24,
+				"armor": 25,
+				"xp": 70
+			},
+			"ai": {
+				"aggro_range": 200,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "brown",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_mace",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "overhead",
+					"shape": "cone",
+					"range": 60,
+					"arc": 90,
+					"windup": 1.25,
+					"active": 0.12,
+					"recovery": 1.0,
+					"cooldown": 3.0,
+					"damage_mult": 1.8,
+					"trigger_range": 54,
+					"weight": 2,
+					"anim": "slash",
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.7
+						}
+					]
+				},
+				{
+					"id": "stomp",
+					"shape": "circle",
+					"range": 72,
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 5.0,
+					"damage_mult": 1.0,
+					"trigger_range": 66,
+					"weight": 1,
+					"anim": "slash",
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 120
+						}
+					]
+				}
+			],
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Brutos del Cuervo",
+			"loot": {
+				"chance": 0.35,
+				"slots": [
+					"weapon",
+					"chest",
+					"feet"
+				],
+				"items": [
+					{
+						"id": "militia_mace",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					}
+				]
+			}
+		},
+		{
+			"id": "bandit_sapper",
+			"name": "Zapador del Cuervo",
+			"tier": 1,
+			"role": "Trampas y bombas",
+			"description": "Se mantiene a distancia, lanza bombas de pólvora y siembra abrojos que ralentizan. Sal de los charcos de fuego y ve a por él.",
+			"stats": {
+				"health": 85,
+				"speed": 58,
+				"radius": 11,
+				"damage": 15,
+				"armor": 0,
+				"xp": 40
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 1.6,
+				"keep_distance": 130
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "taupe",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "ginger",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_dagger",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "powder_bomb",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 3.2,
+					"damage_mult": 1.2,
+					"trigger_range": 250,
+					"weight": 2,
+					"anim": "thrust",
+					"projectile": {
+						"speed": 150,
+						"range": 280,
+						"radius": 9,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "burn",
+							"duration": 2.5,
+							"strength": 3.0
+						}
+					]
+				},
+				{
+					"id": "caltrops",
+					"shape": "circle",
+					"range": 60,
+					"windup": 0.8,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 7.0,
+					"damage_mult": 0.5,
+					"trigger_range": 90,
+					"weight": 1,
+					"anim": "thrust",
+					"zone": {
+						"radius": 70,
+						"duration": 5.0,
+						"tick": 0.6,
+						"damage_mult": 0.2,
+						"visual": "fire",
+						"status": [
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.35
+							}
+						]
+					}
+				}
+			],
+			"materials": {
+				"hide": 0.4,
+				"soot": 0.4
+			},
+			"plural": "Zapadores del Cuervo",
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"head",
+					"feet",
+					"chest"
+				],
+				"items": [
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					},
+					{
+						"id": "plain_tunic",
+						"chance": 0.08
+					}
+				]
+			}
+		},
+		{
+			"id": "bandit_shaman",
+			"name": "Chamán del Cuervo",
+			"tier": 1,
+			"role": "Apoyo (prioridad)",
+			"description": "Protege y acelera a sus compañeros con escudos. Mátalo primero: si no, el combate se alarga.",
+			"stats": {
+				"health": 95,
+				"speed": 56,
+				"radius": 11,
+				"damage": 12,
+				"armor": 0,
+				"xp": 48
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 1.6,
+				"keep_distance": 170
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "female",
+						"skin": "olive",
+						"eyes": "green",
+						"head": "head_human_female",
+						"hair": "hair_bob",
+						"hair_color": "gray",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"navy"
+						],
+						"legs": [
+							"pants_dyed",
+							"navy"
+						],
+						"feet": [
+							"shoes_basic",
+							"leather"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_staff",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "rally",
+					"shape": "buff",
+					"range": 170,
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 9.0,
+					"damage_mult": 0.5,
+					"trigger_range": 300,
+					"weight": 3,
+					"anim": "spellcast",
+					"cast": [
+						{
+							"id": "shield",
+							"duration": 5,
+							"strength": 35
+						},
+						{
+							"id": "haste",
+							"duration": 5,
+							"strength": 0.25
+						}
+					]
+				},
+				{
+					"id": "curse_bolt",
+					"shape": "projectile",
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.0,
+					"damage_mult": 0.8,
+					"trigger_range": 260,
+					"weight": 1,
+					"anim": "spellcast",
+					"projectile": {
+						"speed": 170,
+						"range": 300,
+						"radius": 7,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.4,
+							"strength": 0.25
+						}
+					]
+				}
+			],
+			"materials": {
+				"hide": 0.3,
+				"wispess": 0.3
+			},
+			"plural": "Chamanes del Cuervo",
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"ring",
+					"head"
+				],
+				"items": [
+					{
+						"id": "apprentice_wand",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.06
+					}
+				]
+			}
+		},
+		{
+			"id": "bandit_sniper",
+			"name": "Francotirador del Cuervo",
+			"tier": 1,
+			"role": "Tirador de largo alcance",
+			"description": "Se queda muy lejos y dispara un tiro certero cuyo carril marca con tiempo. Rompe su linea de vision o acercate en zigzag.",
+			"stats": {
+				"health": 70,
+				"speed": 50,
+				"radius": 11,
+				"damage": 22,
+				"armor": 0,
+				"xp": 46
+			},
+			"ai": {
+				"aggro_range": 330,
+				"leash": 1.5,
+				"keep_distance": 230
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "gray",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"hood",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_bow",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "aimed_shot",
+					"shape": "projectile",
+					"windup": 1.15,
+					"active": 0.1,
+					"recovery": 0.8,
+					"cooldown": 3.6,
+					"damage_mult": 1.5,
+					"trigger_range": 330,
+					"weight": 1,
+					"anim": "shoot",
+					"projectile": {
+						"speed": 430,
+						"range": 460,
+						"radius": 6,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "arrow"
+					}
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"head",
+					"feet"
+				],
+				"items": [
+					{
+						"id": "hunter_crossbow",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Francotiradores del Cuervo"
+		},
+		{
+			"id": "bandit_berserker",
+			"name": "Frenetico del Cuervo",
+			"tier": 1,
+			"role": "Asaltante veloz",
+			"description": "Rapido y poco aguantador: golpea muy deprisa y se lanza sobre ti. Esquiva su carga y castiga cuando falla.",
+			"stats": {
+				"health": 125,
+				"speed": 82,
+				"radius": 12,
+				"damage": 15,
+				"armor": 0,
+				"xp": 42
+			},
+			"ai": {
+				"aggro_range": 230,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "olive",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "black",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "frenzy",
+					"shape": "cone",
+					"range": 46,
+					"arc": 120,
+					"windup": 0.5,
+					"active": 0.1,
+					"recovery": 0.45,
+					"cooldown": 1.1,
+					"damage_mult": 0.7,
+					"trigger_range": 40,
+					"weight": 2,
+					"anim": "slash"
+				},
+				{
+					"id": "berserk_rush",
+					"shape": "line",
+					"range": 150,
+					"width": 26,
+					"windup": 0.55,
+					"active": 0.28,
+					"recovery": 0.8,
+					"cooldown": 4.5,
+					"damage_mult": 1.1,
+					"trigger_range": 140,
+					"dash_distance": 140,
+					"weight": 1,
+					"anim": "thrust"
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"chest"
+				],
+				"items": [
+					{
+						"id": "militia_mace",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5
+			},
+			"plural": "Freneticos del Cuervo"
+		},
+		{
+			"id": "bandit_torchbearer",
+			"name": "Incendiario del Cuervo",
+			"tier": 1,
+			"role": "Fuego y zona",
+			"description": "Lanza antorchas que prenden el suelo y deja charcos de fuego. Rodea el fuego y ve a por el.",
+			"stats": {
+				"health": 95,
+				"speed": 60,
+				"radius": 11,
+				"damage": 14,
+				"armor": 0,
+				"xp": 44
+			},
+			"ai": {
+				"aggro_range": 250,
+				"leash": 1.6,
+				"keep_distance": 120
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "female",
+						"skin": "taupe",
+						"eyes": "brown",
+						"head": "head_human_female",
+						"hair": "hair_bob",
+						"hair_color": "ginger",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_dagger",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "torch_throw",
+					"shape": "projectile",
+					"windup": 0.85,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.0,
+					"damage_mult": 1.0,
+					"trigger_range": 230,
+					"weight": 2,
+					"anim": "thrust",
+					"projectile": {
+						"speed": 220,
+						"range": 270,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "fire"
+					},
+					"on_hit": [
+						{
+							"id": "burn",
+							"duration": 3.0,
+							"strength": 3.0
+						}
+					]
+				},
+				{
+					"id": "fire_patch",
+					"shape": "circle",
+					"range": 58,
+					"windup": 0.8,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 8.0,
+					"damage_mult": 0.5,
+					"trigger_range": 80,
+					"weight": 1,
+					"anim": "thrust",
+					"zone": {
+						"radius": 66,
+						"duration": 5.0,
+						"tick": 0.6,
+						"damage_mult": 0.2,
+						"visual": "fire",
+						"status": [
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.3
+							}
+						]
+					}
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"head",
+					"ring",
+					"chest"
+				],
+				"items": [
+					{
+						"id": "crow_bandana",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.06
+					},
+					{
+						"id": "plain_tunic",
+						"chance": 0.08
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.4,
+				"soot": 0.3
+			},
+			"plural": "Incendiarios del Cuervo"
+		},
+		{
+			"id": "bandit_netter",
+			"name": "Redero del Cuervo",
+			"tier": 1,
+			"role": "Redes que ralentizan",
+			"description": "Lanza redes que te dejan casi quieto y remata con un garrote. Cierra distancia o rompe su linea de tiro.",
+			"stats": {
+				"health": 115,
+				"speed": 62,
+				"radius": 11,
+				"damage": 14,
+				"armor": 2,
+				"xp": 46
+			},
+			"ai": {
+				"aggro_range": 280,
+				"leash": 1.5,
+				"keep_distance": 150
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "gray",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "black",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"hood",
+							"forest"
+						],
+						"main_hand": [
+							"weapon_mace",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "net_throw",
+					"shape": "projectile",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 4.0,
+					"damage_mult": 0.6,
+					"trigger_range": 260,
+					"weight": 3,
+					"anim": "thrust",
+					"projectile": {
+						"speed": 190,
+						"range": 300,
+						"radius": 12,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 2.5,
+							"strength": 0.6
+						}
+					]
+				},
+				{
+					"id": "club",
+					"shape": "cone",
+					"range": 60,
+					"arc": 100,
+					"windup": 0.6,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 2.2,
+					"damage_mult": 1.2,
+					"trigger_range": 55,
+					"weight": 2,
+					"anim": "slash"
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"head",
+					"feet"
+				],
+				"items": [
+					{
+						"id": "hunter_crossbow",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.08
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.5,
+				"thread": 0.2
+			},
+			"plural": "Rederos del Cuervo"
+		},
+		{
+			"id": "bandit_warcaller",
+			"name": "Griton del Cuervo",
+			"tier": 1,
+			"role": "Apoyo: prisa y fuerza a los aliados",
+			"description": "Grita ordenes que dan prisa y fuerza a todo el campamento. Es fragil: cae primero o los demas pegaran mucho mas.",
+			"stats": {
+				"health": 105,
+				"speed": 58,
+				"radius": 11,
+				"damage": 12,
+				"armor": 0,
+				"xp": 52
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 1.6,
+				"keep_distance": 170
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "female",
+						"skin": "olive",
+						"eyes": "green",
+						"head": "head_human_female",
+						"hair": "hair_bob",
+						"hair_color": "gray",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants_dyed",
+							"navy"
+						],
+						"feet": [
+							"shoes_basic",
+							"leather"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"bag": [
+							"cape",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "war_shout",
+					"shape": "buff",
+					"range": 200,
+					"windup": 1.0,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 10.0,
+					"damage_mult": 0.5,
+					"trigger_range": 320,
+					"weight": 3,
+					"anim": "spellcast",
+					"cast": [
+						{
+							"id": "haste",
+							"duration": 6,
+							"strength": 0.3
+						},
+						{
+							"id": "might",
+							"duration": 6,
+							"strength": 0.25
+						}
+					]
+				},
+				{
+					"id": "thrown_axe",
+					"shape": "projectile",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.2,
+					"damage_mult": 0.9,
+					"trigger_range": 240,
+					"weight": 1,
+					"anim": "thrust",
+					"projectile": {
+						"speed": 175,
+						"range": 260,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					}
+				}
+			],
+			"materials": {
+				"hide": 0.4,
+				"feather": 0.3
+			},
+			"plural": "Gritones del Cuervo",
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"ring",
+					"head"
+				],
+				"items": [
+					{
+						"id": "apprentice_wand",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_hood",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_signet",
+						"chance": 0.06
+					}
+				]
+			}
+		},
+		{
+			"id": "bandit_fuse",
+			"name": "Mecha del Cuervo",
+			"tier": 1,
+			"role": "Suicida: corre y estalla",
+			"description": "Cargado de polvora, corre hacia ti y estalla (tambien al caer). Matalo de lejos o sal del circulo rojo.",
+			"stats": {
+				"health": 70,
+				"speed": 98,
+				"radius": 13,
+				"damage": 16,
+				"armor": 0,
+				"xp": 42
+			},
+			"ai": {
+				"aggro_range": 260,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "olive",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_buzzcut",
+						"hair_color": "dark_brown",
+						"beard": "beard_trimmed"
+					},
+					"equipment": {
+						"chest": [
+							"shirt_sleeveless",
+							"charcoal"
+						],
+						"legs": [
+							"pants",
+							"brown"
+						],
+						"feet": [
+							"boots_basic",
+							"leather"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_dagger",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "fuse_blast",
+					"shape": "circle",
+					"range": 70,
+					"windup": 1.1,
+					"active": 0.12,
+					"recovery": 0.5,
+					"cooldown": 5.0,
+					"damage_mult": 2.4,
+					"trigger_range": 60,
+					"weight": 1,
+					"anim": "spellcast"
+				}
+			],
+			"loot": {
+				"chance": 0.3,
+				"slots": [
+					"weapon",
+					"chest",
+					"head"
+				],
+				"items": [
+					{
+						"id": "militia_mace",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_bandana",
+						"chance": 0.1
+					},
+					{
+						"id": "crow_vest",
+						"chance": 0.08
+					},
+					{
+						"id": "crow_boots",
+						"chance": 0.06
+					}
+				]
+			},
+			"materials": {
+				"hide": 0.3,
+				"soot": 0.6
+			},
+			"plural": "Mechas del Cuervo",
+			"on_death": {
+				"burst": {
+					"radius": 70,
+					"damage": 30
+				}
+			}
+		}
+	]
+}

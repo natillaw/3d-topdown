@@ -1,0 +1,73 @@
+{
+	"_doc": "Modificadores de piso (uno al azar por piso segun floor_features.modifier_chance) y afijos de elite (solo pisos 2-9). Modificador: enemy_speed/enemy_health/enemy_damage multiplican a los enemigos normales y de elite (no a los jefes ni a los barriles), xp_mult su XP y loot_mult su probabilidad extra de soltar objeto. Afijos: swift {speed}, shielded {shield_fraction de la vida}, explosive {burst_radius, burst_mult sobre su dano}, venomous {poison_dps, duration}. fixed_only: no sale en el sorteo; fixed_by_floor: piso -> modificador fijo (siempre lo lleva; solo el 6: el 7 ya lleva oscuridad y pistas sin combate, asi que no suma niebla). player_range multiplica el alcance de los proyectiles del jugador (los de distancia sufren; es a proposito, cada clase brilla en pisos distintos). min_floor (por modificador): primer piso en el que puede salir en el sorteo (los duros no caen en los primeros pisos).",
+	"modifiers": {
+		"fast_foes": {
+			"name": "Enemigos veloces",
+			"description": "Los enemigos se mueven un 20 % mas rapido. +20 % de XP.",
+			"enemy_speed": 1.2,
+			"xp_mult": 1.2,
+			"min_floor": 4
+		},
+		"brutal": {
+			"name": "Golpes brutales",
+			"description": "Los enemigos pegan un 30 % mas fuerte. +20 % de XP, mas botin.",
+			"enemy_damage": 1.3,
+			"xp_mult": 1.2,
+			"loot_mult": 1.3,
+			"min_floor": 5
+		},
+		"tough": {
+			"name": "Piel dura",
+			"description": "Los enemigos tienen un 30 % mas de vida. +35 % de XP.",
+			"enemy_health": 1.3,
+			"xp_mult": 1.35,
+			"min_floor": 5
+		},
+		"bounty": {
+			"name": "Botin abundante",
+			"description": "Mas objetos suelta cada enemigo, pero aguantan un 10 % mas.",
+			"enemy_health": 1.1,
+			"loot_mult": 1.8,
+			"min_floor": 2
+		},
+		"frenzy": {
+			"name": "Frenesi",
+			"description": "Enemigos un 15 % mas rapidos y fuertes. +30 % de XP.",
+			"enemy_speed": 1.15,
+			"enemy_damage": 1.15,
+			"xp_mult": 1.3,
+			"min_floor": 6
+		},
+		"fog": {
+			"name": "Niebla y ceniza",
+			"description": "Se ve poco: tus proyectiles alcanzan un 40 % menos. Los cuerpo a cuerpo salen ganando. +20 % de XP.",
+			"player_range": 0.6,
+			"xp_mult": 1.2,
+			"fixed_only": true
+		}
+	},
+	"elite_affixes": {
+		"swift": {
+			"name": "Veloz",
+			"speed": 1.3
+		},
+		"shielded": {
+			"name": "Escudado",
+			"shield_fraction": 0.35
+		},
+		"explosive": {
+			"name": "Explosivo",
+			"burst_radius": 70,
+			"burst_mult": 1.5
+		},
+		"venomous": {
+			"name": "Venenoso",
+			"poison_dps": 3.0,
+			"duration": 3.0
+		}
+	},
+	"affix_chance": 0.7,
+	"fixed_by_floor": {
+		"6": "fog"
+	}
+}

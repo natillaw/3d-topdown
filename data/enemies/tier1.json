@@ -1,0 +1,1254 @@
+{
+	"_doc": "Enemigos del tier 1 (pisos 1-10). Esquema y validacion en combat/enemy_catalog.gd. Numeros provisionales, sin balance final. Sprites: SpritePilot Creatures Pack (CC0). Las bestias son ahora solo fuente de materiales (cuero y quitina): no sueltan equipo; el equipo lo sueltan los bandidos.",
+	"enemies": [
+		{
+			"id": "slime",
+			"name": "Limo",
+			"tier": 1,
+			"role": "Melee lento",
+			"description": "Lento y predecible. Un golpe frontal con aviso largo: ideal para aprender a leer el telegraph.",
+			"stats": {
+				"health": 90,
+				"speed": 53,
+				"radius": 12,
+				"damage": 12,
+				"armor": 0,
+				"xp": 20
+			},
+			"ai": {
+				"aggro_range": 190,
+				"leash": 1.6
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/slime-32px_strip10.png",
+				"frame": 32,
+				"frames": 10,
+				"fps": 8,
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "smash",
+					"shape": "cone",
+					"range": 42,
+					"arc": 100,
+					"windup": 0.75,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 1.4,
+					"damage_mult": 1,
+					"trigger_range": 36,
+					"weight": 1
+				}
+			],
+			"materials": {
+				"gel": 0.6,
+				"essence": 0.35
+			},
+			"plural": "Limos"
+		},
+		{
+			"id": "bat",
+			"name": "Murcielago",
+			"tier": 1,
+			"role": "Embestida",
+			"description": "Rápido y frágil. Marca una línea y se lanza por ella: hay que salir de la línea o esquivar justo al impacto.",
+			"stats": {
+				"health": 45,
+				"speed": 100,
+				"radius": 9,
+				"damage": 14,
+				"armor": 0,
+				"xp": 14
+			},
+			"ai": {
+				"aggro_range": 240,
+				"leash": 1.6
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/bat-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 14,
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "dive",
+					"shape": "line",
+					"range": 120,
+					"width": 24,
+					"windup": 0.55,
+					"active": 0.2,
+					"recovery": 0.8,
+					"cooldown": 2,
+					"damage_mult": 1,
+					"trigger_range": 110,
+					"dash_distance": 120,
+					"weight": 1
+				}
+			],
+			"materials": {
+				"wing": 0.6,
+				"hide": 0.4
+			},
+			"plural": "Murcielagos"
+		},
+		{
+			"id": "spider",
+			"name": "Arana",
+			"tier": 1,
+			"role": "Zona y salto",
+			"description": "Alterna una explosión alrededor de sí misma (hay que alejarse) con un salto frontal estrecho (hay que apartarse).",
+			"stats": {
+				"health": 110,
+				"speed": 72,
+				"radius": 12,
+				"damage": 16,
+				"armor": 0,
+				"xp": 28
+			},
+			"ai": {
+				"aggro_range": 220,
+				"leash": 1.6
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/spider-32px_strip12.png",
+				"frame": 32,
+				"frames": 12,
+				"fps": 12,
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "burst",
+					"shape": "circle",
+					"range": 58,
+					"windup": 0.9,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 2.2,
+					"damage_mult": 1,
+					"trigger_range": 50,
+					"weight": 1
+				},
+				{
+					"id": "pounce",
+					"shape": "cone",
+					"range": 92,
+					"arc": 40,
+					"windup": 0.5,
+					"active": 0.1,
+					"recovery": 0.5,
+					"cooldown": 2,
+					"damage_mult": 0.8,
+					"trigger_range": 86,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.5,
+							"strength": 0.5
+						}
+					]
+				}
+			],
+			"materials": {
+				"silk": 0.95,
+				"chitin": 0.2,
+				"venom": 0.08,
+				"fang": 0.06
+			},
+			"plural": "Aranas"
+		},
+		{
+			"id": "beetle",
+			"name": "Escarabajo",
+			"tier": 1,
+			"role": "Tanque pesado",
+			"description": "Muy resistente y lento, con un golpe enorme y un aviso largo. Castiga al que se queda pegado.",
+			"stats": {
+				"health": 240,
+				"speed": 41,
+				"radius": 16,
+				"damage": 30,
+				"armor": 40,
+				"xp": 60
+			},
+			"ai": {
+				"aggro_range": 200,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/beetle-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 8,
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "crush",
+					"shape": "cone",
+					"range": 64,
+					"arc": 120,
+					"windup": 1,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 2.6,
+					"damage_mult": 1,
+					"trigger_range": 58,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.3
+						}
+					]
+				}
+			],
+			"materials": {
+				"chitin": 0.8,
+				"hide": 0.1
+			},
+			"plural": "Escarabajos"
+		},
+		{
+			"id": "wisp",
+			"name": "Fuego fatuo",
+			"tier": 1,
+			"role": "Hechicero a distancia",
+			"description": "Se mantiene lejos y lanza un orbe lento. Se esquiva leyendo el carril que marca antes de disparar.",
+			"stats": {
+				"health": 55,
+				"speed": 60,
+				"radius": 11,
+				"damage": 13,
+				"armor": 0,
+				"xp": 24
+			},
+			"ai": {
+				"aggro_range": 260,
+				"leash": 1.6,
+				"keep_distance": 150
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/ghost-32px_strip12.png",
+				"frame": 32,
+				"frames": 12,
+				"fps": 9,
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "orb",
+					"shape": "projectile",
+					"projectile": {
+						"speed": 171,
+						"range": 300,
+						"radius": 7,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"windup": 0.85,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 2.2,
+					"damage_mult": 1,
+					"trigger_range": 260,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.5,
+							"strength": 0.3
+						}
+					]
+				}
+			],
+			"materials": {
+				"wispess": 0.6
+			},
+			"plural": "Fuegos fatuos"
+		},
+		{
+			"id": "hornet",
+			"name": "Avispa",
+			"tier": 1,
+			"role": "Abanico a distancia",
+			"description": "Rápido y frágil: dispara tres aguijones en abanico. Hay que apartarse del eje o esquivar.",
+			"stats": {
+				"health": 40,
+				"speed": 89,
+				"radius": 9,
+				"damage": 8,
+				"armor": 0,
+				"xp": 18
+			},
+			"ai": {
+				"aggro_range": 240,
+				"leash": 1.6,
+				"keep_distance": 110
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/bee-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 14,
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "sting",
+					"shape": "projectile",
+					"projectile": {
+						"speed": 225,
+						"range": 230,
+						"radius": 5,
+						"count": 3,
+						"spread": 36,
+						"pierce": 0,
+						"visual": "stinger"
+					},
+					"windup": 0.7,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 1.9,
+					"damage_mult": 1,
+					"trigger_range": 200,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "poison",
+							"duration": 3,
+							"strength": 3
+						}
+					]
+				}
+			],
+			"materials": {
+				"stinger": 0.6,
+				"chitin": 0.2
+			},
+			"plural": "Avispas"
+		},
+		{
+			"id": "brood_beetle",
+			"name": "Escarabajo de la Nidada",
+			"tier": 1,
+			"role": "Jefe del tier 1",
+			"boss": true,
+			"description": "Guardián de la nidada. Cambia de comportamiento al bajar su vida: más rápido, con embestida, esputo y, al final, un temblor de zona. Invoca crías.",
+			"stats": {
+				"health": 1200,
+				"speed": 44,
+				"radius": 30,
+				"damage": 32,
+				"armor": 30,
+				"xp": 300
+			},
+			"ai": {
+				"aggro_range": 280,
+				"leash": 2
+			},
+			"respawn_seconds": 40,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/beetle-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 8,
+				"scale": 2.0,
+				"tint": [
+					0.78,
+					0.95,
+					0.62,
+					1
+				]
+			},
+			"phases": [
+				{
+					"name": "Guardian de la Nidada",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"crush"
+					]
+				},
+				{
+					"name": "Cazador de la Nidada",
+					"hp_below": 0.66,
+					"speed_mult": 1.25,
+					"attacks": [
+						"crush",
+						"charge",
+						"spit"
+					],
+					"summons": [
+						{
+							"id": "slime",
+							"count": 2
+						}
+					]
+				},
+				{
+					"name": "Furia de la Nidada",
+					"hp_below": 0.33,
+					"speed_mult": 1.5,
+					"attacks": [
+						"crush",
+						"charge",
+						"spit",
+						"quake"
+					],
+					"summons": [
+						{
+							"id": "bat",
+							"count": 2
+						}
+					]
+				}
+			],
+			"attacks": [
+				{
+					"id": "crush",
+					"shape": "cone",
+					"range": 90,
+					"arc": 130,
+					"windup": 0.95,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 2,
+					"damage_mult": 1,
+					"trigger_range": 80,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.35
+						}
+					]
+				},
+				{
+					"id": "charge",
+					"shape": "line",
+					"range": 220,
+					"width": 44,
+					"windup": 0.8,
+					"active": 0.35,
+					"recovery": 1,
+					"cooldown": 5,
+					"damage_mult": 1.2,
+					"trigger_range": 240,
+					"dash_distance": 220,
+					"weight": 1
+				},
+				{
+					"id": "spit",
+					"shape": "projectile",
+					"projectile": {
+						"speed": 207,
+						"range": 330,
+						"radius": 7,
+						"count": 5,
+						"spread": 70,
+						"pierce": 0,
+						"visual": "spit"
+					},
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 4,
+					"damage_mult": 0.5,
+					"trigger_range": 300,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.2,
+							"strength": 0.25
+						}
+					]
+				},
+				{
+					"id": "quake",
+					"shape": "circle",
+					"range": 130,
+					"windup": 1.3,
+					"active": 0.15,
+					"recovery": 1,
+					"cooldown": 6,
+					"damage_mult": 1.5,
+					"trigger_range": 110,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.4
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 1,
+				"slow": 0.5
+			},
+			"loot": {
+				"slots": [
+					"weapon",
+					"chest",
+					"ring"
+				]
+			},
+			"materials": {
+				"horn": 1.0,
+				"chitin": 1.0
+			},
+			"plural": "Escarabajos de la Nidada"
+		},
+		{
+			"id": "elder_spider",
+			"name": "Arana anciana",
+			"tier": 1,
+			"role": "Mini-jefe del tier 1",
+			"boss": true,
+			"description": "Mini-jefe de los pisos 5. Zona y salto al principio; por debajo de la mitad de su vida escupe telarañas en abanico y llama a avispas.",
+			"stats": {
+				"health": 520,
+				"speed": 66,
+				"radius": 22,
+				"damage": 20,
+				"armor": 15,
+				"xp": 140
+			},
+			"ai": {
+				"aggro_range": 270,
+				"leash": 2
+			},
+			"respawn_seconds": 40,
+			"resist": {
+				"stun": 0.5
+			},
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/spider-32px_strip12.png",
+				"frame": 32,
+				"frames": 12,
+				"fps": 12,
+				"scale": 2.0,
+				"tint": [
+					0.85,
+					0.7,
+					1,
+					1
+				]
+			},
+			"phases": [
+				{
+					"name": "Arana anciana",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"burst",
+						"pounce"
+					]
+				},
+				{
+					"name": "Anciana enfurecida",
+					"hp_below": 0.5,
+					"speed_mult": 1.3,
+					"attacks": [
+						"burst",
+						"pounce",
+						"web"
+					],
+					"summons": [
+						{
+							"id": "hornet",
+							"count": 2
+						}
+					]
+				}
+			],
+			"attacks": [
+				{
+					"id": "burst",
+					"shape": "circle",
+					"range": 92,
+					"windup": 1,
+					"active": 0.1,
+					"recovery": 0.8,
+					"cooldown": 2.6,
+					"damage_mult": 1.2,
+					"trigger_range": 80,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.5,
+							"strength": 0.4
+						}
+					]
+				},
+				{
+					"id": "pounce",
+					"shape": "cone",
+					"range": 130,
+					"arc": 44,
+					"windup": 0.6,
+					"active": 0.12,
+					"recovery": 0.6,
+					"cooldown": 2.2,
+					"damage_mult": 1,
+					"trigger_range": 120,
+					"weight": 1
+				},
+				{
+					"id": "web",
+					"shape": "projectile",
+					"projectile": {
+						"speed": 198,
+						"range": 320,
+						"radius": 7,
+						"count": 3,
+						"spread": 44,
+						"pierce": 0,
+						"visual": "spit"
+					},
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 3.5,
+					"damage_mult": 0.7,
+					"trigger_range": 300,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 2,
+							"strength": 0.4
+						}
+					]
+				}
+			],
+			"loot": {
+				"slots": [
+					"head",
+					"legs",
+					"weapon"
+				],
+				"consumables": [
+					{
+						"id": "scroll_forge_stiletto",
+						"chance": 0.5
+					}
+				]
+			},
+			"materials": {
+				"fang": 1.0,
+				"silk": 1.0,
+				"venom": 0.6
+			},
+			"plural": "Aranas ancianas"
+		},
+		{
+			"id": "hornet_queen",
+			"name": "Reina avispa",
+			"tier": 1,
+			"role": "Mini-jefe del tier 1",
+			"boss": true,
+			"description": "Mini-jefe de los pisos 5. Dispara abanicos de aguijones desde lejos y, por debajo de la mitad de su vida, se lanza en picado y llama a su enjambre.",
+			"stats": {
+				"health": 460,
+				"speed": 78,
+				"radius": 20,
+				"damage": 18,
+				"armor": 10,
+				"xp": 130
+			},
+			"ai": {
+				"aggro_range": 330,
+				"leash": 2,
+				"keep_distance": 230
+			},
+			"respawn_seconds": 40,
+			"resist": {
+				"stun": 0.5
+			},
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/bee-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 14,
+				"scale": 2.0,
+				"tint": [
+					1,
+					0.85,
+					0.45,
+					1
+				]
+			},
+			"phases": [
+				{
+					"name": "Reina",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"sting"
+					]
+				},
+				{
+					"name": "Frenesi del enjambre",
+					"hp_below": 0.5,
+					"speed_mult": 1.3,
+					"attacks": [
+						"sting",
+						"dive"
+					],
+					"summons": [
+						{
+							"id": "hornet",
+							"count": 2
+						}
+					]
+				}
+			],
+			"attacks": [
+				{
+					"id": "sting",
+					"shape": "projectile",
+					"projectile": {
+						"speed": 243,
+						"range": 400,
+						"radius": 7,
+						"count": 5,
+						"spread": 60,
+						"pierce": 0,
+						"visual": "spit"
+					},
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.7,
+					"cooldown": 2.8,
+					"damage_mult": 0.8,
+					"trigger_range": 360,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "poison",
+							"duration": 3,
+							"strength": 3
+						}
+					]
+				},
+				{
+					"id": "dive",
+					"shape": "cone",
+					"range": 150,
+					"arc": 60,
+					"windup": 0.55,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 2.4,
+					"damage_mult": 1.1,
+					"trigger_range": 140,
+					"weight": 1
+				}
+			],
+			"plural": "Reinas avispa",
+			"materials": {
+				"stinger": 1.0,
+				"chitin": 0.8
+			}
+		},
+		{
+			"id": "brood_nest",
+			"name": "Nido",
+			"tier": 1,
+			"role": "Nido (mision de destruccion)",
+			"description": "Un nido inmovil que engendra crias mientras haya alguien cerca. Destruirlo corta el flujo.",
+			"stats": {
+				"health": 260,
+				"speed": 0,
+				"radius": 24,
+				"damage": 8,
+				"armor": 5,
+				"xp": 60
+			},
+			"ai": {
+				"aggro_range": 260,
+				"leash": 1.5
+			},
+			"respawn_seconds": 0,
+			"stationary": true,
+			"spawner": {
+				"id": "slime",
+				"interval": 7,
+				"max_alive": 3,
+				"range": 520
+			},
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/slime-32px_strip10.png",
+				"frame": 32,
+				"frames": 10,
+				"fps": 8,
+				"scale": 2.0,
+				"tint": [
+					0.85,
+					0.45,
+					0.35,
+					1
+				]
+			},
+			"attacks": [
+				{
+					"id": "pulse",
+					"shape": "circle",
+					"range": 75,
+					"windup": 1,
+					"active": 0.1,
+					"recovery": 1,
+					"cooldown": 3.5,
+					"damage_mult": 1,
+					"trigger_range": 60,
+					"weight": 1
+				}
+			],
+			"plural": "Nidos"
+		},
+		{
+			"id": "carrion_crow",
+			"name": "Cuervo carroñero",
+			"tier": 1,
+			"role": "Picado",
+			"description": "Rápido y frágil. Vuela en círculos y se lanza en picado por una línea: cuando marca el carril, hay que salirse de él.",
+			"stats": {
+				"health": 50,
+				"speed": 108,
+				"radius": 9,
+				"damage": 13,
+				"armor": 0,
+				"xp": 16
+			},
+			"ai": {
+				"aggro_range": 260,
+				"leash": 1.6
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/bird-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 12,
+				"scale": 1.0,
+				"tint": [
+					0.55,
+					0.5,
+					0.62,
+					1.0
+				]
+			},
+			"attacks": [
+				{
+					"id": "swoop",
+					"shape": "line",
+					"range": 150,
+					"width": 22,
+					"windup": 0.6,
+					"active": 0.22,
+					"recovery": 0.9,
+					"cooldown": 2.6,
+					"damage_mult": 1,
+					"trigger_range": 140,
+					"dash_distance": 150,
+					"weight": 2
+				},
+				{
+					"id": "peck",
+					"shape": "cone",
+					"range": 34,
+					"arc": 70,
+					"windup": 0.45,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 1.3,
+					"damage_mult": 0.7,
+					"trigger_range": 30,
+					"weight": 1
+				}
+			],
+			"materials": {
+				"feather": 0.7,
+				"hide": 0.3
+			},
+			"plural": "Cuervos carroñeros"
+		},
+		{
+			"id": "acid_slime",
+			"name": "Limo ácido",
+			"tier": 1,
+			"role": "Zona de veneno",
+			"description": "Lento, pero al estallar deja un charco de veneno que obliga a moverse: no pelees dentro del charco.",
+			"stats": {
+				"health": 125,
+				"speed": 50,
+				"radius": 12,
+				"damage": 11,
+				"armor": 0,
+				"xp": 26
+			},
+			"ai": {
+				"aggro_range": 200,
+				"leash": 1.6
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/slime-32px_strip10.png",
+				"frame": 32,
+				"frames": 10,
+				"fps": 8,
+				"scale": 1.0,
+				"tint": [
+					0.55,
+					1.0,
+					0.4,
+					1.0
+				]
+			},
+			"attacks": [
+				{
+					"id": "splash",
+					"shape": "circle",
+					"range": 56,
+					"windup": 0.9,
+					"active": 0.12,
+					"recovery": 0.8,
+					"cooldown": 3.6,
+					"damage_mult": 1,
+					"trigger_range": 52,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "poison",
+							"duration": 3.0,
+							"strength": 2.0
+						}
+					],
+					"zone": {
+						"radius": 62,
+						"duration": 4.0,
+						"tick": 0.6,
+						"damage_mult": 0.2,
+						"visual": "poison",
+						"status": [
+							{
+								"id": "slow",
+								"duration": 1.0,
+								"strength": 0.3
+							}
+						]
+					}
+				}
+			],
+			"materials": {
+				"gel": 0.6,
+				"essence": 0.5,
+				"venom": 0.08
+			},
+			"plural": "Limos ácidos"
+		},
+		{
+			"id": "barrel_explosive",
+			"name": "Barril explosivo",
+			"tier": 1,
+			"role": "Objeto del entorno",
+			"description": "Pólvora. Al romperlo estalla y daña a todo lo que tenga cerca, también a ti: atráelos y golpéalo desde lejos.",
+			"inert": true,
+			"stats": {
+				"health": 18,
+				"speed": 0,
+				"radius": 9,
+				"damage": 1,
+				"armor": 0,
+				"xp": 0
+			},
+			"ai": {
+				"aggro_range": 1,
+				"leash": 1.6
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"sheet": "res://assets/pixel/village/barrel.png",
+				"frame": 16,
+				"frames": 1,
+				"fps": 1,
+				"scale": 1.0,
+				"tint": [
+					1.0,
+					0.6,
+					0.5,
+					1.0
+				]
+			},
+			"attacks": [],
+			"materials": {},
+			"plural": "Barril explosivos",
+			"on_death": {
+				"burst": {
+					"radius": 78,
+					"damage": 42
+				}
+			}
+		},
+		{
+			"id": "barrel_oil",
+			"name": "Barril de aceite",
+			"tier": 1,
+			"role": "Objeto del entorno",
+			"description": "Al romperse deja un charco de aceite ardiendo que daña y ralentiza a todos los que lo pisen.",
+			"inert": true,
+			"stats": {
+				"health": 18,
+				"speed": 0,
+				"radius": 9,
+				"damage": 1,
+				"armor": 0,
+				"xp": 0
+			},
+			"ai": {
+				"aggro_range": 1,
+				"leash": 1.6
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"sheet": "res://assets/pixel/village/barrel.png",
+				"frame": 16,
+				"frames": 1,
+				"fps": 1,
+				"scale": 1.0,
+				"tint": [
+					0.55,
+					0.55,
+					0.62,
+					1.0
+				]
+			},
+			"attacks": [],
+			"materials": {},
+			"plural": "Barril de aceites",
+			"on_death": {
+				"zone": {
+					"radius": 64,
+					"duration": 6.0,
+					"tick": 0.5,
+					"damage_mult": 6,
+					"visual": "fire",
+					"owner": "world",
+					"status": [
+						{
+							"id": "slow",
+							"duration": 0.8,
+							"strength": 0.3
+						}
+					]
+				}
+			}
+		},
+		{
+			"id": "ember_bat",
+			"name": "Murcielago de brasas",
+			"tier": 1,
+			"role": "Picado incendiario",
+			"description": "Como el murcielago, pero deja brasas: su picado prende fuego. Sal de la linea que marca.",
+			"stats": {
+				"health": 60,
+				"speed": 104,
+				"radius": 9,
+				"damage": 14,
+				"armor": 0,
+				"xp": 22
+			},
+			"ai": {
+				"aggro_range": 250,
+				"leash": 1.6
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/bat-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 14,
+				"scale": 1.0,
+				"tint": [
+					1.0,
+					0.55,
+					0.3,
+					1.0
+				]
+			},
+			"attacks": [
+				{
+					"id": "ember_dive",
+					"shape": "line",
+					"range": 130,
+					"width": 24,
+					"windup": 0.55,
+					"active": 0.2,
+					"recovery": 0.8,
+					"cooldown": 2.2,
+					"damage_mult": 1.0,
+					"trigger_range": 120,
+					"dash_distance": 130,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "burn",
+							"duration": 2.5,
+							"strength": 3.0
+						}
+					]
+				}
+			],
+			"materials": {
+				"wing": 0.5,
+				"soot": 0.5
+			},
+			"plural": "Murcielagos de brasas"
+		},
+		{
+			"id": "stone_beetle",
+			"name": "Escarabajo de piedra",
+			"tier": 1,
+			"role": "Tanque blindado",
+			"description": "Lento y casi invulnerable a los golpes flojos (mucha armadura). Aguanta, rodealo y castiga cuando falla su aplastamiento.",
+			"stats": {
+				"health": 210,
+				"speed": 40,
+				"radius": 13,
+				"damage": 20,
+				"armor": 45,
+				"xp": 40
+			},
+			"ai": {
+				"aggro_range": 190,
+				"leash": 1.6
+			},
+			"respawn_seconds": 10,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/beetle-32px_strip8.png",
+				"frame": 32,
+				"frames": 8,
+				"fps": 7,
+				"scale": 1.0,
+				"tint": [
+					0.65,
+					0.68,
+					0.75,
+					1.0
+				]
+			},
+			"attacks": [
+				{
+					"id": "stone_crush",
+					"shape": "cone",
+					"range": 50,
+					"arc": 100,
+					"windup": 1.0,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 2.8,
+					"damage_mult": 1.2,
+					"trigger_range": 44,
+					"weight": 1,
+					"on_hit": [
+						{
+							"id": "stun",
+							"duration": 0.4
+						}
+					]
+				}
+			],
+			"materials": {
+				"chitin": 0.8,
+				"horn": 0.15,
+				"hide": 0.1
+			},
+			"plural": "Escarabajos de piedra"
+		},
+		{
+			"id": "web_spider",
+			"name": "Arana tejedora",
+			"tier": 1,
+			"role": "Control a distancia",
+			"description": "Se mantiene lejos y lanza telarana que ralentiza. Cierra la distancia en zigzag.",
+			"stats": {
+				"health": 85,
+				"speed": 66,
+				"radius": 11,
+				"damage": 12,
+				"armor": 0,
+				"xp": 32
+			},
+			"ai": {
+				"aggro_range": 260,
+				"leash": 1.6,
+				"keep_distance": 130
+			},
+			"respawn_seconds": 8,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/spider-32px_strip12.png",
+				"frame": 32,
+				"frames": 12,
+				"fps": 10,
+				"scale": 1.0,
+				"tint": [
+					0.75,
+					0.55,
+					1.0,
+					1.0
+				]
+			},
+			"attacks": [
+				{
+					"id": "web_shot",
+					"shape": "projectile",
+					"windup": 0.8,
+					"active": 0.1,
+					"recovery": 0.6,
+					"cooldown": 3.0,
+					"damage_mult": 0.8,
+					"trigger_range": 250,
+					"weight": 1,
+					"projectile": {
+						"speed": 200,
+						"range": 290,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "wisp"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 2.5,
+							"strength": 0.45
+						}
+					]
+				}
+			],
+			"materials": {
+				"silk": 1.0,
+				"fang": 0.05,
+				"venom": 0.08
+			},
+			"plural": "Aranas tejedoras"
+		}
+	]
+}

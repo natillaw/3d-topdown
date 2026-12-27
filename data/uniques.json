@@ -1,0 +1,59 @@
+{
+	"_doc": "Objetos unicos: existen UNA sola vez por servidor (el primer personaje que los encuentra; despues nadie mas). Cada uno tiene una cadena de pasos secretos (`steps`): objetos del mundo sin marcador, en un piso concreto, con condiciones raras (`condition`: night, day, sneaking, class, no_damage, flag) y efectos (flag, message, pay, unique). `passive` es el id de la pasiva (ver `passives`). Presupuesto de poder: stats de un raro + una pasiva pequena con enfriamiento; en PvP no se normalizan. Disenyo en docs/OBJETOS_UNICOS.md. Lo lee combat/unique_registry.gd.",
+	"uniques": {
+		"tajanombres": {
+			"name": "Tajanombres",
+			"item": "tajanombres",
+			"lore": "El hacha del piso 2, con el nombre de su dueno raspado hasta borrarlo. Quien lo raspo tenia prisa.",
+			"steps": [
+				{"floor": 2, "label": "Hacha abandonada", "channel": 2.5,
+					"condition": {"night": true},
+					"fail": "El hacha parece dormida bajo el sol. Esta no es su hora.",
+					"effects": [{"type": "flag", "id": "uq_tajanombres_1"}, {"type": "message", "text": "Bajo la mugre, el hacha tiene un nombre raspado a proposito. Quien lo borro tenia prisa: busca donde un capitan guarda sus secretos."}]},
+				{"floor": 5, "label": "Lapida del capitan", "channel": 2.5,
+					"condition": {"flag": "uq_tajanombres_1", "sneaking": true},
+					"fail": "Aqui hay que acercarse sin hacer ruido, y sabiendo lo del hacha.",
+					"effects": [{"type": "flag", "id": "uq_tajanombres_2"}, {"type": "message", "text": "Bajo la lapida, tres letras del nombre. Faltan las demas, donde nadie vigila ya: en la Vigia."}]},
+				{"floor": 7, "label": "Altar de la Vigia", "channel": 3.0,
+					"condition": {"flag": "uq_tajanombres_2", "class": "warrior", "no_damage": true, "day": true},
+					"fail": "El altar no responde. Quiza hay que llegar limpio, a la luz del dia y con las manos de un guerrero.",
+					"effects": [{"type": "unique", "id": "tajanombres"}]}
+			]
+		},
+		"moneda_ultimo_aliento": {
+			"name": "Moneda del Ultimo Aliento",
+			"item": "moneda_ultimo_aliento",
+			"lore": "Una moneda negra que un mercader sin cara vende solo de noche, a un precio exacto.",
+			"steps": [
+				{"floor": 4, "label": "Mercader sin cara", "channel": 2.0,
+					"condition": {"night": true},
+					"fail": "Nadie vende aqui a esta hora.",
+					"effects": [{"type": "pay", "amount": 77}, {"type": "flag", "id": "uq_moneda_1"}, {"type": "message", "text": "El mercader se esfuma y te deja una moneda negra y unas palabras: 'Donde todos descansan, en la isla.'"}]},
+				{"floor": 8, "label": "Orilla del ultimo aliento", "channel": 3.0,
+					"condition": {"flag": "uq_moneda_1", "sneaking": true, "no_damage": true},
+					"fail": "La orilla pide silencio y que no hayas sangrado en este piso.",
+					"effects": [{"type": "unique", "id": "moneda_ultimo_aliento"}]}
+			]
+		},
+		"colmillo_silente": {
+			"name": "Colmillo Silente",
+			"item": "colmillo_silente",
+			"lore": "Una daga que no hace ruido ni al clavarse. Solo la encuentra quien no se deja ver.",
+			"steps": [
+				{"floor": 4, "label": "Rastro de sangre", "channel": 2.0,
+					"condition": {"class": "rogue", "sneaking": true},
+					"fail": "Solo se ve en sigilo, y solo los de manos ligeras lo siguen.",
+					"effects": [{"type": "flag", "id": "uq_colmillo_1"}, {"type": "message", "text": "El rastro se aleja hacia el este y se pierde en una cueva sin luz. Sigue, sin que te vean."}]},
+				{"floor": 6, "label": "Cueva sin luz", "channel": 3.0,
+					"condition": {"flag": "uq_colmillo_1", "class": "rogue", "sneaking": true, "no_damage": true, "night": true},
+					"fail": "La cueva solo se abre de noche, en silencio y sin una herida en el piso.",
+					"effects": [{"type": "unique", "id": "colmillo_silente"}]}
+			]
+		}
+	},
+	"passives": {
+		"last_breath": {"name": "Ultimo aliento", "text": "Una vez por piso (o por duelo), un golpe mortal te deja en 1 de vida y un escudo de 1,5 s.", "shield_seconds": 1.5, "shield_fraction": 0.15},
+		"scraped_name": {"name": "Nombre raspado", "text": "Cada 4 golpes seguidos sin recibir dano marcas al enemigo: +20 % de dano tuyo durante 4 s (enfr. 8 s).", "streak": 4, "mark_mult": 1.2, "mark_seconds": 4.0, "cooldown": 8.0},
+		"silent_fang": {"name": "Sin ruido", "text": "El primer golpe tras salir del sigilo silencia al enemigo 1,5 s (enfr. 10 s).", "silence_seconds": 1.5, "cooldown": 10.0}
+	}
+}

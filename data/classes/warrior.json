@@ -1,0 +1,86 @@
+{
+	"id": "warrior",
+	"order": 1,
+	"name": "Warrior",
+	"role": "Tanque / cuerpo a cuerpo",
+	"description": "Resistente y de golpe pesado. Su Furia sube al golpear y al recibir daño.",
+	"main_stat": "strength",
+	"resource": {
+		"name": "Rage",
+		"kind": "rage",
+		"max": 100,
+		"start": 0,
+		"regen_per_second": 0,
+		"display_name": "Furia"
+	},
+	"stats": {
+		"strength": 20,
+		"agility": 10,
+		"stamina": 18,
+		"intellect": 5,
+		"armor": 40,
+		"crit_chance": 0.1,
+		"weapon_min": 12,
+		"weapon_max": 18,
+		"weapon_speed": 2.6
+	},
+	"passive": "vengeful_fury",
+	"default_loadout": {
+		"M1": "warrior_m1",
+		"M2": "warrior_m2",
+		"S1": "charge",
+		"S2": "war_cry",
+		"S3": "shockwave",
+		"ULTIMATE": "war_gods_descent"
+	},
+	"look": {
+		"body": "male",
+		"skin": "light",
+		"eyes": "blue",
+		"head": "head_human_male",
+		"hair": "hair_buzzcut",
+		"hair_color": "dark_brown",
+		"beard": "beard_trimmed",
+		"equipment": {
+			"chest": [
+				"shirt_longsleeve",
+				"tan"
+			],
+			"legs": [
+				"pants",
+				"brown"
+			],
+			"feet": [
+				"shoes_basic",
+				"leather"
+			],
+			"main_hand": [
+				"weapon_arming",
+				"default"
+			]
+		}
+	},
+	"planned": [],
+	"mobility": {
+		"name": "Bloqueo",
+		"kind": "block",
+		"description": "Mantener Espacio: escudo al frente (-70 % de dano, gasta Furia al aguantar y al recibir golpes). Si empieza justo antes del golpe (0,12 s) es parry perfecto: sin dano, aturde al atacante y carga la ultimate.",
+		"cooldown": 0.6,
+		"parry_window": 0.12,
+		"block_reduction": 0.7,
+		"block_cost": 0.8,
+		"block_drain": 5.0,
+		"block_arc": 150,
+		"icon": "iron_counter"
+	},
+	"ult_charge": {
+		"hit_scale": 1.0,
+		"on_taken_per_percent": 0.6,
+		"on_taken_cap": 8.0,
+		"_doc": "Golpea y aguanta.",
+		"on_parry": 14.0
+	},
+	"passive_level": 8,
+	"slot_gates": true,
+	"display_name": "Guerrero"
+}
