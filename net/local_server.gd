@@ -14,6 +14,9 @@ const ENEMY_SPAWN := Vector2(480, 330)
 const RESPAWN_SECONDS := 3.0
 ## El espadachín de la arena persigue más deprisa que en el pixel art: el jugador corre a 5 m/s.
 const ARENA_FOE_SPEED := 130.0
+## El espadachín de práctica: aguanta y pega bastante más que el de la torre.
+const ARENA_FOE_HEALTH := 8.5
+const ARENA_FOE_DAMAGE := 3.4
 
 const DUEL_SPAWNS := [Vector2(300, 650), Vector2(660, 650)]
 
@@ -46,9 +49,11 @@ func _init(seed_value := 1337, duel := false) -> void:
 	enemy.data = enemy.data.duplicate(true)
 	enemy.data["ai"]["aggro_range"] = 2000.0
 	enemy.data["stats"]["speed"] = ARENA_FOE_SPEED
-	enemy.max_health *= 3.0  # muñeco de arena: que aguante varios combos
+	enemy.data["stats"]["damage"] = float(enemy.data["stats"]["damage"]) * ARENA_FOE_DAMAGE
+	enemy.max_health *= ARENA_FOE_HEALTH
 	enemy.health = enemy.max_health
-	enemy.died.connect(func() -> void: _events.append({"t": "enemy_died"}))
+	enemy.died.connect(func() -> void:
+		_events.append({"t": "enemy_died", "from": [player.position.x, player.position.y]}))
 
 
 ## Entra el segundo jugador del duelo.
@@ -110,9 +115,10 @@ func _watch(player: PlayerSim, who: int) -> void:
 		var height: Variant = target.get("z")
 		log_event.call({"t": "hit", "damage": damage, "critical": critical, "slot": String(skill.get("slot", "")),
 			"pos": [at.x, at.y], "z": float(height) if height != null else 0.0,
-			"from": [player.position.x, player.position.y]}))
-	player.damage_taken.connect(func(amount: float, _source: Vector2, _dot: bool) -> void:
-		log_event.call({"t": "hurt", "amount": amount}))
+			"from": [player.position.x, player.position.y], "reaction": String(skill.get("last_reaction", "")),
+			"combo": int(skill.get("combo_step", 0))}))
+	player.damage_taken.connect(func(amount: float, source: Vector2, _dot: bool) -> void:
+		log_event.call({"t": "hurt", "amount": amount, "from": [source.x, source.y]}))
 	player.attack_blocked.connect(func(source: Vector2) -> void: log_event.call({"t": "blocked", "from": [source.x, source.y]}))
 	player.attack_parried.connect(func(source: Vector2) -> void: log_event.call({"t": "parry", "from": [source.x, source.y]}))
 	player.attack_evaded.connect(func(_source: Vector2) -> void: log_event.call({"t": "evaded"}))
@@ -130,6 +136,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 		if _dead_for >= RESPAWN_SECONDS:
 			_dead_for = 0.0
 			player.reset(SPAWN)
+			for enemy: EnemySim in world.enemies:
+				enemy.revive()  # práctica nueva: el rival también empieza entero
 			_events.append({"t": "respawn"})
 	var state := snapshot()
 	_events = []
@@ -175,6 +183,9 @@ func _view(player: PlayerSim) -> Dictionary:
 	view["z"] = player.z
 	view["airborne"] = player.airborne()
 	view["blocking"] = player.blocking
+	view["stunned"] = player.statuses.is_stunned()
+	view["heavy_held"] = player.state == PlayerSim.AttackState.WINDUP and player.current_skill.has("hold") \
+			and player._slot_held(String(player.current_skill["slot"]))
 	view["attack_dir"] = [player.attack_aim.x, player.attack_aim.y]
 	view["max_resource"] = player.resource.max_amount
 	var skills := {}
@@ -192,6 +203,7 @@ func snapshot() -> Dictionary:
 	for enemy: EnemySim in world.enemies:
 		var foe := enemy.snapshot()
 		foe["radius"] = enemy.radius
+		foe["z"] = enemy.z
 		foe["facing"] = [enemy.facing.x, enemy.facing.y]
 		if not enemy.current_attack.is_empty():
 			var attack: Dictionary = enemy.current_attack
@@ -199,6 +211,8 @@ func snapshot() -> Dictionary:
 				"range": float(attack.get("range", 40.0)), "arc": float(attack.get("arc", 360.0)),
 				"width": float(attack.get("width", 30.0)), "windup": float(attack.get("windup", 0.5)),
 				"active": float(attack.get("active", 0.1)), "recovery": float(attack.get("recovery", 0.5)),
+				"leap": attack.has("leap"), "at": [enemy.leap_target.x, enemy.leap_target.y],
+				"at_z": world.floor_height(enemy.leap_target),
 				"dir": [enemy.attack_direction.x, enemy.attack_direction.y]}
 		foes.append(foe)
 	return {"tick": world.tick, "player": me, "enemies": foes, "events": _events.duplicate()}
