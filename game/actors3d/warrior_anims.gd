@@ -1,26 +1,41 @@
 class_name WarriorAnims
 extends RefCounted
-## Animaciones propias del guerrero: librería "war" (una por sexo) y sus metadatos, únicos para reglas y dibujo.
+## Animaciones propias de las clases: librería "war" (una por sexo) y sus metadatos, únicos para reglas y dibujo.
+## Cada clase aporta sus archivos; los nombres de clip no se repiten (rog_*, mag_*, arc_*; el guerrero, sin prefijo).
 
-const LIBRARY := "res://assets/models/anims/warrior_%s.res"
-const META := "res://data/anims/warrior.json"
+const CLASSES := ["warrior", "rogue", "mage", "archer"]
+const LIBRARY := "res://assets/models/anims/%s_%s.res"  # clase, sexo
+const META := "res://data/anims/%s.json"
 const LONGSWORD := "res://assets/models/lowpoly/longsword.glb"
 const TIP := 1.02  # punta de la espada larga desde la mano derecha, en metros
 const EVOLUTIONS := {"": "Base", "ber": "Berserker", "muro": "Muro", "cab": "Caballero"}
 
 static var _meta := {}
+static var _libraries := {}
 
 
 ## Añade la librería "war" al reproductor del personaje. Se comparte: solo se carga una vez por sexo.
 static func install(character: LowpolyCharacter) -> void:
-	if not character.player.has_animation_library("war"):
-		character.player.add_animation_library("war", load(LIBRARY % character.sex) as AnimationLibrary)
+	if character.player.has_animation_library("war"):
+		return
+	if not _libraries.has(character.sex):
+		var all := AnimationLibrary.new()
+		for class_id: String in CLASSES:
+			var path := LIBRARY % [class_id, character.sex]
+			if ResourceLoader.exists(path):
+				var own := load(path) as AnimationLibrary
+				for clip in own.get_animation_list():
+					all.add_animation(clip, own.get_animation(clip))
+		_libraries[character.sex] = all
+	character.player.add_animation_library("war", _libraries[character.sex])
 
 
 ## Metadatos de todos los clips: duración, contacto, enlace, avance... (formato en docs/GUERRERO_KIT.md).
 static func clips() -> Dictionary:
 	if _meta.is_empty():
-		_meta = JSON.parse_string(FileAccess.get_file_as_string(META))["clips"]
+		for class_id: String in CLASSES:
+			if FileAccess.file_exists(META % class_id):
+				_meta.merge(JSON.parse_string(FileAccess.get_file_as_string(META % class_id))["clips"])
 	return _meta
 
 
