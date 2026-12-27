@@ -12,9 +12,12 @@ const DEEP := Color("3c8a37")
 const PALE := Color("fff6d7")
 const GREY := Color("8a919c")
 const RAMP := ["fx_core", "grass_light", "foliage"]
-const TRAILS := {  # visual -> [color, ancho, largo]
-	"arc_quick": [GREEN, 0.025, 0.7], "arc_weak": [GREY, 0.02, 0.35], "arc_normal": [GOLD, 0.035, 1.0],
-	"arc_perfect": [PALE, 0.085, 2.6], "arc_pierce": [GOLD, 0.11, 2.2], "arc_grapple": [DEEP, 0.02, 0.3],
+const LIFT := 0.3       # las flechas se dibujan a la altura del pecho (1,3 m) aunque el servidor las lleve a 1 m
+const DARK := Color("2e141c")
+const TRAILS := {  # visual -> [color, ancho, largo, corazón]
+	"arc_quick": [Color("e8b136"), 0.07, 0.9, Color("fff0c0")], "arc_weak": [Color("c4995b"), 0.055, 0.5, Color("e6d2a6")],
+	"arc_normal": [Color("e8b136"), 0.09, 1.2, PALE], "arc_perfect": [Color("ffaf35"), 0.2, 2.8, Color.WHITE],
+	"arc_pierce": [Color("e8b136"), 0.18, 2.4, PALE], "arc_grapple": [DEEP, 0.05, 0.3, GREEN],
 }
 
 static var _materials := {}
@@ -33,9 +36,15 @@ var _stuck: Array[Dictionary] = []  # {node, age, from, to, fall}
 var _next := 0
 var _traps := {}                    # id -> Node3D
 var _rains := {}                    # id -> impactos ya dibujados
+var _rims := {}                     # id -> aro de la lluvia
 var _seen := {}                     # id de flecha terminada ya dibujada
 var _was_perfect := false
 var _rng := RandomNumberGenerator.new()  # solo presentación
+var _total := 0.0                   # daño que lleva la lluvia, en un solo número
+var _total_left := 0.0
+var _total_label: Label3D
+var _flash_wait := 0.0              # hasta el siguiente destello grande de la lluvia
+var _mute: Fighter                  # a quien hay que quitarle el destello de este tic
 
 
 func _ready() -> void:
@@ -67,6 +76,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_total_label):
+		_total_label.queue_free()
 	if is_instance_valid(_gear):
 		_gear.queue_free()
 
@@ -77,6 +88,11 @@ func event(e: Dictionary) -> bool:
 	match String(e["t"]):
 		"clip":
 			return true  # sin estela de espada
+		"hit":
+			if e["id"] != "arc_rain":
+				return false
+			_rain_hit(e)
+			return true
 		"strike":
 			var feet := Vector3(e["pos"][0] * PX, e["z"] * PX, e["pos"][1] * PX)
 			var dir := Vector3(e["dir"][0], 0, e["dir"][1])
@@ -85,11 +101,15 @@ func event(e: Dictionary) -> bool:
 					fx.art.shockwave(feet + dir * 0.9, 1.8, RAMP, 0.35)
 					fx.art.impact(feet + dir * 0.6 + Vector3.UP * 0.2, "gold", 1.2)
 					fx.shake(0.07)
+					_stick(feet + dir * 0.7, (dir * 0.5 + Vector3.DOWN).normalized(), 0.6, _bow_at())
 				"arc_pierce":
-					fx.art.thrust(feet + Vector3.UP * 1.0 + dir * 0.6, dir, 2.4, RAMP, 0.30, 0.18)
+					fx.art.thrust(_bow_at(), dir, 2.4, RAMP, 0.30, 0.18)
 					fx.art.dust(feet, 0.9)
 					fx.shake(0.05)
-				"arc_mark", "arc_rain", "arc_snare":
+				"arc_rain":
+					_stick(_bow_at() + Vector3.UP * 3.5, Vector3.UP, 0.16, _bow_at())  # la que sube al cielo
+					fx.art.impact(_bow_at(), RAMP, 0.45)
+				"arc_mark", "arc_snare":
 					fx.art.impact(feet + Vector3.UP * 1.3 + dir * 0.4, RAMP, 0.45)
 			return true
 	return false
@@ -100,6 +120,7 @@ func event(e: Dictionary) -> bool:
 func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 	_equip()
 	_tick_stuck(delta)
+	_tick_total(delta)
 	var kit: Dictionary = view.get("kit", {})
 	if kit.is_empty():
 		return
@@ -178,7 +199,7 @@ func _tick_rope(kit: Dictionary) -> void:
 	for node: Node in get_parent().get("world_fx").get_children():
 		if node.has_meta("grapple") and not node.is_queued_for_deletion():
 			live = true
-			_anchor = (node as Node3D).position
+			_anchor = (node.get_child(0) as Node3D).global_position
 	_roped = live or (_roped and bool(kit["gliding"]))  # el rebufo también desliza, pero sin cuerda
 	_rope.visible = _roped
 	if not _rope.visible:
@@ -210,7 +231,8 @@ func _tick_traps(kit: Dictionary) -> void:
 						node.position = from.lerp(to, u) + Vector3.UP * sin(u * PI) * 1.2, 0.0, 1.0, 0.25)
 		var color := GOLD if trap["armed"] else GREY
 		for child: MeshInstance3D in node.get_children():
-			child.material_override = _material(color)
+			if child.has_meta("tint"):
+				child.material_override = _material(color)
 	for id: int in _traps.keys():
 		if not seen.has(id):
 			(_traps[id] as Node3D).queue_free()
@@ -219,11 +241,16 @@ func _tick_traps(kit: Dictionary) -> void:
 
 func _trap_node() -> Node3D:
 	var node := Node3D.new()
-	node.add_child(_part(_torus(0.30, 0.38), GREY))
+	node.add_child(_part(_torus(0.37, 0.47), DARK))
+	node.add_child(_part(_torus(0.21, 0.25), PALE))
+	var band := _part(_torus(0.28, 0.37), GREY)
+	band.set_meta("tint", true)
+	node.add_child(band)
 	for i in 7:
 		var tooth := _part(_cone(0.06, 0.2), GREY)
 		var turn := Basis(Vector3.UP, TAU * i / 7.0)
 		tooth.transform = Transform3D(turn, turn * Vector3(0, 0.1, 0.34))
+		tooth.set_meta("tint", true)
 		node.add_child(tooth)
 	return node
 
@@ -237,16 +264,61 @@ func _tick_rains(kit: Dictionary) -> void:
 		var radius: float = rain["radius"] * PX
 		if not _rains.has(id):
 			_rains[id] = 0
+			_total = 0.0
 			fx.art.telegraph_circle(center, radius, float(rain["delay"]) + 1.3, RAMP)
+			var rim := Node3D.new()
+			for spec: Array in [[0.935, 1.0, DARK], [0.9, 0.93, PALE]]:
+				var band := _part(_torus(spec[0], spec[1]), spec[2])
+				band.scale = Vector3(radius, radius * 0.25, radius)
+				rim.add_child(band)
+			rim.position = center + Vector3.UP * 0.05
+			add_child(rim)
+			_rims[id] = rim
 		while _rains[id] < int(rain["done"]):
 			_rains[id] += 1
 			for i in 5:
 				var spot := center + Vector3(radius, 0, 0).rotated(Vector3.UP, _rng.randf() * TAU) * sqrt(_rng.randf())
 				_stick(spot + Vector3.UP * 0.12, Vector3(0.12, -1.0, 0.05).normalized(), 1.1, spot + Vector3(-0.5, 4.0, -0.2))
-			fx.art.dust(center + Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)), 0.7, "dust", 2)
 	for id: int in _rains.keys():
 		if not seen.has(id):
 			_rains.erase(id)
+			(_rims[id] as Node3D).queue_free()
+			_rims.erase(id)
+
+
+## Cada impacto de la lluvia: una chispa pequeña, un destello grande cada 0,4 s como mucho y un solo total.
+func _rain_hit(e: Dictionary) -> void:
+	var target: Node3D = get_parent().call("_target")
+	var chest := target.position + Vector3.UP * _rng.randf_range(0.8, 1.4)
+	if _flash_wait <= 0.0:
+		_flash_wait = 0.4
+		fx.art.impact(chest, RAMP, 0.55)
+	else:
+		fx.art.impact(chest, RAMP, 0.28)
+		_mute = target as Fighter
+	if _total_label == null:
+		_total_label = fx._label(88, 30)
+	_total += float(e["damage"])
+	_total_left = 1.0
+	_total_label.text = "%d" % roundi(_total)
+
+
+func _tick_total(delta: float) -> void:
+	_flash_wait = maxf(0.0, _flash_wait - delta)
+	if _mute != null:
+		_mute.flash(Color.WHITE, 0.0001)  # se apaga en este mismo cuadro
+		_mute = null
+	if _total_label == null:
+		return
+	_total_left -= delta
+	_total_label.visible = _total_left > 0.0
+	if _total_label.visible:
+		var target: Node3D = get_parent().call("_target")
+		_total_label.position = target.position + Vector3.UP * 2.15
+		_total_label.scale = Vector3.ONE * (0.95 + 0.5 * maxf(0.0, _total_left - 0.88) / 0.12)
+		var alpha := clampf(_total_left / 0.3, 0.0, 1.0)
+		_total_label.modulate = Color(1, 1, 1, alpha)
+		_total_label.outline_modulate = Color(DARK, alpha)
 
 
 ## Una flecha que acabó: se queda clavada donde dio.
@@ -257,10 +329,11 @@ func _ended(gone: Dictionary) -> void:
 		"ground":
 			var tip := at + dir * 0.35
 			tip.y = _floor(Vector2(tip.x, tip.z) / PX) + 0.02
-			_stick(tip, (dir * 0.8 + Vector3.DOWN * 0.6).normalized(), STUCK_TIME)
+			var down := (dir * 0.8 + Vector3.DOWN * 0.6).normalized()
+			_stick(tip, down, STUCK_TIME, at + Vector3.UP * (1.0 + LIFT) - dir * 0.4)  # cae desde donde volaba
 			fx.art.dust(tip, 0.45, "dust", 2)
 		"wall":
-			var tip := at + Vector3.UP * 1.0 + dir * 0.12
+			var tip := at + Vector3.UP * (1.0 + LIFT) + dir * 0.12
 			_stick(tip, (dir + Vector3.DOWN * 0.12).normalized(), STUCK_TIME)
 			fx.art.impact(tip - dir * 0.2, "dust", 0.5)
 		"trap":
@@ -322,35 +395,49 @@ func make_projectile(data: Dictionary) -> Node3D:
 	if not TRAILS.has(visual):
 		return null
 	var spec: Array = TRAILS[visual]
+	var strong := visual in ["arc_perfect", "arc_pierce"]
+	var dir := Vector3(data["direction"][0], 0, data["direction"][1])
 	var holder := Node3D.new()
+	var body := Node3D.new()
+	holder.add_child(body)
 	var arrow := _arrow()
 	arrow.position.z = -0.45
 	arrow.rotation.x = PI / 2.0  # la punta (+Y) al frente
-	if visual in ["arc_perfect", "arc_pierce"]:
-		arrow.scale = Vector3(1.5, 1.25, 1.5)
-	holder.add_child(arrow)
+	arrow.scale = Vector3(2.4, 1.35, 2.4) if strong else Vector3(1.8, 1.2, 1.8)
+	body.add_child(arrow)
 	var length: float = spec[2]
-	var trail := _part(_box(Vector3(1, 1, 1)), spec[0], true)
-	trail.scale = Vector3(spec[1], spec[1], 0.1)
-	trail.position.z = -0.45
-	holder.add_child(trail)
+	var trails: Array[MeshInstance3D] = []
+	for layer: Array in [[spec[0], spec[1], 0.03 if strong else 0.018], [spec[3], spec[1] * 0.45, 0.05 if strong else 0.03]]:
+		var trail := _part(_box(Vector3.ONE), layer[0])
+		trail.scale = Vector3(layer[1], layer[2], 0.1)
+		trail.position.z = -0.45
+		body.add_child(trail)
+		trails.append(trail)
+	# Sale de donde está de verdad el arco (dibujo) y en un momento coge su camino, a la altura del pecho.
+	var server := Vector3(data["position"][0] * PX, data["z"] * PX + 1.0, data["position"][1] * PX)
+	var bow := _bow_at()
+	var off := bow - server
+	off -= dir * off.dot(dir)  # solo de lado y en altura: la flecha nunca vuelve atrás
+	var yaw := atan2(dir.x, dir.z)
+	body.position = off.rotated(Vector3.UP, -yaw)
 	# La estela crece desde el arco para no salir por la espalda.
 	holder.tree_entered.connect(func() -> void:
 			var tween := holder.create_tween().set_parallel()
-			tween.tween_property(trail, "scale:z", length, length / 14.0)
-			tween.tween_property(trail, "position:z", -0.45 - length / 2.0, length / 14.0), CONNECT_ONE_SHOT)
+			tween.tween_property(body, "position", Vector3(0, LIFT, 0), 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			for trail in trails:
+				tween.tween_property(trail, "scale:z", length, length / 14.0)
+				tween.tween_property(trail, "position:z", -0.45 - length / 2.0, length / 14.0), CONNECT_ONE_SHOT)
 	if visual == "arc_grapple":
 		holder.set_meta("grapple", true)
-	var dir := Vector3(data["direction"][0], 0, data["direction"][1])
-	var at := Vector3(data["position"][0] * PX, data["z"] * PX + 1.0, data["position"][1] * PX)
+	var muzzle := bow + dir * 0.15
 	if visual == "arc_perfect":
 		# El disparo perfecto suena a la vista: fogonazo, lanza de luz y sacudida.
-		fx.art.impact(at, "gold", 0.7)
-		fx.art.thrust(at, dir, 2.2, "gold", 0.26, 0.2)
+		fx.art.impact(muzzle, "gold", 0.7)
+		fx.art.thrust(muzzle, dir, 2.2, "gold", 0.26, 0.2)
 		fx.art.dust(fighter.position, 1.0)
 		fx.shake(0.06)
 	elif visual != "arc_grapple":
-		fx.art.impact(at, RAMP, 0.3)
+		fx.art.impact(muzzle, RAMP, 0.3)
 	return holder
 
 
@@ -385,7 +472,7 @@ static func _torus(inner: float, outer: float) -> Mesh:
 		var mesh := TorusMesh.new()
 		mesh.inner_radius = inner
 		mesh.outer_radius = outer
-		mesh.rings = 24
+		mesh.rings = 48 if outer > 0.9 else 24
 		mesh.ring_segments = 3
 		_meshes[key] = mesh
 	return _meshes[key]

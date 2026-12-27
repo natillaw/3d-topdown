@@ -20,6 +20,8 @@ var plays := {
 	"cepo": {"dist": 230.0, "kit": {"S2": "arc_snare"}, "enemy": true, "at": Vector2(100, -50), "press": {4: "s2"}, "shots": [6, 4, 36]},
 	"perforante": {"dist": 160.0, "press": {6: "s3"}, "shots": [6, 3, 24]},
 	"lluvia": {"dist": 170.0, "kit": {"S3": "arc_rain"}, "press": {6: "s3"}, "shots": [6, 5, 30]},
+	"cerca_suelta": {"dist": 190.0, "hold": [[6, 43, "basic"]], "shots": [30, 2, 18]},
+	"cerca_tensado": {"dist": 150.0, "angle": 2.2, "hold": [[6, 43, "basic"]], "shots": [10, 3, 18]},
 	"salto": {"dist": 200.0, "move": "side", "press": {20: "jump"}, "hold": [[24, 45, "basic"]], "shots": [18, 3, 24]},
 	"golpe_muerte": {"dist": 50.0, "enemy": true, "die": true, "shots": [20, 6, 36]},
 	"demo": {"dist": 200.0, "enemy": true, "kit": {"S2": "arc_snare"}, "shots": [4, 4, 180],
@@ -43,6 +45,10 @@ func _ready() -> void:
 	arena = load("res://client/arena.tscn").instantiate()
 	arena.scripted_input = _drive
 	add_child(arena)
+	if OS.get_environment("SEX") != "":
+		var old: Node = arena.hero
+		arena.hero = arena._fighter(OS.get_environment("SEX"), "duro", "coleta" if OS.get_environment("SEX") == "female" else "corto", "", [])
+		old.queue_free()
 	if OS.get_environment("CLOSE") == "1":
 		arena.camera.size = 4.5
 
@@ -87,7 +93,7 @@ func _drive(message: InputMessage) -> void:
 		player.reset(Vector2(520, 700))
 		player.position = Vector2(520, 700)
 		enemy.revive()
-		enemy.position = player.position + Vector2(0.9, -0.45).normalized() * float(setup["dist"])
+		enemy.position = player.position + Vector2(0.9, -0.45).normalized().rotated(setup.get("angle", 0.0)) * float(setup["dist"])
 		enemy.spawn_position = enemy.position
 		enemy.facing = (player.position - enemy.position).normalized()
 		player.resource.current_amount = 100.0
@@ -136,7 +142,7 @@ func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
-	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("at") else 0.4) + Vector3.UP * 0.9
+	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("at") or current.begins_with("cerca") else 0.4) + Vector3.UP * 0.9
 	var scale := image.get_height() / 720.0
 	var size := Vector2(CROP) * scale
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
