@@ -12,15 +12,19 @@ extends RefCounted
 ##   hr, hl [azimut, elevación, alcance 0-1]   muñeca vista desde el hombro, girando con el pecho
 ##   br, bl [azimut, elevación]      hacia dónde apunta la hoja; elevación > 90 = por detrás de la cabeza
 ##   er, el [grados]                 giro extra del codo alrededor de la línea hombro-muñeca (+ = codo hacia arriba)
-##   two   [0-1]                     mano izquierda en el pomo de la espada
+##   two   [0-1]                     mano izquierda sobre la espada, en el punto `along`
+##   along [m]                       punto del eje de la espada donde va esa mano (-0.095 = pomo; 0.45 = plano de la hoja)
 ##   fist  [0-1]                     puño izquierdo cerrado
 
 const BLADE_TIP := 0.82
+const ROLL_MAX := deg_to_rad(105.0)   # giro máximo del antebrazo a cada lado
+const ROLL_STEP := deg_to_rad(22.0)   # y por fotograma
+const WRIST_MAX := deg_to_rad(55.0)   # flexión lateral máxima de la muñeca; más allá, la hoja no llega a donde se pide
 const DEFAULTS := {
 	"root": [0.0, 0.0], "hip": [0.0, 0.0, 0.0], "hipr": [0.0, 0.0, 0.0], "chest": [0.0, 0.0, 0.0],
 	"head": [0.0, 0.0, 0.0], "fl": [0.13, 0.05, 8.0, 0.0, 0.0], "fr": [-0.13, 0.05, -8.0, 0.0, 0.0],
 	"hr": [-40.0, -50.0, 0.7], "hl": [40.0, -50.0, 0.7], "br": [0.0, 30.0], "bl": [0.0, 30.0],
-	"er": [0.0], "el": [0.0], "two": [0.0], "fist": [0.0],
+	"er": [0.0], "el": [0.0], "two": [0.0], "along": [-0.095], "fist": [0.0],
 }
 
 var skeleton: Skeleton3D
@@ -34,6 +38,13 @@ var leg_scale := 1.0
 var stats := {}                      # diagnóstico acumulado del clip
 
 var _id := {}
+var _held := Vector3.UP  # hoja que agarra la segunda mano
+var _roll := {}  # lado -> giro del antebrazo en el fotograma anterior; vaciar al empezar un clip
+
+
+func restart() -> void:
+	_roll = {}
+	stats = {}
 
 
 func setup(character: LowpolyCharacter) -> void:
@@ -164,10 +175,10 @@ func solve(c: Dictionary, t := 0.0) -> void:
 		# La segunda mano agarra justo debajo de la primera, sobre el mismo eje.
 		var held := weapon("r")
 		var twin: Transform3D = grip["l"]
-		pommel = held.origin - held.basis.y * 0.095 - held.basis * (twin.basis.inverse() * twin.origin)
-		blade_l = held.basis.y if blade_l == Vector3.ZERO else blade_l.slerp(held.basis.y, two)
+		pommel = held.origin + held.basis.y * float(c["along"][0]) - held.basis * (twin.basis.inverse() * twin.origin)
+		_held = held.basis.y
 	_arm("l", c["hl"], c["el"][0], yaw, chest, blade_l, pommel, two, t)
-	var fist := maxf(c["fist"][0], two)
+	var fist: float = maxf(c["fist"][0], two if c["along"][0] < 0.1 else 0.0)
 	for bone: String in fingers:
 		pose[_id[bone]] = (fingers[bone][0] as Quaternion).slerp(fingers[bone][1], fist)
 	_finish()
@@ -206,7 +217,7 @@ func _leg(side: String, foot: Array, hip_yaw: float, root: Vector3, t: float) ->
 	var upper := local[calf].origin.length()
 	var lower := local[ankle].origin.length()
 	var yaw := Basis(Vector3.UP, deg_to_rad(foot[2]))
-	var pad := Vector3(foot[0], 0, foot[1]) * leg_scale - root + Vector3.UP * (rest[ball].origin.y + foot[4])
+	var pad: Vector3 = Vector3(foot[0], 0, foot[1]) * leg_scale - root + Vector3.UP * (rest[ball].origin.y + foot[4])
 	var from_ball := rest[ankle].origin - rest[ball].origin
 	var heel := Vector3(0, 0, from_ball.z - 0.05)
 	var pitch: float = foot[3]
@@ -272,6 +283,9 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	pole = (pole - line * pole.dot(line)).normalized()
 	pole = Basis(line, deg_to_rad(swivel) * -out) * pole
 	var bend := acos(clampf((upper * upper + span * span - lower * lower) / (2.0 * upper * span), -1.0, 1.0))
+	# El codo acompaña un poco al giro del antebrazo que traía del fotograma anterior.
+	var roll: float = _roll.get(side, 0.0)
+	pole = Basis(line, roll * 0.25) * pole
 	var upper_dir := line * cos(bend) + pole * sin(bend)
 	global[upper_id] = Transform3D(_along(upper_dir, -pole), shoulder)
 	var elbow := shoulder + upper_dir * upper
@@ -280,17 +294,33 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	if blade == Vector3.ZERO:  # mano vacía: pulgar arriba y al frente, muñeca recta
 		var natural := facing * Vector3(-out * 0.15, 0.55, 0.8)
 		blade = (natural - fore * natural.dot(fore)).normalized()
-	# La hoja manda en la muñeca; el filo mira hacia donde empuja el antebrazo, como en un agarre real.
-	_note("muneca_" + side, absf(rad_to_deg(blade.angle_to(fore)) - 90.0), t)
-	var edge := fore - blade * fore.dot(blade)
-	if edge.length() < 0.25:  # hoja en línea con el brazo: sin esto el giro es inestable
-		var up := Vector3.UP - blade * blade.y
-		edge += up * (0.25 - edge.length())
-	var hand := (_along(blade, edge) * (grip[side] as Transform3D).basis.inverse()).orthonormalized()
-	var q := (forearm.inverse() * hand).get_rotation_quaternion()
-	var twist := wrapf(2.0 * atan2(q.y, q.w), -PI, PI)
-	_note("giro_antebrazo_" + side, absf(rad_to_deg(twist)), t)
-	global[lower_id] = Transform3D(forearm * Basis(Vector3.UP, twist * 0.55), elbow)
+	if fix > 0.0:
+		blade = blade.slerp(_held, fix)
+	# Giro del antebrazo: lleva el pulgar hacia la hoja, dentro de lo que da una muñeca y sin saltos. Cuando la hoja
+	# pasa en línea con el brazo el giro no está definido: ahí se conserva el que traía y dobla la muñeca.
+	var angle := blade.angle_to(fore)
+	var inline := forearm.inverse() * blade
+	var wanted := atan2(inline.x, inline.z)
+	var sure := smoothstep(deg_to_rad(12.0), deg_to_rad(45.0), minf(angle, PI - angle))
+	if not _roll.has(side):
+		roll = clampf(wanted, -ROLL_MAX, ROLL_MAX)
+	else:
+		wanted = clampf(roll + wrapf(wanted - roll, -PI, PI), -ROLL_MAX, ROLL_MAX)
+		roll += clampf(wanted - roll, -ROLL_STEP, ROLL_STEP) * sure
+	_roll[side] = roll
+	var thumb := forearm * Vector3(sin(roll), 0, cos(roll))
+	var tilt := clampf(angle, deg_to_rad(38.0), deg_to_rad(135.0))
+	var straight := fore * cos(tilt) + thumb * sin(tilt)
+	var edge := fore * sin(tilt) - thumb * cos(tilt)
+	var bent := straight.angle_to(blade)
+	_note("muneca_" + side, rad_to_deg(bent), t)
+	var hand := _along(straight, edge)
+	if bent > 0.001:
+		var axis := straight.cross(blade)
+		if axis.length_squared() > 0.000001:
+			hand = Basis(axis.normalized(), minf(bent, WRIST_MAX)) * hand
+	hand = (hand * (grip[side] as Transform3D).basis.inverse()).orthonormalized()
+	global[lower_id] = Transform3D(forearm * Basis(Vector3.UP, roll * 0.55), elbow)
 	global[hand_id] = Transform3D(hand, _joint(hand_id))
 
 
