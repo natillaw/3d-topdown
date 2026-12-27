@@ -14,6 +14,7 @@ Código en inglés; comentarios, textos de pantalla y commits en español con ti
 ## Reglas
 - Toca solo los archivos que tu encargo te asigna. Si necesitas otro, dilo en el informe en vez de editarlo.
 - El cambio más pequeño que lo resuelva bien. Sin dependencias nuevas ni descargas.
+- Todo lo visible sigue `docs/ESTILO.md` y usa `client/art/` (`ArtKit`, `ArtFx`). Contorno solo en personajes.
 - Arte y nombres propios: el video y Overgeared son inspiración, no material para copiar.
 - Objetivo: 60 FPS en una GPU integrada a 1280x720. Comparte mallas y materiales, usa MultiMesh para lo repetido.
 

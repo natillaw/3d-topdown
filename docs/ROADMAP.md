@@ -18,7 +18,7 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 ## P0 · Que se vea y se sienta como el video
 | # | Tarea | Estado | Listo cuando… |
 |---|---|---|---|
-| **0** | **Definir el estilo de arte** y escribir una guía que siga todo lo nuevo | 🔨 elegido: pintado a mano + contorno en personajes; falta la guía | Hay un estilo elegido y una guía con paleta, materiales y proporciones |
+| **0** | **Definir el estilo de arte** y escribir una guía que siga todo lo nuevo | ✅ guía en [ESTILO.md](ESTILO.md) | Hay un estilo elegido y una guía con paleta, materiales y proporciones |
 | 1 | Combate rápido | ✅ falta que lo juegues | Moverse y atacar responde al instante y los combos fluyen |
 | **1b** | **Pulir el combate del guerrero**: animación, peso de cada golpe, defensa, un rival digno y equilibrio | 🔨 | Te diviertes cinco minutos seguidos contra el bot |
 | **1c** | **[Guerrero](CLASES.md) completo**: kit base con variantes, animación propia por habilidad, muñeco de práctica y tres evoluciones | 🔨 | Cada habilidad y cada evolución se sienten y se ven distintas |
