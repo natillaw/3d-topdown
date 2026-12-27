@@ -28,7 +28,7 @@ const PALETTE := {
 	"grass": Color("5ca82f"), "grass_light": Color("8eca37"), "dirt": Color("c4995b"), "tuft": Color("72bd30"),
 	"rock": Color("8a919c"), "stone": Color("8a919c"), "moss": Color("7eae26"), "foliage": Color("3c8a37"),
 	"leaves": Color("5bae39"), "foliage_red": Color("b32925"), "leaves_red": Color("e24535"),
-	"wood": Color("6f4227"), "wall": Color("e6d2a6"), "roof": Color("b4462b"), "water": Color("37d3ce"),
+	"wood": Color("6f4227"), "wall": Color("e6d2a6"), "paving": Color("bcae93"), "roof": Color("b4462b"), "water": Color("37d3ce"),
 	"water_deep": Color("10709e"), "foam": Color("e4fbf7"), "glow": Color("ffc65b"),
 	"flower_red": Color("e83f3a"), "flower_white": Color("f4f1e6"), "flower_yellow": Color("f7c429"),
 	# efectos y cielo
@@ -68,6 +68,17 @@ static var _dapple := 0.0
 static func material(role: String, tint := Color.WHITE, moving := false) -> ShaderMaterial:
 	return _material(role, PALETTE.get("grass" if role == "grass_flat" else role, Color.MAGENTA) * tint,
 			false, 2 if moving else 0, false)
+
+
+## Material único del escenario fundido (client/world/world_kit.gd): color y clase por vértice.
+static func scenery_material() -> ShaderMaterial:
+	if not _materials.has("scenery"):
+		var result := _material("cloth", Color.WHITE, false, 0, false).duplicate() as ShaderMaterial
+		result.set_shader_parameter("world_paint", true)
+		result.set_shader_parameter("dapple", _dapple)
+		result.set_meta("world", true)
+		_materials["scenery"] = result
+	return _materials["scenery"]
 
 
 ## Pinta un personaje ya construido (build()). Vale para cambios posteriores de equipo, aspecto,
@@ -406,7 +417,7 @@ static func _material(role: String, color: Color, face: bool, brush_space: int, 
 	params.brush_space = brush_space
 	if role == "grass" or role == "grass_flat":
 		params.merge({"kind": 1, "ground_mask": role == "grass", "albedo2": PALETTE.dirt,
-				"albedo3": PALETTE.grass_light, "rim": 0.0}, true)
+				"albedo3": PALETTE.grass_light, "albedo4": PALETTE.paving, "rim": 0.0}, true)
 	elif role == "water":
 		params.merge({"kind": 2, "albedo2": PALETTE.water_deep, "albedo3": PALETTE.foam, "spec": 0.7,
 				"spec_power": 60.0, "spec_hard": 1.0, "emission": 0.08, "brush": 0.184, "rim": 0.0}, true)

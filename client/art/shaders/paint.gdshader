@@ -30,6 +30,11 @@ uniform float metal_brush = 0.06;
 uniform float metal_scale = 0.4;
 uniform float metal_jitter = 0.14;
 uniform float shadow_floor = 0.55;
+uniform bool world_paint = false;   // escenario fundido: color y clase de cada vértice en CUSTOM2
+uniform float night = 0.0;          // 1 = noche: ventanas y faroles encendidos
+uniform vec4 albedo4 : source_color = vec4(1.0);  // suelo: empedrado (COLOR.b)
+uniform vec4 reveal = vec4(0.0);    // escenario: hueco (xyz = héroe, w = radio) en lo que lo tape
+uniform vec3 reveal_dir = vec3(0.0, 1.0, 0.0);  // hacia la cámara
 uniform float dapple = 0.0;      // sombra moteada de hojas sobre el escenario (0 = sin ella)
 uniform sampler2D brush_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 
@@ -57,7 +62,7 @@ void vertex() {
 	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 	origin_y = brush_space == 1 ? MODEL_MATRIX[3].y : 0.0;
 	paint_color = CUSTOM2.rgb;
-	paint_kind = mod(CUSTOM2.a, 8.0);
+	paint_kind = world_paint ? CUSTOM2.a : mod(CUSTOM2.a, 8.0);
 	if (brush_space == 1) {
 		brush_pos = CUSTOM0.xyz;
 		brush_normal = CUSTOM1.xyz;
@@ -87,6 +92,30 @@ float triplanar(vec3 p, vec3 n) {
 	return texture(brush_tex, p.zy).r * w.x + texture(brush_tex, p.xz).r * w.y + texture(brush_tex, p.xy).r * w.z;
 }
 
+// Distancia a la piedra más cercana y a la segunda, y un valor por piedra (empedrado).
+vec3 cobbles(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float near = 8.0;
+	float next = 8.0;
+	float id = 0.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 cell = vec2(float(x), float(y));
+			vec2 point = cell + 0.15 + 0.7 * vec2(hash(i + cell), hash(i + cell + vec2(19.0, 7.0))) - f;
+			float d = dot(point, point);
+			if (d < near) {
+				next = near;
+				near = d;
+				id = hash(i + cell + vec2(3.0, 41.0));
+			} else if (d < next) {
+				next = d;
+			}
+		}
+	}
+	return vec3(sqrt(near), sqrt(next), id);
+}
+
 // Borde duro pero suavizado a lo ancho de un píxel, para que no titile al mover la cámara.
 float edge_step(float threshold, float value) {
 	float w = max(fwidth(value) * 0.7, 0.0001);
@@ -94,6 +123,19 @@ float edge_step(float threshold, float value) {
 }
 
 void fragment() {
+	// Ventana punteada en árboles, tejados y muros que queden delante del héroe (no en sus sombras).
+	if (world_paint && reveal.w > 0.0 && !IN_SHADOW_PASS && world_pos.y > 0.45) {
+		vec3 d = world_pos - reveal.xyz;
+		float along = dot(d, reveal_dir);
+		if (along > 0.55) {
+			float hole = 1.0 - smoothstep(reveal.w * 0.6, reveal.w, length(d - reveal_dir * along));
+			ivec2 px = ivec2(mod(FRAGCOORD.xy, 2.0));
+			float dither = (float(px.x * 2 + px.y * 3 - px.x * px.y * 4) + 0.5) / 4.0;
+			if (hole * 0.8 > dither) {
+				discard;
+			}
+		}
+	}
 	vec3 color = albedo.rgb;
 	float f_brush = brush;
 	float f_grad = ground_grad;
@@ -109,6 +151,26 @@ void fragment() {
 	l_jitter = 0.7;
 	l_floor = 0.0;
 	int k = 0;  // personajes: 0 pelo/tela/cuero, 1 piel, 2 metal, 3 cara, 4 ojos
+	if (world_paint) {
+		color = paint_color;
+		int w = int(paint_kind + 0.5);  // 0 normal, 1 metal, 2 brillo, 3 planta, 4 flor, 5 ventana
+		if (w == 1) {
+			f_brush = 0.3;
+			f_sheen = 0.3;
+			l_spec = 0.35;
+			l_spec_power = 24.0;
+		} else if (w == 2 || w == 5) {
+			f_brush = 0.0;
+			f_grad = 0.0;
+			f_emission = w == 2 ? 0.9 + night * 0.5 : 0.15 + night * 1.0;
+		} else if (w == 3 || w == 4) {
+			f_brush = 0.23;
+			f_grad = 0.0;
+			l_rim = 0.0;
+			l_shade = mix(shade_tint, light_tint, 0.3);
+			f_emission = w == 4 ? 0.1 : 0.0;
+		}
+	}
 	if (vertex_paint) {
 		color = paint_color;
 		k = int(paint_kind + 0.5);
@@ -151,6 +213,13 @@ void fragment() {
 			float ragged = (n2 - 0.5) * 0.55 + (noise(world_pos.xz * 11.0) - 0.5) * 0.25;
 			color = mix(color, albedo2.rgb, smoothstep(0.46, 0.54, COLOR.r + ragged));
 			color = mix(color, albedo2.rgb * 0.62, smoothstep(0.46, 0.54, COLOR.g + ragged * 0.6));
+			float paved = smoothstep(0.46, 0.54, COLOR.b + ragged * 0.35);
+			if (paved > 0.001) {
+				vec3 stone = cobbles(world_pos.xz * 2.1 + (n2 - 0.5) * 0.25);
+				vec3 top = albedo4.rgb * (0.86 + 0.24 * stone.z) * mix(1.0, 0.9, smoothstep(0.25, 0.6, stone.x));
+				float joint = 1.0 - smoothstep(0.04, 0.13, stone.y - stone.x);
+				color = mix(color, mix(top, albedo4.rgb * 0.55, joint * 0.75), paved);
+			}
 		}
 	} else if (kind == 2) {
 		float edge = COLOR.r;
