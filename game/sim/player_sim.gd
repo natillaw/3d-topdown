@@ -3222,6 +3222,9 @@ func _on_parry(source_position: Vector2) -> void:
 			nearest = target
 	if nearest != null:
 		_open_target(nearest, true)
+		# Lo aparta hasta la distancia de la espada: cae de rodillas delante, no encima.
+		if nearest.has_method("push_from"):
+			nearest.push_from(position, maxf(0.0, STRIKE_GAP - nearest.position.distance_to(position)))
 	_gain_ultimate(float(_ult_cfg().get("on_parry", 12.0)))
 	_gain_resource(PARRY_RAGE)
 	_trigger_vengeful()

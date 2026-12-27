@@ -163,6 +163,7 @@ func _defence() -> void:
 	run(0.05, {"dodge": true}, 9.0)
 	check(me.health == health and foe.opening.left > 0.0 and foe.state == EnemySim.State.STUN, "el parry anula el golpe y abre")
 	check(not me.blocking, "tras el parry se puede contestar ya")
+	check(gap() > 1.4, "el parry lo aparta a la distancia de la espada (%.2f m)" % gap())
 	stage(1.3, {}, true)
 	run(0.4, {"dodge": true}, 9.0)
 	me.take_damage(50.0, foe.position)
