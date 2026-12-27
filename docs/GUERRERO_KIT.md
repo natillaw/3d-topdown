@@ -74,5 +74,8 @@ las piernas de andar), `travel` [[s, m]] (avance que las reglas deben aplicar pa
 aviso = `contact[0]`, recuperación = `chain` − `contact[1]`.
 
 ## Por decidir (dueño)
-1. ¿El bono del Grito es para el grupo o solo para uno mismo? Aquí, solo uno mismo.
-2. ¿El Berserker pierde de verdad el bloqueo? Es lo que más lo distingue, y lo que más castiga.
+1. ¿El bono del Grito es para el grupo o solo para uno mismo? Mientras tanto, solo uno mismo.
+
+## Decidido por el dueño
+- **El Berserker no bloquea: solo tiene parry** (fase 2B). La clase base conserva bloqueo y parry; la defensa del clic derecho es un dato
+  que cada evolución puede sustituir.

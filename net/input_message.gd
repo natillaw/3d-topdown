@@ -10,6 +10,9 @@ var aim_dir: Vector2 = Vector2.RIGHT
 var actions: Dictionary = {} # e.g. { "m1": true, "m2": false }
 ## Punto del mundo bajo el cursor (para recoger/recolectar lo que se clica).
 var target_pos: Vector2 = Vector2.ZERO
+## Lo elegido antes de pelear: variante de cada hueco ({"S1": id, ...}) y con quién se practica ("dummy" o "bandit").
+var kit: Dictionary = {}
+var practice: String = ""
 
 
 func to_dict() -> Dictionary:
@@ -19,7 +22,9 @@ func to_dict() -> Dictionary:
 		"move_dir": [move_dir.x, move_dir.y],
 		"aim_dir": [aim_dir.x, aim_dir.y],
 		"actions": actions,
-		"target_pos": [target_pos.x, target_pos.y]
+		"target_pos": [target_pos.x, target_pos.y],
+		"kit": kit,
+		"practice": practice,
 	}
 
 
@@ -34,4 +39,7 @@ static func from_dict(data: Dictionary):
 	msg.actions = data.get("actions", {})
 	var target = data.get("target_pos", [0, 0])
 	msg.target_pos = Vector2(target[0], target[1])
+	var chosen: Variant = data.get("kit", {})
+	msg.kit = chosen if chosen is Dictionary else {}
+	msg.practice = str(data.get("practice", ""))
 	return msg

@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s res://tests/sim_combat.gd -- [semillas]
+## godot --headless --path . -s res://tests/sim_combat.gd -- [semillas] [variantes]
 ## Simulación de equilibrio (no es una prueba): un jugador que pelea bien y uno que solo aporrea
 ## el clic contra el espadachín de la arena, y duelos entre dos que pelean bien.
 
@@ -13,11 +13,14 @@ class Bot:
 	var clicks := 0
 	var seen := 0.0   # tiempo que lleva viendo el aviso actual
 	var plan := ""    # respuesta elegida para este aviso
+	var hold := 0     # ticks que quedan con el clic mantenido (golpe pesado)
+	var kit := {}
 	var rng := RandomNumberGenerator.new()
 
 	## foe: {pos, z, windup_left (-1 si no avisa), shape, reach, dir, open (no puede responder), id}
 	func act(me: PlayerSim, foe: Dictionary, delta: float) -> Dictionary:
 		var message := InputMessage.new()
+		message.kit = kit
 		var to: Vector2 = foe["pos"] - me.position
 		var distance := to.length()
 		message.aim_dir = to.normalized()
@@ -38,6 +41,8 @@ class Bot:
 			seen = 0.0
 			plan = ""
 		if threatened and seen >= REACTION:
+			if plan == "" and kit["S1"] == "iron_counter" and me.attack_cooldown_left("S1") <= 0.0 and me.resource.get_current() >= 20.0:
+				plan = "counter"
 			if plan == "":
 				var roll := rng.randf()
 				plan = "parry" if roll < 0.45 else ("block" if roll < 0.65 else ("move" if roll < 0.85 else "jump"))
@@ -46,6 +51,8 @@ class Bot:
 			match plan:
 				"parry":
 					actions["dodge"] = left <= 0.1
+				"counter":
+					actions["s1"] = left <= 0.4 and clicks % 2 == 0
 				"block":
 					actions["dodge"] = true
 				"jump":
@@ -59,28 +66,40 @@ class Bot:
 					message.move_dir = away
 			message.actions = actions
 			return message.to_dict()
-		if distance > 60.0:
+		if foe["guard"] >= REACTION:
+			if distance < 130.0:
+				message.move_dir = -to.normalized()  # está en postura: se espera
+			return message.to_dict()
+		if distance > 52.0:
 			message.move_dir = to.normalized()
 		var open: bool = foe["open"]
-		if me.ultimate_charge >= 100.0 and distance < 160.0 and open:
-			actions["ultimate"] = clicks % 2 == 0
-		elif distance > 100.0 and distance < 175.0 and me.attack_cooldown_left("S1") <= 0.0:
-			actions["s1"] = clicks % 2 == 0
-		elif distance < 130.0 and me.attack_cooldown_left("S2") <= 0.0:
-			actions["s2"] = clicks % 2 == 0
-		elif distance < 200.0 and distance > 70.0 and me.attack_cooldown_left("S3") <= 0.0 and me.resource.get_current() >= 25.0:
-			actions["s3"] = clicks % 2 == 0
-		elif open and distance < 75.0 and me.attack_cooldown_left("M2") <= 0.0 and me.resource.get_current() >= 15.0:
-			actions["m2"] = clicks % 2 == 0
+		var opened: float = foe["opened"]
+		var fury := me.resource.get_current()
+		var pulse := clicks % 2 == 0
+		if hold > 0:
+			hold -= 1
+			actions["basic"] = true
+		elif _ready(me, "S3") and distance < (118.0 if kit["S3"] == "piercing_thrust" else 74.0) and (opened > 0.1 or (open and fury >= 60.0)):
+			actions["s3"] = pulse
+		elif opened <= 0.0 and kit["S1"] == "charge" and distance > 85.0 and distance < 190.0 and _ready(me, "S1"):
+			actions["s1"] = pulse
+		elif opened <= 0.0 and _ready(me, "S2") and (distance < 200.0 and fury < 75.0 if kit["S2"] == "war_cry" else distance < 80.0):
+			actions["s2"] = pulse
+		elif open and distance < 72.0 and _ready(me, "M2") and fury >= 35.0:
+			hold = 34
+			actions["basic"] = true
 		elif distance < 85.0:
 			actions["basic"] = click
 		message.actions = actions
 		return message.to_dict()
 
+	func _ready(me: PlayerSim, slot: String) -> bool:
+		return me.attack_cooldown_left(slot) <= 0.0 and me._afford_reason(slot).is_empty()
+
 
 func _enemy_view(enemy: EnemySim, me: PlayerSim) -> Dictionary:
 	var view := {"pos": enemy.position, "windup_left": -1.0, "shape": "", "dir": enemy.attack_direction, "at": enemy.position,
-		"threatens": false, "open": enemy.state == EnemySim.State.RECOVER or enemy.state == EnemySim.State.STUN}
+		"threatens": false, "open": enemy.state == EnemySim.State.RECOVER or enemy.state == EnemySim.State.STUN, "opened": enemy.opening.left, "guard": 0.0}
 	if enemy.state == EnemySim.State.TELEGRAPH:
 		view["windup_left"] = float(enemy.current_attack["windup"]) - enemy.state_time
 		view["shape"] = enemy.current_attack["shape"]
@@ -94,7 +113,12 @@ func _enemy_view(enemy: EnemySim, me: PlayerSim) -> Dictionary:
 
 func _rival_view(rival: PlayerSim, me: PlayerSim) -> Dictionary:
 	var view := {"pos": rival.position, "windup_left": -1.0, "shape": "cone", "dir": rival.attack_aim, "at": rival.position,
-		"threatens": false, "open": rival.state == PlayerSim.AttackState.RECOVERY or rival.statuses.is_stunned()}
+		"threatens": false, "open": rival.state == PlayerSim.AttackState.RECOVERY or rival.helpless(), "opened": rival.opening.left,
+		"guard": rival.state_time if rival.stance_active() else 0.0}
+	if rival.state == PlayerSim.AttackState.ACTIVE and rival.current_skill.has("run"):
+		view["windup_left"] = me.position.distance_to(rival.position) / 300.0
+		view["shape"] = "line"
+		view["threatens"] = true
 	if rival.state == PlayerSim.AttackState.WINDUP and not rival.current_skill.is_empty():
 		view["windup_left"] = float(rival.current_skill["windup"]) - rival.state_time
 		view["shape"] = "line" if rival.current_skill.get("shape", "") == "line" else "cone"
@@ -102,19 +126,29 @@ func _rival_view(rival: PlayerSim, me: PlayerSim) -> Dictionary:
 	return view
 
 
-func _bot(skilled: bool, seed_value: int) -> Bot:
+const KITS := [["charge", "war_cry", "piercing_thrust"], ["iron_counter", "war_cry", "piercing_thrust"],
+		["charge", "ground_stomp", "piercing_thrust"], ["charge", "war_cry", "whirlwind"],
+		["charge", "ground_stomp", "whirlwind"], ["iron_counter", "ground_stomp", "whirlwind"]]
+
+
+func _kit(index: int) -> Dictionary:
+	return {"S1": KITS[index][0], "S2": KITS[index][1], "S3": KITS[index][2]}
+
+
+func _bot(skilled: bool, seed_value: int, kit := 0) -> Bot:
 	var bot := Bot.new()
+	bot.kit = _kit(kit)
 	bot.skilled = skilled
 	bot.rng.seed = seed_value
 	return bot
 
 
 ## Una pelea contra el espadachín: {win, time, taken, events}.
-func fight(seed_value: int, skilled: bool, stats: Dictionary) -> Dictionary:
+func fight(seed_value: int, skilled: bool, stats: Dictionary, kit := 0) -> Dictionary:
 	var server := LocalServer.new(seed_value)
 	var me := server.world.player
 	var enemy: EnemySim = server.world.enemies[0]
-	var bot := _bot(skilled, seed_value)
+	var bot := _bot(skilled, seed_value, kit)
 	var taken := 0.0
 	var last := me.health
 	for tick in int(LIMIT * 60.0):
@@ -127,19 +161,20 @@ func fight(seed_value: int, skilled: bool, stats: Dictionary) -> Dictionary:
 	return {"win": false, "time": LIMIT, "taken": taken / me.max_health, "over": false}
 
 
-func duel(seed_value: int, stats: Dictionary) -> Dictionary:
+## `swap` cambia los sitios; `kit_a` siempre es el del jugador 0, el primero que se procesa.
+func duel(seed_value: int, stats: Dictionary, kit_a := 0, kit_b := 0, swap := false) -> Dictionary:
 	var server := LocalServer.new(seed_value, true)
 	server.join_rival()
 	var a := server.players[0]
 	var b := server.players[1]
-	a.position = Vector2(400, 650)
-	b.position = Vector2(560, 650)
-	var bots := [_bot(true, seed_value), _bot(true, seed_value + 991)]
+	a.position = Vector2(560 if swap else 400, 650)
+	b.position = Vector2(400 if swap else 560, 650)
+	var bots := [_bot(true, seed_value, kit_a), _bot(true, seed_value + 991, kit_b)]
 	for tick in int(LIMIT * 60.0):
 		var state := server.tick_duel([bots[0].act(a, _rival_view(b, a), 1.0 / 60.0), bots[1].act(b, _rival_view(a, b), 1.0 / 60.0)])
 		_count(stats, state["events"], a)
 		if not a.alive or not b.alive:
-			return {"win": a.alive, "time": tick / 60.0, "taken": 1.0 - a.health / a.max_health, "over": true}
+			return {"win": a.alive, "draw": not a.alive and not b.alive, "time": tick / 60.0, "taken": 1.0 - a.health / a.max_health, "over": true}
 	return {"win": false, "time": LIMIT, "taken": 0.0, "over": false}
 
 
@@ -161,7 +196,7 @@ func _count(stats: Dictionary, events: Array, me: PlayerSim) -> void:
 			"hit":
 				var slot := String(event.get("slot", "?"))
 				stats["dmg " + slot] = stats.get("dmg " + slot, 0.0) + float(event["damage"])
-			"parry", "blocked", "evaded":
+			"parry", "blocked", "evaded", "counter", "opened":
 				stats[event["t"]] = stats.get(event["t"], 0) + 1
 
 
@@ -204,8 +239,28 @@ func _initialize() -> void:
 		report(spec[0], results, stats)
 	var stats := {}
 	var results: Array = []
-	for i in seeds:
+	for i in seeds * 2:
 		_rage = 0.0
-		results.append(duel(500 + i, stats))
+		results.append(duel(500 + i / 2, stats, 0, 0, i % 2 == 1))
 	report("Duelo igualado", results, stats)
+	print("   empates %d" % results.filter(func(r: Dictionary) -> bool: return r.get("draw", false)).size())
+	if args.size() > 1:
+		_variants(seeds)
 	quit()
+
+
+## Cada juego de variantes: contra el espadachín y contra el kit 0, por los dos lados.
+func _variants(seeds: int) -> void:
+	for kit in KITS.size():
+		var stats := {}
+		var results: Array = []
+		for i in seeds:
+			_rage = 0.0
+			results.append(fight(100 + i, true, stats, kit))
+		report("PvE " + " + ".join(KITS[kit]), results, stats)
+		var won := 0
+		for i in seeds:
+			won += 1 if duel(900 + i, {}, kit, 0, i % 2 == 1)["win"] else 0
+			var other := duel(1900 + i, {}, 0, kit, i % 2 == 1)
+			won += 1 if not other["win"] and other["over"] and not other["draw"] else 0
+		print("   PvP contra el kit 0: %d/%d" % [won, seeds * 2])

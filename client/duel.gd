@@ -5,8 +5,6 @@ static var options: Dictionary = {}
 
 var net := NetMatch.new()
 var _me := 0
-var _foe_attack: Dictionary = {}
-var _foe_left := 0.0
 var _score: Label
 var _banner := ""
 
@@ -41,9 +39,8 @@ func _exit_tree() -> void:
 	net.close()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		get_tree().change_scene_to_file("res://client/menu.tscn")
+func _has_practice() -> bool:
+	return false
 
 
 func _physics_process(delta: float) -> void:
@@ -60,8 +57,6 @@ func _on_duel_event(event: Dictionary) -> void:
 	match String(event["t"]):
 		"round":
 			_banner = ""
-			_own_left = 0.0
-			_foe_left = 0.0
 		"round_over":
 			var winner: int = event["winner"]
 			_banner = "Empate" if winner < 0 else ("¡Ganas la ronda!" if winner == _me else "Has caído")
@@ -75,16 +70,29 @@ func _on_duel_event(event: Dictionary) -> void:
 ## Lo que hace el rival y se tiene que ver (sus golpes a nuestro personaje llegan como nuestro "hurt").
 func _on_rival_event(event: Dictionary) -> void:
 	match String(event["t"]):
+		"clip":
+			foe.start_clip(event["clip"], event["at"])
+			fx.swing(foe, event["clip"], event["at"], event["ramp"])
+			if event["clip"] in ["heavy_release", "whirl_end"] or event["clip"] == "":
+				fx.stop(_warning)
 		"skill":
-			_foe_attack = event
-			_foe_left = event["windup"] + event["active"] + event["recovery"]
-			_play_skill(foe, event)
+			# Solo se avisa en el suelo de lo que da tiempo a leer.
+			if event["windup"] >= 0.2 and event["slot"] != "M2":
+				_warning = fx.warn(event, foe.position, event["windup"])
 		"strike":
-			foe.release()
 			fx.strike(event, foe)
+		"hit":
+			_impact(foe, hero, event)
+		"hurt":
+			if not state["rival"]["alive"]:
+				foe.die(_at(event["from"], 0.0))
 		"parry":
+			foe.start_clip("parry")
 			fx.parry(foe.position, _at(event["from"], 0.0))
+		"counter":
+			fx.counter(foe.position, _at(event["from"], 0.0))
 		"blocked":
+			foe.guard_hit()
 			fx.block(foe.position, _at(event["from"], 0.0))
 
 
@@ -92,16 +100,12 @@ func _process(delta: float) -> void:
 	var me: Dictionary = state["player"]
 	var rival: Dictionary = state["rival"]
 	_pose_player(hero, me, delta)
-	_own_left = maxf(0.0, _own_left - delta)
-	_foe_left = maxf(0.0, _foe_left - delta)
-	_telegraph_own(me)
+	fx.opened(hero, me["opened"] if me["alive"] else 0.0)
 	foe.visible = not rival.is_empty()
 	var threat := ""
-	if rival.is_empty():
-		(_foe_area.mesh as ImmediateMesh).clear_surfaces()
-	else:
+	if not rival.is_empty():
 		_pose_player(foe, rival, delta)
-		_telegraph(_foe_area, _foe_attack, _foe_left, foe, rival)
+		fx.opened(foe, rival["opened"] if rival["alive"] else 0.0)
 		if rival["state"] == 1 and not get_viewport().get_visible_rect().has_point(camera.unproject_position(foe.position + Vector3.UP)):
 			var local := camera.global_transform.affine_inverse() * foe.position
 			threat = "◀ ¡Ataque!" if local.x < 0.0 else "¡Ataque! ▶"

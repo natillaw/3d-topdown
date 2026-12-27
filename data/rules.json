@@ -48,13 +48,18 @@
 			"rage_decay_per_second": 10.0,
 			"rage_taken_cap": 15.0,
 			"rage_taken_min": 1.0,
-			"buffer_seconds": 0.25,
+			"buffer_seconds": 0.4,
 			"crit_multiplier": 1.5,
 			"basic_hold": 0.3,
 			"block_parry_window": 0.18,
 			"block_cooldown": 0.35,
 			"block_weak_reduction": 0.45,
-			"parry_stun": 1.3
+			"parry_rage": 20.0,
+			"open_seconds": 0.9,
+			"open_seconds_pvp": 0.5,
+			"open_immunity": 4.0,
+			"open_immunity_pvp": 6.0,
+			"open_rest": 0.25
 		},
 		"world": {
 			"sabotage_health": 0.8,

@@ -6,20 +6,26 @@ extends Node
 const CROP := Vector2i(460, 360)
 const COLUMNS := 6
 
-## dist al enemigo (px); press {tick: botón}; hold [desde, hasta, botón]; move: hacia dónde anda respecto
-## al cursor ("forward", "side", "back"); shots [desde, cada cuántos ticks, cuántos]; enemy: el rival pelea.
+## dist al rival (px); press {tick: botón}; hold [[desde, hasta, botón]...]; move: hacia dónde anda respecto al cursor
+## ("forward", "side", "back"); shots [desde, cada cuántos ticks, cuántos]; kit: variantes; dummy: contra el muñeco;
+## enemy: el rival pelea.
+const B := {"S1": "iron_counter", "S2": "ground_stomp", "S3": "whirlwind"}
 var plays := {
 	"combo": {"dist": 62.0, "press": {4: "basic", 16: "basic", 34: "basic"}, "shots": [4, 3, 24]},
-	"combo_lado": {"dist": 120.0, "move": "side", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
-	"combo_atras": {"dist": 90.0, "move": "back", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
+	"combo_muneco": {"dist": 62.0, "dummy": true, "press": {4: "basic", 16: "basic", 34: "basic"}, "shots": [4, 3, 24]},
+	"combo_lado": {"dist": 90.0, "move": "side", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
+	"combo_atras": {"dist": 70.0, "move": "back", "press": {20: "basic", 32: "basic", 50: "basic"}, "shots": [18, 3, 24]},
 	"trote": {"dist": 200.0, "move": "side", "shots": [2, 3, 12]},
-	"pesado": {"dist": 62.0, "hold": [4, 50, "basic"], "shots": [20, 3, 18]},
-	"carga": {"dist": 150.0, "press": {4: "s1"}, "shots": [4, 3, 12]},
-	"grito": {"dist": 80.0, "press": {4: "s2"}, "shots": [4, 4, 12]},
-	"onda": {"dist": 110.0, "press": {4: "s3"}, "shots": [4, 3, 18]},
-	"definitiva": {"dist": 120.0, "press": {4: "ultimate"}, "shots": [4, 4, 24]},
+	"pesado": {"dist": 58.0, "hold": [[4, 110, "basic"]], "shots": [16, 5, 24]},
+	"carga": {"dist": 160.0, "press": {4: "s1", 30: "s3"}, "shots": [4, 3, 24]},
+	"contra": {"dist": 50.0, "enemy": true, "kit": B, "counter": true, "event": "counter", "shots": [0, 3, 18]},
+	"grito": {"dist": 60.0, "press": {4: "s2"}, "shots": [4, 4, 18]},
+	"pisoton": {"dist": 62.0, "kit": B, "press": {4: "s2", 26: "s3"}, "shots": [4, 5, 30]},
+	"estocada": {"dist": 100.0, "press": {4: "s3"}, "shots": [4, 3, 18]},
+	"torbellino": {"dist": 58.0, "kit": B, "press": {4: "s3"}, "shots": [4, 3, 30]},
 	"salto": {"dist": 200.0, "move": "side", "press": {20: "jump"}, "shots": [18, 3, 18]},
-	"bloqueo": {"dist": 50.0, "enemy": true, "hold": [0, 400, "dodge"], "event": "blocked", "shots": [0, 3, 12]},
+	"salto_quieto": {"dist": 200.0, "press": {4: "jump"}, "shots": [4, 3, 18]},
+	"bloqueo": {"dist": 50.0, "enemy": true, "hold": [[0, 900, "dodge"]], "event": "blocked", "shots": [0, 3, 12]},
 	"parry": {"dist": 50.0, "enemy": true, "parry": true, "event": "parry", "shots": [0, 4, 18]},
 	"tajo_rival": {"dist": 50.0, "enemy": true, "event": "telegraph", "shots": [0, 4, 24]},
 	"estocada_rival": {"dist": 110.0, "enemy": true, "lunge": true, "event": "telegraph", "shots": [0, 4, 18]},
@@ -61,10 +67,11 @@ func _next_play() -> void:
 	frames = []
 	var server: LocalServer = arena.server
 	var player: PlayerSim = server.world.player
-	var enemy: EnemySim = server.world.enemies[0]
+	server.set_practice("dummy" if setup.get("dummy", false) else "bandit")
+	player.choose_kit(setup.get("kit", KitPanel.chosen()))
+	var enemy: Object = _rival()
 	player.reset(Vector2(520, 700))
 	player.resource.generate(100.0)
-	player.ultimate_charge = 100.0
 	enemy.revive()
 	arena.fx._combo_left = 0.0
 	arena.fx._combo.visible = false
@@ -74,6 +81,8 @@ func _next_play() -> void:
 		player.z = 40.0
 		enemy.position = Vector2(690, 470)
 	enemy.facing = (player.position - enemy.position).normalized()
+	if setup.get("dummy", false):
+		return
 	if setup.get("lunge", false):
 		enemy._attack_cooldowns["slash"] = 99.0
 		enemy._plan = "lunge"
@@ -91,9 +100,11 @@ func _drive(message: InputMessage) -> void:
 	tick += 1
 	var setup: Dictionary = plays[current]
 	var player: PlayerSim = arena.server.world.player
-	var enemy: EnemySim = arena.server.world.enemies[0]
+	var enemy: Object = _rival()
+	message.kit = setup.get("kit", KitPanel.chosen())
+	message.practice = "dummy" if setup.get("dummy", false) else "bandit"
 	player.health = player.max_health
-	if not setup.get("enemy", false):
+	if not setup.get("enemy", false) and enemy is EnemySim:
 		enemy._pause = 1.0
 		enemy._attack_cooldowns = {"slash": 9.0, "lunge": 9.0, "leap": 9.0}
 		enemy.position = enemy.position if enemy.state != EnemySim.State.CHASE else enemy.spawn_position
@@ -112,10 +123,11 @@ func _drive(message: InputMessage) -> void:
 	for at: int in press:
 		if tick >= at and tick < at + 4:
 			actions[press[at]] = true
-	if setup.has("hold"):
-		var hold: Array = setup["hold"]
+	for hold: Array in setup.get("hold", []):
 		if tick >= hold[0] and tick < hold[1]:
 			actions[hold[2]] = true
+	if setup.get("counter", false):
+		actions["s1"] = enemy.state == EnemySim.State.TELEGRAPH and enemy.telegraph_progress() > 0.6 and tick % 2 == 0
 	if setup.get("parry", false):
 		actions["dodge"] = enemy.state == EnemySim.State.TELEGRAPH and enemy.telegraph_progress() > 0.8 \
 				or enemy.state == EnemySim.State.ACTIVE
@@ -123,8 +135,13 @@ func _drive(message: InputMessage) -> void:
 	_watch(setup, enemy)
 
 
+func _rival() -> Object:
+	var world: CombatWorld = arena.server.world
+	return world.dummies[0] if world.enemies.is_empty() else world.enemies[0]
+
+
 ## Desde el tick pedido (o desde el evento), guarda un cuadro cada tantos ticks.
-func _watch(setup: Dictionary, enemy: EnemySim) -> void:
+func _watch(setup: Dictionary, enemy: Object) -> void:
 	var shots: Array = setup["shots"]
 	if start < 0:
 		var event: String = setup.get("event", "")
@@ -146,7 +163,7 @@ func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
-	var middle: Vector3 = arena.hero.position.lerp(arena.foe.position, 0.0 if plays[current].has("move") else 0.4) + Vector3.UP * 1.3
+	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("move") else 0.4) + Vector3.UP * 1.3
 	var size := Vector2(CROP) * (image.get_height() / 720.0)
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
 	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
