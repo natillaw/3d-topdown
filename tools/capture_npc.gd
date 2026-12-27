@@ -2,6 +2,7 @@ extends Node
 ## CAPTURE_DIR=... godot --path . --position 12000,12000 --audio-driver Dummy --max-fps 60 res://tools/capture_npc.tscn -- modo [nombre]
 ## modos: shots (plaza, talleres y mercado, de día y de noche), perf (coste de CPU de los habitantes),
 ## clip (fotogramas de la plaza con el héroe paseando, usar --fixed-fps 60), seq ID[,ID] (fotogramas seguidos de cada uno),
+## walk (peor fotograma paseando por la ciudad, dibujando),
 ## near ID[,ID] (el héroe al lado: miran, saludan y hablan),
 ## sheet [ID,ID] (de cerca: cada habitante en su acto principal, en cada gesto y andando).
 
@@ -36,6 +37,8 @@ func _ready() -> void:
 			await _sheet(String(args[1]).split(",") if args.size() > 1 else PackedStringArray())
 		"near":
 			await _near_shots(String(args[1]).split(","))
+		"walk":
+			await _walk()
 		"seq":
 			await _seq(String(args[1]).split(","))
 		_:
@@ -236,3 +239,29 @@ func _near_shots(ids: PackedStringArray) -> void:
 		await _crop("near_%s_3" % id)
 		print("SHEET %s|%s|lejos,cerca,cerca,hablando" % [id, npc["data"]["name"]])
 		focus = {}
+
+
+## Paseo por talleres, plaza y mercado: cuántos fotogramas pasan de 25 ms y el peor.
+func _walk() -> void:
+	var route := [Vector2(19.0, 29.8), Vector2(27.0, 31.5), Vector2(32.0, 32.5), Vector2(36.5, 31.8), Vector2(39.5, 35.0),
+		Vector2(46.0, 35.5), Vector2(49.0, 31.5), Vector2(55.0, 31.0), Vector2(61.0, 30.5)]
+	_go(route[0], DAY)
+	await _wait(120)
+	var slow := 0
+	var worst := 0.0
+	var frames := 0
+	var last := Time.get_ticks_usec()
+	for point: Vector2 in route.slice(1):
+		for i in 500:
+			var to: Vector2 = point * 32.0 - city.server.world.player.position
+			if to.length() < 10.0:
+				break
+			heading = to.normalized()
+			await get_tree().process_frame
+			var now := Time.get_ticks_usec()
+			var ms := (now - last) / 1000.0
+			last = now
+			worst = maxf(worst, ms)
+			slow += int(ms > 25.0)
+			frames += 1
+	print("PERF paseo: %d fotogramas, %d de más de 25 ms, peor %.1f ms" % [frames, slow, worst])

@@ -330,6 +330,7 @@ func _update_npcs(delta: float) -> void:
 		var node: LowpolyCharacter = npc["node"]
 		node.visible = shown
 		node.player.active = shown
+		life.active = shown
 		if not shown:
 			continue
 		node.position = at

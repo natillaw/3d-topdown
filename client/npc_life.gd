@@ -16,6 +16,9 @@ const GROUNDED := ["ual1/Sitting_Idle", "ual1/Sitting_Talking", "ual1/Crouch_Idl
 const SEATED := ["ual1/Sitting_Idle", "ual1/Sitting_Talking"]
 const BLEND := 0.35
 const NOTICE := 3.0  # metros a los que miran al héroe
+const X := 0
+const Y := 1
+const Z := 2
 
 static var _routines: Dictionary = {}
 
@@ -49,6 +52,7 @@ var _near := false
 var _attach: BoneAttachment3D
 var _props := {}  # nombre -> MeshInstance3D
 var _bone := {}
+var _axis := {}  # hueso -> ejes del modelo (X, Y, Z) en el espacio de su padre en reposo
 # manías fijas
 var _shift := 0.0
 var _hip := 0.0
@@ -92,7 +96,13 @@ func setup(p_character: LowpolyCharacter, id: String, yaw: float) -> void:
 	character.skeleton.add_child(self)
 	for bone: String in ["root", "pelvis", "spine_01", "spine_03", "neck_01", "Head", "upperarm_l", "lowerarm_l", "hand_l",
 			"upperarm_r", "lowerarm_r", "hand_r", "thigh_l", "thigh_r", "foot_l", "foot_r"]:
-		_bone[bone] = character.skeleton.find_bone(bone)
+		var index := character.skeleton.find_bone(bone)
+		_bone[bone] = index
+		var parent := character.skeleton.get_bone_parent(index)
+		var rest := Basis.IDENTITY if parent < 0 else character.skeleton.get_bone_global_rest(parent).basis.orthonormalized()
+		# En reposo y no en la pose animada: para retoques de pocos grados basta y no recalcula el esqueleto.
+		var into := rest.inverse()
+		_axis[index] = [into * Vector3.RIGHT, into * Vector3.UP, into * Vector3.BACK]
 	var spot: Array = routine.get("offset", [0.0, 0.0])
 	offset = Vector3(spot[0], 0.0, spot[1])
 	_home_yaw = deg_to_rad(float(routine["yaw"])) if routine.has("yaw") else yaw
@@ -291,17 +301,18 @@ func _process_modification() -> void:
 		var shift := _shift * stand
 		var hip := _hip * stand
 		var pelvis: int = _bone["pelvis"]
-		var local := skeleton.get_bone_global_pose(_bone["root"]).basis.inverse() * Vector3(shift, -absf(shift) * 0.12, 0.0)
+		var axes: Array = _axis[pelvis]
+		var local: Vector3 = axes[0] * shift - axes[1] * (absf(shift) * 0.12)
 		skeleton.set_bone_pose_position(pelvis, skeleton.get_bone_pose_position(pelvis) + local)
-		_roll(skeleton, pelvis, Vector3.BACK, hip)
+		_roll(skeleton, pelvis, Z, hip)
 		# Las piernas deshacen lo de la cadera para que los pies no se muevan del sitio.
 		for side in 2:
 			var sign := 1.0 if side == 0 else -1.0
 			var thigh: int = _bone["thigh_l" if side == 0 else "thigh_r"]
 			var lean := -shift / 0.82 - hip + _width * sign * stand
-			_roll(skeleton, thigh, Vector3.BACK, lean)
-			_roll(skeleton, thigh, Vector3.UP, _toe * sign * stand)
-			_roll(skeleton, _bone["foot_l" if side == 0 else "foot_r"], Vector3.BACK, -(lean + hip))
+			_roll(skeleton, thigh, Z, lean)
+			_roll(skeleton, thigh, Y, _toe * sign * stand)
+			_roll(skeleton, _bone["foot_l" if side == 0 else "foot_r"], Z, -(lean + hip))
 	_bend = 0.0
 	_twist = 0.0
 	_nod = 0.0
@@ -320,19 +331,19 @@ func _process_modification() -> void:
 		twist += _twist * _pose_w
 		nod += _nod * _pose_w
 	var spine: int = _bone["spine_01"]
-	_roll(skeleton, spine, Vector3.BACK, -_hip * stand * 0.7)
-	_roll(skeleton, spine, Vector3.RIGHT, _hunch + bend + breath * _breath)
+	_roll(skeleton, spine, Z, -_hip * stand * 0.7)
+	_roll(skeleton, spine, X, _hunch + bend + breath * _breath)
 	var chest: int = _bone["spine_03"]
-	_roll(skeleton, chest, Vector3.UP, twist + _look.x * 0.18)
-	_roll(skeleton, chest, Vector3.BACK, _shoulder * (0.4 + 0.6 * stand))
-	_roll(skeleton, chest, Vector3.RIGHT, breath * _breath * 0.6)
+	_roll(skeleton, chest, Y, twist + _look.x * 0.18)
+	_roll(skeleton, chest, Z, _shoulder * (0.4 + 0.6 * stand))
+	_roll(skeleton, chest, X, breath * _breath * 0.6)
 	if not _pose.is_empty():
 		_arms(skeleton, _pose, _pose_w)
 	else:
 		# Brazos algo separados o pegados, y suben un poco al respirar.
 		var spread := _spread + breath * _breath * 0.8
-		_roll(skeleton, _bone["upperarm_l"], Vector3.BACK, spread)
-		_roll(skeleton, _bone["upperarm_r"], Vector3.BACK, -spread)
+		_roll(skeleton, _bone["upperarm_l"], Z, spread)
+		_roll(skeleton, _bone["upperarm_r"], Z, -spread)
 	if _greet > 0.0:
 		var w := smoothstep(0.0, 0.3, _greet) * smoothstep(0.0, 0.3, 1.8 - _greet)
 		if _greet_kind == "wave":
@@ -342,21 +353,19 @@ func _process_modification() -> void:
 			nod += maxf(0.0, sin(_greet * 7.0)) * 0.28 * w
 	var neck: int = _bone["neck_01"]
 	var head: int = _bone["Head"]
-	_roll(skeleton, neck, Vector3.UP, _look.x * 0.35)
-	_roll(skeleton, neck, Vector3.RIGHT, (_look.y + nod) * 0.4)
-	_roll(skeleton, head, Vector3.UP, _look.x * 0.45)
-	_roll(skeleton, head, Vector3.RIGHT, (_look.y + nod) * 0.6 - _hunch * 0.5)
-	_roll(skeleton, head, Vector3.BACK, _shoulder * -0.6)
+	_roll(skeleton, neck, Y, _look.x * 0.35)
+	_roll(skeleton, neck, X, (_look.y + nod) * 0.4)
+	_roll(skeleton, head, Y, _look.x * 0.45)
+	_roll(skeleton, head, X, (_look.y + nod) * 0.6 - _hunch * 0.5)
+	_roll(skeleton, head, Z, _shoulder * -0.6)
 	_place_props(skeleton)
 
 
 ## Gira un hueso alrededor de un eje del modelo (+Z delante, +X su izquierda), encima de la animación.
-func _roll(skeleton: Skeleton3D, bone: int, axis: Vector3, angle: float) -> void:
+func _roll(skeleton: Skeleton3D, bone: int, axis: int, angle: float) -> void:
 	if absf(angle) < 0.002:
 		return
-	var parent := skeleton.get_bone_global_pose(skeleton.get_bone_parent(bone)).basis.orthonormalized()
-	var now := skeleton.get_bone_global_pose(bone).basis.orthonormalized()
-	skeleton.set_bone_pose_rotation(bone, (parent.inverse() * Basis(axis, angle) * now).get_rotation_quaternion())
+	skeleton.set_bone_pose_rotation(bone, Quaternion(_axis[bone][axis], angle) * skeleton.get_bone_pose_rotation(bone))
 
 
 ## Apunta `bone` para que su hijo quede en la dirección `toward`, con peso `w`.
