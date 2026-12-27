@@ -264,7 +264,7 @@ static func _townsfolk(layout: FloorLayout) -> void:
 		var from: Vector2 = (entry[1] as Vector2) * 32.0
 		var to: Vector2 = (entry[2] as Vector2) * 32.0
 		layout.npcs.append({"id": "folk_%d" % i, "name": String(entry[0]), "position": from, "look": LpcWardrobe.random_look(rng), "equipment": outfits[i % outfits.size()],
-			"wander": {"from": from, "to": to, "speed": rng.randf_range(16.0, 26.0)}})
+			"wander": {"from": from, "to": to, "speed": rng.randf_range(46.0, 58.0)}})
 
 
 ## Residentes (data/residents.json): un PNJ en su casilla, su colision y un portal "talk:<id>" para hablar con el.

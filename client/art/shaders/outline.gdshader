@@ -9,16 +9,20 @@ uniform float width = 1.5;
 uniform float depth_bias = 0.03;
 
 void vertex() {
-	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	// TANGENT lleva la normal soldada (la misma en las aristas), ya deformada por los huesos.
-	vec3 n = normalize(mat3(MODELVIEW_MATRIX) * TANGENT);
-	float px = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * 720.0);
-	if (PROJECTION_MATRIX[3][3] == 0.0) {
-		px *= -view.z;  // cámara con perspectiva
+	if (CUSTOM2.a > 7.5) {  // rasgos de la cara: sin contorno
+		POSITION = vec4(2.0, 2.0, 2.0, 1.0);
+	} else {
+		vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+		// TANGENT lleva la normal soldada (la misma en las aristas), ya deformada por los huesos.
+		vec3 n = normalize(mat3(MODELVIEW_MATRIX) * TANGENT);
+		float px = 2.0 / (abs(PROJECTION_MATRIX[1][1]) * 720.0);
+		if (PROJECTION_MATRIX[3][3] == 0.0) {
+			px *= -view.z;  // cámara con perspectiva
+		}
+		view.xy += n.xy / max(length(n.xy), 0.0001) * smoothstep(0.0, 0.25, length(n.xy)) * width * px;
+		view.z -= depth_bias;
+		POSITION = PROJECTION_MATRIX * view;
 	}
-	view.xy += n.xy / max(length(n.xy), 0.0001) * smoothstep(0.0, 0.25, length(n.xy)) * width * px;
-	view.z -= depth_bias;
-	POSITION = PROJECTION_MATRIX * view;
 }
 
 void fragment() {
