@@ -1,7 +1,7 @@
 extends Node
 ## Secuencia fija de enlaces (parado → correr → golpe → combo → correr → frenar → girar → bloquear → golpe) para medir
 ## y ver el movimiento. Sin pantalla solo mide; con CAPTURE_DIR guarda además los cuadros en juego.
-## godot [--headless] --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/fluidez.tscn [-- sex=female cerca pelea]
+## godot [--headless] --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/fluidez.tscn [-- sex=female armadura cerca]
 ## Medidas: salto máximo de giro por hueso en los 4 cuadros de cada enlace, patinaje de los pies apoyados y distancia de
 ## la mano izquierda al mango.
 
@@ -39,7 +39,7 @@ func _ready() -> void:
 			arena.camera.size = 5.0
 		if arg.begins_with("sex="):
 			var old: Fighter = arena.hero
-			arena.hero = arena._fighter(arg.get_slice("=", 1), "neutra" if "female" in arg else "duro", "coleta", "", [])
+			arena.hero = arena._fighter(arg.get_slice("=", 1), "neutra" if "female" in arg else "duro", "coleta", "", ["chest", "hands", "legs", "boots"] if "armadura" in OS.get_cmdline_user_args() else [])
 			old.queue_free()
 	var world: CombatWorld = arena.server.world
 	arena.server.set_practice("dummy")

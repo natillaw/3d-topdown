@@ -96,10 +96,11 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 			_spinning[fighter] = {"ramp": ramp, "reach": reach + 0.2, "every": event["spin_time"], "next": 0.0}
 		"slam":
 			art.cracks(feet, reach * 0.75, "ground")
-			art.shockwave(feet, reach, ramp)
+			art.shockwave(feet, reach, ramp, 0.4, false)
+			_dust(feet, 1.3, 6)
 			shake(0.08)
 		"cry":
-			art.shockwave(feet, reach, "gold", 0.45)
+			art.shockwave(feet, reach, "gold", 0.45, false)
 			if _auras.has(fighter):
 				art.stop(_auras[fighter])
 			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"], 0.8)
@@ -114,7 +115,7 @@ func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
 	var big: bool = event["finisher"] or event["critical"]
 	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 0.8 if big else (0.65 if strong else 0.5))
 	if event["finisher"]:
-		art.shockwave(target.position, 1.1, "gold", 0.3)
+		art.shockwave(target.position, 1.1, "gold", 0.3, false)
 	if strong:
 		_dust(target.position, 0.8)
 	shake(0.07 if big else (0.045 if strong else 0.0))
@@ -233,7 +234,7 @@ func _process(delta: float) -> void:
 		var since := COMBO_RESET - _combo_left
 		_combo.visible = _combo_left > 0.0 and is_instance_valid(_combo_target) and _combo_target.visible
 		if _combo.visible:
-			_combo.position = _combo_target.position + Vector3.UP * 3.25
+			_combo.position = _combo_target.position + Vector3.UP * 3.5
 			_combo.scale = Vector3.ONE * (1.0 + 0.3 * maxf(0.0, 1.0 - since / 0.14))
 			_combo.modulate.a = clampf(_combo_left / 0.35, 0.0, 1.0)
 			_combo.outline_modulate.a = _combo.modulate.a
@@ -267,7 +268,7 @@ func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	else:
 		entry = _texts[_next_text]
 		_next_text = (_next_text + 1) % MAX_LABELS
-	var side := _view.x * _rng.randf_range(-0.45, 0.45)
+	var side := _view.x * _rng.randf_range(-0.2, 0.2)
 	entry.node.text = text
 	entry.from = _free_spot(at + side, entry)
 	entry.drift = Vector3.UP * 0.3
@@ -279,16 +280,16 @@ func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	_place(entry)
 
 
-## Sube el punto hasta que no pise otro número a la vista.
+## Busca un hueco sin otro número: en su sitio, a la derecha o una fila más arriba.
 func _free_spot(at: Vector3, entry: Text) -> Vector3:
-	for attempt in 6:
+	for shift: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2(1, 1), Vector2(-1, 1), Vector2(-1, 0)]:
+		var spot := at + _view.x * shift.x * 0.95 + _view.y * shift.y * 0.6
 		var free := true
 		for other in _texts:
-			var gap := (other.node.position - at) * _view if other != entry and other.life > 0.0 else Vector3.INF
-			free = free and (absf(gap.x) > 0.95 or absf(gap.y) > 0.45)
+			var gap := (other.node.position - spot) * _view if other != entry and other.life > 0.0 else Vector3.INF
+			free = free and (absf(gap.x) > 0.85 or absf(gap.y) > 0.55)
 		if free:
-			break
-		at += _view.y * 0.46
+			return spot
 	return at
 
 

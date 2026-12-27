@@ -9,8 +9,8 @@ const SCENES := [
 	[1.5, "Combo", A, true, 58.0, {12: "basic", 24: "basic", 44: "basic"}],
 	[1.9, "Carga + Estocada", A, true, 165.0, {12: "s1", 50: "s3"}],
 	[2.9, "Pisotón + Torbellino", B, true, 62.0, {12: "s2", 34: "s3"}],
-	[6.0, "Parry + Estocada", A, false, 50.0, "parry"],
-	[6.0, "Contraataque + Torbellino", B, false, 50.0, "counter"],
+	[6.0, "Parry + Estocada", A, false, 62.0, "parry"],
+	[6.0, "Contraataque + Torbellino", B, false, 62.0, "counter"],
 ]
 
 var arena: Node
