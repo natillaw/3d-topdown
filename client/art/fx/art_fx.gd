@@ -283,7 +283,7 @@ func _update_trail(item: Trail, delta: float) -> void:
 		var ends: Array = item.segment.call()
 		if not ends.is_empty():
 			# Un salto grande es un cambio de animación, no un barrido: no se une.
-			if not item.samples.is_empty() and (item.samples[-1][2] as Vector3).distance_to(ends[1]) > 1.2:
+			if not item.samples.is_empty() and (item.samples[-1][2] as Vector3).distance_to(ends[1]) > 1.9:
 				item.samples.clear()
 			item.samples.append([0.0, ends[0], ends[1]])
 	item.mesh.clear_surfaces()

@@ -9,7 +9,7 @@ const RAMPS := ["steel", "berserker", "muro", "knight"]
 const SPOTS := [
 	Vector2(150, 215), Vector2(385, 215), Vector2(600, 215), Vector2(840, 215), Vector2(1095, 420),
 	Vector2(150, 440), Vector2(385, 440), Vector2(630, 440), Vector2(870, 440), Vector2(640, 640),
-	Vector2(150, 640), Vector2(400, 640), Vector2(870, 640), Vector2(1130, 640), Vector2(270, 325)]
+	Vector2(150, 640), Vector2(400, 640), Vector2(870, 640), Vector2(1130, 640), Vector2(760, 545)]
 
 var dir := OS.get_environment("CAPTURE_DIR")
 
@@ -91,13 +91,13 @@ func _sheet(ramp: String) -> void:
 	var length: float = swinger.player.get_animation(clip).length
 	swinger.player.play(clip)
 	swinger.player.pause()
-	for i in 6:  # la pose se pone a mano para que la estela sea siempre la misma
-		swinger.player.seek(length * (0.2 + i * 0.07), true)
+	for i in 10:  # la pose se pone a mano para que la estela sea siempre la misma
+		swinger.player.seek(length * (0.22 + i * 0.035), true)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		if i == 0:
 			tail.sword_trail(swinger, ramp, 1.0)
-		tail.advance(1.0 / 50.0)
+		tail.advance(1.0 / 110.0)
 	for i in 6:
 		await RenderingServer.frame_post_draw
 	view.get_texture().get_image().save_png("%s/fx_%s.png" % [dir, ramp])

@@ -7,7 +7,7 @@ raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 LABELS = ["estela", "tajo", "estocada", "polvo", "grietas", "impacto", "onda", "aura", "bloqueo", "sangre",
           "abierto", "parry", "avisos", "torbellino", "golpe al suelo"]
 SPOTS = [(150, 215), (385, 215), (600, 215), (840, 215), (1095, 420), (150, 440), (385, 440), (630, 440),
-         (870, 440), (640, 640), (150, 640), (400, 640), (870, 640), (1130, 640), (270, 325)]
+         (870, 440), (640, 640), (150, 640), (400, 640), (870, 640), (1130, 640), (760, 545)]
 RAMPS = [("steel", "Acero (guerrero)"), ("berserker", "Berserker"), ("muro", "Muro"), ("knight", "Caballero")]
 font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 17)
 title = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 30)
