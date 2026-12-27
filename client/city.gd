@@ -42,7 +42,6 @@ var _dialog: PanelContainer
 var _speaker: Label
 var _line: Label
 var _talk_at := Vector2.ZERO
-var _build_budget := 0
 
 
 func _ready() -> void:
@@ -61,7 +60,9 @@ func _ready() -> void:
 	_interface()
 	state = server.snapshot()
 	_place_hero(0.0)
-	_update_npcs(0.0, 1000)
+	for npc: Dictionary in _npcs:
+		_build_npc(npc)
+	_update_npcs(0.0)
 
 
 func _lights() -> void:
@@ -106,7 +107,7 @@ func _hero() -> LowpolyCharacter:
 	add_child(character)
 	character.build()
 	CharacterSave.apply(character, data)
-	ArtKit.apply_character(character)
+	ArtKit.apply_character(character, false)  # a tamaño de juego la versión fina no se distingue
 	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd", "ual1/Jump"])
 	character.play("ual1/Idle", 0.0)
 	return character
@@ -146,7 +147,7 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 		character.equip(slot, "knight")
 		var source: Array = equipment.get(wear[slot], ["", "brown"])
 		_paint(character, slot, CLOTH.get(String(source[1]), Color(0.4, 0.3, 0.2)))
-	ArtKit.apply_character(character)
+	ArtKit.apply_character(character, false)
 	_loop(character, ["ual1/Idle", "ual1/Walk"])
 	character.play("ual1/Idle", 0.0)
 	# Cada uno empieza en un punto distinto del ciclo para que no respiren a la vez.
@@ -256,7 +257,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_place_hero(delta)
-	_update_npcs(delta, 1)
+	_update_npcs(delta)
 	_daylight()
 	var me: Dictionary = state["player"]
 	if _dialog.visible and _talk_at.distance_to(Vector2(me["position"][0], me["position"][1])) > 40.0:
@@ -287,9 +288,23 @@ func _place_hero(delta: float) -> void:
 	scenery.fade_occluders(hero.position + Vector3.UP, look.z)
 
 
-## Muestra, mueve y crea (como mucho `budget` por fotograma) a los habitantes cercanos.
-func _update_npcs(delta: float, budget: int) -> void:
-	_build_budget = budget
+## Todos se construyen al cargar: crearlos al acercarse daba tirones al caminar.
+func _build_npc(npc: Dictionary) -> void:
+	var data: Dictionary = npc["data"]
+	var node := _resident(data)
+	npc["node"] = node
+	for mi in node.meshes:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	npc["label"] = _label3d(String(data["name"]), 2.15, 40)
+	node.add_child(npc["label"])
+	if bool(data.get("bubble", false)):
+		npc["bubble"] = _label3d("…", 2.45, 72)
+		node.add_child(npc["bubble"])
+	node.rotation.y = {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0)
+
+
+## Muestra y mueve a los habitantes cercanos.
+func _update_npcs(delta: float) -> void:
 	var folk: Dictionary = state["folk"]
 	var near_action := String((state["near"] as Dictionary).get("action", ""))
 	var blobs := 0
@@ -306,20 +321,6 @@ func _update_npcs(delta: float, budget: int) -> void:
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
 				and at.distance_to(hero.position) < NPC_RANGE
 		var node: LowpolyCharacter = npc["node"]
-		if node == null:
-			if not shown or _build_budget <= 0:
-				continue
-			_build_budget -= 1
-			node = _resident(data)
-			npc["node"] = node
-			for mi in node.meshes:
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			npc["label"] = _label3d(String(data["name"]), 2.15, 40)
-			node.add_child(npc["label"])
-			if bool(data.get("bubble", false)):
-				npc["bubble"] = _label3d("…", 2.45, 72)
-				node.add_child(npc["bubble"])
-			node.rotation.y = {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0)
 		node.visible = shown
 		node.player.active = shown
 		if not shown:

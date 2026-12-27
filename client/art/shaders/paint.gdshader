@@ -36,6 +36,9 @@ uniform vec4 albedo4 : source_color = vec4(1.0);  // suelo: empedrado (COLOR.b)
 uniform vec4 reveal = vec4(0.0);    // escenario: hueco (xyz = héroe, w = radio) en lo que lo tape
 uniform vec3 reveal_dir = vec3(0.0, 1.0, 0.0);  // hacia la cámara
 uniform float dapple = 0.0;      // sombra moteada de hojas sobre el escenario (0 = sin ella)
+// Horneadas (ArtKit): ruido (r fino x32, g x96, b mezcla) y empedrado (r centro, g junta, b tono).
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D cobble_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D brush_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 
 // La pincelada va pegada a la superficie: posición y normal que no cambian al moverse.
@@ -90,30 +93,6 @@ float triplanar(vec3 p, vec3 n) {
 	vec3 w = pow(abs(n), vec3(4.0));
 	w /= w.x + w.y + w.z;
 	return texture(brush_tex, p.zy).r * w.x + texture(brush_tex, p.xz).r * w.y + texture(brush_tex, p.xy).r * w.z;
-}
-
-// Distancia a la piedra más cercana y a la segunda, y un valor por piedra (empedrado).
-vec3 cobbles(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	float near = 8.0;
-	float next = 8.0;
-	float id = 0.0;
-	for (int y = -1; y <= 1; y++) {
-		for (int x = -1; x <= 1; x++) {
-			vec2 cell = vec2(float(x), float(y));
-			vec2 point = cell + 0.15 + 0.7 * vec2(hash(i + cell), hash(i + cell + vec2(19.0, 7.0))) - f;
-			float d = dot(point, point);
-			if (d < near) {
-				next = near;
-				near = d;
-				id = hash(i + cell + vec2(3.0, 41.0));
-			} else if (d < next) {
-				next = d;
-			}
-		}
-	}
-	return vec3(sqrt(near), sqrt(next), id);
 }
 
 // Borde duro pero suavizado a lo ancho de un píxel, para que no titile al mover la cámara.
@@ -204,20 +183,21 @@ void fragment() {
 		}
 	}
 	if (kind == 1) {
-		float n1 = noise(world_pos.xz * 0.9);
-		float n2 = noise(world_pos.xz * 4.0);
+		float n1 = texture(noise_tex, world_pos.xz * (0.9 / 32.0)).r;
+		vec2 fine_noise = texture(noise_tex, world_pos.xz * (4.0 / 32.0)).rg;
+		float n2 = fine_noise.r;
 		if (patches > 0.0) {
 			color = mix(color, albedo3.rgb, smoothstep(0.55, 0.62, n1 * 0.75 + n2 * 0.25) * patches);
 		}
 		if (ground_mask) {
-			float ragged = (n2 - 0.5) * 0.55 + (noise(world_pos.xz * 11.0) - 0.5) * 0.25;
+			float ragged = (n2 - 0.5) * 0.55 + (fine_noise.g - 0.5) * 0.25;
 			color = mix(color, albedo2.rgb, smoothstep(0.46, 0.54, COLOR.r + ragged));
 			color = mix(color, albedo2.rgb * 0.62, smoothstep(0.46, 0.54, COLOR.g + ragged * 0.6));
 			float paved = smoothstep(0.46, 0.54, COLOR.b + ragged * 0.35);
 			if (paved > 0.001) {
-				vec3 stone = cobbles(world_pos.xz * 2.1 + (n2 - 0.5) * 0.25);
-				vec3 top = albedo4.rgb * (0.86 + 0.24 * stone.z) * mix(1.0, 0.9, smoothstep(0.25, 0.6, stone.x));
-				float joint = 1.0 - smoothstep(0.04, 0.13, stone.y - stone.x);
+				vec3 stone = texture(cobble_tex, (world_pos.xz * 2.1 + (n2 - 0.5) * 0.25) / 16.0).rgb;
+				vec3 top = albedo4.rgb * (0.86 + 0.24 * stone.b) * mix(1.0, 0.9, smoothstep(0.25, 0.6, stone.r));
+				float joint = 1.0 - smoothstep(0.04, 0.13, stone.g);
 				color = mix(color, mix(top, albedo4.rgb * 0.55, joint * 0.75), paved);
 			}
 		}
@@ -232,8 +212,16 @@ void fragment() {
 	}
 	stroke = 0.5;
 	if (f_brush > 0.0) {
-		stroke = triplanar(brush_pos * 0.85 * stroke_scale, brush_normal);
-		float fine = triplanar(brush_pos * 2.7 * stroke_scale + vec3(0.37), brush_normal);
+		float fine;
+		if (brush_space == 0) {  // escenario: solo el plano dominante (un tercio de las lecturas)
+			vec3 side = abs(brush_normal);
+			vec2 uv = side.y > 0.6 ? brush_pos.xz : (side.x > side.z ? brush_pos.zy : brush_pos.xy);
+			stroke = texture(brush_tex, uv * 0.85).r;
+			fine = texture(brush_tex, uv * 2.7 + vec2(0.37)).r;
+		} else {
+			stroke = triplanar(brush_pos * 0.85 * stroke_scale, brush_normal);
+			fine = triplanar(brush_pos * 2.7 * stroke_scale + vec3(0.37), brush_normal);
+		}
 		float s = (stroke - 0.5) * 1.3 + (fine - 0.5) * 0.7;
 		color *= 1.0 + s * f_brush;
 		color = mix(color, color * mix(vec3(0.82, 0.95, 1.2), vec3(1.2, 1.04, 0.78), stroke), f_brush);
@@ -255,7 +243,7 @@ void fragment() {
 	if (dapple > 0.0) {
 		// Proyectada desde el sol, para que siga igual por suelo, rocas y paredes; se mece despacio.
 		vec2 p = world_pos.xz + world_pos.y * vec2(0.27, -0.98) + vec2(sin(TIME * 0.35), cos(TIME * 0.27)) * 0.12;
-		float leaves = noise(p * 0.75) * 0.65 + noise(p * 2.3 + vec2(17.0)) * 0.35 + (stroke - 0.5) * 0.12;
+		float leaves = texture(noise_tex, p * (0.75 / 32.0)).b + (stroke - 0.5) * 0.12;
 		leaf_shade = smoothstep(0.5, 0.62, leaves) * dapple;
 		color *= 1.0 + (1.0 - smoothstep(0.3, 0.42, leaves)) * dapple * 0.18;  // claros de sol
 	}
