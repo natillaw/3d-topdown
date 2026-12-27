@@ -19,7 +19,7 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 
 ## 3. Combate
 - Todo son skillshots, sin fijar objetivo.
-- Lento, pesado y táctico. Los ataques no se cancelan: cada golpe compromete.
+- Rápido y vistoso, como el video de referencia. Los ataques siguen sin cancelarse, pero son cortos y se encadenan.
 - Peso de los golpes medio. Sin barra de postura.
 - 5 habilidades por clase. Algunas curan.
 - Curación además con pociones compradas o fabricadas.
@@ -88,7 +88,7 @@ Reglas PvP de `data/rules.json`: nivel fijo y sin equipo.
 - Combate rápido y vistoso: números de daño grandes, contador de golpes, efectos en cada habilidad.
 - Interfaz de MMO: retrato con vida y maná, menú lateral, minimapa, barra de habilidades, chat.
 - Cámara 3/4 alta que parece tener algo de perspectiva (la actual es isométrica sin perspectiva).
-- **Decidido (27 dic):** el combate es **rápido**, como en el video. Sustituye a todo lo que este documento diga sobre ritmo lento y pesado. El código aún no lo aplica (`LocalServer.TEMPO = 1.4`).
+- **Decidido (27 dic):** el combate es **rápido**, como en el video.
 - **Decidido (27 dic):** el arte se acerca al video paso a paso: luz, agua, vegetación y efectos de golpe.
 
 **Overgeared** (novela y manhwa) como base de ideas; nombres, personajes e historia serán propios.
