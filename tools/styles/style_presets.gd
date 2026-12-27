@@ -61,6 +61,7 @@ const STYLES := [
 		"metal": {"spec": 0.5, "spec_power": 16.0, "sheen": 0.3},
 		"override": {"skin_shadow": "a8604e", "skin": "f6b486"},
 		"skin": {"wrap": 0.8, "shade_tint": Vector3(0.66, 0.54, 0.7)},
+		"rim_characters_only": true,
 		"sun": Vector3(-0.66, 0.66, 0.3), "msaa": 0, "solid_fx": true,
 	},
 	{

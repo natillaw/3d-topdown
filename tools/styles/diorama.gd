@@ -193,6 +193,8 @@ func _material(role: String, face: bool, tint := Color.WHITE) -> ShaderMaterial:
 		params.merge(style.get("skin", {}), true)
 	if role in ["grass", "water"]:
 		params.rim = 0.0  # en superficies planas la luz de contorno lo lava todo
+	if style.get("rim_characters_only", false) and role in ["roof", "wall", "stone", "rock", "moss"]:
+		params.rim = 0.0
 	if base_role == "hair":
 		params.merge(style.get("hair", {}), true)
 	if face or base_role == "skin":
