@@ -20,20 +20,23 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 |---|---|---|---|
 | **0** | **Definir el estilo de arte** y escribir una guía que siga todo lo nuevo | 🔨 elegido: pintado a mano + contorno en personajes; falta la guía | Hay un estilo elegido y una guía con paleta, materiales y proporciones |
 | 1 | Combate rápido | ✅ falta que lo juegues | Moverse y atacar responde al instante y los combos fluyen |
+| **1b** | **Pulir el combate del guerrero**: animación, peso de cada golpe, defensa, un rival digno y equilibrio | 🔨 | Te diviertes cinco minutos seguidos contra el bot |
 | 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 funcionan; el aspecto final espera al 0 | Cada habilidad se reconoce por su efecto |
 | 3 | Luz cálida, agua viva y vegetación en la ciudad | ⏸️ espera al 0 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
 | 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | Se entiende sin leer la ayuda |
 | 5 | Sonido básico: golpes, pasos, ambiente | ⬜ | Cada golpe suena |
 
 ## P1 · El juego de verdad
+No empieza hasta que el combate del guerrero (1b) te convenza.
+
 | # | Tarea | Depende de | Estado |
 |---|---|---|---|
-| 6 | Inventario y equipo: ponerse piezas y verlas en el personaje | 4 | 🔨 reglas y servidor; la pantalla espera al 0 |
+| 6 | Inventario y equipo: ponerse piezas y verlas en el personaje | 4 | ⏸️ espera al 1b |
 | 7 | Forja estilo Overgeared: materiales, grados de calidad, crear objetos | 6 | ❓ A |
 | 8 | Piso 1 hecho a mano: río, cascadas, rocas, enemigos y una misión | 1, 3 | ⬜ |
 | 9 | Tres enemigos y un jefe | 1 | ⬜ |
 | 10 | Botín, recolección y muerte (volver a la ciudad perdiendo parte) | 6, 8 | ❓ B |
-| 11 | Guardar todo el progreso | 6 | 🔨 |
+| 11 | Guardar todo el progreso | 6 | ⏸️ espera al 1b |
 
 ## P2 · Profundidad
 | # | Tarea | Estado |
