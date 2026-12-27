@@ -32,6 +32,8 @@ const PALETTE := {
 	"flower_red": Color("e83f3a"), "flower_white": Color("f4f1e6"), "flower_yellow": Color("f7c429"),
 	# efectos y cielo
 	"fx": Color("ffaf35"), "fx_core": Color("fff6d7"), "sky": Color("8ec7e8"),
+	# solo efectos
+	"blood": Color("a3161c"), "blood_dark": Color("4e0a14"), "holy": Color("a9dcff"), "holy_deep": Color("4b86c9"),
 }
 
 ## Nombre del material en las mallas de Blender -> rol.
@@ -134,6 +136,11 @@ static func bake_id(source: Mesh, crease: float, subdivide: bool) -> String:
 		parts.append(hash([arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_BONES], arrays[Mesh.ARRAY_WEIGHTS],
 				material.resource_name if material else ""]))
 	return "%08x" % hash(parts)
+
+
+## Textura de pinceladas compartida (la usan los materiales y los efectos).
+static func brush_texture() -> Texture2D:
+	return _brush_texture()
 
 
 ## Uso interno: redondea la malla de un personaje y sustituye sus materiales por los pintados.

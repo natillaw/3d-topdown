@@ -24,6 +24,8 @@ Todo color sale de `ArtKit.PALETTE`. No se escriben colores sueltos en otros arc
 | `metal_dark` | `#5c6780` | `fx` efecto | `#ffaf35` | `sky` cielo | `#8ec7e8` |
 | `accent` rojo | `#c22b26` | `fx_core` | `#fff6d7` | contorno | `#2e141c` |
 | `gold` oro | `#e8b136` | `pupil` | `#17121a` | `eye_white` | `#f1ece2` |
+| `blood` sangre | `#a3161c` | `holy` celeste | `#a9dcff` | | |
+| `blood_dark` | `#4e0a14` | `holy_deep` | `#4b86c9` | | |
 
 ## Formas
 
@@ -76,11 +78,60 @@ ArtKit.snap_camera(camera, 720.0)                                # cada vez que 
 - 1,5 px a 720p (crece en proporción con la resolución), color `#2e141c`, no negro. Sin líneas en ojos, cejas ni boca.
 - Lo pone `apply_character`; no se crean contornos a mano.
 
-## Efectos e interfaz
+## Efectos
 
-- Efectos: formas grandes y limpias, sin pinceladas ni contorno; núcleo claro (`fx_core`) y borde saturado.
-  Acero azulado = golpe normal; dorado y naranja = remate, crítico, parry; rojo = daño recibido.
-  Duran poco (≤ 0,5 s) y no tapan al personaje.
+Formas pintadas a brocha: tres tonos planos (núcleo, medio, filo oscuro), bordes rotos por las pinceladas,
+sin neón ni degradados suaves, sin contorno de personaje. Son opacos para leerse sobre hierba, camino y agua.
+Todo sale de `client/art/fx/art_fx.gd` (lámina: `tools/styles/fx_sheet.tscn`).
+
+```gdscript
+var fx := ArtFx.new(); add_child(fx)          # una vez por escena de combate
+fx.sword_trail(hero, "steel", 0.3)            # estela del arma en mano durante el golpe
+fx.slash(hero.position + Vector3.UP, dir, 1.8, 130.0, "steel", step == 1)   # 360 = torbellino
+fx.thrust(hero.position + Vector3.UP, dir, 3.0, "knight")                   # estocada
+fx.impact(punto, "gold", 1.6)                 # estrella y esquirlas (1 = normal, 1.6 = crítico)
+fx.dust(pies, 1.2);  fx.cracks(suelo, 1.5);  fx.shockwave(suelo, 2.5, "muro")
+var aura := fx.aura(hero, "berserker", 6.0)   # sigue al personaje; fx.stop(aura)
+fx.blood(punto, "blood", 1.0, altura_del_suelo)
+fx.block(pos, hacia_el_atacante, "muro");  fx.parry(pos, hacia_el_atacante)
+var open := fx.vulnerable(enemigo, 2.0)       # "enemigo abierto"; quitar con fx.stop(open)
+fx.telegraph_circle(c, 2.0, 0.8);  fx.telegraph_cone(a, dir, 3.0, 90.0, 0.6);  fx.telegraph_line(a, dir, 4.0, 1.0, 0.5)
+```
+
+`dir` va en el plano del suelo; radios y alcances en metros (40 px de simulación = 1 m). La rampa es un nombre o
+`[núcleo, medio, borde]`:
+
+| Rampa | Uso |
+|---|---|
+| `steel` | golpe normal del guerrero |
+| `berserker` | Berserker: rojo sangre |
+| `muro` | Muro: oro y acero |
+| `knight` | Caballero: celeste y blanco |
+| `gold`, `fire` | remate, crítico, parry, mejora |
+| `hurt`, `blood` | daño recibido, sangrado |
+| `danger` | avisos de ataque enemigo (siempre esta, para aprender a leerla) |
+| `dust`, `ground` | polvo y grietas |
+
+- Un golpe normal lleva estela + impacto; el fuerte añade polvo o grietas; el remate, onda.
+- Duran poco (≤ 0,5 s) salvo marcas (grietas, sangre), auras y avisos. No tapan la cara ni el aviso enemigo.
+- Los efectos se reciclan (una malla, un material): no se crean materiales ni mallas por golpe.
+
+## Poses fuertes y acentos
+
+Lo pintado no perdona una animación blanda a 100 px de alto:
+
+- **Anticipación, contacto, seguimiento**: preparar en la dirección contraria (arma bien atrás, cuerpo encogido),
+  llegar al contacto en 2-3 fotogramas y quedarse 60-120 ms en una pose extrema, con el peso en la pierna de delante.
+- La silueta del contacto se lee sola desde la cámara del juego: arma y brazos separados del tronco, piernas abiertas.
+- Cada habilidad, una silueta distinta (vertical para pisotón, horizontal larga para estocada, giro para torbellino).
+- **Acento de barrido (smear)**: entre anticipación y contacto, la estela (`sword_trail`) hace de barrido; en
+  golpes muy rápidos, además un `slash` o `thrust` durante 1-2 fotogramas. Se puede estirar el arma hasta 1,3×
+  en el fotograma más rápido; nunca deformar la cara ni el tronco.
+- Al contacto: congelado corto (`hitstop` 35-70 ms), destello y retroceso del golpeado en la dirección del golpe.
+- Enemigo abierto: pose desequilibrada **y** marca `vulnerable`; las dos, para que se vea de lejos.
+
+## Interfaz
+
 - Interfaz: paneles oscuros morados (`#17151e`), texto hueso (`#f2ede4`), texto secundario `#a9a3b3`,
   acento dorado (`#ffc85e`). Vida roja `accent`, recurso dorado, información azul `iris`. Sin degradados chillones.
   La interfaz va por encima del acabado de color (capa 0 o superior).

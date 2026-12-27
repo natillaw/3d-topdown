@@ -13,6 +13,7 @@ var fails := 0
 
 func _ready() -> void:
 	await _robustness()
+	await _effects()
 	for sex: String in ["male", "female"]:
 		await _grid("piezas_" + sex, sex, false, 1.0)
 		await _grid("armaduras_" + sex, sex, true, 1.0)
@@ -66,6 +67,22 @@ func _robustness() -> void:
 	ArtKit.apply_character(c)
 	await _expect(c, "apply dos veces")
 	c.queue_free()
+
+
+## Cientos de golpes seguidos no deben crear más nodos que la reserva.
+func _effects() -> void:
+	var fx := ArtFx.new()
+	add_child(fx)
+	var most := 0
+	for i in 120:
+		fx.impact(Vector3.ZERO)
+		fx.blood(Vector3.ZERO)
+		fx.shockwave(Vector3.ZERO, 2.0)
+		fx.advance(1.0 / 30.0)
+		most = maxi(most, fx.get_child_count())
+	print("INFO efectos tras 120 golpes: %d nodos (tope %d)" % [most, ArtFx.MAX_PIECES])
+	fails += int(most > ArtFx.MAX_PIECES + ArtFx.MAX_TRAILS)
+	fx.queue_free()
 
 
 func _grid(file: String, sex: String, armored: bool, day: float) -> void:
