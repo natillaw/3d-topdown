@@ -21,15 +21,15 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 - Todo son skillshots, sin fijar objetivo.
 - Rápido y vistoso, como el video de referencia. Los ataques siguen sin cancelarse, pero son cortos y se encadenan.
 - Peso de los golpes medio. Sin barra de postura.
-- 5 habilidades en la barra: pesado, tres a elegir entre nueve y la definitiva. La curación va ligada a pelear.
-  **Decidido (27 dic)**, ver [GUERRERO.md](GUERRERO.md).
+- Kit base de cinco botones por clase: básico, golpe fuerte, movilidad o defensa, mejora o aturdimiento, y remate de combo.
+  **Decidido (27 dic)**, ver [CLASES.md](CLASES.md). Definitivas y habilidades raras, después.
 - Curación además con pociones compradas o fabricadas.
 - La defensa depende de la clase. **(propuesta)** Guerrero: bloqueo, parry y un paso corto.
 
 ## 4. Clases y progresión
 - Solo guerrero hasta que quede bien. Después las otras tres y luego el nigromante.
-- Árbol de talentos en grafo estilo Path of Exile, de unos 45 nodos con efectos visibles. Nivel máximo 30 al principio.
-- Las subclases transforman las habilidades que ya tienes; no las sustituyen. Detalle en [GUERRERO.md](GUERRERO.md).
+- Cuatro clases base. Al nivel 10 evolucionan (guerrero: Berserker, Muro o Caballero) y cambian sus habilidades. Ver [CLASES.md](CLASES.md).
+- Talentos en grafo de unos 45 nodos, más adelante. Nivel máximo 30 al principio.
 - Cada clase usa sus armas fijas.
 - Durante el desarrollo, varios personajes (uno por clase). En el juego final, uno por jugador.
 

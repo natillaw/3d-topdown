@@ -21,7 +21,8 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 | **0** | **Definir el estilo de arte** y escribir una guía que siga todo lo nuevo | 🔨 elegido: pintado a mano + contorno en personajes; falta la guía | Hay un estilo elegido y una guía con paleta, materiales y proporciones |
 | 1 | Combate rápido | ✅ falta que lo juegues | Moverse y atacar responde al instante y los combos fluyen |
 | **1b** | **Pulir el combate del guerrero**: animación, peso de cada golpe, defensa, un rival digno y equilibrio | 🔨 | Te diviertes cinco minutos seguidos contra el bot |
-| **1c** | **Primera versión del [guerrero](GUERRERO.md)**: 9 habilidades, una subclase y unos 15 talentos | ⬜ después del 1b | Dos formas de jugar se sienten distintas |
+| **1c** | **[Guerrero](CLASES.md) completo**: kit base con variantes, animación propia por habilidad, muñeco de práctica y tres evoluciones | 🔨 | Cada habilidad y cada evolución se sienten y se ven distintas |
+| **1d** | **Todo con el estilo elegido**: personajes, arena, ciudad, habilidades, efectos e interfaz | 🔨 | Nada en pantalla desentona con `docs/ESTILO.md` |
 | 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 funcionan; el aspecto final espera al 0 | Cada habilidad se reconoce por su efecto |
 | 3 | Luz cálida, agua viva y vegetación en la ciudad | ⏸️ espera al 0 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
 | 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | Se entiende sin leer la ayuda |
@@ -43,7 +44,7 @@ No empieza hasta que el combate del guerrero (1b) te convenza.
 | # | Tarea | Estado |
 |---|---|---|
 | 12 | Más sets de armadura y armas, con piezas sueltas | ⬜ |
-| 13 | Resto del guerrero: las otras dos subclases y el grafo completo (unos 45 talentos) | ⬜ |
+| 13 | Talentos en grafo, definitivas y habilidades raras | ⬜ |
 | 14 | Misiones de la ciudad, y habitantes que recuerdan cómo los tratas | ⬜ |
 | 15 | Clases y misiones ocultas | ⬜ |
 | 16 | Interiores, tiendas y banco | ⬜ |
@@ -54,7 +55,7 @@ No empieza hasta que el combate del guerrero (1b) te convenza.
 |---|---|---|
 | 18 | Mundo compartido: varios jugadores en ciudad y pisos | ❓ C |
 | 19 | Pulir el PvP: movimiento sin retraso, coliseo | ⬜ |
-| 20 | Pícaro, mago, arquero y nigromante | ⬜ |
+| 20 | Pícaro, mago y arquero con el modelo del guerrero; después, nigromante | ⬜ |
 | 21 | Mando, versión de Linux, instalador | ⬜ |
 
 ## Decisiones tuyas
