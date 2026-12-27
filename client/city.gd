@@ -3,6 +3,7 @@ extends Node3D
 
 const CityServer := preload("res://net/city_server.gd")
 const Scenery := preload("res://client/city_scenery.gd")
+const NpcLife := preload("res://client/npc_life.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -301,7 +302,13 @@ func _build_npc(npc: Dictionary) -> void:
 	if bool(data.get("bubble", false)):
 		npc["bubble"] = _label3d("…", 2.45, 72)
 		node.add_child(npc["bubble"])
-	node.rotation.y = {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0)
+	var life := NpcLife.new()
+	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
+	npc["life"] = life
+	# Su equipo ya no cambia: se funde una vez (con sus trastos) y no se revisa cada fotograma.
+	var paint := node.get_node("ArtPaint")
+	paint.update()
+	paint.set_process(false)
 
 
 ## Muestra y mueve a los habitantes cercanos.
@@ -313,17 +320,17 @@ func _update_npcs(delta: float) -> void:
 		var data: Dictionary = npc["data"]
 		var id: String = data["id"]
 		var spot: Vector2 = data["position"]
-		var facing := Vector2.DOWN
 		var walking: Array = folk.get(id, [])
 		if not walking.is_empty():
 			spot = Vector2(walking[0], walking[1])
-			facing = Vector2(walking[2], walking[3])
-		var at := Vector3(spot.x * PX, 0.0, spot.y * PX)
+		var life: NpcLife = npc["life"]
+		var at := Vector3(spot.x * PX, 0.0, spot.y * PX) + life.offset
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
 				and at.distance_to(hero.position) < NPC_RANGE
 		var node: LowpolyCharacter = npc["node"]
 		node.visible = shown
 		node.player.active = shown
+		life.active = shown
 		if not shown:
 			continue
 		node.position = at
@@ -333,15 +340,7 @@ func _update_npcs(delta: float) -> void:
 		var close := at.distance_to(hero.position) < NAME_RANGE
 		(npc["label"] as Label3D).visible = close
 		var talking := near_action == "talk:" + id.trim_prefix("res_") or near_action == "building:" + id.trim_prefix("npc_")
-		if not walking.is_empty():
-			node.rotation.y = lerp_angle(node.rotation.y, atan2(facing.x, facing.y), minf(1.0, 8.0 * delta))
-			if float(walking[4]) > 0.0:
-				node.play("ual1/Walk", 0.25, float(walking[4]) * PX / 1.3)
-			else:
-				node.play("ual1/Idle", 0.3)
-		elif talking:
-			var toward := hero.position - at
-			node.rotation.y = lerp_angle(node.rotation.y, atan2(toward.x, toward.z), minf(1.0, 8.0 * delta))
+		life.update(delta, walking, talking, hero.position)
 		if npc.has("bubble"):
 			(npc["bubble"] as Label3D).visible = not talking
 	_blobs.visible_instance_count = blobs
