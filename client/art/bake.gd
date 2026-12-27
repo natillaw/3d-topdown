@@ -23,10 +23,14 @@ func _init() -> void:
 			_bake(mi.mesh, ArtKit.MeshBake.ROUND_CREASE, not face, done)
 			_bake(mi.mesh, ArtKit.MeshBake.ROUND_CREASE, false, done)  # versión ligera (habitantes)
 		character.free()
-	var sword := (load("res://assets/models/lowpoly/sword.glb") as PackedScene).instantiate()
-	for mi: MeshInstance3D in sword.find_children("*", "MeshInstance3D", true, false):
-		_bake(mi.mesh, ArtKit.MeshBake.SMOOTH_CREASE, false, done)
-	sword.free()
+	# Armas: todos los modelos sueltos de la carpeta que no son un cuerpo.
+	for file in DirAccess.get_files_at("res://assets/models/lowpoly"):
+		if not file.ends_with(".glb") or file.begins_with("lowpoly_"):
+			continue
+		var sword := (load("res://assets/models/lowpoly/" + file) as PackedScene).instantiate()
+		for mi: MeshInstance3D in sword.find_children("*", "MeshInstance3D", true, false):
+			_bake(mi.mesh, ArtKit.MeshBake.SMOOTH_CREASE, false, done)
+		sword.free()
 	var image := ArtKit.paint_strokes()
 	ResourceSaver.save(image, DIR + "/brush.res")
 	ResourceSaver.save(ArtKit.paint_noise(), DIR + "/noise.res", ResourceSaver.FLAG_COMPRESS)

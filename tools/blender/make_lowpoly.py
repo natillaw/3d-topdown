@@ -19,6 +19,9 @@ import mathutils
 from mathutils.bvhtree import BVHTree
 
 ARGS = sys.argv[sys.argv.index("--") + 1:]
+LONGSWORD = "--longsword" in ARGS  # solo genera longsword.glb; no reexporta nada más
+if LONGSWORD:
+    ARGS.remove("--longsword")
 BASE, OUT = ARGS[:2]
 FEMALE = len(ARGS) > 2
 
@@ -215,6 +218,51 @@ def part(name):
     p = Part(name)
     PARTS.append(p)
     return p
+
+
+def longsword():
+    """Espada larga a dos manos. Origen en la mano derecha y hoja hacia +Z, como sword.glb."""
+    p, none = Part("Longsword"), {}
+
+    def ring(z, r, n=6):
+        return [(r * math.cos(math.tau * i / n), r * math.sin(math.tau * i / n), z) for i in range(n)]
+
+    # pomo pesado y facetado
+    p.shell([ring(z, r) for z, r in ((-0.320, 0.013), (-0.306, 0.034), (-0.284, 0.036), (-0.265, 0.019))], none, "oro")
+    # empuñadura de cuero para dos manos, con anillo de metal entre ambas
+    grip = ((-0.265, 0.0185), (-0.116, 0.0170), (-0.104, 0.0230), (-0.082, 0.0230), (-0.070, 0.0175), (0.074, 0.0185))
+    p.shell([ring(z, r) for z, r in grip], none, lambda i, j: "acero" if 1 <= i <= 3 else "cuero", caps=(False, False))
+    # cruz ancha, con los brazos cayendo hacia la hoja
+    p.shell([[(-t, y, z - h), (t, y, z - h), (t, y, z + h), (-t, y, z + h)] for y, z, t, h in (
+        (-0.165, 0.128, 0.010, 0.010), (-0.095, 0.094, 0.013, 0.013), (0.0, 0.092, 0.027, 0.022),
+        (0.095, 0.094, 0.013, 0.013), (0.165, 0.128, 0.010, 0.010))], none, "oro")
+    # hoja: filos, vaceo central hundido y arista que reaparece hacia la punta
+    rows = ((0.104, 0.0425, 0.0130, 0.10), (0.170, 0.0400, 0.0125, 0.05), (0.600, 0.0355, 0.0110, 0.05),
+            (0.800, 0.0305, 0.0095, 0.40), (0.930, 0.0200, 0.0070, 1.00))
+    blade = [[(0, -w, z), (t, -w * 0.34, z), (t * core, 0, z), (t, w * 0.34, z),
+              (0, w, z), (-t, w * 0.34, z), (-t * core, 0, z), (-t, -w * 0.34, z)] for z, w, t, core in rows]
+    base = len(p.verts)
+    p.shell(blade, none, "acero", caps=(False, False))
+    tip, last = len(p.verts), base + 8 * (len(rows) - 1)
+    p.verts.append((0.0, 0.0, 1.020))
+    p.weights.append(none)
+    for j in range(8):
+        p._face([last + j, last + (j + 1) % 8, tip], "acero")
+    obj = p.build()
+    obj.parent = None
+    obj.modifiers.clear()
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=OUT.replace("lowpoly_male", "longsword"), export_format="GLB",
+                              use_selection=True, export_animations=False, export_yup=True)
+    obj.data.calc_loop_triangles()
+    print("TRIS Longsword", len(obj.data.loop_triangles))
+
+
+if LONGSWORD:
+    longsword()
+    print("OK", OUT.replace("lowpoly_male", "longsword"))
+    sys.exit(0)
 
 
 def mix(table, z):

@@ -34,7 +34,7 @@ func run(server: LocalServer, ticks: int, data: Dictionary) -> Dictionary:
 func _initialize() -> void:
 	var server := fresh()
 	var me := server.world.player
-	check(me.loadout.keys().size() >= 6, "el guerrero tiene M1, M2, 3 habilidades y definitiva: %s" % [me.loadout.keys()])
+	check(me.loadout.keys() == ["M1", "M2", "S1", "S2", "S3"], "el guerrero tiene básico, pesado y tres habilidades, sin definitiva: %s" % [me.loadout.keys()])
 
 	var peak := 0.0
 	server.tick(input({"jump": true}))

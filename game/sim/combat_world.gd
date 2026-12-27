@@ -62,6 +62,8 @@ var obstacles: Array = []
 ## Plataformas sólidas: {rect: Rect2, height: float} en px de simulación.
 var platforms: Array = []
 const STEP_HEIGHT := 8.0
+## Hueco entre dos cuerpos (px): los radios son para golpear; sin él, las mallas se meten una en otra.
+const BODY_GAP := 12.0
 ## Objetos de mision/evento que no se atraviesan (circulo oculto de 16 px); notas, llaves, reliquias y almas son recogibles y se pisan.
 const SOLID_INTERACTABLES: Array[String] = ["altar", "seal", "cage", "relic_altar", "chest", "vault", "event_option", "cache", "beacon"]
 var player: PlayerSim
@@ -538,10 +540,13 @@ func step(delta: float, tick_number: int = -1) -> void:
 	for opponent: Object in opponents:
 		opponent.step(tick, delta, opponent_inputs.get(opponent))
 	opponent_inputs.clear()
+	_separate_players()
+	_land_hits()
 	for dummy: DummySim in dummies:
 		dummy.step(tick, delta, player)
 	for enemy: EnemySim in enemies.duplicate():
 		enemy.step(tick, delta, player)
+		_keep_off_player(enemy)
 		enemy.position = push_from_platforms(enemy.position, enemy.z, enemy.radius)
 	for zone: GroundZone in zones.duplicate():
 		zone.step(delta, player)
@@ -558,6 +563,41 @@ func step(delta: float, tick_number: int = -1) -> void:
 	_step_gather(delta)
 	pending_input = null
 	tick_advanced.emit(tick)
+
+
+## Los golpes de los jugadores caen a la vez: primero se mira a quién alcanza cada uno y después se aplican. Si dos se
+## pegan en el mismo tick, valen los dos golpes, sea quien sea el primero de la lista.
+func _land_hits() -> void:
+	var fighters: Array = [player] + opponents
+	var found: Array = fighters.map(func(fighter: PlayerSim) -> Array: return fighter.gather_hits())
+	for i in fighters.size():
+		fighters[i].land_hits(found[i])
+
+
+## Dos jugadores no se meten uno dentro del otro: cede la mitad cada uno.
+func _separate_players() -> void:
+	var fighters: Array = [player] + opponents
+	for i in fighters.size():
+		for j in range(i + 1, fighters.size()):
+			var a: PlayerSim = fighters[i]
+			var b: PlayerSim = fighters[j]
+			var apart := b.position - a.position
+			var overlap := a.radius + b.radius + BODY_GAP - apart.length()
+			if not a.alive or not b.alive or overlap <= 0.0 or absf(a.z - b.z) > PlayerSim.MELEE_REACH_Z:
+				continue
+			var side := apart.normalized() if apart.length_squared() > 0.0001 else Vector2.RIGHT
+			a.position = resolve_position(a.position - side * overlap * 0.5, a.radius)
+			b.position = resolve_position(b.position + side * overlap * 0.5, b.radius)
+
+
+## Un enemigo que embiste se frena delante del jugador en vez de meterse dentro.
+func _keep_off_player(enemy: EnemySim) -> void:
+	var apart := enemy.position - player.position
+	var near := enemy.radius + player.radius + BODY_GAP
+	if enemy.alive and player.alive and apart.length() < near and absf(enemy.z - player.z) <= PlayerSim.MELEE_REACH_Z \
+			and not bool(enemy.data.get("stationary", false)):
+		var side := apart.normalized() if apart.length_squared() > 0.0001 else -enemy.facing
+		enemy.position = resolve_position(player.position + side * near, enemy.radius, enemy)
 
 
 ## Envejece el botin del suelo y borra el caducado.
@@ -986,6 +1026,7 @@ func _landing_free(point: Vector2, radius: float) -> bool:
 
 func resolve_position(desired: Vector2, radius: float, ignore: Object = null) -> Vector2:
 	var pos := desired
+	var gap := BODY_GAP if radius >= 12.0 else 0.0  # los personajes; el botín cae donde sea
 	pos.x = clampf(pos.x, bounds.position.x + radius, bounds.end.x - radius)
 	pos.y = clampf(pos.y, bounds.position.y + radius, bounds.end.y - radius)
 	if grid != null:
@@ -1005,7 +1046,7 @@ func resolve_position(desired: Vector2, radius: float, ignore: Object = null) ->
 		if not dummy.alive:
 			continue
 		var diff := pos - dummy.position
-		var min_distance := radius + dummy.radius
+		var min_distance := radius + dummy.radius + gap
 		if diff.length_squared() < min_distance * min_distance:
 			if diff.length_squared() < 0.0001:
 				diff = Vector2.RIGHT
@@ -1015,7 +1056,7 @@ func resolve_position(desired: Vector2, radius: float, ignore: Object = null) ->
 		if not enemy.alive or enemy == ignore:
 			continue
 		var diff := pos - enemy.position
-		var min_distance := radius + enemy.radius
+		var min_distance := radius + enemy.radius + gap
 		if diff.length_squared() < min_distance * min_distance:
 			if diff.length_squared() < 0.0001:
 				diff = Vector2.RIGHT

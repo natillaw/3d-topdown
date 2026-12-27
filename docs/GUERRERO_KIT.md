@@ -1,6 +1,6 @@
 # Guerrero: kit base y evoluciones en números
 
-Desarrolla [CLASES.md](CLASES.md). Todos los números son **propuesta** hasta probarlos jugando.
+Desarrolla [CLASES.md](CLASES.md). El kit base ya se juega (Practicar y Duelo). **El equilibrio es provisional**: sale de bots, falta gente jugando.
 Sin tocar: combate rápido, golpes sin cancelar, skillshots, sin barra de postura, aturdir en PvP ≤ 0,6 s, curarse solo peleando.
 Tiempos en segundos (aviso / golpe / recuperación), distancias en metros (1 m = 40 px), daño en × del ataque.
 
@@ -15,19 +15,28 @@ Tiempos en segundos (aviso / golpe / recuperación), distancias en metros (1 m =
 ## Kit base
 | Habilidad | Tiempos | Alcance | Coste / espera | Daño | Qué hace al enemigo |
 |---|---|---|---|---|---|
-| **Básico 1** revés ascendente | 0,10 / 0,05 / 0,19 | 1,9 · 110° | +8 Furia | 0,6 | Respingo |
-| **Básico 2** tajo descendente | 0,10 / 0,05 / 0,20 | 1,9 · 110° | +8 Furia | 0,6 | Respingo al otro lado |
-| **Básico 3** remate vertical | 0,14 / 0,05 / 0,23 | 2,0 · 70° | +8 Furia | 0,85 | Empuja 0,6 m y tambalea 0,3 |
-| **Pesado** (mantener clic) | 0,30 a 1,2 / 0,06 / 0,36 | 1,8 a 2,3 · 80° | 20 Furia / 3 | 2,6 a 4,9 | Empuja 1 m; a carga completa **abre** |
-| **Bloqueo / parry** (clic derecho) | parry en los primeros 0,18 | frente 160° | gratis / 0,35 | — | El parry **abre** |
-| **Q · Carga** | 0,14 / corre hasta 0,55 / 0,30 | 4,5 en línea | gratis / 9 | 0,9 | Choca con el primero, se para a 0,95 m y lo **abre** |
-| **Q · Contraataque** | 0,08 / postura 0,6 / 0,35 | frente 160°; corta 2,4 | 20 Furia / 10 | 2,4 | Anula el golpe; la respuesta **abre** |
-| **E · Grito de guerra** | 0,20 / 0,06 / 0,30 | 3,0 alrededor | gratis / 14 | 0 | +30 Furia y +25 % de daño 6 s; empuja 0,5 m |
-| **E · Pisotón** | 0,26 / 0,06 / 0,24 | 2,2 alrededor | 25 Furia / 11 | 1,0 | **Abre** a todos los que pisan el suelo |
-| **R · Estocada** | 0,13 / 0,07 / 0,26 | 3,1 en línea, 0,65 de ancho | 15 Furia / 6 | 1,6 | A un abierto: **+80 %** y la espera baja a la mitad |
-| **R · Torbellino** | 0,16 / 3 vueltas de 0,34 / 0,36 | 1,9 alrededor | 30 Furia / 9 | 0,7 por vuelta | Cada abierto que toca: **+1 vuelta** (máximo 3) |
+| **Básico 1** revés ascendente | 0,10 / 0,05 / 0,19 | 1,9 · 110° | +8 Furia | 0,5 | Respingo |
+| **Básico 2** tajo descendente | 0,10 / 0,05 / 0,20 | 1,9 · 110° | +8 Furia | 0,5 | Respingo al otro lado |
+| **Básico 3** remate vertical | 0,14 / 0,05 / 0,23 | 2,0 · 70° | +8 Furia | 0,8 | Empuja 0,6 m y tambalea 0,3 |
+| **Pesado** (mantener clic) | 0,34 a 1,14 / 0,06 / 0,36 | 1,8 a 2,3 · 80° | 20 Furia / 3 | 2,6 a 4,9 | Empuja 1 m; a carga completa **abre** |
+| **Bloqueo / parry** (clic derecho) | parry en los primeros 0,18 | frente 160° | parar gasta 0,8 de Furia por punto de daño / 0,35 | — | El parry **abre** y da 20 de Furia |
+| **Q · Carga** | 0,14 / corre hasta 0,55 / 0,30 | 4,2 en línea | gratis / 9 | 0,9 | Choca con el primero, se para a 0,95 m y lo **abre** (empujón de 0,25 m) |
+| **Q · Contraataque** | 0,08 / postura 0,6 / 0,35 | frente 160°; corta 2,4 | 20 Furia / 10 | 1,9 | Anula el golpe; la respuesta **abre** |
+| **E · Grito de guerra** | 0,20 / 0,06 / 0,30 | 3,0 alrededor | gratis / 14 | 0 | +30 Furia y +20 % de daño 6 s; empuja 0,5 m |
+| **E · Pisotón** | 0,26 / 0,06 / 0,24 | 2,2 alrededor | 20 Furia / 9 | 1,45 | **Abre** a todos los que pisan el suelo |
+| **R · Estocada** | 0,13 / 0,07 / 0,26 | 3,1 en línea, 0,65 de ancho | 15 Furia / 6 | 1,6 | A un abierto: **+60 %** y la espera baja a la mitad |
+| **R · Torbellino** | 0,16 / 3 vueltas de 0,34 / 0,36 | 1,9 alrededor | 25 Furia / 9 | 1,3 por vuelta | Cada abierto que toca: **+1 vuelta** (máximo 3) |
 
 El combo completo dura 1,11 s. Durante el Torbellino se anda al 60 %; en el resto de habilidades el avance lo pone la animación.
+
+Se empieza cada pelea con 30 de Furia, para poder rematar la primera apertura.
+
+**Medido con bots** (`tests/sim_combat.gd`, provisional):
+- Contra el espadachín: jugar bien gana 60 de 60 (17 s, 44 % de vida perdida); aporrear el clic gana 19 de 60 y acaba casi muerto.
+- Dos guerreros iguales, cambiando de sitio: el primero de la lista gana el 57 % de 120. Antes ganaba siempre.
+- Cambiar una variante frente a Carga + Grito + Estocada: Contraataque 43 % (140 duelos), Pisotón 63 % (30), Torbellino 45 % (29);
+  Pisotón + Torbellino 47 % y Contraataque + Pisotón + Torbellino 52 % (140 cada uno, antes del último ajuste de daño).
+  El Pisotón va algo fuerte: si jugando se confirma, bajarle primero el daño.
 
 **Combos previstos**
 1. *Duelo:* Carga → Estocada. Corto y seguro; gasta las dos esperas.
@@ -74,5 +83,8 @@ las piernas de andar), `travel` [[s, m]] (avance que las reglas deben aplicar pa
 aviso = `contact[0]`, recuperación = `chain` − `contact[1]`.
 
 ## Por decidir (dueño)
-1. ¿El bono del Grito es para el grupo o solo para uno mismo? Aquí, solo uno mismo.
-2. ¿El Berserker pierde de verdad el bloqueo? Es lo que más lo distingue, y lo que más castiga.
+1. ¿El bono del Grito es para el grupo o solo para uno mismo? Mientras tanto, solo uno mismo.
+
+## Decidido por el dueño
+- **El Berserker no bloquea: solo tiene parry** (fase 2B). La clase base conserva bloqueo y parry; la defensa del clic derecho es un dato
+  que cada evolución puede sustituir.

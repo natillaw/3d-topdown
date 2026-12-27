@@ -12,21 +12,21 @@ const CAM_DISTANCE := 30.0
 var server := LocalServer.new()
 var hero: Fighter
 var foe: Fighter
+var dummy := TrainingDummy.new()
 var camera := Camera3D.new()
 var hud := ArenaHud.new()
 var fx := CombatFx.new()
 var state: Dictionary = {}
 
 var _reticle: MeshInstance3D
-var _foe_area: MeshInstance3D
-var _own_area: MeshInstance3D
 var _guard_area: MeshInstance3D
+var _panel: KitPanel
 var _foe_velocity := Vector3.ZERO
 var _foe_slide := Vector3.ZERO  # el empujón se ve como un deslizamiento, no como un salto
 var _foe_spot := Vector3.INF
-var _foe_move := ""
-var _own_attack: Dictionary = {}
-var _own_left := 0.0
+var _foe_kind := ""
+var _warning := 0  # aviso en el suelo del ataque del rival
+var _was_charged := false
 var _aim_point := Vector2(480, 300)
 var _foe_state := -1
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
@@ -40,6 +40,8 @@ func _ready() -> void:
 	CharacterSave.apply(hero, saved)
 	foe = _fighter("male", "duro", "peinado", "corta", ["chest", "hands", "legs", "boots"])
 	foe.dye(Color(0.55, 0.3, 0.22))
+	add_child(dummy)
+	dummy.visible = false
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = CAM_SIZE
 	camera.far = 80.0  # con la cámara ortogonal, un alcance enorme deja las sombras borrosas
@@ -48,13 +50,26 @@ func _ready() -> void:
 	add_child(hud)
 	add_child(fx)
 	_reticle = _ring()
-	_foe_area = _area(Color(1.0, 0.18, 0.1))
-	_own_area = _area(Color(0.25, 0.6, 1.0))
-	_guard_area = _area(Color(0.25, 0.6, 1.0))
+	_guard_area = _sector(0.85, 150.0)
 	state = _initial_state()
 	var me: Dictionary = state["player"]
 	hero.position = Vector3(me["position"][0] * PX, 0, me["position"][1] * PX)
 	_update_camera()
+	if not scripted_input.is_valid():
+		open_panel()
+
+
+## Pantalla para elegir el kit. Mientras está abierta, el personaje no recibe órdenes.
+func open_panel() -> void:
+	if _panel == null:
+		_panel = KitPanel.new()
+		_panel.with_rival = _has_practice()
+		hud.add_child(_panel)
+	_panel.visible = true
+
+
+func _has_practice() -> bool:
+	return true
 
 
 func _initial_state() -> Dictionary:
@@ -72,45 +87,33 @@ func _fighter(sex: String, face: String, hair: String, beard: String, gear: Arra
 	for slot: String in gear:
 		fighter.equip(slot, "knight")
 	fighter.arm()
+	ArtKit.apply_character(fighter)
 	return fighter
 
 
 func _build_arena() -> void:
-	var env := WorldEnvironment.new()
-	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_COLOR
-	env.environment.background_color = Color(0.5, 0.62, 0.75)
-	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.environment.ambient_light_color = Color(0.75, 0.8, 0.9)
-	env.environment.ambient_light_energy = 0.5
-	add_child(env)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, 35, 0)
-	sun.shadow_enabled = true
-	add_child(sun)
+	add_child(ArtKit.environment(1.0))
 	var size := LocalServer.ARENA.size * PX
-	_box(Vector3(size.x / 2, -0.25, size.y / 2), Vector3(size.x, 0.5, size.y), Color(0.27, 0.34, 0.2))
+	_box(Vector3(size.x / 2, -0.25, size.y / 2), Vector3(size.x + 40.0, 0.5, size.y + 40.0), "grass_flat")  # sigue más allá de los muros
 	for side: Array in [[Vector3(size.x / 2, 0.6, -0.25), Vector3(size.x + 1, 1.2, 0.5)],
 			[Vector3(size.x / 2, 0.6, size.y + 0.25), Vector3(size.x + 1, 1.2, 0.5)],
 			[Vector3(-0.25, 0.6, size.y / 2), Vector3(0.5, 1.2, size.y)],
 			[Vector3(size.x + 0.25, 0.6, size.y / 2), Vector3(0.5, 1.2, size.y)]]:
-		_box(side[0], side[1], Color(0.34, 0.32, 0.3))
+		_box(side[0], side[1], "stone")
 	for platform: Dictionary in LocalServer.PLATFORMS:
 		var rect: Rect2 = platform["rect"]
 		var height: float = platform["height"] * PX
 		var center := rect.get_center() * PX
-		_box(Vector3(center.x, height / 2, center.y), Vector3(rect.size.x * PX, height, rect.size.y * PX), Color(0.45, 0.42, 0.38))
-		_box(Vector3(center.x, height + 0.01, center.y), Vector3(rect.size.x * PX - 0.2, 0.02, rect.size.y * PX - 0.2), Color(0.55, 0.52, 0.46))
+		_box(Vector3(center.x, height / 2, center.y), Vector3(rect.size.x * PX, height, rect.size.y * PX), "stone")
+		_box(Vector3(center.x, height + 0.01, center.y), Vector3(rect.size.x * PX - 0.2, 0.02, rect.size.y * PX - 0.2), "wall")
 
 
-func _box(at: Vector3, size: Vector3, color: Color) -> void:
+func _box(at: Vector3, size: Vector3, role: String) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	mesh.material = material
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
+	instance.material_override = ArtKit.material(role)
 	instance.position = at
 	add_child(instance)
 
@@ -135,51 +138,36 @@ func _ring() -> MeshInstance3D:
 	return instance
 
 
-func _area(color: Color) -> MeshInstance3D:
+## Arco del suelo que protege el bloqueo; mira hacia +Z.
+func _sector(reach: float, arc: float) -> MeshInstance3D:
+	var points := PackedVector3Array()
+	for i in 16:
+		for edge: Array in [[i, 0.75], [i, 1.0], [i + 1, 1.0], [i, 0.75], [i + 1, 1.0], [i + 1, 0.75]]:
+			var angle: float = deg_to_rad(arc) * (edge[0] / 16.0 - 0.5)
+			points.append(Vector3(sin(angle), 0, cos(angle)) * reach * float(edge[1]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _flat_material(Color(ArtKit.PALETTE["holy"], 0.6)))
 	var instance := MeshInstance3D.new()
-	instance.mesh = ImmediateMesh.new()
-	instance.set_meta("color", color)
+	instance.mesh = mesh
+	instance.visible = false
 	add_child(instance)
 	return instance
 
 
-## Dibuja en el suelo la forma de un ataque: contorno completo y relleno según el progreso.
-func _draw_area(area: MeshInstance3D, attack: Dictionary, origin: Vector3, progress: float) -> void:
-	var mesh := area.mesh as ImmediateMesh
-	mesh.clear_surfaces()
-	var shape: String = attack.get("shape", "")
-	if shape not in ["cone", "line", "circle"]:
-		return
-	var color: Color = area.get_meta("color")
-	var dir := Vector2(attack["dir"][0], attack["dir"][1]).normalized()
-	var reach: float = attack["range"] * PX
-	for layer: Array in [[1.0, 0.18], [progress, 0.38]]:
-		var points: Array[Vector3] = []
-		var length: float = reach * layer[0]
-		if length <= 0.01:
-			continue
-		if shape == "line":
-			var side := dir.orthogonal() * float(attack["width"]) * PX / 2.0
-			var tip := dir * length
-			for corner: Vector2 in [side, side + tip, -side + tip, side, -side + tip, -side]:
-				points.append(origin + Vector3(corner.x, 0.04, corner.y))
-		else:
-			var arc: float = TAU if shape == "circle" else deg_to_rad(attack["arc"])
-			for i in 24:
-				var a := dir.angle() - arc / 2 + arc * i / 24.0
-				var b := dir.angle() - arc / 2 + arc * (i + 1) / 24.0
-				points.append(origin + Vector3(0, 0.04, 0))
-				points.append(origin + Vector3(cos(a) * length, 0.04, sin(a) * length))
-				points.append(origin + Vector3(cos(b) * length, 0.04, sin(b) * length))
-		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _flat_material(Color(color, layer[1])))
-		for point in points:
-			mesh.surface_add_vertex(point)
-		mesh.surface_end()
-
-
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+	if not event is InputEventKey or not event.pressed:
+		return
+	if event.physical_keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file("res://client/menu.tscn")
+	elif event.physical_keycode == KEY_TAB and not event.echo and not scripted_input.is_valid():
+		if _panel.visible:
+			_panel.close()
+		else:
+			open_panel()
 
 
 func _read_input() -> Dictionary:
@@ -189,9 +177,13 @@ func _read_input() -> Dictionary:
 	var aim := _aim_point - feet
 	message.aim_dir = aim.normalized() if aim.length_squared() > 4.0 else Vector2(me["aim"][0], me["aim"][1])
 	message.target_pos = _aim_point
+	message.kit = KitPanel.chosen()
+	message.practice = KitPanel.practice
 	if scripted_input.is_valid():
 		scripted_input.call(message)
 		_aim_point = feet + message.aim_dir * 120.0
+		return message.to_dict()
+	if _panel.visible:
 		return message.to_dict()
 	# Arriba en pantalla es siempre W: la entrada se gira lo mismo que la cámara.
 	message.move_dir = Vector2(
@@ -204,7 +196,6 @@ func _read_input() -> Dictionary:
 		"s1": Input.is_physical_key_pressed(KEY_Q),
 		"s2": Input.is_physical_key_pressed(KEY_E),
 		"s3": Input.is_physical_key_pressed(KEY_R),
-		"ultimate": Input.is_physical_key_pressed(KEY_F),
 	}
 	return message.to_dict()
 
@@ -213,7 +204,11 @@ func _physics_process(delta: float) -> void:
 	state = server.tick(_read_input(), delta)
 	for event: Dictionary in state["events"]:
 		_on_event(event)
-	_track_foe(state["enemies"][0], delta)
+	var enemy: Dictionary = state["enemies"][0]
+	_track_foe(enemy, delta)
+	if enemy["kind"] != "dummy" and enemy["state"] != _foe_state:
+		_on_foe_phase(enemy)
+		_foe_state = enemy["state"]
 
 
 ## Velocidad del rival (para sus piernas) y empujones, medidos tick a tick.
@@ -225,55 +220,72 @@ func _track_foe(enemy: Dictionary, delta: float) -> void:
 		if step.length() > 1.0:  # revive en otro sitio
 			step = Vector3.ZERO
 			_foe_velocity = Vector3.ZERO
-		elif step.length() > 0.12 and enemy["state"] != EnemySim.State.ACTIVE:
+		elif step.length() > 0.12 and enemy.get("state", -1) != EnemySim.State.ACTIVE:
 			_foe_slide -= step
 			step = Vector3.ZERO
 		_foe_velocity = _foe_velocity.lerp(step / delta, 0.35)
 	_foe_spot = spot
 
 
-## Pausa del golpe [quien pega, quien recibe] según el golpe: corta en los ligeros, larga en los pesados.
-const HITSTOPS := {"M1": [0.03, 0.05], "M1_2": [0.07, 0.1], "M2": [0.09, 0.13], "S1": [0.05, 0.08],
-		"S3": [0.05, 0.09], "ULTIMATE": [0.1, 0.14]}
+## Pausa del golpe [quien pega, quien recibe]: corta en los ligeros, larga en los fuertes y los remates.
+const LIGHT_STOP := [0.03, 0.045]
+const STRONG_STOP := [0.055, 0.08]
+const FINISHER_STOP := [0.07, 0.1]
+
+
+## Lo que se golpea: el muñeco o el rival.
+func _target() -> Node3D:
+	return dummy if _foe_kind == "dummy" else foe
+
+
+## Pausa y sacudida de un golpe en los dos cuerpos.
+func _impact(attacker: Fighter, victim: Node3D, event: Dictionary) -> void:
+	var stop: Array = LIGHT_STOP
+	if event["finisher"]:
+		stop = FINISHER_STOP
+	elif event["slot"] in ["M2", "S1", "S2"] or event["combo"] == 2 or event["critical"] or event["id"] == "piercing_thrust":
+		stop = STRONG_STOP
+	attacker.hitstop(stop[0])
+	if victim is Fighter:
+		victim.hitstop(stop[1])
+		victim.flash()
+		victim.flinch(attacker.position)
+	else:
+		(victim as TrainingDummy).hit(attacker.position, 1.6 if stop != LIGHT_STOP else 0.9)
 
 
 func _on_event(event: Dictionary) -> void:
 	match String(event["t"]):
-		"skill":
-			_own_attack = event
-			_own_left = event["windup"] + event["active"] + event["recovery"]
-			_play_skill(hero, event)
+		"clip":
+			hero.start_clip(event["clip"], event["at"])
+			fx.swing(hero, event["clip"], event["at"], event["ramp"])
 		"strike":
-			hero.release()
 			fx.strike(event, hero)
 		"hit":
-			var finisher: bool = event["slot"] == "M1" and event["combo"] == 2
-			var heavy: bool = event["slot"] in ["M2", "ULTIMATE"]
-			var stop: Array = HITSTOPS.get("M1_2" if finisher else event["slot"], HITSTOPS["M1"])
-			var extra := 0.025 if event["critical"] else 0.0
-			hero.hitstop(stop[0] + extra)
-			foe.hitstop(stop[1] + extra)
-			foe.flash()
-			foe.flinch()
+			_impact(hero, _target(), event)
 			if event["reaction"] == "interrupt":
-				fx.note(foe.position, "¡Interrumpido!")
-			fx.hit(foe, _at(event["from"], 0.0), event["damage"], event["critical"], heavy or finisher)
+				fx.note(_target().position, "¡Interrumpido!")
+			fx.hit(_target(), _at(event["from"], 0.0), event)
 		"hurt":
 			hero.flash(Color(1, 0.2, 0.15))
-			hero.flinch()
+			hero.flinch(_at(event["from"], 0.0))
 			hero.hitstop(0.06)
 			fx.hurt(hero.position, event["amount"])
 			if not state["player"]["alive"]:
 				hero.die(_at(event["from"], 0.0))
 		"parry":
-			hud.say("¡Parry!")
-			hero.hitstop(0.1)
-			foe.hitstop(0.14)
-			fx.parry(hero.position, _at(event["from"], 0.0))
-		"blocked":
-			hud.say("Bloqueado", 0.4)
+			hero.start_clip("parry")
 			hero.hitstop(0.05)
-			foe.hitstop(0.05)
+			foe.hitstop(0.1)
+			fx.parry(hero.position, _at(event["from"], 0.0))
+		"counter":
+			hero.hitstop(0.05)
+			foe.hitstop(0.09)
+			fx.counter(hero.position, _at(event["from"], 0.0))
+		"blocked":
+			hero.guard_hit()
+			hero.hitstop(0.035)
+			foe.hitstop(0.035)
 			fx.block(hero.position, _at(event["from"], 0.0))
 		"evaded":
 			hud.say("Fuera de alcance", 0.4)
@@ -282,14 +294,6 @@ func _on_event(event: Dictionary) -> void:
 		"enemy_died":
 			hud.say("Enemigo abatido", 1.5)
 			foe.die(_at(event["from"], 0.0))
-
-
-## Animación de una habilidad; vale para el propio personaje y para el rival.
-func _play_skill(fighter: Fighter, event: Dictionary) -> void:
-	var id: String = "M1_%d" % (int(event["combo"]) % 3) if event["slot"] == "M1" else event["id"]
-	if event["slot"] == "M2":
-		id = "M2"
-	fighter.act(id, event["windup"], event["active"] + event["recovery"])
 
 
 ## Punto de la simulación (array [x, y] del evento) en el mundo.
@@ -302,19 +306,25 @@ func _process(delta: float) -> void:
 	_pose_player(hero, me, delta)
 
 	var enemy: Dictionary = state["enemies"][0]
+	if enemy["kind"] != _foe_kind:
+		_foe_kind = enemy["kind"]
+		_foe_slide = Vector3.ZERO
+		_foe_spot = Vector3.INF
+		foe.visible = _foe_kind != "dummy"
+		dummy.visible = _foe_kind == "dummy"
 	_foe_slide = _foe_slide.lerp(Vector3.ZERO, minf(1.0, 14.0 * delta))
-	foe.position = Vector3(enemy["position"][0] * PX, enemy["z"] * PX, enemy["position"][1] * PX) + _foe_slide
-	var facing: Array = enemy["facing"]
-	if enemy.has("attack") and enemy["state"] != EnemySim.State.CHASE:
-		facing = enemy["attack"]["dir"]
-	foe.face_to(Vector2(facing[0], facing[1]), delta, 16.0)
-	_update_foe_attack(enemy)
-	var floor_z: float = server.world.floor_height(Vector2(enemy["position"][0], enemy["position"][1]))
-	foe.pose(delta, _foe_velocity, enemy["z"] > floor_z + 1.0, false, enemy["alive"], enemy["state"] == EnemySim.State.STUN)
+	var target := _target()
+	target.position = Vector3(enemy["position"][0] * PX, enemy["z"] * PX, enemy["position"][1] * PX) + _foe_slide
+	if target == foe:
+		var facing: Array = enemy["facing"]
+		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
+			facing = enemy["attack"]["dir"]
+		foe.face_to(Vector2(facing[0], facing[1]), delta, 16.0)
+		var floor_z: float = server.world.floor_height(Vector2(enemy["position"][0], enemy["position"][1]))
+		foe.pose(delta, _foe_velocity, enemy["z"] > floor_z + 1.0, false, enemy["alive"], enemy["reaction"])
+	fx.opened(target, enemy["opened"] if enemy["alive"] else 0.0)
 
 	_update_camera()
-	_own_left = maxf(0.0, _own_left - delta)
-	_telegraph_own(me)
 	hud.refresh(delta, me, enemy, _threat(enemy))
 
 
@@ -323,7 +333,6 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var before := fighter.position
 	fighter.position = Vector3(data["position"][0] * PX, data["z"] * PX, data["position"][1] * PX)
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
-	fighter.charging(data["heavy_held"])
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	if data["state"] != 0:
 		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), delta, 1000.0)  # gira al instante
@@ -331,61 +340,36 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]), delta)
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
 		fighter.face_to(velocity, delta)
-	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["stunned"])
+	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"])
 	if fighter == hero:
-		_draw_guard(data)
+		_guard_area.visible = data["blocking"]
+		_guard_area.position = fighter.position + Vector3.UP * 0.04
+		_guard_area.rotation.y = atan2(data["aim"][0], data["aim"][1])
+		if data["charge"] >= 1.0 and not _was_charged:
+			fx.charged(hero)
+		_was_charged = data["charge"] >= 1.0
 
 
-## Hacia dónde protege el bloqueo: un arco corto en el suelo.
-func _draw_guard(data: Dictionary) -> void:
-	if data["blocking"]:
-		_draw_area(_guard_area, {"shape": "cone", "range": 34.0, "arc": 150.0, "dir": data["aim"]}, hero.position, 1.0)
-	else:
-		(_guard_area.mesh as ImmediateMesh).clear_surfaces()
-
-
-## El básico es tan corto que su aviso solo parpadearía: se dibujan los de las habilidades.
-func _telegraph_own(me: Dictionary) -> void:
-	var basic: bool = _own_attack.get("slot", "") == "M1"
-	_telegraph(_own_area, _own_attack, 0.0 if basic else _own_left, hero, me)
-
-
-## Área en el suelo mientras un jugador prepara su ataque.
-func _telegraph(area: MeshInstance3D, attack: Dictionary, left: float, fighter: Fighter, data: Dictionary) -> void:
-	if left > 0.0 and data["state"] == 1:
-		var shape := attack.duplicate()
-		if shape["shape"] == "circle":
-			shape["range"] = minf(shape["range"], 130.0)
-		_draw_area(area, shape, fighter.position,
-				1.0 - (left - attack["active"] - attack["recovery"]) / maxf(attack["windup"], 0.01))
-	else:
-		(area.mesh as ImmediateMesh).clear_surfaces()
-
-
-func _update_foe_attack(enemy: Dictionary) -> void:
+## Cambio de fase del enemigo, tick a tick: aviso, golpe o corte.
+func _on_foe_phase(enemy: Dictionary) -> void:
 	var phase: int = enemy["state"]
-	if enemy.has("attack") and phase == EnemySim.State.TELEGRAPH:
+	if phase == EnemySim.State.TELEGRAPH:
 		var attack: Dictionary = enemy["attack"]
-		if _foe_state != EnemySim.State.TELEGRAPH:
-			_foe_move = attack["id"]
-			# El salto cae al final del vuelo; los demás, al acabar el aviso.
-			var flight: float = attack["active"] if attack["leap"] else 0.0
-			foe.act(_foe_move, attack["windup"] + flight, attack["recovery"] + (0.0 if attack["leap"] else attack["active"]))
-		var origin := _at(attack["at"], attack["at_z"]) if attack["leap"] else foe.position
-		_draw_area(_foe_area, attack, origin, enemy["telegraph"])
-	elif enemy.has("attack") and enemy["attack"]["leap"] and phase == EnemySim.State.ACTIVE:
-		_draw_area(_foe_area, enemy["attack"], _at(enemy["attack"]["at"], enemy["attack"]["at_z"]), 1.0)
-	else:
-		(_foe_area.mesh as ImmediateMesh).clear_surfaces()
-	if _foe_state == EnemySim.State.TELEGRAPH and phase != EnemySim.State.TELEGRAPH and phase != EnemySim.State.STUN \
-			and enemy.has("attack") and not enemy["attack"]["leap"]:
-		foe.release()
-	_foe_state = phase
+		# El salto cae al final del vuelo; los demás, al acabar el aviso.
+		var flight: float = attack["active"] if attack["leap"] else 0.0
+		foe.telegraph(attack["clip"], attack["windup"] + flight)
+		var at := _at(attack["at"], attack["at_z"]) if attack["leap"] else _at(enemy["position"], enemy["z"])
+		_warning = fx.warn(attack, at, attack["windup"] + flight)
+	elif phase == EnemySim.State.ACTIVE and not enemy["attack"]["leap"]:
+		fx.art.sword_trail(foe, "hurt", 0.14, 1.05)
+	elif _foe_state == EnemySim.State.TELEGRAPH and phase != EnemySim.State.ACTIVE:
+		fx.stop(_warning)
+		foe.cancel_move()
 
 
 ## Aviso cuando el enemigo prepara un ataque y la cámara no lo ve.
 func _threat(enemy: Dictionary) -> String:
-	if not enemy["alive"] or enemy["state"] != EnemySim.State.TELEGRAPH:
+	if not enemy["alive"] or enemy.get("state", -1) != EnemySim.State.TELEGRAPH:
 		return ""
 	var chest := foe.position + Vector3.UP
 	if not camera.is_position_behind(chest) and get_viewport().get_visible_rect().has_point(camera.unproject_position(chest)):
@@ -398,6 +382,7 @@ func _threat(enemy: Dictionary) -> String:
 func _update_camera() -> void:
 	var look := Basis(Vector3.UP, CAM_YAW) * Basis(Vector3.RIGHT, CAM_PITCH)
 	camera.global_transform = Transform3D(look, hero.position + Vector3.UP * 0.8 + look.z * CAM_DISTANCE)
+	ArtKit.snap_camera(camera, 720.0)
 	camera.h_offset = 0.0  # el temblor se aplica después de calcular el punto apuntado
 	camera.v_offset = 0.0
 	if not scripted_input.is_valid():

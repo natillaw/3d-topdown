@@ -254,6 +254,8 @@ func _capture(dir: String) -> void:
 			for turn: float in [90.0, 0.0, -45.0]:
 				cells.append({"sex": sex, "anim": "ual1/A_TPose", "turn": turn})
 		await _sheet("%s/%sdiag.png" % [dir, tag], cells, 3, Vector2i(640, 360), "diag")
+	if "espada" in wanted:  # la espada larga sola, en la mano junto a sword.glb y a tamaño de juego
+		await _swords("%s/%sespada.png" % [dir, tag])
 	if "juego" in wanted:
 		await _game("%s/%sjuego.png" % [dir, tag])
 	get_tree().quit()
@@ -406,3 +408,69 @@ func _game(path: String) -> void:
 	out.save_png(path)
 	for c: Node in made:
 		c.free()
+
+
+const LONGSWORD := "res://assets/models/lowpoly/longsword.glb"
+const SHORTSWORD := "res://assets/models/lowpoly/sword.glb"
+
+
+## Personaje con un arma en la mano derecha, ya pintado.
+func _armed(sex: String, gear: Array, weapon: String, turn: float) -> LowpolyCharacter:
+	var c := _make({"sex": sex, "gear": gear, "turn": turn, "anim": "ual1/Sword_Idle"})
+	c.attach_to_hand((load(weapon) as PackedScene).instantiate() as Node3D, "r")
+	load(ART).apply_character(c)
+	return c
+
+
+func _swords(path: String) -> void:
+	var sheet := Image.create_empty(1280, 1700, false, Image.FORMAT_RGB8)
+	# 1) sola: de frente, de canto y a 3/4, con sword.glb al lado a la misma escala
+	_view.size = Vector2i(1280, 600)
+	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_cam.size = 1.55
+	_cam.rotation_degrees = Vector3.ZERO
+	_cam.position = Vector3(0, 0.35, 5)
+	var loose: Array[Node] = []
+	for i in 4:
+		var weapon := LONGSWORD if i < 3 else SHORTSWORD
+		var c := _armed("male", [], weapon, 0.0)
+		var blade := c.skeleton.get_node("Hand_r").get_child(0) as Node3D
+		blade.reparent(_view, false)
+		blade.transform = Transform3D(Basis(Vector3.UP, deg_to_rad([90.0, 0.0, 45.0, 90.0][i])),
+				Vector3([-1.1, -0.55, 0.05, 0.85][i], 0, 0))
+		loose.append(blade)
+		c.free()
+	sheet.blit_rect(await _shot(), Rect2i(0, 0, 1280, 600), Vector2i.ZERO)
+	for node in loose:
+		node.free()
+	# 2) en la mano: desnudo y caballero, cada uno con la larga y con la corta
+	_cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	_view.size = Vector2i(320, 420)
+	var cell := 0
+	for sex: String in ["male", "female"]:
+		for gear: Array in [[], LowpolyCharacter.SLOTS]:
+			for weapon: String in [LONGSWORD, SHORTSWORD]:
+				var c := _armed(sex, gear, weapon, -15.0)
+				await get_tree().process_frame
+				_cam.fov = 30
+				_cam.look_at_from_position(Vector3(-0.35, 1.7, 5.6), Vector3(-0.35, 1.0, 0))
+				sheet.blit_rect(await _shot(), Rect2i(0, 0, 320, 420), Vector2i(cell % 4 * 320, 600 + cell / 4 * 420))
+				c.free()
+				cell += 1
+	# 3) a tamaño de juego (recorte 1:1 de la cámara ortogonal a 1280x720)
+	_view.size = Vector2i(1280, 720)
+	_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_cam.size = 9.75
+	_cam.rotation_degrees = Vector3(-35.264, 45, 0)
+	_cam.position = _cam.basis.z * 20.0 + Vector3(0, 0.9, 0)
+	var made: Array[Node] = []
+	var right := _cam.basis.x
+	for i in 4:
+		var c := _armed("female" if i > 1 else "male", LowpolyCharacter.SLOTS if i % 2 else [],
+				LONGSWORD, 40.0)
+		c.position = right * (i - 1.5) * 2.0
+		made.append(c)
+	sheet.blit_rect(await _shot(), Rect2i(0, 230, 1280, 260), Vector2i(0, 1440))
+	for c in made:
+		c.free()
+	sheet.save_png(path)

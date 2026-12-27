@@ -148,7 +148,8 @@
 			"ai": {
 				"aggro_range": 230,
 				"leash": 1.6,
-				"duelist": true
+				"duelist": true,
+				"retaliate": 3
 			},
 			"respawn_seconds": 10,
 			"sprite": {
@@ -202,7 +203,8 @@
 					"range": 50,
 					"arc": 90,
 					"chain": "backslash",
-					"chain_chance": 0.4
+					"chain_chance": 0.4,
+					"clip": "heavy"
 				},
 				{
 					"id": "backslash",
@@ -217,7 +219,8 @@
 					"anim": "slash",
 					"range": 54,
 					"arc": 110,
-					"special": true
+					"special": true,
+					"clip": "basic_2"
 				},
 				{
 					"id": "leap",
@@ -232,7 +235,8 @@
 					"anim": "slash",
 					"range": 34,
 					"leap": 60,
-					"special": true
+					"special": true,
+					"clip": "heavy"
 				},
 				{
 					"id": "lunge",
@@ -247,7 +251,8 @@
 					"anim": "thrust",
 					"range": 120,
 					"width": 22,
-					"dash_distance": 105
+					"dash_distance": 105,
+					"clip": "thrust"
 				}
 			],
 			"loot": {

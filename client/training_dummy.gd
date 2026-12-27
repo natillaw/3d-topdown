@@ -2,12 +2,12 @@ class_name TrainingDummy
 extends Node3D
 ## Poste de práctica: madera, cuerpo de paja y cabeza de saco. Se dobla hacia donde lo empujan y vuelve; nunca muere.
 
-const WOOD := Color(0.40, 0.31, 0.22)
-const STRAW := Color(0.80, 0.64, 0.32)
-const ROPE := Color(0.55, 0.40, 0.24)
-const SACK := Color(0.72, 0.62, 0.46)
-
-static var _materials := {}
+# Papel de ArtKit y matiz: madera, paja, cuerda, saco y ojos.
+const WOOD := ["wood", Color.WHITE]
+const STRAW := ["dirt", Color(1.12, 1.02, 0.72)]
+const ROPE := ["leather", Color.WHITE]
+const SACK := ["wall", Color(0.9, 0.86, 0.8)]
+const EYES := ["pupil", Color.WHITE]
 
 var hits := 0  # golpes recibidos
 
@@ -44,7 +44,7 @@ func _ready() -> void:
 	_cylinder(_head, 0.05, 0.13, 0.08, 8, SACK, Vector3(0, 0.28, 0))
 	_cylinder(_head, 0.125, 0.115, 0.03, 8, ROPE, Vector3(0, 0.02, 0))
 	for side: float in [-1.0, 1.0]:
-		_cylinder(_head, 0.022, 0.022, 0.02, 6, Color(0.12, 0.09, 0.07), Vector3(side * 0.05, 0.18, 0.125)).rotation.x = PI / 2.0
+		_cylinder(_head, 0.022, 0.022, 0.02, 6, EYES, Vector3(side * 0.05, 0.18, 0.125)).rotation.x = PI / 2.0
 
 
 ## Golpe desde `from` (posición en el mundo). `strength`: 1 = básico, 2 = pesado.
@@ -78,19 +78,14 @@ func _process(delta: float) -> void:
 	_head.rotation = Vector3(_lean.y * 1.1, _spin, -_lean.x * 1.1)  # la cabeza llega más lejos que el cuerpo
 
 
-func _cylinder(parent: Node3D, top: float, bottom: float, height: float, sides: int, color: Color, at: Vector3) -> MeshInstance3D:
+func _cylinder(parent: Node3D, top: float, bottom: float, height: float, sides: int, look: Array, at: Vector3) -> MeshInstance3D:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = top
 	mesh.bottom_radius = bottom
 	mesh.height = height
 	mesh.radial_segments = sides
 	mesh.rings = 1
-	if not _materials.has(color):
-		var material := StandardMaterial3D.new()
-		material.albedo_color = color
-		material.roughness = 1.0
-		_materials[color] = material
-	mesh.material = _materials[color]
+	mesh.material = ArtKit.material(look[0], look[1], true)
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
 	part.position = at
