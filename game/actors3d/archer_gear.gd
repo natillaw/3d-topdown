@@ -1,0 +1,174 @@
+class_name ArcherGear
+extends Node3D
+## Equipo del arquero: arco en la mano izquierda (las palas se doblan), cuerda de dos tramos que sigue a la mano
+## derecha, flecha en la cuerda o en la mano y carcaj a la espalda.
+## Si el personaje es un Fighter se actualiza solo con el clip que esté sonando ("draw" y "arrow" en
+## data/anims/archer.json dicen en qué segundos la mano lleva la cuerda y la flecha); si no, se llama a `update`.
+
+const DIR := "res://assets/models/lowpoly/%s.glb"
+## Puntos de la cuerda en el espacio del arco (+Y por la pala de arriba, -Z hacia el arquero).
+const TIP := Vector3(0, 0.652, -0.092)
+const ROOT := 0.095
+const BRACE := 0.115          # de la empuñadura a la cuerda en reposo
+const PULL := 0.50            # recorrido de la cuerda a arco abierto
+const BEND := deg_to_rad(17.0)
+const STRING_COLOR := Color(0.93, 0.89, 0.76)
+
+var character: LowpolyCharacter
+## 0..1: cuánto está abierto el arco ahora mismo.
+var drawn := 0.0
+
+var _bow := Node3D.new()
+var _limbs: Array[Node3D] = []
+var _strings: Array[MeshInstance3D] = []
+var _nocked: Node3D
+var _held: Node3D
+var _left: BoneAttachment3D
+var _right: BoneAttachment3D
+var _grip_right := Transform3D.IDENTITY
+var _snap := 1.0       # segundos desde que se soltó la cuerda (vibración)
+var _pulling := false
+
+static var _string_mesh: BoxMesh
+
+
+static func arm(p_character: LowpolyCharacter) -> ArcherGear:
+	var gear := ArcherGear.new()
+	gear.name = "ArcherGear"
+	gear.character = p_character
+	p_character.skeleton.add_child(gear)
+	gear._build()
+	return gear
+
+
+func _build() -> void:
+	process_priority = 500  # después de posar y antes de pintar
+	var model := (load(DIR % "bow") as PackedScene).instantiate() as Node3D
+	for part: String in ["BowGrip", "BowTop", "BowBottom"]:
+		var mesh := model.find_child(part, true, false) as MeshInstance3D
+		var at := mesh.transform
+		mesh.get_parent().remove_child(mesh)
+		mesh.owner = null
+		_bow.add_child(mesh)
+		mesh.transform = at
+		if part != "BowGrip":
+			_limbs.append(mesh)
+	model.free()
+	_left = character.attach_to_hand(_bow, "l")
+
+	_nocked = _arrow()
+	_bow.add_child(_nocked)
+	_held = _arrow()
+	_right = character.attach_to_hand(_held, "r")
+	_grip_right = _held.transform
+	# En la mano va cogida por la mitad, apuntando hacia atrás como recién sacada del carcaj.
+	_held.transform = _grip_right * Transform3D(Basis.IDENTITY, Vector3(0, -0.30, 0))
+	_nocked.visible = false
+	_held.visible = false
+
+	if _string_mesh == null:
+		_string_mesh = BoxMesh.new()
+		_string_mesh.size = Vector3(0.009, 1.0, 0.009)
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = STRING_COLOR
+		_string_mesh.material = material
+	for i in 2:
+		var piece := MeshInstance3D.new()
+		piece.mesh = _string_mesh
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.top_level = true
+		add_child(piece)
+		_strings.append(piece)
+	_quiver()
+	update(false, false)
+
+
+func _arrow() -> Node3D:
+	return (load(DIR % "arrow") as PackedScene).instantiate() as Node3D
+
+
+## El carcaj cuelga del pecho, inclinado para que las plumas asomen por el hombro derecho.
+func _quiver() -> void:
+	var skeleton := character.skeleton
+	var bone := skeleton.find_bone("spine_03")
+	var to_character := Transform3D.IDENTITY
+	var node: Node3D = skeleton
+	while node != character:
+		to_character = node.transform * to_character
+		node = node.get_parent() as Node3D
+	var height := (to_character * skeleton.get_bone_global_rest(bone)).origin.y / 1.28
+	var wanted := Transform3D(Basis(Vector3.BACK, deg_to_rad(30.0)) * Basis(Vector3.RIGHT, deg_to_rad(-8.0)),
+			Vector3(-0.05, 1.27 * height, -0.19))
+	var attach := BoneAttachment3D.new()
+	attach.name = "Quiver"
+	attach.bone_name = "spine_03"
+	skeleton.add_child(attach)
+	var quiver := (load(DIR % "quiver") as PackedScene).instantiate() as Node3D
+	quiver.transform = skeleton.get_bone_global_rest(bone).affine_inverse() * to_character.affine_inverse() * wanted
+	attach.add_child(quiver)
+
+
+func _process(delta: float) -> void:
+	_snap += delta
+	if not character is Fighter:
+		return
+	var fighter := character as Fighter
+	var clip := String(fighter._clip).trim_prefix("war/")
+	var info: Dictionary = WarriorAnims.clips().get(clip, {})
+	update(_within(info.get("draw"), fighter._clip_time), _within(info.get("arrow"), fighter._clip_time))
+
+
+static func _within(window: Variant, time: float) -> bool:
+	return window is Array and time >= float(window[0]) and time < float(window[1])
+
+
+func _bone_world(attach: BoneAttachment3D) -> Transform3D:
+	var skeleton := character.skeleton
+	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(attach.bone_name))
+
+
+## `pull`: la mano derecha lleva la cuerda. `arrow`: hay flecha a la vista (en la cuerda o en la mano).
+func update(pull: bool, arrow: bool) -> void:
+	if not is_inside_tree():
+		return
+	if _pulling and not pull:
+		_snap = 0.0
+	_pulling = pull
+	var bow := _bone_world(_left) * _bow.transform
+	var nock := Vector3(0, 0, -BRACE)
+	if pull:
+		var hand := bow.affine_inverse() * (_bone_world(_right) * _grip_right.origin)
+		if hand.z < -BRACE:
+			nock = hand
+	drawn = clampf((-nock.z - BRACE) / PULL, 0.0, 1.0)
+	if not pull and _snap < 0.18:
+		nock.z += sin(_snap * 90.0) * 0.035 * (1.0 - _snap / 0.18)
+	for i in 2:
+		var side := 1.0 if i == 0 else -1.0
+		var root := Vector3(0, side * ROOT, 0)
+		var bend := Basis(Vector3.RIGHT, -side * BEND * drawn)
+		_limbs[i].transform = Transform3D(bend, root)
+		var tip := root + bend * (Vector3(0, side * TIP.y, TIP.z) - root)
+		_stretch(_strings[i], bow * tip, bow * nock)
+		_strings[i].visible = is_visible_in_tree()
+	_nocked.visible = arrow and pull
+	_held.visible = arrow and not pull
+	if _nocked.visible:
+		var along := (Vector3(0.025, 0.0, 0.02) - nock).normalized()
+		var across := along.cross(Vector3.BACK)
+		if across.length_squared() < 0.001:
+			across = along.cross(Vector3.RIGHT)
+		across = across.normalized()
+		_nocked.transform = Transform3D(Basis(across, along, across.cross(along)), nock)
+
+
+static func _stretch(piece: MeshInstance3D, from: Vector3, to: Vector3) -> void:
+	var along := to - from
+	var length := maxf(along.length(), 0.001)
+	var up := along / length
+	var across := up.cross(Vector3.RIGHT)
+	if across.length_squared() < 0.001:
+		across = up.cross(Vector3.BACK)
+	across = across.normalized()
+	piece.global_transform = Transform3D(Basis(across, up * length, across.cross(up)), (from + to) / 2.0)
