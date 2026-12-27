@@ -197,10 +197,7 @@
 	"slot_gates": true,
 	"help_es": "WASD moverse · cursor apuntar · clic flecha (mantener: tensar, suelta en el destello) · clic der. salto\nEspacio saltar · Q E R habilidades · Tab cambiar kit · Esc menú",
 	"arena_look": {
-		"gear": [
-			"hands",
-			"boots"
-		],
+		"gear": ["chest", "hands", "legs", "boots"],
 		"dye": "#6d8f4e"
 	},
 	"archer": {
