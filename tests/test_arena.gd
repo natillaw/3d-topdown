@@ -68,6 +68,33 @@ func _initialize() -> void:
 	run(server, 3, input({"s1": true}))
 	check(me.state == PlayerSim.AttackState.IDLE, "no se ataca en el aire")
 
+	server = fresh()
+	me = server.world.player
+	var starts: Array[int] = []
+	var finished := -1
+	var combo: Array = []
+	for i in 120:  # tres clics cortos, cada 0,2 s
+		var state := server.tick(input({"basic": i % 12 < 4 and i < 36}))
+		for event: Dictionary in state["events"]:
+			if event["t"] == "skill" and event["slot"] == "M1":
+				starts.append(i)
+				combo.append(event["combo"])
+		if finished < 0 and starts.size() == 3 and me.state == PlayerSim.AttackState.IDLE:
+			finished = i
+	check(combo == [0, 1, 2], "tres clics dan el combo de tres tajos: %s en %s" % [combo, starts])
+	check(finished > 0 and finished <= 70, "el combo termina en %.2f s" % (finished / 60.0))
+	check(starts.size() == 3 and starts[1] - starts[0] <= 23 and starts[2] - starts[1] <= 23, "sin huecos entre tajos")
+
+	server = fresh()
+	var slots: Array = []
+	starts = []
+	for i in 240:  # mantener el botón: encadena básicos y mete el pesado sin pararse
+		server.world.player.resource.generate(100.0)
+		for event: Dictionary in server.tick(input({"basic": true}))["events"]:
+			if event["t"] == "skill":
+				slots.append(event["slot"])
+	check(slots.count("M1") >= 5 and slots.count("M2") == 1 and slots[0] == "M1", "mantener encadena: %s" % [slots])
+
 	var full := LocalServer.new()
 	var hurt := false
 	var telegraph := false

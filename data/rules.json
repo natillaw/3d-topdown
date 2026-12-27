@@ -41,7 +41,7 @@
 	"combat": {
 		"_doc": "Numeros de combate del jugador y del mundo (antes constantes en player_sim.gd y combat_world.gd). Los lee CombatTuning.",
 		"player": {
-			"move_speed": 142.0,
+			"move_speed": 200.0,
 			"base_health": 100.0,
 			"health_per_stamina": 10.0,
 			"rage_decay_grace": 3.0,
@@ -50,7 +50,7 @@
 			"rage_taken_min": 1.0,
 			"buffer_seconds": 0.25,
 			"crit_multiplier": 1.5,
-			"basic_hold": 0.16
+			"basic_hold": 0.3
 		},
 		"world": {
 			"sabotage_health": 0.8,

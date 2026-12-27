@@ -46,7 +46,7 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 - Historia con peso alto: diálogos y decisiones.
 
 ## 7. Arte y sonido
-- Caras planas y colores lisos, como el maniquí actual, que se puede seguir mejorando.
+- **Decidido (27 dic):** estilo **pintado a mano** (el 5 de `docs/estilos/`), sin cambios, más un **contorno fino solo en los personajes**. Escenario y objetos, sin contorno. Nada de proporciones chibi.
 - Escenarios: packs mezclados con piezas propias. Audio: packs gratuitos por ahora.
 
 ## 8. Multijugador

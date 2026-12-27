@@ -3,7 +3,7 @@
 Actualizado el 27 dic 2026. El diseño está en [DISENO.md](DISENO.md).
 
 **Prioridades:** P0 = ahora · P1 = siguiente · P2 = después · P3 = más adelante.
-**Estados:** ✅ hecho · 🔨 en marcha · ⬜ pendiente · ❓ necesita una decisión tuya.
+**Estados:** ✅ hecho · 🔨 en marcha · ⏸️ en pausa · ⬜ pendiente · ❓ necesita una decisión tuya.
 
 ## Meta actual
 Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 → conseguir materiales → forjar → volver más fuerte.
@@ -18,10 +18,11 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 ## P0 · Que se vea y se sienta como el video
 | # | Tarea | Estado | Listo cuando… |
 |---|---|---|---|
-| 1 | Combate rápido | 🔨 | Moverse y atacar responde al instante y los combos fluyen |
-| 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 | Cada habilidad se reconoce por su efecto |
-| 3 | Luz cálida, agua viva y vegetación en la ciudad | 🔨 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
-| 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | 🔨 | Se entiende sin leer la ayuda |
+| **0** | **Definir el estilo de arte** y escribir una guía que siga todo lo nuevo | 🔨 | Hay un estilo elegido y una guía con paleta, materiales y proporciones |
+| 1 | Combate rápido | ✅ falta que lo juegues | Moverse y atacar responde al instante y los combos fluyen |
+| 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 funcionan; el aspecto final espera al 0 | Cada habilidad se reconoce por su efecto |
+| 3 | Luz cálida, agua viva y vegetación en la ciudad | ⏸️ espera al 0 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
+| 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | Se entiende sin leer la ayuda |
 | 5 | Sonido básico: golpes, pasos, ambiente | ⬜ | Cada golpe suena |
 
 ## P1 · El juego de verdad
