@@ -34,7 +34,7 @@ class RogueBot extends Bot:
 		if left >= 0.0 and foe["threatens"] and seen >= REACTION:
 			if plan == "":
 				var roll := rng.randf()
-				plan = "roll" if roll < 0.6 else ("move" if roll < 0.85 else "jump")
+				plan = "roll" if roll < 0.65 else "move"
 				if foe["shape"] == "circle":
 					plan = "move"
 			var away: Vector2 = -to.normalized()
@@ -46,8 +46,6 @@ class RogueBot extends Bot:
 				"roll":
 					actions["dodge"] = left <= 0.1
 					message.move_dir = to.normalized()  # atraviesa y sale a su espalda
-				"jump":
-					actions["jump"] = left <= 0.25
 				"move":
 					message.move_dir = away
 			message.actions = actions
