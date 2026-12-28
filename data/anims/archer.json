@@ -3,67 +3,68 @@
 	"library": "res://assets/models/anims/archer_%s.res",
 	"clips": {
 		"arc_idle": {
-			"length": 2.6,
+			"length": 6.4,
 			"loop": true,
-			"chain": 2.6,
+			"chain": 6.4,
 			"upper": true
 		},
 		"arc_quick_1": {
-			"length": 0.66,
+			"length": 1.0,
 			"loop": false,
 			"contact": [
-				0.2,
-				0.24
+				0.3,
+				0.34
 			],
 			"reach": 1.01,
-			"chain": 0.34,
+			"chain": 0.55,
 			"upper": true,
 			"draw": [
-				0.07,
-				0.2
+				0.155,
+				0.3
 			],
 			"arrow": [
-				0.04,
-				0.2
+				0.06,
+				0.3
 			]
 		},
 		"arc_quick_2": {
-			"length": 0.66,
+			"length": 1.0,
 			"loop": false,
 			"contact": [
-				0.2,
-				0.24
+				0.3,
+				0.34
 			],
-			"reach": 1.01,
-			"chain": 0.34,
+			"reach": 1.19,
+			"chain": 0.55,
 			"upper": true,
 			"draw": [
-				0.08,
-				0.2
+				0.155,
+				0.3
 			],
 			"arrow": [
-				0.0,
-				0.2
+				0.06,
+				0.3
 			]
 		},
 		"arc_quick_3": {
-			"length": 0.76,
+			"length": 1.15,
 			"loop": false,
 			"contact": [
-				0.22,
-				0.26
+				0.38,
+				0.42
 			],
-			"reach": 0.98,
-			"chain": 0.4,
+			"reach": 1.02,
+			"chain": 0.75,
 			"upper": true,
 			"draw": [
-				0.09,
-				0.22
+				0.17,
+				0.38
 			],
 			"arrow": [
-				0.0,
-				0.22
-			]
+				0.06,
+				0.38
+			],
+			"arrows": 2
 		},
 		"arc_draw": {
 			"length": 0.34,
@@ -71,11 +72,11 @@
 			"chain": 0.2,
 			"upper": true,
 			"draw": [
-				0.07,
+				0.155,
 				9.0
 			],
 			"arrow": [
-				0.04,
+				0.06,
 				9.0
 			]
 		},
@@ -94,13 +95,13 @@
 			]
 		},
 		"arc_release": {
-			"length": 0.7,
+			"length": 0.85,
 			"loop": false,
 			"contact": [
 				0.04,
 				0.08
 			],
-			"reach": 0.99,
+			"reach": 0.98,
 			"chain": 0.34,
 			"upper": true,
 			"draw": [
@@ -113,13 +114,13 @@
 			]
 		},
 		"arc_release_perfect": {
-			"length": 0.82,
+			"length": 1.0,
 			"loop": false,
 			"contact": [
 				0.04,
 				0.08
 			],
-			"reach": 0.97,
+			"reach": 0.96,
 			"chain": 0.34,
 			"upper": true,
 			"draw": [
@@ -132,79 +133,86 @@
 			]
 		},
 		"arc_leap": {
-			"length": 0.52,
+			"length": 0.8,
 			"loop": false,
-			"chain": 0.38,
-			"upper": false
+			"chain": 0.4,
+			"upper": false,
+			"along": 0.27
 		},
 		"arc_grapple": {
-			"length": 0.72,
+			"length": 0.8,
 			"loop": false,
 			"contact": [
 				0.12,
 				0.16
 			],
-			"reach": 1.02,
+			"reach": 0.97,
 			"chain": 0.46,
 			"upper": false,
 			"draw": [
-				0.04,
+				0.03,
 				0.12
 			],
 			"arrow": [
 				0.0,
 				0.12
-			]
+			],
+			"air": false
 		},
 		"arc_blast": {
-			"length": 0.76,
+			"length": 0.9,
 			"loop": false,
 			"contact": [
 				0.12,
 				0.16
 			],
-			"reach": 1.17,
+			"reach": 1.27,
 			"chain": 0.42,
 			"upper": false,
 			"draw": [
-				0.04,
+				0.03,
 				0.12
 			],
 			"arrow": [
 				0.0,
 				0.12
-			]
+			],
+			"air": true
 		},
 		"arc_mark": {
-			"length": 0.62,
+			"length": 0.9,
 			"loop": false,
 			"contact": [
 				0.1,
 				0.14
 			],
-			"reach": 1.52,
+			"reach": 1.06,
 			"chain": 0.3,
-			"upper": true
+			"upper": true,
+			"draw": [
+				0.035,
+				0.4
+			]
 		},
 		"arc_snare": {
-			"length": 0.68,
+			"length": 0.85,
 			"loop": false,
 			"contact": [
 				0.18,
 				0.22
 			],
-			"reach": 1.4,
+			"reach": 1.52,
 			"chain": 0.36,
 			"upper": true
 		},
 		"arc_pierce": {
-			"length": 0.94,
+			"length": 1.1,
 			"loop": false,
 			"contact": [
 				0.3,
 				0.34
 			],
-			"reach": 1.02,
+			"reach": 0.95,
 			"chain": 0.58,
 			"upper": false,
 			"draw": [
@@ -217,13 +225,13 @@
 			]
 		},
 		"arc_rain": {
-			"length": 0.9,
+			"length": 1.05,
 			"loop": false,
 			"contact": [
 				0.32,
 				0.36
 			],
-			"reach": 0.91,
+			"reach": 0.93,
 			"chain": 0.56,
 			"upper": false,
 			"draw": [
@@ -239,22 +247,8 @@
 			"length": 0.5,
 			"loop": true,
 			"chain": 0.5,
-			"upper": false,
+			"upper": true,
 			"speed": 5.0
-		},
-		"arc_walk_back": {
-			"length": 0.56,
-			"loop": true,
-			"chain": 0.56,
-			"upper": true,
-			"speed": 3.0
-		},
-		"arc_walk_side": {
-			"length": 0.56,
-			"loop": true,
-			"chain": 0.56,
-			"upper": true,
-			"speed": 3.0
 		},
 		"arc_step_f": {
 			"length": 0.46,
@@ -295,12 +289,6 @@
 			"loop": false,
 			"chain": 0.12,
 			"upper": true
-		},
-		"arc_jump_start": {
-			"length": 0.1,
-			"loop": false,
-			"chain": 0.1,
-			"upper": false
 		},
 		"arc_jump_rise": {
 			"length": 0.3,

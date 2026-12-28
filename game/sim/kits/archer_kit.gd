@@ -128,6 +128,11 @@ func _to_quick() -> void:
 	player._released = true
 
 
+## El mismo botón tensa y dispara: tras una flecha rápida espera su ritmo, o a clics saldrían más deprisa.
+func may_cut(slot: String) -> bool:
+	return slot != SLOT_DRAW or me.current_skill.get("id", "") != "arc_quick"
+
+
 func started(skill: Dictionary) -> void:
 	if skill.get("id", "") == DRAW:
 		_draw_tick = me.tick

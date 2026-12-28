@@ -1,5 +1,6 @@
 extends Node
 ## CAPTURE_DIR=... godot --path . --fixed-fps 60 --max-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/archer_shots.tscn -- jugada...
+## Con CLOSE=1, de cerca, centrado en él y sin marcador.
 ## El arquero en la arena de verdad: guarda cuadros seguidos en CAPTURE_DIR/<jugada>/NNN.png (tools/archer_sheets.py los monta).
 
 const CROP := Vector2i(480, 360)
@@ -7,11 +8,12 @@ const CROP := Vector2i(480, 360)
 ## press {tick: botón}; hold [[desde, hasta, botón]]; move: respecto al cursor ("side", "back"); shots [desde, cada, cuántos];
 ## dist al rival (px); enemy: el rival pelea; at: punto del cursor respecto al arquero (si no, el rival).
 var plays := {
-	"rapidas": {"dist": 170.0, "press": {6: "basic", 30: "basic", 54: "basic"}, "shots": [6, 3, 30]},
+	"quieto": {"dist": 230.0, "shots": [4, 14, 30]},
+	"rapidas": {"dist": 170.0, "press": {6: "basic", 37: "basic", 70: "basic"}, "shots": [6, 4, 36]},
 	"perfecto": {"dist": 190.0, "hold": [[6, 43, "basic"]], "shots": [8, 3, 30]},
 	"tensado_flojo": {"dist": 190.0, "hold": [[6, 26, "basic"]], "shots": [6, 3, 24]},
-	"corriendo": {"dist": 190.0, "move": "side", "press": {12: "basic", 36: "basic", 60: "basic"}, "shots": [12, 3, 30]},
-	"atras": {"dist": 150.0, "move": "back", "press": {12: "basic", 36: "basic", 60: "basic"}, "shots": [12, 3, 24]},
+	"corriendo": {"dist": 190.0, "move": "side", "press": {12: "basic", 43: "basic", 76: "basic"}, "shots": [2, 4, 30]},
+	"atras": {"dist": 150.0, "move": "back", "press": {12: "basic", 43: "basic", 76: "basic"}, "shots": [12, 3, 24]},
 	"salto_disparo": {"dist": 180.0, "move": "side", "press": {10: "dodge"}, "hold": [[30, 52, "basic"]], "shots": [8, 3, 30]},
 	"gancho": {"dist": 200.0, "at": Vector2(-190, -40), "press": {6: "s1"}, "shots": [6, 3, 24]},
 	"gancho_enemigo": {"dist": 190.0, "press": {6: "s1"}, "shots": [6, 3, 24]},
@@ -44,6 +46,8 @@ func _ready() -> void:
 	add_child(arena)
 	if OS.get_environment("CLOSE") == "1":
 		arena.camera.size = 4.5
+		for layer in arena.find_children("*", "CanvasLayer", true, false):
+			layer.visible = false
 
 
 func _next() -> void:
@@ -135,7 +139,7 @@ func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
-	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("at") else 0.4) + Vector3.UP * 0.9
+	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("at") or OS.get_environment("CLOSE") == "1" else 0.4) + Vector3.UP * 0.9
 	var scale := image.get_height() / 720.0
 	var size := Vector2(CROP) * scale
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2

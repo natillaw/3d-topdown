@@ -1643,7 +1643,7 @@ func _legs_free() -> bool:
 
 ## Hay una habilidad pulsada que puede entrar ya.
 func _skill_waits() -> bool:
-	return buffered_slot not in ["", "M1"] and _can_cut() and loadout.has(buffered_slot) \
+	return buffered_slot not in ["", "M1"] and _can_cut() and class_kit.may_cut(buffered_slot) and loadout.has(buffered_slot) \
 			and attack_cooldown_left(buffered_slot) <= 0.0 and _afford_reason(buffered_slot).is_empty()
 
 

@@ -1,7 +1,8 @@
 extends Node
 ## Secuencia fija de enlaces (parado → correr → golpe → combo → correr → frenar → girar → bloquear → golpe) para medir
 ## y ver el movimiento. Sin pantalla solo mide; con CAPTURE_DIR guarda además los cuadros en juego.
-## godot [--headless] --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/fluidez.tscn [-- sex=female armadura cerca]
+## Con "arquero", su propia secuencia y, en vez del mango, cuánto se aparta la mano de la cuerda mientras tira.
+## godot [--headless] --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/fluidez.tscn [-- arquero sex=female armadura cerca]
 ## Medidas: salto máximo de giro por hueso en los 4 cuadros de cada enlace, patinaje de los pies apoyados y distancia de
 ## la mano izquierda al mango.
 
@@ -17,6 +18,16 @@ const LINE := [
 	[470, "soltar pesado", Vector2.ZERO, ""], [515, "correr y estocada", Vector2(-0.6, 0.8), ""], [540, "estocada", Vector2.ZERO, "s3"], [600, "fin", Vector2.ZERO, ""],
 ]
 
+const ARCHER := [
+	[0, "parado", Vector2.ZERO, ""], [30, "rápida 1", Vector2.ZERO, "basic"], [60, "rápida 2", Vector2.ZERO, "basic"], [93, "rápida 3", Vector2.ZERO, "basic"],
+	[150, "arranque", Vector2(0.8, 0.6), ""], [180, "tiro corriendo", Vector2(0.8, 0.6), "basic"], [212, "tiro corriendo 2", Vector2(-0.6, 0.8), "basic"],
+	[260, "media vuelta", Vector2(0.6, -0.8), ""], [290, "frenada", Vector2.ZERO, ""], [320, "tensado", Vector2.ZERO, "=basic"], [356, "suelta", Vector2.ZERO, ""],
+	[400, "voltereta", Vector2(-0.8, 0.6), "dodge"], [430, "tensado tras voltereta", Vector2.ZERO, "=basic"], [450, "suelta 2", Vector2.ZERO, ""],
+	[500, "gancho", Vector2.ZERO, "s1"], [560, "perforante", Vector2.ZERO, "s3"], [625, "cepo", Vector2.ZERO, "s2"], [675, "fin", Vector2.ZERO, ""],
+]
+
+var line: Array = LINE
+var archer := false
 var arena: Node
 var tick := -1
 var frames := 0
@@ -31,6 +42,9 @@ var _dir := OS.get_environment("CAPTURE_DIR")
 
 func _ready() -> void:
 	KitPanel.practice = "dummy"
+	archer = "arquero" in OS.get_cmdline_user_args()
+	if archer:
+		line = ARCHER
 	arena = load("res://client/arena.tscn").instantiate()
 	arena.scripted_input = _drive
 	add_child(arena)
@@ -50,8 +64,8 @@ func _ready() -> void:
 
 
 func _segment() -> Array:
-	var now: Array = LINE[0]
-	for row: Array in LINE:
+	var now: Array = line[0]
+	for row: Array in line:
 		if tick >= row[0]:
 			now = row
 	return now
@@ -68,6 +82,9 @@ func _drive(message: InputMessage) -> void:
 	var to: Vector2 = world.dummies[0].position - world.player.position
 	message.practice = "dummy"
 	message.kit = {"S1": "charge", "S2": "war_cry", "S3": "piercing_thrust"}
+	if archer:
+		message.hero = "archer"
+		message.kit = {"S1": "arc_grapple", "S2": "arc_snare", "S3": "arc_pierce"}
 	message.aim_dir = to.normalized()
 	message.target_pos = world.dummies[0].position
 	message.move_dir = message.aim_dir if row[2] is String else row[2]
@@ -109,6 +126,12 @@ func _measure() -> void:
 			slip[0] += Vector2(ball.x - _feet[side][1].x, ball.z - _feet[side][1].z).length()
 			slip[1] += 1
 		_feet[side] = [down, ball]
+	if archer:
+		var gear := skeleton.get_node_or_null("ArcherGear") as ArcherGear
+		if gear != null and gear._pulling:
+			var hand := (gear._bone_world(gear._left) * gear._bow.transform).affine_inverse() * (gear._bone_world(gear._right) * gear._grip_right.origin)
+			_hand.append([Vector2(hand.x, maxf(0.0, absf(hand.y) - 0.03)).length(), tick])
+		return
 	var fist := skeleton.find_child("Izquierda", true, false) as Node3D
 	if fist == null:
 		fist = Node3D.new()
@@ -129,9 +152,11 @@ func _report() -> void:
 		count += _slips[id][1]
 		print("%-18s %.2f" % [id, _slips[id][0] / maxf(1.0, _slips[id][1]) * 60.0])
 	print("media %.2f" % (total / maxf(1.0, count) * 60.0))
-	var held := _hand.slice(3)
+	var held := _hand.slice(0 if archer else 3)
+	if archer:  # cuadros con la mano a más de 5 cm de la cuerda
+		print("lejos de la cuerda: ", held.filter(func(h: Array) -> bool: return h[0] > 0.05).map(func(h: Array) -> String: return "%d:%.0f" % [h[1], h[0] * 100]))
 	held.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
-	print("--- mano izquierda al mango (cm): peor %.1f (cuadro %d), percentil 95 %.1f, mediana %.1f" % [
+	print("--- mano a %s (cm): peor %.1f (cuadro %d), percentil 95 %.1f, mediana %.1f" % ["la cuerda" if archer else "el mango",
 			held[0][0] * 100, held[0][1], held[held.size() / 20][0] * 100, held[held.size() / 2][0] * 100])
 
 

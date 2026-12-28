@@ -12,6 +12,7 @@ const ROOT := 0.095
 const BRACE := 0.115          # de la empuñadura a la cuerda en reposo
 const PULL := 0.50            # recorrido de la cuerda a arco abierto
 const BEND := deg_to_rad(17.0)
+const MAX_TWIST := deg_to_rad(50.0)
 const STRING_COLOR := Color(0.93, 0.89, 0.76)
 
 var character: LowpolyCharacter
@@ -25,6 +26,9 @@ var _nocked: Node3D
 var _held: Node3D
 var _left: BoneAttachment3D
 var _right: BoneAttachment3D
+var _grip_left := Transform3D.IDENTITY
+var _twist := 0.0      # giro del arco en el puño: la cuerda mira siempre a la mano que tira
+var _twin: Node3D      # segunda flecha en la cuerda
 var _grip_right := Transform3D.IDENTITY
 var _snap := 1.0       # segundos desde que se soltó la cuerda (vibración)
 var _pulling := false
@@ -55,9 +59,13 @@ func _build() -> void:
 			_limbs.append(mesh)
 	model.free()
 	_left = character.attach_to_hand(_bow, "l")
+	_grip_left = _bow.transform
 
 	_nocked = _arrow()
 	_bow.add_child(_nocked)
+	_twin = _arrow()
+	_nocked.add_child(_twin)
+	_twin.rotation.x = deg_to_rad(5.0)
 	_held = _arrow()
 	_right = character.attach_to_hand(_held, "r")
 	_grip_right = _held.transform
@@ -116,6 +124,7 @@ func _process(delta: float) -> void:
 	var fighter := character as Fighter
 	var clip := String(fighter._clip).trim_prefix("war/")
 	var info: Dictionary = WarriorAnims.clips().get(clip, {})
+	_twin.visible = int(info.get("arrows", 1)) > 1
 	update(_within(info.get("draw"), fighter._clip_time), _within(info.get("arrow"), fighter._clip_time))
 
 
@@ -135,10 +144,17 @@ func update(pull: bool, arrow: bool) -> void:
 	if _pulling and not pull:
 		_snap = 0.0
 	_pulling = pull
+	var string := _bone_world(_right) * _grip_right.origin
+	var wanted := 0.0
+	if pull:
+		var seen := (_bone_world(_left) * _grip_left).affine_inverse() * string
+		wanted = clampf(atan2(-seen.x, -seen.z), -MAX_TWIST, MAX_TWIST)
+	_twist = wanted if pull else _twist * 0.8
+	_bow.transform = _grip_left * Transform3D(Basis(Vector3.UP, _twist), Vector3.ZERO)
 	var bow := _bone_world(_left) * _bow.transform
 	var nock := Vector3(0, 0, -BRACE)
 	if pull:
-		var hand := bow.affine_inverse() * (_bone_world(_right) * _grip_right.origin)
+		var hand := bow.affine_inverse() * string
 		if hand.z < -BRACE:
 			nock = hand
 	drawn = clampf((-nock.z - BRACE) / PULL, 0.0, 1.0)

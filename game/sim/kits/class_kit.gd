@@ -33,6 +33,11 @@ func input(_message: Object, _actions: Dictionary, _delta: float) -> void:
 	pass
 
 
+## Si lo que espera en `_slot` puede cortar la recuperación del ataque en curso.
+func may_cut(_slot: String) -> bool:
+	return true
+
+
 ## Se suelta una habilidad de mantener. Devuelve el segundo por el que entra su clip de golpe.
 func released() -> float:
 	return 0.0

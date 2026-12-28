@@ -79,6 +79,8 @@ var _dead := false
 var _swing_yaw := 0.0  # lo que le falta al cuerpo para acabar un giro de golpe
 var _swing_speed := 0.0
 var _swing_half := 0.045
+var _ahead := 0.0      # giro extra del cuerpo mientras rueda hacia donde avanza
+var _heading := 0.0
 var _blend := 0.0      # mezcla pedida para este cuadro (semivida en segundos)
 var _half := 0.05
 var _off: PackedVector3Array  # por hueso: giro que falta (vector de rotación) y su velocidad
@@ -359,7 +361,7 @@ func _advance(delta: float, extra := 0.0) -> void:
 	var lunge := _clip == "war/basic_1_run" and _clip_time < 0.2
 	# Tras el contacto las piernas salen primero, sea cual sea el golpe.
 	var leaving := speed > 0.4 and _clip_time > _contact_end()
-	var full: bool = not _airborne and (_clip.is_empty() or speed < 0.4 or lunge or (not _info["upper"] and not leaving))
+	var full: bool = (not _airborne or bool(_info.get("air", false))) and (_clip.is_empty() or speed < 0.4 or lunge or (not _info["upper"] and not leaving))
 	_legs_weight = move_toward(_legs_weight, 1.0 if full else 0.0, delta * 9.0)
 
 
@@ -430,9 +432,12 @@ func _advance_clip(delta: float) -> void:
 		return
 	if _info["loop"]:
 		return
-	# Pasado el golpe, el resto del clip vuelve a la guardia; si se echa a andar, el torso lo suelta detrás de las piernas.
 	var chain: float = _info["chain"]
-	if _clip_time > minf(chain, lerpf(_contact_end(), chain, 0.6)) and _velocity.length() > 0.4:
+	if _airborne and _info.has("air"):  # en vuelo manda el clip entero o cede a la pose de vuelo
+		if not _info["air"]:
+			_weight -= delta / 0.08
+	# Pasado el golpe, el resto del clip vuelve a la guardia; si se echa a andar, el torso lo suelta detrás de las piernas.
+	elif _clip_time > minf(chain, lerpf(_contact_end(), chain, 0.6)) and _velocity.length() > 0.4:
 		_weight -= delta / 0.16
 	if _clip_time >= float(_info["length"]) or _weight <= 0.0:
 		var ended := _weight > 0.0
@@ -514,7 +519,17 @@ func _compose(delta: float) -> void:
 	if not _dead:
 		var here := (skeleton.global_basis.inverse() * _lean) * (0.4 if not _clip.is_empty() else 1.0)
 		var tilt := _turn_by(_up.cross(here) * deg_to_rad(2.6))
-		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw) * (rotations[_root_bone] as Quaternion)
+		# Una voltereta rueda hacia donde se avanza; al salir de ella el cuerpo vuelve a encarar.
+		var ahead := 0.0
+		if _info.has("along") and not _clip.is_empty() and _clip_time < float(_info["along"]):
+			if _drift.length() > 0.5:
+				_heading = atan2(_drift.x, _drift.z)
+			ahead = wrapf(_heading - rotation.y - _swing_yaw, -PI, PI)
+		if ahead == 0.0 and _ahead != 0.0:  # lo que faltaba lo apaga el giro de siempre
+			_swing_yaw = wrapf(_swing_yaw + _ahead, -PI, PI)
+			_swing_half = 0.03
+		_ahead = ahead
+		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw + ahead) * (rotations[_root_bone] as Quaternion)
 	_plant(delta, rotations, positions)
 	_hold_shown = move_toward(_hold_shown, _hold, delta * 14.0)
 	if GRIPS.has(class_id) and _hold_shown > 0.01:
@@ -741,7 +756,7 @@ func blade() -> Array[Vector3]:
 ## Pies apoyados clavados en el suelo. Cada uno guarda dónde pisó; si el cuerpo se aleja o gira demasiado da un paso,
 ## y si el clip lo levanta lo suelta sin tirón.
 func _plant(delta: float, rotations: Array, positions: Array) -> void:
-	if _dead or _airborne:
+	if _dead or _airborne or _ahead != 0.0:
 		for side: String in _soles:
 			_soles[side].merge({"on": false, "off": Vector3.ZERO, "twist": 0.0, "step": -1.0}, true)
 		return
