@@ -16,12 +16,12 @@
 		}
 	},
 	"who": {
-		"guide": "[nombre del guía herido]",
+		"guide": "Nuno, el carretero",
 		"brann": "Brann",
 		"lena": "Lena",
 		"tomas": "Tomás",
 		"mira": "Mira",
-		"captain": "Capitán del Cuervo",
+		"captain": "Capitán Ivo Salas",
 		"hero": "Tú"
 	},
 	"acts": {
@@ -31,68 +31,136 @@
 		"a4": "El capitán del Cuervo"
 	},
 	"objectives": {
-		"a1_guide": "[busca a quien pide ayuda]",
-		"a1_tracks": "[sigue las huellas] ({n}/{total})",
-		"a1_overlook": "[sube al alto]",
-		"a2_choose": "[dos campamentos, elige]",
-		"a2_prisoners": "[libera a los artesanos] ({n}/{total})",
-		"a2_tools": "[recupera las herramientas] ({n}/{total})",
-		"a3_planks": "[reúne tablones] ({n}/{total})",
-		"a3_defend": "[defiende el puente] ({n}/{total})",
-		"a4_captain": "[vence al capitán]",
-		"a4_decide": "[decide qué hacer con él]",
-		"a4_exit": "[cruza el arco]"
+		"a1_guide": "Busca a quien pide ayuda",
+		"a1_tracks": "Sigue el rastro del carro ({n}/{total})",
+		"a1_overlook": "Sube al alto y mira",
+		"a2_choose": "Dos campamentos: elige por dónde",
+		"a2_prisoners": "Abre las jaulas ({n}/{total})",
+		"a2_tools": "Recupera las herramientas ({n}/{total})",
+		"a3_planks": "Junta tablones ({n}/{total})",
+		"a3_defend": "Defiende el puente ({n}/{total})",
+		"a4_captain": "Vence al capitán del Cuervo",
+		"a4_decide": "Decide qué hacer con él",
+		"a4_exit": "Cruza el arco"
 	},
 	"dialogs": {
 		"guide_intro": [
 			[
 				"guide",
-				"[cuenta el asalto a la caravana]"
+				"Se los llevaron río arriba: Brann, Lena, Tomás y Mira. Atados, con el carro detrás."
 			],
 			[
 				"guide",
-				"[nombra a los cuatro artesanos]"
+				"Beno, mi hermano, no soltó las riendas. Está ahí, bajo la manta."
 			],
 			[
 				"guide",
-				"[pide que sigas las huellas río arriba]"
+				"Yo no puedo andar. Tú sí. Sigue las rodadas."
 			]
 		],
 		"guide_again": [
 			[
 				"guide",
-				"[te mete prisa]"
+				"¿Sigues aquí? El humo sube río arriba. Cada hora cuenta."
 			]
 		],
 		"overlook": [
 			[
 				"hero",
-				"[desde aquí se ven los dos campamentos]"
+				"Dos humos: al norte hay jaulas; al sur, el carro y las cajas."
+			],
+			[
+				"hero",
+				"El que ataque primero despertará al otro."
 			]
 		],
 		"prisoners_free": {
 			"warrior": [
 				[
 					"brann",
-					"[gracias al soltarlo: habla Brann]"
+					"Ese brazo sabe de armas. Corta, y luego me dices quién te enseñó tan mal."
+				],
+				[
+					"brann",
+					"Llevo horas insultando al de la puerta. Ya no contesta: voy ganando."
+				],
+				[
+					"lena",
+					"Tenía una mano suelta desde el mediodía. Esperaba a que se durmieran."
+				],
+				[
+					"tomas",
+					"Cuarenta y dos tablas tenía la jaula. Contarlas ayuda a no gritar."
+				],
+				[
+					"mira",
+					"Me pidieron curar a alguien. No sé a quién; la fiebre sí la conozco."
 				]
 			],
 			"rogue": [
 				[
 					"lena",
-					"[gracias al soltarlo: habla Lena]"
+					"Miraste las sombras antes de acercarte. Bien: tú y yo vamos a entendernos."
+				],
+				[
+					"lena",
+					"Una mano ya la tenía suelta. La otra te la debo, y no me gusta deber."
+				],
+				[
+					"brann",
+					"¡Ya era hora! Me quedaba saliva para una tarde más, no para dos."
+				],
+				[
+					"tomas",
+					"Cuarenta y dos tablas, mal cepilladas. Las conté para no gritar."
+				],
+				[
+					"mira",
+					"Once mil latidos. Perdí la cuenta dos veces y empecé de nuevo."
 				]
 			],
 			"archer": [
 				[
 					"tomas",
-					"[gracias al soltarlo: habla Tomás]"
+					"Ese arco va flojo de cuerda. Sácame y lo arreglo antes de que te mate."
+				],
+				[
+					"tomas",
+					"Cuarenta y dos tablas. Contar madera me quita las ganas de gritar."
+				],
+				[
+					"brann",
+					"Sin mi martillo no me voy. Y con él, tampoco me voy sin cobrar el carro."
+				],
+				[
+					"lena",
+					"Son siete guardias y cambian cada hora. El cuarto bebe."
+				],
+				[
+					"mira",
+					"Hay once tosiendo en la tienda de atrás. No son prisioneros."
 				]
 			],
 			"mage": [
 				[
 					"mira",
-					"[gracias al soltarlo: habla Mira]"
+					"¡Ese orbe! Lo llevas como una sopera. Desátame, que me pongo mala de verlo."
+				],
+				[
+					"mira",
+					"Cuenta latidos si tiemblas. Yo voy por once mil y funciona regular."
+				],
+				[
+					"brann",
+					"¡Ya era hora! Me quedaba saliva para una tarde más, no para dos."
+				],
+				[
+					"lena",
+					"No des las gracias aún. Alguien les dijo por dónde pasaba el carro."
+				],
+				[
+					"tomas",
+					"Sin prisa. Cuarenta y dos tablas y ninguna se me ha caído encima."
 				]
 			]
 		},
@@ -100,91 +168,183 @@
 			"warrior": [
 				[
 					"brann",
-					"[ha recuperado sus herramientas: habla Brann]"
+					"Mi martillo. Si lo han enderezado, alguien va a llorar."
+				],
+				[
+					"brann",
+					"Trae. Mira cómo lo coges... Mañana en la fragua, sin excusas."
 				]
 			],
 			"rogue": [
 				[
 					"lena",
-					"[ha recuperado sus herramientas: habla Lena]"
+					"Mis cuchillas, sin una mella. Sabían lo que robaban."
+				],
+				[
+					"lena",
+					"Toma la corta. Es para aprender, no para presumir."
 				]
 			],
 			"archer": [
 				[
 					"tomas",
-					"[ha recuperado sus herramientas: habla Tomás]"
+					"La garlopa, los tendones... y falta la caja de medicinas."
+				],
+				[
+					"tomas",
+					"Guarda este tendón de repuesto. Quien tira lleva dos."
 				]
 			],
 			"mage": [
 				[
 					"mira",
-					"[ha recuperado sus herramientas: habla Mira]"
+					"Mis frascos. Once estaban llenos; vuelven tres."
+				],
+				[
+					"mira",
+					"Sujeta este y no respires fuerte. Primera lección."
 				]
 			]
 		},
 		"bridge_start": [
 			[
+				"tomas",
+				"Han cortado el puente. Tablones y lo cruzamos; yo mido."
+			],
+			[
+				"lena",
+				"Y vienen por detrás. Elige dónde te plantas."
+			],
+			[
 				"brann",
-				"[hay que reparar el puente]"
+				"¿Clavos? Los saco del carro. Tú que no pasen."
 			]
 		],
 		"bridge_done": [
 			[
+				"tomas",
+				"Aguanta. No preguntes cuánto."
+			],
+			[
 				"brann",
-				"[el puente aguanta]"
+				"Cruzad ya. El último que no rompa nada."
 			]
 		],
 		"captain_intro": [
 			[
 				"captain",
-				"[te recibe]"
+				"Pedí quien curase en vuestra puerta. De noche. Me la cerraron."
+			],
+			[
+				"captain",
+				"Once de los míos arden de fiebre. Me llevé a quien podía salvarlos."
+			],
+			[
+				"captain",
+				"Lo del mayoral no estaba en el plan. Sigue muerto, lo sé."
+			],
+			[
+				"captain",
+				"No vuelvo a suplicar en una puerta. Ven."
 			]
 		],
 		"captain_beaten": [
 			[
 				"captain",
-				"[pide por su vida o por los suyos]"
+				"Basta. El carro, las llaves, todo. A ellos no les cobres lo mío."
+			],
+			[
+				"guide",
+				"Beno tenía dos críos. ¿Quién les explica que ese se fue andando?"
+			],
+			[
+				"mira",
+				"Sin alguien que mande ahí atrás, esos once no duran una semana."
+			],
+			[
+				"lena",
+				"Me tapó la boca con un trapo. Que responda donde se escriba."
+			],
+			[
+				"tomas",
+				"Colgado no repara nada. Vivo, puede que sí."
+			],
+			[
+				"brann",
+				"Si se va hoy, mañana hay otro carro. Tú decides; yo gruño."
 			]
 		],
 		"exit_open": {
 			"warrior": [
 				[
 					"brann",
-					"[se despide ante el arco: habla Brann]"
+					"A casa. Abro cuando barra la ceniza, y tú pegas primero."
 				]
 			],
 			"rogue": [
 				[
 					"lena",
-					"[se despide ante el arco: habla Lena]"
+					"A casa. Lo que aprendas en mi taller no se cuenta."
 				]
 			],
 			"archer": [
 				[
 					"tomas",
-					"[se despide ante el arco: habla Tomás]"
+					"A casa. He visto una vara buena junto al río; te la curo."
 				]
 			],
 			"mage": [
 				[
 					"mira",
-					"[se despide ante el arco: habla Mira]"
+					"A casa. He apuntado todo lo que haces mal al lanzar. Hay dos caras."
 				]
 			]
-		}
+		},
+		"prisoners_alerted": {
+			"warrior": [
+				[
+					"brann",
+					"¿Todo ese ruido era necesario? Bueno. Me ha gustado."
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"Con ese escándalo me has estropeado dos horas de paciencia."
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"Vienen todos. Ponte de espaldas al poste, que aguanta."
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"Has despertado a los enfermos. Cuidado dónde lanzas."
+				]
+			]
+		},
+		"captain_half": [
+			[
+				"captain",
+				"Si caigo, ¿quién les lleva agua? ¿Tú?"
+			]
+		]
 	},
 	"clues": {
 		"track_cart": {
-			"name": "[rodada]",
-			"text": "[qué dice la carreta]"
+			"name": "Mirar las rodadas",
+			"text": "Dos surcos hondos hacia el río. El carro iba cargado y con prisa."
 		},
 		"track_cloth": {
-			"name": "[jirón]",
-			"text": "[de quién es la tela]"
+			"name": "Coger el jirón",
+			"text": "Cuero quemado de fragua, colgado a la altura de los ojos. Es de Brann."
 		},
 		"track_fire": {
-			"name": "[brasas]",
-			"text": "[cuánto hace que pasaron]"
+			"name": "Tocar las brasas",
+			"text": "Aún tibias. Al lado, trapos con sudor de fiebre."
 		}
 	},
 	"notes": {
@@ -197,36 +357,92 @@
 			"text": "Brann: no abras el cofre del río. Fundimos allí lo que no queremos que encuentren."
 		},
 		"garrick_1": {
-			"title": "[título]",
-			"text": "[nota de Garrick con un nombre de los doce]"
+			"title": "Lista a medio escribir",
+			"text": "«Anselmo. Turno de noche. Le gustaban las ciruelas.» Debajo, once rayas vacías. Firma: G.",
+			"knows": {
+				"flag": "heard_twelve",
+				"from": "gate_guard_a",
+				"text": "Doce subieron con el capitán de Bram. Alguien está anotando sus nombres."
+			}
 		},
 		"cave": {
-			"title": "[título]",
-			"text": "[lo que hay escrito en la cueva]"
+			"title": "Muescas en la pared",
+			"text": "Filas de muescas, como un compás. Debajo: «ya no contestan los árboles».",
+			"knows": {
+				"flag": "heard_singing",
+				"from": "old_man",
+				"text": "Perrin decía que el bosque cantaba. Alguien intentó apuntar la canción."
+			}
 		}
 	},
 	"choices": {
 		"captain": {
-			"prompt": "[qué haces con él]",
+			"prompt": "El capitán espera de rodillas. Nuno ha llegado arrastrando la pierna.",
 			"spare": {
-				"label": "Perdonarlo",
-				"reply": "[responde al perdón]"
+				"label": "Vete con los tuyos",
+				"reply": "No lo olvidaré. Cuando haya que cruzar fuego, búscame."
 			},
 			"deliver": {
-				"label": "Entregarlo",
-				"reply": "[responde a la entrega]"
+				"label": "Responderás en Albor",
+				"reply": "Justo. ¿Y por los once? ¿Quién responde?"
 			}
 		}
 	},
 	"notices": {
-		"act_done": "[acto terminado]",
-		"ambush": "[emboscada]",
-		"camp_alerted": "[el otro campamento está en alerta]",
-		"camp_calm": "[el otro campamento no sospecha]",
-		"planks": "[ya hay tablones de sobra]",
-		"wave": "[viene otra oleada]",
-		"checkpoint": "[avance guardado]",
-		"tool_recovered": "[herramientas recuperadas]",
-		"secret_found": "[rincón secreto]"
+		"act_done": "Algo cambia en el bosque.",
+		"ambush": "¡Emboscada!",
+		"camp_alerted": "Un cuerno suena: el otro campamento ya te espera.",
+		"camp_calm": "Ni un grito. El otro campamento sigue mirando al fuego.",
+		"planks": "Hay tablones de sobra para el puente.",
+		"wave": "¡Vienen más!",
+		"checkpoint": "Avance guardado.",
+		"tool_recovered": "Herramientas recuperadas.",
+		"secret_found": "Un rincón que no sale en ningún mapa."
+	},
+	"return": {
+		"masters": {
+			"blacksmith": {
+				"own": "La fragua está fría y quiero verte pegar. Trae el arma mañana, o ahora.",
+				"other": "Abro cuando barra la ceniza. A ti te hago precio de quien corta cuerdas.",
+				"spared_captain": "Le perdonaste. Mmf. Haré los cerrojos más gordos.",
+				"delivered_captain": "Encerrado. Bien. Lo de sus enfermos no lo arreglo con martillo."
+			},
+			"tailor": {
+				"own": "Cierra la puerta. Desde hoy lo que aprendas aquí no se cuenta.",
+				"other": "Si necesitas cuero, pasa. Si necesitas charla, al tabernero.",
+				"spared_captain": "Suelto. Dormiré con un cuchillo más, no es queja.",
+				"delivered_captain": "Entregado. Hoy he dormido sin mirar la puerta dos veces."
+			},
+			"carpenter": {
+				"own": "He cortado una vara para ti. Verde todavía; como tú, se cura con tiempo.",
+				"other": "Para arcos vienen otros. Para una puerta que cierre, ven tú.",
+				"spared_captain": "Vivo puede deshacer algo de lo que hizo. Puede. No apuesto.",
+				"delivered_captain": "La ley es un banco cojo, pero es el que hay."
+			},
+			"alchemist": {
+				"own": "Siéntate y lanza despacio. Lo apuntado son dos caras; empezamos por la primera.",
+				"other": "Pasa por aquí si te envenenan. Antes también, pero sobre todo entonces.",
+				"spared_captain": "Ha venido un muchacho a por jarabe de su parte. Once. Siguen once.",
+				"delivered_captain": "El capitán pregunta cada mañana por los suyos. No sé qué decirle."
+			}
+		},
+		"notice": {
+			"gate_guard_a": {
+				"spared_captain": "A quien perdonas lo vigilo yo. De nada.",
+				"delivered_captain": "Me tocó ficharlo. Preguntó quién cierra la puerta de noche."
+			},
+			"tavern": {
+				"spared_captain": "El hermano del mayoral no brinda desde que volviste. Dale tiempo.",
+				"delivered_captain": "Nuno pagó una ronda por Beno. Dijo tu nombre."
+			},
+			"guild": {
+				"spared_captain": "La recompensa no se cobra por cabezas sueltas. Constará como clemencia.",
+				"delivered_captain": "Recompensa registrada. Firma aquí; la conciencia va aparte."
+			},
+			"hunter": {
+				"spared_captain": "He visto humo detrás del risco. Humo de sopa, no de asalto.",
+				"delivered_captain": "Hay un campamento sin mando tras el risco. Toses de noche."
+			}
+		}
 	}
 }
