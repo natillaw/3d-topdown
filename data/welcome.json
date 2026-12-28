@@ -1,0 +1,18 @@
+{
+	"_doc": "La llegada a Albor: quién recibe (figura junto al punto de partida, client/city.gd la viste como a un habitante), qué dice antes y después de rescatar a los artesanos (marca artisans_rescued), la línea de objetivo que se ve mientras falten y los controles de la primera vez (marca welcomed).",
+	"name": "Aldo, el alguacil",
+	"line": "Llegas a Albor en mala hora: los bandidos del piso 1 se llevaron a los artesanos, y sin ellos aquí no se forja ni se cose. Sube a la Torre y tráelos de vuelta. Sigue la flecha dorada.",
+	"after": "Los artesanos han vuelto y lo sabe toda la plaza. La Torre sigue ahí, por si quieres más.",
+	"objective": "Objetivo: entra en la Torre y rescata a los artesanos del piso 1",
+	"controls_title": "Cómo se juega",
+	"controls": [
+		"W A S D · moverse",
+		"E · hablar y entrar",
+		"F · taller o tienda",
+		"I · mochila   T · talentos   J · encargos",
+		"Esc · cerrar, y luego el menú",
+		"En la Torre: clic ataca, clic derecho defiende,",
+		"Q E R son tus habilidades"
+	],
+	"close": "Entendido"
+}

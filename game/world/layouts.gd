@@ -278,6 +278,18 @@ static func _residents(layout: FloorLayout) -> void:
 			"face": String(entry.get("face", "down")), "bubble": bool(entry.get("bubble", false)), "hours": Residents.hours(entry)})
 		layout.obstacles.append({"position": spot, "radius": 13.0, "hidden": true})
 		layout.portals.append({"id": "talk_" + id, "position": spot, "radius": 46.0, "label": "Hablar con " + String(entry["name"]), "action": "talk:" + id, "requires_complete": false})
+	_greeter(layout)
+
+
+## Quien recibe a la gente nueva, a dos pasos de donde se aparece y camino de la Torre (data/welcome.json).
+static func _greeter(layout: FloorLayout) -> void:
+	var spot := layout.player_spawn + Vector2(48.0, -48.0)
+	var title := String((JSON.parse_string(FileAccess.get_file_as_string("res://data/welcome.json")) as Dictionary)["name"])
+	layout.npcs.append({"id": "npc_greeter", "name": title, "position": spot,
+		"look": {"body": "male", "hair_color": "gray", "beard": "beard_trimmed"}, "face": "down",
+		"equipment": {"chest": ["shirt_longsleeve", "maroon"], "legs": ["pants", "charcoal"], "feet": ["boots_basic", "black"]}})
+	layout.obstacles.append({"position": spot, "radius": 13.0, "hidden": true})
+	layout.portals.append({"id": "greeter", "position": spot, "radius": 46.0, "label": "Hablar con " + title, "action": "greet", "requires_complete": false})
 
 
 ## Viste la ciudad con props (estandartes, braseros, puestos, bancos, maceteros, farolas, parterres y el
