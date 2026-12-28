@@ -212,7 +212,7 @@ func show_state(state: Dictionary) -> void:
 		_slot_cells[slot].item = equipment.get(slot, {})
 		_slot_cells[slot].queue_redraw()
 	_empty.visible = bag.is_empty()
-	GearLook.dress(_hero, equipment)
+	GearLook.dress(_hero, equipment, true, state["class"])
 	Wearables.carry(_hero, equipment)
 	_xp.show_xp(state["level"], state["xp"], state["xp_next"])
 	_armed = ""

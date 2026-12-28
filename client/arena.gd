@@ -3,6 +3,7 @@ extends Node3D
 ## No toca la simulación: solo usa los diccionarios de LocalServer.tick().
 
 const GearLook := preload("res://client/gear_look.gd")
+const Pace := preload("res://client/pace.gd")
 const PX := 1.0 / 40.0  # 1 m = 40 px de simulación
 ## Cámara isométrica única y fija: en PvP todos ven lo mismo.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -43,9 +44,14 @@ var _wardrobe: Dictionary = {}  # equipo guardado por clase: {clase: {ranura: {i
 var save_path := ""
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
 var scripted_input: Callable
+## Ritmo del combate. 0 = el elegido en el menú; con entrada automática (pruebas y capturas), sin frenar.
+var pace := 0.0
 
 
 func _ready() -> void:
+	if pace <= 0.0:
+		pace = 1.0 if scripted_input.is_valid() else Pace.chosen()
+	_set_pace(pace)
 	_build_arena()
 	var saved := CharacterSave.load_character()
 	if save_path.is_empty() and not scripted_input.is_valid():
@@ -56,7 +62,7 @@ func _ready() -> void:
 	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], [])
 	saved["gear"] = []
 	CharacterSave.apply(hero, saved)
-	GearLook.dress(hero, _wardrobe.get("warrior", {}))
+	GearLook.dress(hero, _wardrobe.get("warrior", {}), true, "warrior")
 	foe = _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"])
 	_dress_bandit("bandit_swordsman")
 	add_child(dummy)
@@ -77,6 +83,16 @@ func _ready() -> void:
 	_update_camera()
 	if not scripted_input.is_valid():
 		open_panel()
+
+
+## El mundo y todo lo que se ve (animaciones, efectos, tweens y sombreadores) van con el mismo reloj frenado.
+func _set_pace(value: float) -> void:
+	server.world.pace = value
+	Engine.time_scale = value
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 ## Pantalla para elegir el kit. Mientras está abierta, el personaje no recibe órdenes.
@@ -258,7 +274,7 @@ func _read_input() -> Dictionary:
 
 
 func _physics_process(delta: float) -> void:
-	state = server.tick(_read_input(), delta)
+	state = server.tick(_read_input(), delta / Engine.time_scale)  # el servidor aplica su ritmo
 	_sync_class(hero, state["player"])
 	for event: Dictionary in state["events"]:
 		_on_event(event)
@@ -417,7 +433,7 @@ func _dress(fighter: Fighter, id: String) -> void:
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	# El héroe enseña su equipo guardado; sin él, el guerrero va en ropa interior y las demás con su atuendo.
 	if fighter == hero and (_wardrobe.has(id) or not look.has("gear")):
-		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage")  # el mago ya lleva su sombrero
+		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage", id)  # el mago ya lleva su sombrero
 		return
 	var gear: Array = look.get("gear", ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:

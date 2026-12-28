@@ -1347,7 +1347,7 @@
 		},
 		{
 			"id": "book_ground_stomp",
-			"name": "Libro: Pisoton",
+			"name": "Libro: Pisotón",
 			"kind": "book",
 			"description": "Enseña la habilidad Ground Stomp del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
@@ -1431,7 +1431,7 @@
 		},
 		{
 			"id": "book_blade_flurry",
-			"name": "Libro: Rafaga de cuchillas",
+			"name": "Libro: Ráfaga de cuchillas",
 			"kind": "book",
 			"description": "Enseña la habilidad Blade Flurry del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
@@ -1541,7 +1541,7 @@
 			"id": "book_mana_shield",
 			"name": "Libro: Escudo de maná",
 			"kind": "book",
-			"description": "Enseña la habilidad Mana Shield del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Maná Shield del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "mana_shield"
 			},

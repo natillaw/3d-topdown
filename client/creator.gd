@@ -97,7 +97,7 @@ func set_class(id: String) -> void:
 	var equipment := {}
 	for item_id: String in starter.get(id, []):
 		equipment[String(ItemCatalog.item(item_id)["slot"])] = {"id": item_id}
-	GearLook.dress(hero, equipment, false)
+	GearLook.dress(hero, equipment, false, id)
 	for child in hero.skeleton.get_children():
 		if child is BoneAttachment3D and child.has_meta("weapon"):
 			hero.skeleton.remove_child(child)

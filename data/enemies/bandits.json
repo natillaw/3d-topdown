@@ -3,9 +3,9 @@
 	"enemies": [
 		{
 			"id": "bandit_thug",
-			"name": "Maton del Cuervo",
+			"name": "Matón del Cuervo",
 			"tier": 1,
-			"role": "Maton de maza",
+			"role": "Matón de maza",
 			"description": "Un bruto del Cuervo con una maza. Golpes anchos con aviso largo que tiran al suelo: entra, pega y sal.",
 			"stats": {
 				"health": 260,
@@ -164,10 +164,10 @@
 		},
 		{
 			"id": "bandit_swordsman",
-			"name": "Espadachin del Cuervo",
+			"name": "Espadachín del Cuervo",
 			"tier": 1,
-			"role": "Espadachin",
-			"description": "Rapido con la espada: tajo en arco y, desde media distancia, una estocada con salto hacia delante.",
+			"role": "Espadachín",
+			"description": "Rápido con la espada: tajo en arco y, desde media distancia, una estocada con salto hacia delante.",
 			"stats": {
 				"health": 125,
 				"speed": 78,
@@ -539,7 +539,7 @@
 						"count": 1,
 						"spread": 0,
 						"pierce": 0,
-						"visual": "arrow"
+						"visual": "bandit_arrow"
 					}
 				},
 				{
@@ -564,7 +564,7 @@
 						"count": 3,
 						"spread": 34,
 						"pierce": 0,
-						"visual": "arrow"
+						"visual": "bandit_arrow"
 					},
 					"on_hit": [
 						{
@@ -613,10 +613,10 @@
 			"role": "Jefe menor del piso 1",
 			"description": "Manda la banda en la linde. Tajo encadenado, estocada y, herido, llama a dos matones y se lanza tres veces seguidas desde el aire.",
 			"stats": {
-				"health": 1700,
+				"health": 2350,
 				"speed": 112,
 				"radius": 15,
-				"damage": 13,
+				"damage": 12.2,
 				"armor": 10,
 				"xp": 180
 			},
@@ -673,7 +673,11 @@
 				},
 				"pack": true,
 				"wait_distance": 100,
-				"signature": "dive1"
+				"signature": "dive1",
+				"anti_flee": {
+					"attack": "daggers",
+					"from": 105
+				}
 			},
 			"respawn_seconds": 0,
 			"sprite": {
@@ -727,7 +731,8 @@
 					"clip": "heavy",
 					"range": 68,
 					"arc": 100,
-					"chain": "backslash"
+					"chain": "backslash",
+					"whiff_recovery": 1.15
 				},
 				{
 					"id": "backslash",
@@ -743,7 +748,8 @@
 					"clip": "basic_2",
 					"range": 72,
 					"arc": 120,
-					"special": true
+					"special": true,
+					"whiff_recovery": 1.35
 				},
 				{
 					"id": "feint",
@@ -760,7 +766,8 @@
 					"range": 68,
 					"arc": 100,
 					"feint_at": 0.4,
-					"special": true
+					"special": true,
+					"whiff_recovery": 1.3
 				},
 				{
 					"id": "lunge",
@@ -786,7 +793,7 @@
 					"active": 0.2,
 					"recovery": 0.6,
 					"cooldown": 2.4,
-					"damage_mult": 0.8,
+					"damage_mult": 2.25,
 					"trigger_range": 175,
 					"weight": 1,
 					"anim": "thrust",
@@ -804,7 +811,7 @@
 					"active": 0.4,
 					"recovery": 0.9,
 					"cooldown": 4.0,
-					"damage_mult": 1.3,
+					"damage_mult": 2.45,
 					"trigger_range": 260,
 					"weight": 1,
 					"anim": "slash",
@@ -821,13 +828,47 @@
 					"active": 0.12,
 					"recovery": 0.7,
 					"cooldown": 1.4,
-					"damage_mult": 0.8,
+					"damage_mult": 0.65,
 					"trigger_range": 66,
 					"weight": 1,
 					"anim": "slash",
 					"clip": "heavy",
 					"range": 68,
-					"special": true
+					"special": true,
+					"whiff_recovery": 1.25
+				},
+				{
+					"id": "daggers",
+					"shape": "projectile",
+					"windup": 0.6,
+					"active": 0.1,
+					"recovery": 0.45,
+					"cooldown": 2.8,
+					"damage_mult": 3.05,
+					"trigger_range": 270,
+					"weight": 1,
+					"anim": "shoot",
+					"clip": "thrust",
+					"special": true,
+					"range": 290,
+					"width": 70,
+					"arc": 28,
+					"projectile": {
+						"speed": 340,
+						"range": 290,
+						"radius": 6,
+						"count": 3,
+						"spread": 28,
+						"pierce": 0,
+						"visual": "bandit_dagger"
+					},
+					"on_hit": [
+						{
+							"id": "slow",
+							"duration": 1.5,
+							"strength": 0.4
+						}
+					]
 				},
 				{
 					"id": "dive1",
@@ -1088,7 +1129,7 @@
 			"name": "Degollador del Cuervo",
 			"tier": 1,
 			"role": "Degollador veloz",
-			"description": "Veloz y fragil: una embestida en linea con daga envenenada y un doble tajo corto.",
+			"description": "Veloz y frágil: una embestida en línea con daga envenenada y un doble tajo corto.",
 			"stats": {
 				"health": 88,
 				"speed": 100,
@@ -1783,7 +1824,7 @@
 			"name": "Garrick Mano Negra",
 			"tier": 1,
 			"role": "Jefe del tier 1",
-			"description": "El jefe del Cuervo, enorme y con muchos recursos: elige el golpe segun la distancia (salto sobre ti si huyes, cuchillos a media distancia, torbellino y tajos si te pegas) y llama a su banda al entrar en cada fase (una pareja de apoyo, no una horda). Cada fase cambia uno o dos golpes: 1 base (cuerpo a cuerpo, salto, cuchillos), 2 embestida y grito de guerra, 3 torbellino y descarga de ballesta, 4 temblor del suelo.",
+			"description": "El jefe del Cuervo, enorme y con muchos recursos: elige el golpe según la distancia (salto sobre ti si huyes, cuchillos a media distancia, torbellino y tajos si te pegas) y llama a su banda al entrar en cada fase (una pareja de apoyo, no una horda). Cada fase cambia uno o dos golpes: 1 base (cuerpo a cuerpo, salto, cuchillos), 2 embestida y grito de guerra, 3 torbellino y descarga de ballesta, 4 temblor del suelo.",
 			"stats": {
 				"health": 1000,
 				"speed": 54,
@@ -2103,7 +2144,7 @@
 					]
 				},
 				{
-					"name": "Ultimo aliento",
+					"name": "Último aliento",
 					"hp_below": 0.25,
 					"speed_mult": 1.3,
 					"attacks": [
@@ -2186,7 +2227,7 @@
 			"name": "Cornelius el Desertor",
 			"tier": 1,
 			"role": "Elite errante del tier 1",
-			"description": "Un antiguo capitan que huyo del Cuervo y ahora vaga por el Bosque; aparece una sola vez y no perdona. Escudo, empujon y sangrado; al caer a la mitad llama a su vieja escolta.",
+			"description": "Un antiguo capitán que huyo del Cuervo y ahora vaga por el Bosque; aparece una sola vez y no perdona. Escudo, empujon y sangrado; al caer a la mitad llama a su vieja escolta.",
 			"stats": {
 				"health": 720,
 				"speed": 63,
@@ -2407,7 +2448,7 @@
 			"id": "crow_standard",
 			"name": "Portaestandarte del Cuervo",
 			"tier": 1,
-			"role": "Estandarte (mision de destruccion)",
+			"role": "Estandarte (misión de destrucción)",
 			"description": "Un portaestandarte inmovil del Cuervo: mientras viva llama refuerzos. Derribarlo corta su bandera.",
 			"stats": {
 				"health": 260,
@@ -2934,7 +2975,7 @@
 			"name": "Francotirador del Cuervo",
 			"tier": 1,
 			"role": "Tirador de largo alcance",
-			"description": "Se queda muy lejos y dispara un tiro certero cuyo carril marca con tiempo. Rompe su linea de vision o acercate en zigzag.",
+			"description": "Se queda muy lejos y dispara un tiro certero cuyo carril marca con tiempo. Rompe su línea de visión o acércate en zigzag.",
 			"stats": {
 				"health": 70,
 				"speed": 50,
@@ -3037,10 +3078,10 @@
 		},
 		{
 			"id": "bandit_berserker",
-			"name": "Frenetico del Cuervo",
+			"name": "Frenético del Cuervo",
 			"tier": 1,
 			"role": "Asaltante veloz",
-			"description": "Rapido y poco aguantador: golpea muy deprisa y se lanza sobre ti. Esquiva su carga y castiga cuando falla.",
+			"description": "Rápido y poco aguantador: golpea muy deprisa y se lanza sobre ti. Esquiva su carga y castiga cuando falla.",
 			"stats": {
 				"health": 125,
 				"speed": 82,
@@ -3145,7 +3186,7 @@
 			"materials": {
 				"hide": 0.5
 			},
-			"plural": "Freneticos del Cuervo"
+			"plural": "Frenéticos del Cuervo"
 		},
 		{
 			"id": "bandit_torchbearer",
@@ -3293,7 +3334,7 @@
 			"name": "Redero del Cuervo",
 			"tier": 1,
 			"role": "Redes que ralentizan",
-			"description": "Lanza redes que te dejan casi quieto y remata con un garrote. Cierra distancia o rompe su linea de tiro.",
+			"description": "Lanza redes que te dejan casi quieto y remata con un garrote. Cierra distancia o rompe su línea de tiro.",
 			"stats": {
 				"health": 115,
 				"speed": 62,
@@ -3418,10 +3459,10 @@
 		},
 		{
 			"id": "bandit_warcaller",
-			"name": "Griton del Cuervo",
+			"name": "Gritón del Cuervo",
 			"tier": 1,
 			"role": "Apoyo: prisa y fuerza a los aliados",
-			"description": "Grita ordenes que dan prisa y fuerza a todo el campamento. Es fragil: cae primero o los demas pegaran mucho mas.",
+			"description": "Grita ordenes que dan prisa y fuerza a todo el campamento. Es frágil: cae primero o los demas pegarán mucho más.",
 			"stats": {
 				"health": 105,
 				"speed": 58,
@@ -3557,7 +3598,7 @@
 			"name": "Mecha del Cuervo",
 			"tier": 1,
 			"role": "Suicida: corre y estalla",
-			"description": "Cargado de polvora, corre hacia ti y estalla (tambien al caer). Matalo de lejos o sal del circulo rojo.",
+			"description": "Cargado de polvora, corre hacia ti y estalla (también al caer). Mátalo de lejos o sal del círculo rojo.",
 			"stats": {
 				"health": 70,
 				"speed": 98,

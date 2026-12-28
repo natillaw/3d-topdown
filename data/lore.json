@@ -127,7 +127,7 @@
 		"merchant": [
 			"Orla: \"Equipo de segunda mano y de primera necesidad. Lo que la Torre escupe lo vendo yo. Mira, mira.\"",
 			"Orla: \"Las cajas con lacre granate no las compro. Ni regaladas. Dentro hay cosas que me hablan.\"",
-			"Orla: \"Alguien del Cuervo me ofrecio un relicario por una barata. Dije que no. Me arrepiento y me alegro.\"",
+			"Orla: \"Alguien del Cuervo me ofreció un relicario por una barata. Dije que no. Me arrepiento y me alegro.\"",
 			"Orla: \"Cierro cuentas con el Cuervo. Ahora vendo sin miedo a que me hablen las cajas.\""
 		],
 		"bank": [
@@ -737,7 +737,7 @@
 			"title": "El Bosque del Cuervo",
 			"text": "Garrick cae, pero sus relicarios siguen susurrando. Cada uno guarda un recuerdo que no es tuyo, y alguno lleva tinta de los Siete. La Torre no solo devora: guarda. Y alguien, más arriba, firma esos relicarios. El Bosque queda en silencio... y el siguiente piso se abre."
 		},
-		"2": {"title": "Las Dunas del Eco", "text": "Gorrum cae y el Pozo Hondo se queda callado por primera vez en siglos. Todo lo que guardaba empieza a subir: voces de gente que dijo su nombre al caer y nadie respondio. Entre ellas hay una que repite, muy bajito, el tuyo. La Torre no solo devora: escucha. Y el siguiente piso se abre."}
+		"2": {"title": "Las Dunas del Eco", "text": "Gorrum cae y el Pozo Hondo se queda callado por primera vez en siglos. Todo lo que guardaba empieza a subir: voces de gente que dijo su nombre al caer y nadie respondió. Entre ellas hay una que repite, muy bajito, el tuyo. La Torre no solo devora: escucha. Y el siguiente piso se abre."}
 	},
 	"rumors_after": {
 		"garrick_defeated": [
@@ -833,7 +833,7 @@
 			"Ottis: hay brasas que no se apagan lejos de cualquier fragua. Los herreros dicen que alguien las reavivó."
 		],
 		"deed_echo_debtors": [
-			"Ottis: en los caminos se habla de un Despierto al que muchos deben algo, y nadie quiere cobrarselo."
+			"Ottis: en los caminos se habla de un Despierto al que muchos deben algo, y nadie quiere cobrárselo."
 		],
 		"deed_echo_bad_name": [
 			"Ottis: hay un Despierto cuyo nombre se dice en voz baja, y no por respeto."
@@ -863,7 +863,7 @@
 			"Ottis: se habla del mango del pico de Pico Roto. Quien lo tiene sabe dónde guardan los capataces su paciencia."
 		],
 		"deed_delivered_salt": [
-			"Ottis: las Salinas de Tarn han vuelto a curar carne. Un Despierto les subio la sal de la terraza alta."
+			"Ottis: las Salinas de Tarn han vuelto a curar carne. Un Despierto les subió la sal de la terraza alta."
 		],
 		"deed_gave_bucket_miners": [
 			"Ottis: en el pozo los mineros sacaron agua con el último cubo. Un Despierto se lo dio a ellos."

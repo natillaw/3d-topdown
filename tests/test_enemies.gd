@@ -171,6 +171,29 @@ func _captain() -> void:
 	check(thugs.all(func(e: EnemySim) -> bool: return e.group == "linde"), "los matones son de su grupo")
 	check("dive1,dive2,dive3" in ",".join(order), "triple picado seguido (%s)" % ",".join(order))
 
+	_anti_flee()
+
+
+## Contra quien huye: cuchillos que frenan.
+func _anti_flee() -> void:
+	var server := Sim.stage(2, ["crow_captain"])
+	var captain: EnemySim = server.world.enemies[0]
+	var me := server.world.player
+	var message := InputMessage.new()
+	message.kit = KitPanel.chosen()
+	var thrown := false
+	var slowed := false
+	captain.position = me.position + Vector2(0, -150.0)
+	for tick in 360:
+		var away: Vector2 = me.position - captain.position
+		message.move_dir = Vector2.ZERO if thrown else away.normalized().rotated(1.3)  # huye rodeando; visto el cuchillo, se planta
+		message.aim_dir = -away.normalized()
+		me.health = me.max_health
+		server.tick(message.to_dict())
+		thrown = thrown or captain.current_attack.get("id", "") == "daggers"
+		slowed = slowed or me.statuses.speed_mult() < 1.0
+	check(thrown, "al que huye le lanza cuchillos")
+	check(slowed, "y los cuchillos frenan")
 
 func _determinism() -> void:
 	var traces: Array = []

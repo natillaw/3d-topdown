@@ -14,6 +14,7 @@ var _cols := 0
 var _rows := 0
 var _cells := PackedByteArray()
 var _bridge := {}           # casillas de puente: se anda por encima del agua
+var _decks: Array = []      # el puente arreglado, mientras no toque
 var _depth := {}            # casilla de muro -> casillas hasta el suelo más cercano
 var _objects := {}          # id -> {open: Node3D, closed: Node3D, mark: int}
 var _marks := MultiMesh.new()
@@ -28,10 +29,12 @@ func build_floor(view: Dictionary) -> void:
 	_cols = view["cols"]
 	_rows = view["rows"]
 	_cells = view["cells"]
-	for rect: Array in view["bridges"]:
-		for r in range(rect[1], rect[1] + rect[3]):
-			for c in range(rect[0], rect[0] + rect[2]):
-				_bridge[Vector2i(c, r)] = true
+	for bridge: Dictionary in view["bridges"]:
+		var rect: Array = bridge["rect"]
+		if not bridge.get("broken", false):
+			for r in range(rect[1], rect[1] + rect[3]):
+				for c in range(rect[0], rect[0] + rect[2]):
+					_bridge[Vector2i(c, r)] = true
 	_rng.seed = 7301
 	_noise.seed = 11
 	_noise.frequency = 0.11
@@ -41,8 +44,13 @@ func build_floor(view: Dictionary) -> void:
 	_make_forest_protos()
 	_ground()
 	_river()
-	for rect: Array in view["bridges"]:
-		_deck(rect)
+	for bridge: Dictionary in view["bridges"]:
+		var rect: Array = bridge["rect"]
+		if bridge.get("broken", false):
+			_ruin(rect)
+			_mended(rect)
+		else:
+			_deck(rect)
 	for spec: Dictionary in view["waterfalls"]:
 		_waterfall(spec)
 	_woods(view)
@@ -58,19 +66,29 @@ func build_floor(view: Dictionary) -> void:
 	_make_marks()
 
 
-## Hechos: cofres abiertos, vetas agotadas, hogueras encendidas.
+## Hechos: cofres abiertos, vetas agotadas, hogueras encendidas; y qué está en juego según el acto.
 func update_objects(states: Array) -> void:
 	for state: Dictionary in states:
-		var object: Dictionary = _objects.get(state["id"], {})
-		if object.is_empty() or object["done"] == state["done"]:
+		var object: Dictionary = _objects.get(int(state["id"]), {})
+		if object.is_empty() or (object["done"] == state["done"] and object["on"] == state["on"]):
 			continue
 		object["done"] = state["done"]
+		object["on"] = state["on"]
 		if object["open"] != null:
 			object["open"].visible = state["done"]
 		if object["closed"] != null:
 			object["closed"].visible = not state["done"]
 		if object["mark"] >= 0:
-			_mark_spots[object["mark"]][2] = not state["done"]
+			_mark_spots[object["mark"]][2] = not state["done"] and state["on"]
+
+
+## Abre la ventana punteada en lo que tape al héroe o a un enemigo a la vista (hasta 8).
+func reveal_foes(spots: Array) -> void:
+	var more := PackedVector4Array()
+	for i in 8:
+		var at: Vector3 = spots[i] if i < spots.size() else Vector3.ZERO
+		more.append(Vector4(at.x, at.y, at.z, 0.95 if i < spots.size() else 0.0))
+	ArtKit.scenery_material().set_shader_parameter("reveal_more", more)
 
 
 func _process(delta: float) -> void:
@@ -178,8 +196,8 @@ func _ground_color(p: Vector2) -> Color:
 
 
 func _ground() -> void:
-	const STEP := 0.4
-	const BLOCK := 40
+	const STEP := 0.5
+	const BLOCK := 32
 	var material := _painted("grass")
 	var from := Vector2i(floori(-BORDER * CELL / (BLOCK * STEP)), floori(-BORDER * CELL / (BLOCK * STEP)))
 	var to := Vector2i(ceili((_cols + BORDER) * CELL / (BLOCK * STEP)), ceili((_rows + BORDER) * CELL / (BLOCK * STEP)))
@@ -300,6 +318,33 @@ func _deck(rect: Array) -> void:
 			was = open
 
 
+## El tablero entero, escondido hasta que se arregle.
+func _mended(rect: Array) -> void:
+	var others := _chunks
+	_chunks = {}
+	_deck(rect)
+	for kit: Kit in _chunks.values():
+		var node := _solo(kit)
+		node.visible = false
+		_decks.append(node)
+	_chunks = others
+
+
+func mend_bridge() -> void:
+	for node: Node3D in _decks:
+		node.visible = true
+
+
+## Puente roto: quedan los dos arranques y unos tablones a la deriva.
+func _ruin(rect: Array) -> void:
+	var stub := 3
+	_deck([rect[0], rect[1], stub, rect[3]])
+	_deck([rect[0] + rect[2] - stub, rect[1], stub, rect[3]])
+	for i in 6:
+		var at := Vector3((rect[0] + stub + _rng.randf() * (rect[2] - stub * 2)) * CELL, 0.03, (rect[1] + _rng.randf() * rect[3]) * CELL)
+		_fixed(at, _rng.randf() * TAU).box(Vector3.ZERO, Vector3(_rng.randf_range(0.5, 0.9), 0.05, 0.2), WOOD_LIGHT.lerp(WOOD, _rng.randf()))
+
+
 ## Cascada al principio del río: risco detrás, lámina que cae y espuma.
 func _waterfall(spec: Dictionary) -> void:
 	var width := float(spec["width"]) * CELL
@@ -359,7 +404,7 @@ func _pine_proto(leaves: Color, core: Color, seed_value: int, clumps: int, sprig
 	for i in clumps:
 		var c := Vector3(CLUMPS[i][0], CLUMPS[i][1], CLUMPS[i][2])
 		var r: float = CLUMPS[i][3] * (1.0 if clumps >= 5 else 1.25)
-		kit.ball(c, Vector3(r, r * 0.82, r) * 1.06, core, 0.1, 1 if i < 3 else 0)
+		kit.ball(c, Vector3(r, r * 0.82, r) * 1.06, core, 0.1, 1 if clumps >= 5 and i < 3 or i == 0 else 0)
 		for k in sprigs:  # solo hacia arriba y hacia la cámara del juego
 			var d := Vector3(kit.rng.randfn(0.4, 0.8), absf(kit.rng.randfn(0.4, 0.7)), kit.rng.randfn(0.4, 0.8)).normalized()
 			var p := c + d * Vector3(r, r * 0.82, r) * 1.08
@@ -375,18 +420,38 @@ func _make_forest_protos() -> void:
 	for i in 3:
 		_protos["forest%d" % i] = _pine_proto(tones[i][0], tones[i][1], tones[i][2], 6, 8)
 	for i in 2:
-		_protos["forestfar%d" % i] = _pine_proto(tones[i][0], tones[i][1], tones[i][2], 4, 3)
+		_protos["forestfar%d" % i] = _pine_proto(tones[i][0], tones[i][1], tones[i][2], 4, 5)
 	for i in 3:
 		var kit := Kit.new()
 		kit.rng.seed = 201 + i
-		_rock(kit, Vector3.ZERO, 0.46 + 0.04 * i)
-		_rock(kit, Vector3(0.34, 0, 0.18 - 0.2 * i), 0.2)
+		var big := 0.46 + 0.04 * i
+		var tone := STONE.lerp(STONE_DARK, 0.25 * i)
+		kit.ball(Vector3(0, big * 0.45, 0), Vector3(big, big * 0.72, big * 0.9), tone, 0.16, 1, 0, -big * 0.45)
+		kit.ball(Vector3(-0.04, big * 0.98, 0), Vector3(big * 0.7, big * 0.24, big * 0.65), Color("8cc236"), 0.22, 0)
+		kit.ball(Vector3(0.36, 0.12, 0.18 - 0.2 * i), Vector3(0.2, 0.16, 0.19), tone.lightened(0.1), 0.2, 0)
 		_protos["rock%d" % i] = kit.commit()
+	for i in 2:  # troncos caídos, con musgo
+		var kit := Kit.new()
+		kit.rng.seed = 251 + i
+		var length := 1.05 + 0.2 * i
+		var lie := Basis(Vector3.BACK, PI / 2)
+		kit.cyl(Vector3(length * 0.5, 0.24, 0), 0.24, 0.2, length, WOOD.lightened(0.08), 8, Kit.Kind.PLAIN, lie)
+		for x: float in [-length * 0.5 - 0.012, length * 0.5 + 0.012]:
+			kit.cyl(Vector3(x, 0.24, 0), 0.19, 0.19, 0.012, WOOD_LIGHT, 8, Kit.Kind.PLAIN, lie)
+		for x: float in [-0.25, 0.2]:
+			kit.ball(Vector3(x, 0.44, 0.02), Vector3(0.22, 0.09, 0.2), Color("8cc236"), 0.2, 0)
+		kit.cyl(Vector3(0.15, 0.3, 0.1), 0.06, 0.03, 0.34, WOOD, 6, Kit.Kind.PLAIN, Basis(Vector3.RIGHT, 0.9))
+		_protos["log%d" % i] = kit.commit()
+	var tall := Kit.new()
+	tall.rng.seed = 261
+	for k in 6:
+		_tuft(tall, Vector3(tall.rng.randfn(0.0, 0.2), 0.0, tall.rng.randfn(0.0, 0.2)), tall.rng.randf_range(1.7, 2.5), Color("8fc93a") if k % 3 else Color("b8d24a"))
+	_protos["patchtall"] = tall.commit()
 	for i in 2:  # arbustos tupidos del borde: ocupan la casilla entera
 		var kit := Kit.new()
 		kit.rng.seed = 211 + i
-		var leaf := LEAF if i == 0 else Color("2f6e3a")
-		var tip := LEAF_LIGHT if i == 0 else Color("4f9a3a")
+		var leaf := Color("55a838") if i == 0 else Color("479a46")
+		var tip := Color("8bd03e") if i == 0 else Color("6fbb48")
 		for blob: Array in [[0.0, 0.34, 0.0, 0.46], [-0.3, 0.24, 0.2, 0.33], [0.3, 0.26, -0.18, 0.35], [0.1, 0.62, 0.05, 0.28]]:
 			var c := Vector3(blob[0], blob[1], blob[2])
 			var r: float = blob[3]
@@ -397,7 +462,7 @@ func _make_forest_protos() -> void:
 				var side := d.cross(Vector3.UP).normalized() * 0.11
 				var down := d.cross(side).normalized() * 0.15
 				kit.leaf([p - down, p + side, p + down + d * 0.07, p - side], d, tip, Kit.Kind.PLANT, false)
-		_protos["bush%d" % i] = kit.commit()
+		_protos["patchbush%d" % i] = kit.commit()
 	var fern := Kit.new()
 	fern.rng.seed = 221
 	for i in 9:
@@ -414,7 +479,7 @@ func _make_forest_protos() -> void:
 		for spot: Vector3 in [Vector3(0, 0, 0), Vector3(0.17, 0, 0.1), Vector3(-0.1, 0, 0.16)]:
 			var h := kit.rng.randf_range(0.1, 0.2)
 			kit.cyl(spot, 0.035, 0.025, h, Color("f4f1e6"), 6)
-			kit.ball(spot + Vector3(0, h, 0), Vector3(h * 0.6, h * 0.42, h * 0.6), cap, 0.0, 1, 0, -0.01)
+			kit.ball(spot + Vector3(0, h, 0), Vector3(h * 0.65, h * 0.45, h * 0.65), cap, 0.0, 0, 0, -0.01)
 		_protos["shroom%d" % i] = kit.commit()
 	for i in 2:  # hojas y nenúfares flotando
 		var kit := Kit.new()
@@ -443,6 +508,8 @@ func _woods(view: Dictionary) -> void:
 			for dr in range(-1, 2):
 				for dc in range(-1, 2):
 					taken[cell + Vector2i(dc, dr)] = true
+	for object: Dictionary in view["objects"]:
+		taken[Vector2i(floori(object["pos"][0] / 32.0), floori(object["pos"][1] / 32.0))] = true
 	for spec: Dictionary in view["waterfalls"]:
 		for dr in range(-3, 1):
 			for dc in range(-2, int(spec["width"]) + 2):
@@ -466,37 +533,50 @@ func _woods(view: Dictionary) -> void:
 			var tree := "forest2" if _rng.randf() < 0.025 else "forest%d" % (_rng.randi() % 2)
 			var spaced := posmod(c * 2 + r, 5) == 0  # una rejilla suelta: un árbol cada cinco casillas
 			var at := center + jitter
-			if depth >= 4 and tree != "forest2":
+			if depth >= 6 and tree != "forest2":
 				tree = tree.replace("forest", "forestfar")
+			var extra := at + Vector3(_rng.randf_range(-0.35, 0.35), 0, _rng.randf_range(-0.35, 0.35))
 			if depth == 1:
 				# Primera fila: siempre algo macizo que llene la casilla.
 				var roll := _rng.randf()
-				if roll < 0.2:
+				if roll < 0.36:
+					_place("patchbush%d" % int(high > 0.0), at, turn, _rng.randf_range(0.8, 1.05))
+				elif roll < 0.56:
 					_place("rock%d" % (_rng.randi() % 3), at, turn, _rng.randf_range(0.8, 1.2))
-				elif roll < 0.25:
-					_place("stump", at, turn, _rng.randf_range(0.9, 1.2))
+				elif roll < 0.72:
+					_place("log%d" % (_rng.randi() % 2), at, turn, _rng.randf_range(0.85, 1.05))
+				elif roll < 0.82:
+					_place("stump", at, turn, _rng.randf_range(0.9, 1.3))
 					_place("shroom%d" % (_rng.randi() % 2), at + Vector3(0.28, 0, 0.2), turn)
-				else:
-					_place("bush%d" % int(high > 0.0), at, turn, _rng.randf_range(0.85, 1.15) * (0.85 if behind <= 2 else 1.0))
-				if _rng.randf() < 0.22:
-					_place("fern", at + Vector3(_rng.randf_range(-0.35, 0.35), 0, _rng.randf_range(-0.35, 0.35)), turn, _rng.randf_range(0.7, 1.1))
+				else:  # arbolito: tronco que corta el paso, copa pequeña
+					_place("forestfar%d" % (_rng.randi() % 2), at, turn, _rng.randf_range(0.42, 0.55))
+				if _rng.randf() < 0.45:
+					_place("patchtall" if _rng.randf() < 0.65 else "fern", extra, turn, _rng.randf_range(0.7, 1.1))
 				if spaced and behind > 3:
 					_place(tree, at, turn, _rng.randf_range(0.6, 0.8))
 				continue
-			if high > 0.33 and behind > 4:  # riscos
-				if posmod(c + r * 2, 3) == 0:
+			if high > 0.38 and behind > 4:  # riscos
+				if posmod(c + r * 2, 4) == 0:
 					_crag(_fixed(at, turn), Vector3.ZERO, Vector3(0.75, _rng.randf_range(1.1, 2.2) * (1.0 + high), 0.7))
-				elif _rng.randf() < 0.25:
-					_place("rock%d" % (_rng.randi() % 3), at, turn, _rng.randf_range(1.0, 1.7))
 				continue
-			if spaced or (posmod(c * 2 + r, 5) == 2 and depth > 3):
+			var glade := high < -0.42 and depth <= 5  # claros dentro del bosque: hierba alta y helechos
+			if not glade and (spaced or (posmod(c * 2 + r, 5) == 2 and depth > 3)):
 				if behind <= 1:
-					_place("bush%d" % int(high > 0.0), at, turn, _rng.randf_range(1.0, 1.3))
+					_place("patchbush%d" % int(high > 0.0), at, turn, _rng.randf_range(0.9, 1.15))
 				else:
-					var size := 0.42 if behind <= 3 else (0.66 if behind <= 5 else _rng.randf_range(0.82, 1.2))
+					var size := 0.42 if behind <= 3 else (0.64 if behind <= 5 else _rng.randf_range(0.76, 1.05))
 					_place(tree, at, turn, size)
-			elif _rng.randf() < (0.5 if depth <= 4 else 0.28):
-				_place("bush%d" % int(high > 0.0), at, turn, _rng.randf_range(0.8, 1.35))
+				continue
+			var roll := _rng.randf()
+			if depth <= 3 or glade:
+				if roll < 0.3:
+					_place("patchtall", at, turn, _rng.randf_range(0.8, 1.3))
+				elif roll < 0.45:
+					_place("fern", at, turn, _rng.randf_range(0.9, 1.5))
+				elif roll < 0.52:
+					_place("patchbush%d" % int(high > 0.0), at, turn, _rng.randf_range(0.8, 1.2))
+				elif roll < 0.55:
+					_place("log%d" % (_rng.randi() % 2), at, turn)
 
 
 ## El suelo por el que se anda: flores y setas pegadas al borde, el centro y el camino despejados.
@@ -513,7 +593,9 @@ func _meadow(c: int, r: int, center: Vector3) -> void:
 	if roll < (0.45 if edge else (0.12 if near else 0.025)):
 		# Las matas sin flor (patch0) en el centro; las floridas, en el borde.
 		_place("patch%d" % (_rng.randi() % 4 if edge or near else 0), at, _rng.randf() * TAU, _rng.randf_range(0.7, 1.1))
-	elif edge and roll < 0.5:
+	elif edge and roll < 0.62:
+		_place("patchtall", at, _rng.randf() * TAU, _rng.randf_range(0.5, 0.75))
+	elif edge and roll < 0.66:
 		_place("shroom%d" % (_rng.randi() % 2), at, _rng.randf() * TAU, _rng.randf_range(0.8, 1.2))
 
 
@@ -541,10 +623,30 @@ func _camp(camp: Dictionary) -> void:
 			[Vector3(0.28, 1.45, -0.28), Vector3(0.48, 1.68, -0.48), Vector3(0.42, 1.42, -0.42)],
 			[Vector3(0.2, 1.52, -0.2), Vector3(0.36, 1.52, -0.36), Vector3(0.28, 1.24, -0.28)]]:
 		pole.leaf(wing.map(func(v: Vector3) -> Vector3: return v + off), Vector3(1, 0.3, 1), Color("2e141c"), Kit.Kind.PLAIN, false)
+	if not (camp["sick"] as Array).is_empty():
+		_sickbay(_at(Vector2(camp["sick"][0], camp["sick"][1])))
 	for p: Array in camp["crates"]:
 		var kit := _fixed(_at(Vector2(p[0], p[1])), 0.4)
 		_camp_crate(kit, Vector3(0, 0.24, 0), 0.48)
 		_camp_crate(kit, Vector3(0.06, 0.64, 0.03), 0.32)
+
+
+## Los once enfermos, en jergones bajo un toldo caído: a cielo abierto para que se vean desde la cámara.
+func _sickbay(at: Vector3) -> void:
+	var back := _fixed(at + Vector3(0, 0, -2.5))
+	for x: float in [-2.6, 0.0, 2.6]:
+		back.cyl(Vector3(x, 0, 0), 0.07, 0.05, 1.5, WOOD, 6)
+	back.box(Vector3(0, 1.1, -0.12), Vector3(5.2, 0.7, 0.05), Color("b9834a"), Basis(Vector3.RIGHT, -0.25))
+	for i in 11:
+		var spot := at + Vector3((i % 4 - 1.5) * 1.3 + (0.5 if i >= 8 else 0.0), 0, (i / 4 - 1) * 1.55)
+		var kit := _fixed(spot, _rng.randf_range(-0.2, 0.2))
+		var blanket := Color("8a6a9a") if i % 3 == 0 else (Color("6a8a9a") if i % 3 == 1 else Color("a08a62"))
+		kit.box(Vector3(0, 0.05, 0), Vector3(0.66, 0.08, 1.3), Color("d8c48a"))
+		kit.ball(Vector3(0, 0.18, 0.14), Vector3(0.27, 0.16, 0.5), blanket, 0.06, 1)
+		kit.ball(Vector3(0, 0.2, -0.45), Vector3.ONE * 0.15, Color("e8b48c"), 0.0, 1)
+		kit.box(Vector3(0, 0.25, -0.5), Vector3(0.2, 0.06, 0.14), Color("eef2f4"))  # paño en la frente
+		if i % 4 == 2:
+			_camp_crate(kit, Vector3(0.52, 0.12, -0.4), 0.2)
 
 
 func _camp_crate(kit: Kit, at: Vector3, size: float) -> void:
@@ -682,6 +784,48 @@ func _object(object: Dictionary) -> void:
 			kit.box(Vector3(0.02, 0.82, 0.065), Vector3(0.34, 0.3, 0.02), ArtKit.PALETTE.flower_white, Basis(Vector3.BACK, 0.08))
 			kit.ball(Vector3(0.02, 0.95, 0.09), Vector3.ONE * 0.035, ArtKit.PALETTE.accent)
 			mark = ArtKit.PALETTE.flower_white
+		"npc":
+			mark = ArtKit.PALETTE.fx_core
+			height = 2.1
+		"captain":
+			mark = ArtKit.PALETTE.fx_core
+			height = 2.3
+		"clue":
+			mark = Color("ff6a4d")
+			height = 1.4
+			var kit := Kit.new()
+			match String(object["look"]):
+				"cart":  # carreta volcada
+					kit.box(Vector3(0, 0.3, 0), Vector3(0.9, 0.1, 0.6), WOOD_LIGHT, Basis(Vector3.BACK, 0.5))
+					for x: float in [-0.3, 0.35]:
+						kit.cyl(Vector3(x, 0.22, 0.36), 0.24, 0.24, 0.07, WOOD, 10, Kit.Kind.PLAIN, Basis(Vector3.RIGHT, PI / 2))
+					kit.box(Vector3(0.5, 0.08, -0.2), Vector3(0.8, 0.07, 0.07), WOOD, Basis(Vector3.UP, 0.6))
+				"cloth":  # jirón de tela enganchado
+					kit.cyl(Vector3.ZERO, 0.05, 0.03, 0.7, WOOD, 6)
+					kit.leaf([Vector3(0, 0.68, 0), Vector3(0.34, 0.6, 0.1), Vector3(0.24, 0.34, 0.06), Vector3(0.02, 0.44, 0)], Vector3(0.3, 0.2, 1), ArtKit.PALETTE.foliage_red, Kit.Kind.PLAIN)
+				"embers":
+					for i in 8:
+						kit.ball(Vector3(cos(i * 0.8) * 0.28, 0.04, sin(i * 0.8) * 0.28), Vector3(0.08, 0.05, 0.08), STONE_DARK, 0.2)
+					for i in 5:
+						kit.ball(Vector3(_rng.randf_range(-0.14, 0.14), 0.04, _rng.randf_range(-0.14, 0.14)), Vector3(0.07, 0.04, 0.07), FLAME, 0.1, 0, Kit.Kind.GLOW)
+				"cage":
+					for i in 8:
+						var a := TAU * i / 8.0
+						kit.cyl(Vector3(cos(a) * 0.34, 0, sin(a) * 0.34), 0.035, 0.035, 1.0, WOOD, 5)
+					for y: float in [0.05, 1.0]:
+						kit.cyl(Vector3(0, y, 0), 0.4, 0.4, 0.07, WOOD_LIGHT, 8)
+				"tools":
+					_camp_crate(kit, Vector3(0, 0.2, 0), 0.4)
+					kit.cyl(Vector3(0.18, 0.3, 0.1), 0.03, 0.03, 0.55, WOOD, 6, Kit.Kind.PLAIN, Basis(Vector3.BACK, -0.6))
+					kit.box(Vector3(0.47, 0.74, 0.1), Vector3(0.22, 0.13, 0.13), IRON, Basis(Vector3.BACK, -0.6), Kit.Kind.METAL)
+				"planks":
+					for i in 4:
+						kit.box(Vector3(0, 0.05 + i * 0.07, 0), Vector3(0.9, 0.06, 0.18), WOOD_LIGHT.lerp(WOOD, i * 0.2), Basis(Vector3.UP, i * 0.25 - 0.3))
+			closed = _solo(kit)
+			closed.position = at
+			if String(object["look"]) == "cage":
+				open = Node3D.new()
+				add_child(open)
 		"bonfire":
 			# Hoguera de descanso: brocal de piedra, más alta que un fuego de bandidos, y llama celeste al encenderla.
 			var kit := _fixed(at)
@@ -718,7 +862,7 @@ func _object(object: Dictionary) -> void:
 		_mark_spots.append([at + Vector3.UP * height, mark, true])
 	if open != null:
 		open.visible = false
-	_objects[int(object["id"])] = {"open": open, "closed": closed, "done": false, "mark": index if object["kind"] != "bonfire" else -1}
+	_objects[int(object["id"])] = {"open": open, "closed": closed, "done": false, "on": true, "mark": index if object["kind"] != "bonfire" else -1}
 
 
 func _chest(at: Vector3, opened: bool) -> Node3D:

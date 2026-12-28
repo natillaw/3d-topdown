@@ -19,7 +19,7 @@
 		{
 			"id": "hunt",
 			"kind": "hunt",
-			"name": "Caceria",
+			"name": "Cacería",
 			"desc": "Caza {count} elites ({names})",
 			"count": [
 				1,
@@ -44,14 +44,14 @@
 			"flavors": [
 				{
 					"name": "Quitarles las hachas",
-					"desc": "Derrota a {count} {enemy}: los falsos lenadores del Cuervo"
+					"desc": "Derrota a {count} {enemy}: los falsos leñadores del Cuervo"
 				}
 			]
 		},
 		{
 			"id": "collect",
 			"kind": "collect",
-			"name": "Recoleccion",
+			"name": "Recolección",
 			"desc": "Reune {count} de {material} (vetas ricas del piso)",
 			"count": [
 				9,
@@ -63,7 +63,7 @@
 			"flavors": [
 				{
 					"name": "Lo que robaron",
-					"desc": "Recupera {count} de {material}: el Cuervo lo tenia acopiado"
+					"desc": "Recupera {count} de {material}: el Cuervo lo tenía acopiado"
 				}
 			]
 		},
@@ -82,8 +82,8 @@
 			"xp_mult": 1.3,
 			"flavors": [
 				{
-					"name": "Mojones de la Vigia",
-					"desc": "Toca {count} mojones antiguos de la Vigia para ver que anotaron"
+					"name": "Mojones de la Vigía",
+					"desc": "Toca {count} mojones antiguos de la Vigía para ver que anotaron"
 				}
 			]
 		},
@@ -91,7 +91,7 @@
 			"id": "waypoints",
 			"kind": "explore",
 			"name": "Reconocimiento",
-			"desc": "Alcanza {count} balizas de exploracion",
+			"desc": "Alcanza {count} balizas de exploración",
 			"count": [
 				3,
 				5
@@ -168,7 +168,7 @@
 			"id": "relic",
 			"kind": "relic",
 			"name": "Reliquia",
-			"desc": "Recupera la reliquia y llevala al altar de entrega",
+			"desc": "Recupera la reliquia y llévala al altar de entrega",
 			"weight": 1.0,
 			"tier_min": 1,
 			"xp_mult": 1.5
@@ -177,7 +177,7 @@
 			"id": "cargo",
 			"kind": "relic",
 			"name": "Robar el cargamento",
-			"desc": "Recupera el cargamento del Cuervo (un relicario que quema: entregalo a tiempo) y llevalo al altar de entrega",
+			"desc": "Recupera el cargamento del Cuervo (un relicario que quema: entrégalo a tiempo) y llévalo al altar de entrega",
 			"weight": 1.5,
 			"tier_min": 1,
 			"xp_mult": 1.5
@@ -199,8 +199,8 @@
 		{
 			"id": "captain",
 			"kind": "hunt",
-			"name": "Interrogar al capitan",
-			"desc": "Derrota al capitan de un campamento del Cuervo y registra su campamento",
+			"name": "Interrogar al capitán",
+			"desc": "Derrota al capitán de un campamento del Cuervo y registra su campamento",
 			"count": [
 				1,
 				2
@@ -270,7 +270,7 @@
 		{
 			"id": "rampage",
 			"kind": "rampage",
-			"name": "Golpe relampago",
+			"name": "Golpe relámpago",
 			"desc": "Derrota a {count} enemigos en menos de {seconds} s",
 			"count": [
 				3,
@@ -282,7 +282,7 @@
 			"xp_mult": 1.4,
 			"flavors": [
 				{
-					"name": "Golpe relampago",
+					"name": "Golpe relámpago",
 					"desc": "Derrota a {count} enemigos en menos de {seconds} s"
 				},
 				{
@@ -492,13 +492,13 @@
 				{
 					"template": "errand",
 					"title": "La bolsa de Orla",
-					"desc": "Orla perdio una bolsa de muestras al subir por el arroyo. Buscala en la linde: sin pelear, solo mirando",
+					"desc": "Orla perdió una bolsa de muestras al subir por el arroyo. Búscala en la linde: sin pelear, solo mirando",
 					"errand": {
 						"steps": [
 							{
 								"label": "Bolsa de muestras",
 								"kind": "errand_item",
-								"message": "Es la bolsa de Orla, con su sello de cera. Algo de lo que lleva dentro aun huele a especias de la ciudad."
+								"message": "Es la bolsa de Orla, con su sello de cera. Algo de lo que lleva dentro aún huele a especias de la ciudad."
 							}
 						],
 						"deed": "found_orla_pouch",
@@ -513,7 +513,7 @@
 			"template": "slay",
 			"flavor": 0,
 			"enemy_id": "hornet",
-			"desc": "Derrota a {count} {enemy}: las azuzan los falsos lenadores del Cuervo para vigilar el vado",
+			"desc": "Derrota a {count} {enemy}: las azuzan los falsos leñadores del Cuervo para vigilar el vado",
 			"extra": [
 				{
 					"template": "waypoints",
@@ -525,17 +525,17 @@
 				{
 					"template": "nests",
 					"title": "Las colmenas del vado",
-					"desc": "Destruye {count} nidos de avispas junto al agua: de ahi salen las que hostigan el vado"
+					"desc": "Destruye {count} nidos de avispas junto al agua: de ahí salen las que hostigan el vado"
 				},
 				{
 					"template": "rampage",
 					"title": "Antes de que huyan",
-					"desc": "Derrota a {count} enemigos en menos de {seconds} s: los falsos lenadores no deben avisar a nadie"
+					"desc": "Derrota a {count} enemigos en menos de {seconds} s: los falsos leñadores no deben avisar a nadie"
 				},
 				{
 					"template": "errand",
 					"title": "La carta del vado",
-					"desc": "Una vecina de la orilla oeste quiere que su carta llegue al barquero de la orilla este antes de que suba el rio",
+					"desc": "Una vecina de la orilla oeste quiere que su carta llegue al barquero de la orilla este antes de que suba el río",
 					"errand": {
 						"steps": [
 							{
@@ -546,7 +546,7 @@
 							{
 								"label": "El barquero del vado",
 								"kind": "altar",
-								"fail": "Aun no llevas ninguna carta.",
+								"fail": "Aún no llevas ninguna carta.",
 								"message": "El barquero lee en voz baja y guarda la carta en la camisa. 'Dile que ya sabia.'"
 							}
 						],
@@ -578,13 +578,13 @@
 				{
 					"template": "errand",
 					"title": "La puerta rota",
-					"desc": "La aldea de abajo no puede cerrar su puerta desde que el Cuervo la rompio. Reune las tablas y arreglala",
+					"desc": "La aldea de abajo no puede cerrar su puerta desde que el Cuervo la rompió. Reune las tablas y arréglala",
 					"errand": {
 						"steps": [
 							{
 								"label": "Tablas sueltas",
 								"kind": "errand_item",
-								"message": "Tablas buenas, apenas quemadas. Servirian para tapar un hueco grande."
+								"message": "Tablas buenas, apenas quemadas. Servirían para tapar un hueco grande."
 							},
 							{
 								"label": "Puerta rota de la aldea",
@@ -619,20 +619,20 @@
 				{
 					"template": "errand",
 					"title": "Quien tiene la barca",
-					"desc": "Dos familias de la peninsula discuten por la unica barca. Escucha a las dos y decide a quien se le da la razon",
+					"desc": "Dos familias de la peninsula discuten por la única barca. Escucha a las dos y decide a quien se le da la razón",
 					"errand": {
 						"choices": [
 							{
-								"label": "Dar la razon a los pescadores",
-								"message": "Los pescadores se quedan la barca. Los lenadores te miran sin decir nada.",
+								"label": "Dar la razón a los pescadores",
+								"message": "Los pescadores se quedan la barca. Los leñadores te miran sin decir nada.",
 								"deed": "sided_fishers",
 								"tags": [
 									"judged"
 								]
 							},
 							{
-								"label": "Dar la razon a los lenadores",
-								"message": "Los lenadores se llevan la barca. Los pescadores escupen al agua.",
+								"label": "Dar la razón a los leñadores",
+								"message": "Los leñadores se llevan la barca. Los pescadores escupen al agua.",
 								"deed": "sided_woodcutters",
 								"tags": [
 									"judged"
@@ -650,23 +650,23 @@
 					"template": "duel",
 					"rival": "ilaria",
 					"title": "Ilaria Venn, la Lectora",
-					"desc": "Otra Despierta sube la Torre delante de ti y compra los relicarios del Cuervo. Encuentrala al sur del puesto avanzado y derrotala en duelo (sin refuerzos, solo ella): no hace falta para completar el piso, pero paga mas"
+					"desc": "Otra Despierta sube la Torre delante de ti y compra los relicarios del Cuervo. Encuéntrala al sur del puesto avanzado y derrótala en duelo (sin refuerzos, solo ella): no hace falta para completar el piso, pero paga más"
 				},
 				{
 					"template": "collect",
-					"title": "Botin del puesto",
+					"title": "Botín del puesto",
 					"desc": "Reune {count} materiales del puesto avanzado antes de que los capitanes lo vacien"
 				},
 				{
 					"template": "errand",
 					"title": "El diario del centinela",
-					"desc": "Un centinela del puesto avanzado perdio su diario en el patio. Dicen que anotaba cada vez que alguien pasaba. Buscalo",
+					"desc": "Un centinela del puesto avanzado perdió su diario en el patio. Dicen que anotaba cada vez que alguien pasaba. Búscalo",
 					"errand": {
 						"steps": [
 							{
 								"label": "Diario del centinela",
 								"kind": "errand_item",
-								"message": "Paginas de nombres y fechas. Una anotacion repetida: 'el Cuervo compra relicarios a quien los traiga, sin preguntar'."
+								"message": "Páginas de nombres y fechas. Una anotación repetida: 'el Cuervo compra relicarios a quien los traiga, sin preguntar'."
 							}
 						],
 						"deed": "found_sentinel_diary",
@@ -694,18 +694,18 @@
 					"template": "slay",
 					"enemy_id": "ember_bat",
 					"target": 6,
-					"title": "Murcielagos de brasa",
+					"title": "Murciélagos de brasa",
 					"desc": "Derrota a {count} {enemy} que se alimentan de las brasas del cargamento"
 				},
 				{
 					"template": "collect",
-					"title": "Ceniza util",
+					"title": "Ceniza útil",
 					"desc": "Recoge {count} materiales entre la ceniza antes de que el viento los lleve"
 				},
 				{
 					"template": "errand",
 					"title": "Reavivar la fragua",
-					"desc": "La fragua en ruinas aun tiene yunque. Trae el fuelle viejo que quedo entre las brasas y vuelve a encenderla",
+					"desc": "La fragua en ruinas aún tiene yunque. Trae el fuelle viejo que quedo entre las brasas y vuelve a encenderla",
 					"errand": {
 						"steps": [
 							{
@@ -735,13 +735,13 @@
 			"optional": [
 				{
 					"template": "waypoints",
-					"title": "Balizas de la Vigia",
-					"desc": "Alcanza {count} balizas de la antigua vigia para ver hasta donde llegaba la niebla"
+					"title": "Balizas de la Vigía",
+					"desc": "Alcanza {count} balizas de la antigua vigía para ver hasta donde llegaba la niebla"
 				},
 				{
 					"template": "rescue",
-					"title": "Los vigias encerrados",
-					"desc": "Libera a {count} vigias que el Cuervo dejo encerrados"
+					"title": "Los vigías encerrados",
+					"desc": "Libera a {count} vigías que el Cuervo dejo encerrados"
 				},
 				{
 					"template": "marksman",
@@ -750,20 +750,20 @@
 				},
 				{
 					"template": "errand",
-					"title": "La insignia de la Vigia",
-					"desc": "Una insignia de la guardia perdida asoma entre las raices. Llevala al mojon mas cercano, el que le corresponde",
+					"title": "La insignia de la Vigía",
+					"desc": "Una insignia de la guardia perdida asoma entre las raíces. Llévala al mojón más cercano, el que le corresponde",
 					"errand": {
 						"steps": [
 							{
-								"label": "Insignia de la Vigia",
+								"label": "Insignia de la Vigía",
 								"kind": "errand_item",
-								"message": "Una insignia de bronce con una torre grabada. Pesa mas de lo que parece."
+								"message": "Una insignia de bronce con una torre grabada. Pesa más de lo que parece."
 							},
 							{
-								"label": "Mojon de la Vigia",
+								"label": "Mojón de la Vigía",
 								"kind": "altar",
-								"fail": "No llevas nada que dejar aqui.",
-								"message": "Dejas la insignia en el hueco del mojon. La piedra vibra un instante, como si alguien dijera gracias."
+								"fail": "No llevas nada que dejar aquí.",
+								"message": "Dejas la insignia en el hueco del mojón. La piedra vibra un instante, como si alguien dijera gracias."
 							}
 						],
 						"deed": "returned_vigia_badge",
@@ -788,7 +788,7 @@
 			"optional": [
 				{
 					"template": "altars",
-					"title": "Mojones de la Vigia",
+					"title": "Mojones de la Vigía",
 					"desc": "Toca {count} mojones antiguos para ver que anotaron"
 				},
 				{
@@ -804,7 +804,7 @@
 						"choices": [
 							{
 								"label": "Abrir el puente a los desertores",
-								"message": "El puente queda libre. Los desertores cruzan de uno en uno, sin mirar atras.",
+								"message": "El puente queda libre. Los desertores cruzan de uno en uno, sin mirar atrás.",
 								"deed": "opened_bridge",
 								"tags": [
 									"mercy",
@@ -831,8 +831,8 @@
 			"extra": [
 				{
 					"template": "captain",
-					"title": "El ultimo capitan",
-					"desc": "Derrota al capitan que guarda la antesala de Garrick y registra su campamento"
+					"title": "El último capitán",
+					"desc": "Derrota al capitán que guarda la antesala de Garrick y registra su campamento"
 				}
 			],
 			"timed": true,
@@ -844,8 +844,8 @@
 				},
 				{
 					"template": "collect",
-					"title": "Municion del capitan",
-					"desc": "Reune {count} materiales del almacen del capitan"
+					"title": "Munición del capitán",
+					"desc": "Reune {count} materiales del almacén del capitán"
 				},
 				{
 					"template": "flawless",
@@ -854,14 +854,14 @@
 				},
 				{
 					"template": "errand",
-					"title": "El anillo de la guarnicion",
-					"desc": "Un soldado de la antesala perdio su anillo en el patio de armas, y con el la unica prueba de a quien sirvio. Buscalo",
+					"title": "El anillo de la guarnición",
+					"desc": "Un soldado de la antesala perdió su anillo en el patio de armas, y con el la única prueba de a quien sirvió. Búscalo",
 					"errand": {
 						"steps": [
 							{
-								"label": "Anillo de la guarnicion",
+								"label": "Anillo de la guarnición",
 								"kind": "errand_item",
-								"message": "Un anillo con un cuervo y una torre, borrados a medias: sirvio a los dos bandos."
+								"message": "Un anillo con un cuervo y una torre, borrados a medias: sirvió a los dos bandos."
 							}
 						],
 						"deed": "found_garrison_ring",
@@ -889,12 +889,12 @@
 				{
 					"template": "collect",
 					"title": "Primera chatarra",
-					"desc": "Recoge {count} materiales de las vetas de la cantera: los necesitaras en el taller"
+					"desc": "Recoge {count} materiales de las vetas de la cantera: los necesitarás en el taller"
 				},
 				{
 					"template": "errand",
 					"title": "La cantimplora del buscador",
-					"desc": "Un buscador perdio su cantimplora entre las dunas. Dicen que guarda su ultima voz. Encuentrala",
+					"desc": "Un buscador perdió su cantimplora entre las dunas. Dicen que guarda su última voz. Encuéntrala",
 					"errand": {
 						"steps": [
 							{
@@ -913,7 +913,7 @@
 		},
 		"12": {
 			"template": "slay",
-			"title": "Los honderos del canon",
+			"title": "Los honderos del cañón",
 			"desc": "Derrota a {count} {enemy}: tiran piedras desde las cornisas y el eco las hace sonar el doble",
 			"optional": [
 				{
@@ -936,7 +936,7 @@
 								"label": "Pozo del eco",
 								"kind": "altar",
 								"fail": "No llevas ninguna botella.",
-								"message": "Viertes la voz en el pozo. El canon la repite una vez, mas suave, y se calla."
+								"message": "Viertes la voz en el pozo. El cañón la repite una vez, más suave, y se calla."
 							}
 						],
 						"deed": "delivered_voice",
@@ -950,7 +950,7 @@
 		"13": {
 			"template": "nests",
 			"title": "Las madrigueras de chatarra",
-			"desc": "Destruye {count} madrigueras goblin: de ahi salen los vendedores y el eco no deja de multiplicarlos",
+			"desc": "Destruye {count} madrigueras goblin: de ahí salen los vendedores y el eco no deja de multiplicarlos",
 			"extra": [
 				{
 					"template": "slay",
@@ -963,7 +963,7 @@
 					"template": "duel",
 					"rival": "hollis",
 					"title": "Hollis Brandt, el Escolta",
-					"desc": "Un Despierto que cobra por escoltar sube la Torre un puesto por delante de ti. Encuentralo en la plaza del mercado y vencele en duelo: sin refuerzos, solo el"
+					"desc": "Un Despierto que cobra por escoltar sube la Torre un puesto por delante de ti. Encuéntralo en la plaza del mercado y vencele en duelo: sin refuerzos, solo el"
 				}
 			],
 			"optional": [
@@ -975,11 +975,11 @@
 				{
 					"template": "errand",
 					"title": "Trato de chatarreros",
-					"desc": "Dos clanes de chatarreros discuten por un carro de piezas. Escucha a los dos y decide a quien se le da la razon",
+					"desc": "Dos clanes de chatarreros discuten por un carro de piezas. Escucha a los dos y decide a quien se le da la razón",
 					"errand": {
 						"choices": [
 							{
-								"label": "Dar la razon a los Dientes de Hierro",
+								"label": "Dar la razón a los Dientes de Hierro",
 								"message": "Los Dientes de Hierro se quedan el carro y brindan con aceite. Los Tornillo Suelto escupen al suelo.",
 								"deed": "sided_ironteeth",
 								"tags": [
@@ -987,7 +987,7 @@
 								]
 							},
 							{
-								"label": "Dar la razon a los Tornillo Suelto",
+								"label": "Dar la razón a los Tornillo Suelto",
 								"message": "Los Tornillo Suelto se llevan el carro entre risas. Los Dientes de Hierro te miran sin parpadear.",
 								"deed": "sided_loosescrew",
 								"tags": [
@@ -1002,7 +1002,7 @@
 		"14": {
 			"template": "waypoints",
 			"title": "Las balizas de la mina",
-			"desc": "Alcanza {count} balizas de exploracion que marcan los accesos seguros a la mina",
+			"desc": "Alcanza {count} balizas de exploración que marcan los accesos seguros a la mina",
 			"optional": [
 				{
 					"template": "altars",
@@ -1049,13 +1049,13 @@
 				{
 					"template": "errand",
 					"title": "El pico de Pico Roto",
-					"desc": "Pico Roto perdio el mango de su pico y quien lo encuentre pasa gratis. Buscalo entre las vagonetas",
+					"desc": "Pico Roto perdió el mango de su pico y quien lo encuentre pasa gratis. Búscalo entre las vagonetas",
 					"errand": {
 						"steps": [
 							{
 								"label": "Mango del pico partido",
 								"kind": "errand_item",
-								"message": "Un mango con la marca de un capataz. Alguien lo escondio a proposito."
+								"message": "Un mango con la marca de un capataz. Alguien lo escondió a proposito."
 							}
 						],
 						"deed": "found_broken_pick",
@@ -1099,7 +1099,7 @@
 							{
 								"label": "Despensa de las salinas",
 								"kind": "altar",
-								"fail": "No llevas ningun saco.",
+								"fail": "No llevas ningún saco.",
 								"message": "Dejas el saco en la despensa. Tarn lo prueba y asiente despacio."
 							}
 						],
@@ -1124,8 +1124,8 @@
 				},
 				{
 					"template": "errand",
-					"title": "El ultimo cubo",
-					"desc": "Mineros y goblins se disputan el ultimo cubo para subir agua del pozo. Tu palabra decide quien se lo queda",
+					"title": "El último cubo",
+					"desc": "Mineros y goblins se disputan el último cubo para subir agua del pozo. Tu palabra decide quien se lo queda",
 					"errand": {
 						"choices": [
 							{
@@ -1139,7 +1139,7 @@
 							},
 							{
 								"label": "Dar el cubo a los goblins",
-								"message": "Los goblins aullan de alegria. Los mineros te dan la espalda.",
+								"message": "Los goblins aullan de alegría. Los mineros te dan la espalda.",
 								"deed": "gave_bucket_goblins",
 								"tags": [
 									"judged",
@@ -1173,7 +1173,7 @@
 				{
 					"template": "errand",
 					"title": "Apuntalar la galeria",
-					"desc": "Una galeria se viene abajo con gente dentro. Trae las vigas y apuntalala",
+					"desc": "Una galeria se viene abajo con gente dentro. Trae las vigas y apuntálala",
 					"errand": {
 						"steps": [
 							{
@@ -1186,7 +1186,7 @@
 								"kind": "altar",
 								"channel": 2.5,
 								"fail": "Sin vigas no hay forma de sostener el techo.",
-								"message": "Clavas la ultima viga. El techo cruje, aguanta y deja de caer polvo."
+								"message": "Clavas la última viga. El techo cruje, aguanta y deja de caer polvo."
 							}
 						],
 						"deed": "shored_gallery",
@@ -1205,12 +1205,12 @@
 				{
 					"template": "marksman",
 					"title": "Punteria bajo tierra",
-					"desc": "Derrota a {count} enemigos desde lejos: aqui los cuerpo a cuerpo mueren al pisar mal"
+					"desc": "Derrota a {count} enemigos desde lejos: aquí los cuerpo a cuerpo mueren al pisar mal"
 				},
 				{
 					"template": "errand",
 					"title": "La brujula del zapador",
-					"desc": "Un zapador perdio su brujula en el paso y sin ella no sabe volver. Buscala antes de que pise una carga",
+					"desc": "Un zapador perdió su brujula en el paso y sin ella no sabe volver. Búscala antes de que pise una carga",
 					"errand": {
 						"steps": [
 							{

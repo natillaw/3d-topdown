@@ -26,7 +26,7 @@
 			"id": "beast_cull",
 			"kind": "kill_group",
 			"name": "Plaga del bosque",
-			"text": "Caza {count} bestias del bosque (limos, murcielagos, aranas, escarabajos, avispas y fuegos fatuos).",
+			"text": "Caza {count} bestias del bosque (limos, murciélagos, arañas, escarabajos, avispas y fuegos fatuos).",
 			"group": "beast",
 			"count": [
 				8,
@@ -182,7 +182,7 @@
 			"id": "supply_silk",
 			"kind": "collect",
 			"name": "Seda para el gremio",
-			"text": "Reune {count} de seda de arana.",
+			"text": "Reune {count} de seda de araña.",
 			"material": "silk",
 			"count": [
 				4,

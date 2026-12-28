@@ -134,7 +134,7 @@ func _refresh() -> void:
 
 func _row(parent: Control, entry: Dictionary, title: String, note: String, color: Color) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = 46
+	row.custom_minimum_size.y = 50
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
 	var icon := Control.new()
@@ -153,17 +153,12 @@ func _row(parent: Control, entry: Dictionary, title: String, note: String, color
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	text.add_theme_constant_override("separation", 0)
 	row.add_child(text)
-	for line: Array in [[title, color, 15, 1], [note, UiTheme.MUTED, 12, 2]]:  # la explicación, entera: hasta dos renglones
+	for line: Array in [[title, color, 15], [note, UiTheme.MUTED, 12]]:
 		if String(line[0]).is_empty():
 			continue
 		var label := Label.new()
 		label.text = line[0]
-		if line[3] > 1:
-			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			label.max_lines_visible = line[3]
-		else:
-			label.clip_text = true
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_color_override("font_color", line[1])
 		label.add_theme_font_size_override("font_size", line[2])
 		text.add_child(label)

@@ -82,6 +82,9 @@ var step_delta: float = 1.0 / 60.0
 var grid: TileGrid = null
 var _flow_field: PackedInt32Array = PackedInt32Array()
 var _flow_tick: int = -1000
+## Ritmo del combate (1 = sin frenar). Quien mueve el mundo (net/) da pasos de `delta * pace`.
+var pace := 1.0
+var _tick_debt := 0.0
 const FLOW_MIN_TICKS := 10
 var _flow_cell: Vector2i = Vector2i(-99999, -99999)
 var _flow_version: int = -1
@@ -526,7 +529,11 @@ func step(delta: float, tick_number: int = -1) -> void:
 	if tick_number >= 0:
 		tick = tick_number
 	else:
-		tick += 1
+		# `tick` son sesentavos de reloj de combate: con el ritmo frenado, algún paso no lo avanza.
+		_tick_debt += pace
+		if _tick_debt >= 1.0 - 0.000001:
+			_tick_debt -= 1.0
+			tick += 1
 
 	player.step(tick, delta, pending_input)
 	for opponent: Object in opponents:

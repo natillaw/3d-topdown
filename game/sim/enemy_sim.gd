@@ -396,6 +396,7 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	if world != null and world.in_village(warrior.position) and not is_boss():
 		state = State.IDLE                      # no entran en la aldea: pierden al jugador
 		return
+	_spread(delta)
 	var to_target: Vector2 = warrior.position - position
 	var distance := to_target.length()
 	if distance > float(data["ai"]["aggro_range"]) * float(data["ai"]["leash"]):
@@ -535,6 +536,20 @@ func _pack() -> Array:
 		if mate.alive and mate.state != State.IDLE and bool(mate.data["ai"].get("pack", false)) and mate.position.distance_to(position) <= PACK_RANGE:
 			out.append(mate)
 	return out
+
+
+## La pandilla no se monta encima: mientras persigue, quien está demasiado junto a otro se aparta.
+func _spread(delta: float) -> void:
+	if not bool(data["ai"].get("pack", false)):
+		return
+	for mate: EnemySim in _pack():
+		if mate == self:
+			continue
+		var away := position - mate.position
+		var room := radius + mate.radius + 16.0
+		if away.length() < room:
+			var side := away.normalized() if away.length() > 0.5 else Vector2.from_angle(float(world.enemies.find(self)) * 2.4)
+			position = world.resolve_position(position + side * minf(70.0 * delta, room - away.length()), radius, self)
 
 
 ## Si ahora no le toca atacar: ya hay dos avisando o pegando, uno acaba de empezar, o el jugador está aturdido (nada de

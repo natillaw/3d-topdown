@@ -50,7 +50,7 @@
 		},
 		{
 			"id": "bat",
-			"name": "Murcielago",
+			"name": "Murciélago",
 			"tier": 1,
 			"role": "Embestida",
 			"description": "Rápido y frágil. Marca una línea y se lanza por ella: hay que salir de la línea o esquivar justo al impacto.",
@@ -94,11 +94,11 @@
 				"wing": 0.6,
 				"hide": 0.4
 			},
-			"plural": "Murcielagos"
+			"plural": "Murciélagos"
 		},
 		{
 			"id": "spider",
-			"name": "Arana",
+			"name": "Araña",
 			"tier": 1,
 			"role": "Zona y salto",
 			"description": "Alterna una explosión alrededor de sí misma (hay que alejarse) con un salto frontal estrecho (hay que apartarse).",
@@ -162,7 +162,7 @@
 				"venom": 0.08,
 				"fang": 0.06
 			},
-			"plural": "Aranas"
+			"plural": "Arañas"
 		},
 		{
 			"id": "beetle",
@@ -515,7 +515,7 @@
 		},
 		{
 			"id": "elder_spider",
-			"name": "Arana anciana",
+			"name": "Araña anciana",
 			"tier": 1,
 			"role": "Mini-jefe del tier 1",
 			"boss": true,
@@ -551,7 +551,7 @@
 			},
 			"phases": [
 				{
-					"name": "Arana anciana",
+					"name": "Araña anciana",
 					"hp_below": 1,
 					"speed_mult": 1,
 					"attacks": [
@@ -655,7 +655,7 @@
 				"silk": 1.0,
 				"venom": 0.6
 			},
-			"plural": "Aranas ancianas"
+			"plural": "Arañas ancianas"
 		},
 		{
 			"id": "hornet_queen",
@@ -771,7 +771,7 @@
 			"id": "brood_nest",
 			"name": "Nido",
 			"tier": 1,
-			"role": "Nido (mision de destruccion)",
+			"role": "Nido (misión de destrucción)",
 			"description": "Un nido inmovil que engendra crias mientras haya alguien cerca. Destruirlo corta el flujo.",
 			"stats": {
 				"health": 260,
@@ -1062,10 +1062,10 @@
 		},
 		{
 			"id": "ember_bat",
-			"name": "Murcielago de brasas",
+			"name": "Murciélago de brasas",
 			"tier": 1,
 			"role": "Picado incendiario",
-			"description": "Como el murcielago, pero deja brasas: su picado prende fuego. Sal de la linea que marca.",
+			"description": "Como el murciélago, pero deja brasas: su picado prende fuego. Sal de la línea que marca.",
 			"stats": {
 				"health": 60,
 				"speed": 104,
@@ -1119,14 +1119,14 @@
 				"wing": 0.5,
 				"soot": 0.5
 			},
-			"plural": "Murcielagos de brasas"
+			"plural": "Murciélagos de brasas"
 		},
 		{
 			"id": "stone_beetle",
 			"name": "Escarabajo de piedra",
 			"tier": 1,
 			"role": "Tanque blindado",
-			"description": "Lento y casi invulnerable a los golpes flojos (mucha armadura). Aguanta, rodealo y castiga cuando falla su aplastamiento.",
+			"description": "Lento y casi invulnerable a los golpes flojos (mucha armadura). Aguanta, rodéalo y castiga cuando falla su aplastamiento.",
 			"stats": {
 				"health": 210,
 				"speed": 40,
@@ -1183,10 +1183,10 @@
 		},
 		{
 			"id": "web_spider",
-			"name": "Arana tejedora",
+			"name": "Araña tejedora",
 			"tier": 1,
 			"role": "Control a distancia",
-			"description": "Se mantiene lejos y lanza telarana que ralentiza. Cierra la distancia en zigzag.",
+			"description": "Se mantiene lejos y lanza telaraña que ralentiza. Cierra la distancia en zigzag.",
 			"stats": {
 				"health": 85,
 				"speed": 66,
@@ -1248,7 +1248,7 @@
 				"fang": 0.05,
 				"venom": 0.08
 			},
-			"plural": "Aranas tejedoras"
+			"plural": "Arañas tejedoras"
 		}
 	]
 }

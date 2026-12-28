@@ -775,6 +775,16 @@ func grant_kill_xp(enemy: Object) -> void:
 	grant_xp(base, enemy.position)
 
 
+## XP por un acto u objetivo de un piso: `share` es su parte del total del piso (cuatro actos: 0.25 cada uno; el piso
+## de una vez: 1). La llama el piso una sola vez por logro. Con el mismo recorte que las bajas si vas sobrado.
+## Devuelve la XP dada. El total por piso está en data/tower.json > completion_xp; pesa más que matar.
+func grant_floor_xp(floor_number: int, share: float = 1.0) -> int:
+	var over := level - (floor_number + 1)
+	var amount := roundi(float(TowerCatalog.completion_xp(floor_number)) * share * clampf(1.0 - 0.4 * float(over), 0.1, 1.0))
+	grant_xp(amount, position)
+	return amount
+
+
 ## Suma XP (p. ej. al matar un enemigo) y sube de nivel las veces que haga falta.
 ## Subir de nivel recalcula los stats, cura del todo y equipa las skills que se
 ## desbloquean en los slots libres.
@@ -1427,9 +1437,9 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 			if not _heavy_held:
 				_buffer_basic()
 		_basic_time += delta
-		if not _heavy_held and _basic_time >= BASIC_HOLD and buffered_slot in ["", "M1"] and _heavy_ready():
+		if not _heavy_held and _basic_time >= hand_time(BASIC_HOLD) and buffered_slot in ["", "M1"] and _heavy_ready():
 			_heavy_held = true
-			_basic_time = BASIC_HOLD
+			_basic_time = hand_time(BASIC_HOLD)
 			buffered_slot = ""
 		if _heavy_held:
 			_actions["m2"] = true
@@ -1439,12 +1449,12 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 			elif _heavy_fired:  # ya salio y sigue pulsado: vuelven los basicos
 				_heavy_held = false
 				_heavy_fired = false
-			elif _basic_time >= BASIC_HOLD and buffered_slot in ["", "M1"]:
+			elif _basic_time >= hand_time(BASIC_HOLD) and buffered_slot in ["", "M1"]:
 				buffered_slot = "M2"
-				buffer_timer = BUFFER_SECONDS
+				buffer_timer = hand_time(BUFFER_SECONDS)
 		_actions["m1"] = not _heavy_held
 	else:
-		if _heavy_held and not _heavy_fired and _basic_time < BASIC_HOLD and buffered_slot in ["", "M1"]:
+		if _heavy_held and not _heavy_fired and _basic_time < hand_time(BASIC_HOLD) and buffered_slot in ["", "M1"]:
 			_buffer_basic()
 		_basic_time = 0.0
 		_heavy_held = false
@@ -1453,14 +1463,14 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 	_m1_held = bool(_actions.get("m1", false))
 	var dodge_pressed := bool(_actions.get("dodge", false))
 	if dodge_pressed and not _dodge_prev:
-		dodge_buffer_timer = float(WarriorKit.DODGE["buffer"])
+		dodge_buffer_timer = hand_time(float(WarriorKit.DODGE["buffer"]))
 	_dodge_prev = dodge_pressed
 	# M2 y S1-S5 se lanzan al pulsar (mantener M2 despues del windup la carga).
 	for slot: String in EDGE_SLOTS:
 		var pressed := bool(_actions.get(slot.to_lower(), false))
 		if pressed and not bool(_slot_prev.get(slot, false)):
 			buffered_slot = slot
-			buffer_timer = BUFFER_SECONDS
+			buffer_timer = hand_time(BUFFER_SECONDS)
 		_slot_prev[slot] = pressed
 	for quick: String in ["quick_health", "quick_resource", "quick_food", "quick_elixir", "quick_kit"]:
 		var held := bool(_actions.get(quick, false))
@@ -1484,6 +1494,12 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 		_slot_prev[action] = down
 
 
+## Segundos de la mano (toque o mantener, pulsación guardada) en reloj de combate: en la vida real duran lo mismo
+## vaya el combate al ritmo que vaya.
+func hand_time(seconds: float) -> float:
+	return seconds * (world.pace if world != null else 1.0)
+
+
 func _heavy_ready() -> bool:
 	return loadout.has("M2") and attack_cooldown_left("M2") <= 0.0 and _afford_reason("M2").is_empty()
 
@@ -1491,7 +1507,7 @@ func _heavy_ready() -> bool:
 func _buffer_basic() -> void:
 	if buffered_slot in ["", "M1"]:
 		buffered_slot = "M1"
-		buffer_timer = maxf(BUFFER_SECONDS, total_attack_duration(loadout.get("M1", {})) + 0.1)  # un clic al empezar el tajo no se pierde
+		buffer_timer = maxf(hand_time(BUFFER_SECONDS), total_attack_duration(loadout.get("M1", {})) + 0.1)  # un clic al empezar el tajo no se pierde
 
 
 ## Mientras se decide entre toque y carga ya se ve levantar el arma: la carga sigue luego desde ese segundo.
@@ -2176,6 +2192,8 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	var critical: bool = rolled["critical"]
 	var roll: float = stats.roll_spell_damage(_rng) if String(skill.get("damage_type", "physical")) == "magic" else stats.roll_weapon_damage(_rng)
 	var damage: float = roll * mult * (1.0 + statuses.strength("might") + statuses.strength("warcry")) * pvp_tuning("damage")
+	if target is PlayerSim:   # solo entre jugadores: la habilidad (datos) y el cruce de clases (data/rules.json)
+		damage *= float(skill.get("rival_mult", 1.0)) * versus_mult(target)
 	var marked: Variant = target.get("marked_until")
 	if marked != null and int(marked) > tick:
 		damage *= float(UniqueRegistry.passive("scraped_name").get("mark_mult", 1.2))     # marcado por Tajanombres
@@ -2820,6 +2838,13 @@ func pvp_tuning(key: String) -> float:
 		return 1.0
 	var tuning: Dictionary = RuleSet.rules(rule_mode).get("class_tuning", {})
 	return float((tuning.get(class_id, {}) as Dictionary).get(key, 1.0))
+
+
+## class_tuning.<clase>.vs.<rival>: multiplicador de daño contra esa clase en concreto (ver tools/sim_duels.gd).
+func versus_mult(target: Object) -> float:
+	var tuning: Dictionary = RuleSet.rules(rule_mode).get("class_tuning", {})
+	var versus: Dictionary = (tuning.get(class_id, {}) as Dictionary).get("vs", {})
+	return float(versus.get(target.class_id, 1.0))
 
 
 func rule(key: String) -> bool:

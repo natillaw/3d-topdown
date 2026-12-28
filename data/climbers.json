@@ -7,7 +7,7 @@
 		{"id": "hollis", "name": "Hollis Brandt", "class": "warrior", "base": 13, "pace": 0.0, "rival": "hollis", "note": "El Escolta. Cobra por escoltar, y cobra caro."},
 		{"id": "tamsin", "name": "Tamsin Rook", "class": "mage", "base": 9, "pace": 0.20, "note": "Colecciona relicarios que no sabe leer."},
 		{"id": "ilaria", "name": "Ilaria Venn", "class": "mage", "base": 5, "pace": 0.0, "rival": "ilaria", "note": "La Lectora. Compra relicarios del Cuervo."},
-		{"id": "odo", "name": "Odo Fenn", "class": "rogue", "base": 0, "pace": 0.50, "note": "Acaba de despertar; aun no sabe a donde sube."},
+		{"id": "odo", "name": "Odo Fenn", "class": "rogue", "base": 0, "pace": 0.50, "note": "Acaba de despertar; aún no sabe a donde sube."},
 		{"id": "brenna", "name": "Brenna Tull", "class": "archer", "base": 0, "pace": 0.40, "note": "Se ofrece a cargar tu mochila."},
 		{"id": "pip", "name": "Pip", "class": "mage", "base": 0, "pace": 0.30, "note": "Dice que es el mejor. Nadie le ha visto un hechizo."}
 	]

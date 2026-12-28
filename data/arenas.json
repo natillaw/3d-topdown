@@ -11,7 +11,7 @@
 		{
 			"id": "pilares",
 			"name": "Las Cuatro Atalayas",
-			"text": "Cuatro atalayas para cortar la linea de tiro. Quien las use mejor, gana.",
+			"text": "Cuatro atalayas para cortar la línea de tiro. Quien las use mejor, gana.",
 			"size": [
 				1280,
 				832
@@ -94,8 +94,8 @@
 		},
 		{
 			"id": "tumba",
-			"name": "El Fortin",
-			"text": "Un fortin de empalizada en el centro y dos vallas bajas: rodealos para romper la persecucion.",
+			"name": "El Fortín",
+			"text": "Un fortín de empalizada en el centro y dos vallas bajas: rodealos para romper la persecución.",
 			"size": [
 				1280,
 				832
