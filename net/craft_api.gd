@@ -3,8 +3,8 @@ extends RefCounted
 ## Talleres del lado del servidor (docs/OFICIOS.md): valida las órdenes del cliente sobre `Crafting` y prepara lo que se ve.
 ##
 ## Cada taller es de una clase y tiene un maestro. Quien es de esa clase fabrica; los demás le encargan (caro y como mucho
-## raro). Las recetas de la estación "common" son de todos y salen en todos los talleres. Los talleres se abren con la
-## marca de la torre `OPEN_FLAG`.
+## raro). Las recetas de la estación "common" son de todos y salen en todos los talleres. Cuándo abre cada taller lo
+## decide el pueblo (TownMind.is_closed: con la marca `artisans_rescued` de la torre).
 ##
 ## Órdenes (InputMessage.actions["craft"]):
 ##   {"op": "open", "station": id} · {"op": "close"} · {"op": "tier", "tier": n}
@@ -12,8 +12,6 @@ extends RefCounted
 ##   {"op": "collect"} · {"op": "cancel", "id": n}
 ## Eventos: {"t": "craft_denied", "reason"} · {"t": "crafted", name, rarity, rarity_name, color, id, slot, rare, skill_up}
 
-## Marca de la torre con la que vuelven los maestros (la pone la ciudad al completarse el piso 1).
-const OPEN_FLAG := "artisans_rescued"
 const COMMON := "common"
 ## Confianza de un maestro que aún no te conoce de nada más: alcanza para lo básico, no para sus recetas buenas.
 const DEFAULT_TRUST := 1
@@ -41,14 +39,18 @@ func _init(p_player: PlayerSim) -> void:
 	player.class_changed.connect(_changed.unbind(1))
 
 
-## Cuánto confía el maestro de `station_id` en el jugador. ÚNICO sitio donde se consulta: la opinión real la dará la
-## gente del pueblo (tower.town) cuando se una.
-static func master_trust(_station_id: String, _tower: TowerState) -> int:
-	return DEFAULT_TRUST
+## Cuánto confía el maestro de `station_id` en el jugador. ÚNICO sitio donde se consulta: sale del cariño que el pueblo
+## le tiene apuntado (tower.town); rescatarlo no basta para sus recetas buenas, hay que ganárselo hablando.
+static func master_trust(station_id: String, state: TowerState) -> int:
+	var head: NpcMind = state.town.minds.get(station_id)
+	if head == null:
+		return DEFAULT_TRUST
+	var affection := int(head.opinion[NpcMind.AFFECTION])
+	return DEFAULT_TRUST + int(affection >= 5) + int(affection >= 8)
 
 
-static func workshops_open(state: TowerState) -> bool:
-	return state.has_flag(OPEN_FLAG)
+func is_open(station_id: String) -> bool:
+	return not tower.town.is_closed(station_id, tower)
 
 
 ## Talleres de clase (los que tienen maestro).
@@ -72,7 +74,7 @@ func apply(command: Variant) -> bool:
 			var id := str(order.get("station", ""))
 			if not workshops().has(id):
 				reason = "unknown"
-			elif not workshops_open(tower):
+			elif not is_open(id):
 				reason = "closed"
 			else:
 				station = id
@@ -84,7 +86,7 @@ func apply(command: Variant) -> bool:
 			if (wanted is int or wanted is float) and int(wanted) >= 1 and int(wanted) <= max_tier():
 				tier = int(wanted)
 		"craft", "learn", "collect", "cancel":
-			if station.is_empty() or not workshops_open(tower):
+			if station.is_empty() or not is_open(station):
 				reason = "closed"
 			else:
 				reason = _work(order)
@@ -184,9 +186,10 @@ func _build() -> Dictionary:
 			if not view.is_empty():
 				recipes.append(view)
 	# Primero lo que se puede pedir ya; al final, lo que el maestro aún no enseña.
-	var rank := func(r: Dictionary) -> int: return 2 if r["locked"] else (1 if r["learn"] > 0 else 0)
+	var rank := func(r: Dictionary) -> int:
+		return 3 if r["locked"] else (2 if r["learn"] > 0 else (0 if r["reason"] in ["", "full", "stack"] else 1))
 	var ordered: Array = []
-	for wanted in 3:
+	for wanted in 4:
 		ordered.append_array(recipes.filter(func(r: Dictionary) -> bool: return rank.call(r) == wanted))
 	return {
 		"rev": _revision, "station": station, "name": String(spec["name"]), "master": String(spec["master"]),

@@ -45,7 +45,7 @@ class Party extends Control:
 		var fade := clampf(minf(age * 5.0, (PARTY - age) * 2.0), 0.0, 1.0)
 		var pop := 1.0 - pow(1.0 - clampf(age * 2.5, 0.0, 1.0), 3.0)
 		var center := Vector2(640, 330)
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.01, 0.04, 0.72 * fade))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.01, 0.04, 0.9 * fade))
 		for i in 14:
 			var angle := TAU * i / 14.0 + age * 0.35
 			draw_colored_polygon(PackedVector2Array([center, center + Vector2.from_angle(angle - 0.09) * 330.0 * pop,
