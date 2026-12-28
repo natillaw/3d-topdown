@@ -16,7 +16,7 @@
 				0.09,
 				0.14
 			],
-			"reach": 1.61,
+			"reach": 1.64,
 			"chain": 0.34,
 			"upper": true,
 			"grip": 1.0,
@@ -114,7 +114,7 @@
 				0.09,
 				0.14
 			],
-			"reach": 1.64,
+			"reach": 1.65,
 			"chain": 0.34,
 			"upper": true,
 			"grip": 1.0,
@@ -212,7 +212,7 @@
 				0.09,
 				0.14
 			],
-			"reach": 1.38,
+			"reach": 1.48,
 			"chain": 0.35,
 			"upper": true,
 			"grip": 1.0,
@@ -310,7 +310,7 @@
 				0.13,
 				0.18
 			],
-			"reach": 1.72,
+			"reach": 1.75,
 			"chain": 0.42,
 			"upper": true,
 			"grip": 1.0,
