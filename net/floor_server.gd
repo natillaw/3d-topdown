@@ -11,7 +11,7 @@ const Acts := preload("res://net/floor_acts.gd")
 const USE_RANGE := 56.0
 const PICKUP_RANGE := 30.0
 ## Círculos de colisión de lo que hay en los campamentos (px).
-const CAMP_RADIUS := {"tent": 26.0, "fire": 12.0, "banner": 7.0, "crate": 13.0}
+const CAMP_RADIUS := {"tent": 26.0, "fire": 12.0, "banner": 7.0, "crate": 13.0, "sick": 90.0}
 
 var floor_number := 1
 var data: Dictionary = {}
@@ -19,6 +19,7 @@ var layout: FloorLayout
 var checkpoint := 0
 var time := 0.0
 var acts: Acts
+var _said := {}
 var inventory: InventoryApi
 ## Materiales ganados desde la última hoguera: la muerte se lleva una parte.
 var since_fire: Dictionary = {}
@@ -161,6 +162,8 @@ func _build_layout() -> FloorLayout:
 			out.obstacles.append({"position": _cell(grid, at), "radius": CAMP_RADIUS["tent"]})
 		for at: Array in camp["crates"]:
 			out.obstacles.append({"position": _cell(grid, at), "radius": CAMP_RADIUS["crate"]})
+		if camp.has("sick"):
+			out.obstacles.append({"position": _cell(grid, camp["sick"]), "radius": CAMP_RADIUS["sick"]})
 	for act: Dictionary in data.get("acts", []):
 		for step: Dictionary in act["steps"]:
 			var items: Array = step.get("items", [])
@@ -214,6 +217,19 @@ func _step(id: String) -> Dictionary:
 	return {}
 
 
+## El capitán habla al empezar la pelea y a media vida (una vez cada cosa).
+func _captain_talks() -> void:
+	for enemy: EnemySim in world.enemies:
+		if enemy.def_id != &"crow_captain" or not enemy.alive:
+			continue
+		if enemy.state != EnemySim.State.IDLE and not _said.has("captain_intro"):
+			_said["captain_intro"] = true
+			_say("captain_intro")
+		elif enemy.health < enemy.max_health * 0.5 and not _said.has("captain_half"):
+			_said["captain_half"] = true
+			_say("captain_half")
+
+
 func _say(key: String) -> void:
 	var lines := acts.dialog(key, world.player.class_id)
 	if not lines.is_empty():
@@ -256,7 +272,8 @@ func floor_view() -> Dictionary:
 	for camp: Dictionary in data.get("camps", []):
 		camps.append({"fire": to_array.call(_cell(grid, camp["fire"])), "banner": to_array.call(_cell(grid, camp["banner"])),
 			"tents": (camp["tents"] as Array).map(func(at: Array) -> Array: return to_array.call(_cell(grid, at))),
-			"crates": (camp["crates"] as Array).map(func(at: Array) -> Array: return to_array.call(_cell(grid, at)))})
+			"crates": (camp["crates"] as Array).map(func(at: Array) -> Array: return to_array.call(_cell(grid, at))),
+			"sick": to_array.call(_cell(grid, camp["sick"])) if camp.has("sick") else []})
 	var exit := AuthoredFloor.build(floor_number).exit_position()
 	return {"cols": grid.cols, "rows": grid.rows, "cells": cells, "spawn": to_array.call(layout.player_spawn),
 		"exit": to_array.call(exit), "camps": camps, "bridges": data.get("bridges", []), "waterfalls": data.get("waterfalls", []), "theme": data.get("theme", {}),
@@ -279,6 +296,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	world.step(delta)
 	time += delta
 	_watch_enemies(_known)
+	_captain_talks()
 	# Los talentos solo se eligen junto a una hoguera.
 	var order: Variant = message.actions.get("inventory")
 	if at_fire() and order is Dictionary and order.get("op") == "talent" and inventory.apply(order):
@@ -352,11 +370,11 @@ func _on_used(used: Interactable) -> void:
 				_open_chest(object, at)
 			"note":
 				used.done = false  # una nota se puede releer
-				var note := acts.entry("notes", String(object["spec"]["note"]))
+				var tower := TowerState.new() if save_path.is_empty() else ProgressStore.load_tower(save_path)
+				var note := FloorStory.note(String(object["spec"]["note"]), tower.flags, floor_number)
 				_events.append({"t": "note", "title": note.get("title", ""), "text": note.get("text", "")})
 				var flag := String(object["spec"].get("flag", ""))
 				if not flag.is_empty() and not save_path.is_empty():
-					var tower := ProgressStore.load_tower(save_path)
 					tower.set_flag(flag)
 					ProgressStore.save_tower(tower, save_path)
 			"npc":
@@ -370,6 +388,8 @@ func _on_used(used: Interactable) -> void:
 				if not clue.is_empty():
 					_events.append({"t": "note", "title": clue.get("name", ""), "text": clue.get("text", "")})
 				if _objects.all(func(o: Dictionary) -> bool: return o.get("step", "") != step["id"] or _is_done(o)):
+					if step.has("alerted") and acts.done.has(String(step["alerted"]["after"])):
+						_say(String(step["alerted"]["dialog"]))  # el otro campamento cayó antes: aquí ya esperaban
 					_say(String(step.get("dialog", "")))
 					_finish(step)
 

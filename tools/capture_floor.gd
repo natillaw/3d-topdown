@@ -5,9 +5,10 @@ extends Node
 ## [nombre, casilla, cuadros antes de la foto, qué hace: "", "pelea" o "habla" (mantiene E)]
 const STOPS := [
 	["linde", Vector2(18.0, 104.0), 60, ""], ["guia", Vector2(20.0, 104.2), 50, "habla"],
-	["huellas", Vector2(33.0, 97.5), 60, ""], ["jiron", Vector2(24.0, 79.0), 80, "pelea"],
-	["brasas", Vector2(46.0, 72.0), 110, "pelea"], ["alto", Vector2(54.0, 58.0), 60, ""],
+	["huellas", Vector2(33.0, 97.5), 40, "habla"], ["jiron", Vector2(24.0, 79.0), 80, "pelea"],
+	["brasas", Vector2(46.0, 72.0), 110, "pelea"], ["alto", Vector2(55.0, 57.0), 60, ""],
 	["camino", Vector2(47.0, 46.0), 60, ""], ["norte", Vector2(57.0, 24.0), 100, "pelea"],
+	["enfermos", Vector2(56.0, 19.0), 40, ""],
 	["sur", Vector2(67.0, 95.0), 60, ""], ["puente", Vector2(82.0, 56.0), 60, ""],
 	["cascada", Vector2(93.0, 11.0), 60, ""], ["soto", Vector2(12.0, 17.0), 60, ""],
 	["claro_alto", Vector2(132.0, 33.0), 70, ""], ["salida", Vector2(149.0, 14.0), 60, ""],

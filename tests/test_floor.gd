@@ -90,6 +90,7 @@ func _initialize() -> void:
 	_test_death()
 	_test_act_one()
 	_test_talents()
+	_test_story()
 	var args := OS.get_cmdline_user_args()
 	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue"])):
 		_test_bot(hero, 1)
@@ -143,6 +144,20 @@ func _test_talents() -> void:
 	me.position = server._objects.filter(func(o: Dictionary) -> bool: return o["kind"] == "bonfire")[0]["pos"] + Vector2(0, 40)
 	server.tick(input(order))
 	check(me.talents.size() == 1, "junto a la hoguera, sí")
+
+
+## Lo que la historia añade: la nota se entiende más si oíste algo en Albor, y el capitán habla dos veces.
+func _test_story() -> void:
+	check(FloorStory.note("garrick_1", {"heard_twelve": true})["text"].length() > FloorStory.note("garrick_1", {})["text"].length(),
+			"la nota de Garrick dice más a quien oyó hablar de los doce")
+	var server := FloorServer.new()
+	var captain: EnemySim = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain")[0]
+	server.world.player.position = captain.position + Vector2(-120, 40)
+	captain._aggro(false)
+	var events: Array = server.tick(input())["events"]
+	captain.health = captain.max_health * 0.4
+	events.append_array(server.tick(input())["events"])
+	check(events.filter(func(e: Dictionary) -> bool: return e["t"] == "dialog").size() == 2, "el capitán habla al empezar y a media vida")
 
 
 func _step_objects(server: RefCounted, step: String) -> Array:

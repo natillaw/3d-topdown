@@ -604,10 +604,30 @@ func _camp(camp: Dictionary) -> void:
 			[Vector3(0.28, 1.45, -0.28), Vector3(0.48, 1.68, -0.48), Vector3(0.42, 1.42, -0.42)],
 			[Vector3(0.2, 1.52, -0.2), Vector3(0.36, 1.52, -0.36), Vector3(0.28, 1.24, -0.28)]]:
 		pole.leaf(wing.map(func(v: Vector3) -> Vector3: return v + off), Vector3(1, 0.3, 1), Color("2e141c"), Kit.Kind.PLAIN, false)
+	if not (camp["sick"] as Array).is_empty():
+		_sickbay(_at(Vector2(camp["sick"][0], camp["sick"][1])))
 	for p: Array in camp["crates"]:
 		var kit := _fixed(_at(Vector2(p[0], p[1])), 0.4)
 		_camp_crate(kit, Vector3(0, 0.24, 0), 0.48)
 		_camp_crate(kit, Vector3(0.06, 0.64, 0.03), 0.32)
+
+
+## Los once enfermos, en jergones bajo un toldo caído: a cielo abierto para que se vean desde la cámara.
+func _sickbay(at: Vector3) -> void:
+	var back := _fixed(at + Vector3(0, 0, -2.5))
+	for x: float in [-2.6, 0.0, 2.6]:
+		back.cyl(Vector3(x, 0, 0), 0.07, 0.05, 1.5, WOOD, 6)
+	back.box(Vector3(0, 1.1, -0.12), Vector3(5.2, 0.7, 0.05), Color("b9834a"), Basis(Vector3.RIGHT, -0.25))
+	for i in 11:
+		var spot := at + Vector3((i % 4 - 1.5) * 1.3 + (0.5 if i >= 8 else 0.0), 0, (i / 4 - 1) * 1.55)
+		var kit := _fixed(spot, _rng.randf_range(-0.2, 0.2))
+		var blanket := Color("8a6a9a") if i % 3 == 0 else (Color("6a8a9a") if i % 3 == 1 else Color("a08a62"))
+		kit.box(Vector3(0, 0.05, 0), Vector3(0.66, 0.08, 1.3), Color("d8c48a"))
+		kit.ball(Vector3(0, 0.18, 0.14), Vector3(0.27, 0.16, 0.5), blanket, 0.06, 1)
+		kit.ball(Vector3(0, 0.2, -0.45), Vector3.ONE * 0.15, Color("e8b48c"), 0.0, 1)
+		kit.box(Vector3(0, 0.25, -0.5), Vector3(0.2, 0.06, 0.14), Color("eef2f4"))  # paño en la frente
+		if i % 4 == 2:
+			_camp_crate(kit, Vector3(0.52, 0.12, -0.4), 0.2)
 
 
 func _camp_crate(kit: Kit, at: Vector3, size: float) -> void:

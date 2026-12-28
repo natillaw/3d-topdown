@@ -40,6 +40,7 @@ var toast := LevelUpToast.new()
 var _order: Variant = null  # talento elegido, pendiente de mandar
 var _people: Array[Fighter] = []  # quien habla en el piso (el guía herido)
 var _key_before := false
+var _talk_time := 0.0  # peleando, las líneas pasan solas
 
 
 func _ready() -> void:
@@ -151,6 +152,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## La siguiente línea del diálogo (o se cierra).
 func _next_line() -> void:
 	_talk.visible = not _lines.is_empty()
+	_talk_time = 4.5
 	if _talk.visible:
 		var line: Array = _lines.pop_front()
 		_talk_name.text = String(line[0])
@@ -370,7 +372,7 @@ func _make_ui() -> void:
 	_goal = _label(19, hud)
 	_goal.position = Vector2(14, 62)
 	_bag = _label(14, hud)
-	_bag.position = Vector2(14, 112)
+	_bag.position = Vector2(14, 120)
 	_arrow = _label(26, hud)
 	_arrow.text = "➤"
 	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
@@ -423,6 +425,10 @@ func _refresh_ui(me: Dictionary) -> void:
 	var goal: Dictionary = state["objective"]
 	_goal.text = "Bosque del Cuervo  ·  %s\n%s" % [goal["act"], goal["text"]] if not String(goal["text"]).is_empty() else "Bosque del Cuervo"
 	_point(goal["at"])
+	if _talk.visible and state["enemies"].any(func(e: Dictionary) -> bool: return e["alive"] and e["state"] != EnemySim.State.IDLE):
+		_talk_time -= get_process_delta_time()
+		if _talk_time <= 0.0:
+			_next_line()
 	talents.show_state(state["talents"])
 	if not state["at_fire"]:
 		talents.visible = false
