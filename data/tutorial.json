@@ -11,7 +11,7 @@
 			"id": "attack",
 			"when": "floor_1",
 			"seconds": 10,
-			"text": "Apunta con el raton. {attack_m2}: golpe basico (mantenlo para el golpe fuerte). {skill_1} {skill_2} {skill_3}: skills."
+			"text": "Apunta con el ratón. {attack_m2}: golpe básico (mantenlo para el golpe fuerte). {skill_1} {skill_2} {skill_3}: skills."
 		},
 		{
 			"id": "objective",
@@ -41,49 +41,49 @@
 			"id": "no_regen",
 			"when": "floor_2",
 			"seconds": 12,
-			"text": "Desde aqui tu vida no se recupera sola: bebe del frasco ({quick_health}), que tiene pocas cargas y se rellena en hogueras, aldeas y la ciudad."
+			"text": "Desde aquí tu vida no se recupera sola: bebe del frasco ({quick_health}), que tiene pocas cargas y se rellena en hogueras, aldeas y la ciudad."
 		},
 		{
 			"id": "low_health",
 			"when": "low_health",
 			"seconds": 10,
-			"text": "Poca vida. No se regenera sola: bebe del frasco ({quick_health}), usa una pocion, come ({quick_food}) o coloca una hoguera ({quick_kit})."
+			"text": "Poca vida. No se regenera sola: bebe del frasco ({quick_health}), usa una poción, come ({quick_food}) o coloca una hoguera ({quick_kit})."
 		},
 		{
 			"id": "village",
 			"when": "village",
 			"seconds": 12,
-			"text": "Zona segura: aqui los enemigos no entran. Descansa y compra comida en la posada, vende en el mercader y habla con los vecinos."
+			"text": "Zona segura: aquí los enemigos no entran. Descansa y compra comida en la posada, vende en el mercader y habla con los vecinos."
 		},
 		{
 			"id": "food",
 			"when": "first_food",
 			"seconds": 10,
-			"text": "Tienes comida. Comela con {quick_food} para curarte, tambien en combate. La compras o cocinas en la taberna."
+			"text": "Tienes comida. Cómela con {quick_food} para curarte, también en combate. La compras o cocinas en la taberna."
 		},
 		{
 			"id": "modifier",
 			"when": "floor_modifier",
 			"seconds": 10,
-			"text": "Este piso lleva un modificador: lee el aviso. Los enemigos son mas duros, pero das mas XP o botin."
+			"text": "Este piso lleva un modificador: lee el aviso. Los enemigos son más duros, pero das más XP o botín."
 		},
 		{
 			"id": "sneak",
 			"when": "floor_2",
 			"seconds": 9,
-			"text": "Sigilo: manten {sneak} para moverte despacio y que los campamentos te noten desde mucho mas cerca. Atacar o esquivar te saca del sigilo."
+			"text": "Sigilo: mantén {sneak} para moverte despacio y que los campamentos te noten desde mucho más cerca. Atacar o esquivar te saca del sigilo."
 		},
 		{
 			"id": "workshop",
 			"when": "workshop",
 			"seconds": 14,
-			"text": "Taller: cada oficio tiene maestria (1-100) y sube al fabricar. Con mas maestria mejora la probabilidad de equipo verde, azul y morado, pero nada esta garantizado. Pulsa R para REFORZAR: suma probabilidad de azul gastando esencia fuerte."
+			"text": "Taller: cada oficio tiene maestría (1-100) y sube al fabricar. Con más maestría mejora la probabilidad de equipo verde, azul y morado, pero nada esta garantizado. Pulsa R para REFORZAR: suma probabilidad de azul gastando esencia fuerte."
 		},
 		{
 			"id": "first_orb",
 			"when": "first_orb",
 			"seconds": 12,
-			"text": "Has conseguido un orbe de habilidad: cambia una skill a cambio de un coste. Abre el libro de skills ({toggle_loadout}), pestana ORBES: elige un hueco a la izquierda y pulsa el orbe. Solo en zona segura."
+			"text": "Has conseguido un orbe de habilidad: cambia una skill a cambio de un coste. Abre el libro de skills ({toggle_loadout}), pestaña ORBES: elige un hueco a la izquierda y pulsa el orbe. Solo en zona segura."
 		},
 		{
 			"id": "first_rare",
@@ -95,7 +95,7 @@
 			"id": "floor_done",
 			"when": "floor_done",
 			"seconds": 12,
-			"text": "Al completar un piso cobras oro segun lo que hiciste: mision principal, secundarias, combate, hallazgos y eventos. Mira 'ORO AL TERMINAR' junto a los objetivos: haz mas y cobras mas."
+			"text": "Al completar un piso cobras oro según lo que hiciste: misión principal, secundarias, combate, hallazgos y eventos. Mira 'ORO AL TERMINAR' junto a los objetivos: haz más y cobras más."
 		}
 	]
 }
