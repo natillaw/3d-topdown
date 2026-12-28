@@ -332,7 +332,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var chosen: Variant = message.actions.get("choose")
 	if choosing and (chosen is int or chosen is float) and int(chosen) in [0, 1]:
 		_decide(int(chosen))
-	world.step(delta)
+	world.step(delta * world.pace)
 	time += delta
 	_watch_enemies(_known)
 	_captain_talks()

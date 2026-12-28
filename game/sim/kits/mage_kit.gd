@@ -513,10 +513,7 @@ func _open_hit(target: Object, skill: Dictionary, mult: float) -> void:
 	_hit(target, blow, mult)
 
 
-## `rival_mult` (datos): contra un jugador, lo instantáneo que no se puede leer cae con menos fuerza.
 func _hit(target: Object, skill: Dictionary, mult: float) -> void:
-	if target is PlayerSim:
-		mult *= float(skill.get("rival_mult", 1.0))
 	me._apply_skill_hit(target, skill, mult, {"resource": 0.0, "ult": 0.0})
 
 
