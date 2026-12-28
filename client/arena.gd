@@ -285,7 +285,7 @@ func _track_foe(enemy: Dictionary, delta: float) -> void:
 ## Pausa del golpe [quien pega, quien recibe]: corta en los ligeros, larga en los fuertes y los remates.
 const LIGHT_STOP := [0.03, 0.045]
 const STRONG_STOP := [0.055, 0.08]
-const FINISHER_STOP := [0.07, 0.1]
+const FINISHER_STOP := [0.1, 0.14]  # el remate se tiene que sentir: el mundo se para un instante
 
 
 ## Lo que se golpea: el muñeco o el rival.
@@ -298,7 +298,7 @@ func _impact(attacker: Fighter, victim: Node3D, event: Dictionary) -> void:
 	var stop: Array = LIGHT_STOP
 	if event["finisher"]:
 		stop = FINISHER_STOP
-	elif event["slot"] in ["M2", "S1", "S2"] or event["combo"] == 2 or event["critical"] or event["id"] == "piercing_thrust":
+	elif event["slot"] in ["M2", "S1", "S2"] or event["combo"] >= 2 or event["critical"] or event["id"] == "piercing_thrust":
 		stop = STRONG_STOP
 	attacker.hitstop(stop[0])
 	if victim is Fighter:
@@ -433,7 +433,9 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	# Tras el contacto, si se echa a andar, las piernas mandan y el cuerpo se gira hacia donde va.
-	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6
+	# Si se golpea andando hacia atrás, sigue de cara al rival: darse la vuelta entre golpe y golpe del combo lo rompía.
+	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6 \
+			and velocity.normalized().dot(Vector2(data["attack_dir"][0], data["attack_dir"][1])) > -0.35
 	if data["state"] != 0 and not leaving:
 		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), true)
 	elif data["blocking"]:

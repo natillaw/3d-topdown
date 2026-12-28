@@ -1,169 +1,353 @@
 extends Node
-## Secuencia fija de enlaces (parado → correr → golpe → combo → correr → frenar → girar → bloquear → golpe) para medir
-## y ver el movimiento. Sin pantalla solo mide; con CAPTURE_DIR guarda además los cuadros en juego.
-## Con "arquero", su propia secuencia y, en vez del mango, cuánto se aparta la mano de la cuerda mientras tira.
-## godot [--headless] --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/fluidez.tscn [-- arquero sex=female armadura cerca]
-## Medidas: salto máximo de giro por hueso en los 4 cuadros de cada enlace, patinaje de los pies apoyados y distancia de
-## la mano izquierda al mango.
+## Secuencia fija de enlaces (parado, arranque, golpe corriendo, combo, carreras, defensa, cargado, habilidades y
+## golpes andando) para medir y ver el movimiento de cualquier clase. Sin pantalla solo mide; con CAPTURE_DIR guarda
+## además hojas de cuadros en juego (una fila por tramo), dibujando solo los cuadros que guarda.
+## godot [--headless] --path . --fixed-fps 60 --audio-driver Dummy res://tools/fluidez.tscn -- [class=rogue] [sex=female]
+##     [armadura] [cerca] [kit=S1:rog_anchor,S3:rog_dance] [tira=combo,danza] [ocho]
+## Detecta solo: pies apoyados que patinan más de 3 cm en un paso, giros de más de 40° entre dos cuadros fuera de un
+## golpe, pies que atraviesan el suelo y poses congeladas (ningún hueso se mueve 0,2° en 0,3 s). Además mide el salto
+## máximo de giro en cada enlace y la distancia de la mano izquierda al mango.
+## `tira=` guarda esos tramos cuadro a cuadro (cada 2) y `ocho` enseña el reposo mirando a las ocho direcciones.
 
 const LIMBS := ["pelvis", "spine_01", "spine_03", "Head", "upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l",
-		"thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"]
-const GRIP := Vector3(0, -0.20, 0)
-## [desde, nombre, dirección de avance (o "al" = hacia el muñeco), botón]. El botón se pulsa los primeros 4 cuadros; "=" lo mantiene.
-const LINE := [
-	[0, "parado", Vector2.ZERO, ""], [30, "arranque", "al", ""], [72, "golpe corriendo", "al", "basic"], [84, "combo 2", Vector2.ZERO, "basic"],
-	[104, "combo 3", Vector2.ZERO, "basic"], [146, "salir corriendo", Vector2(-0.6, 0.8), ""], [186, "frenada", Vector2.ZERO, ""],
-	[216, "correr", Vector2(-0.6, 0.8), ""], [246, "media vuelta", Vector2(0.6, -0.8), ""], [290, "bloqueo", Vector2.ZERO, "=dodge"],
-	[330, "bloqueo de lado", Vector2(0.8, 0.6), "=dodge"], [365, "soltar y golpe", "al", "basic"], [400, "correr y pesado", "al", "=basic"],
-	[470, "soltar pesado", Vector2.ZERO, ""], [515, "correr y estocada", Vector2(-0.6, 0.8), ""], [540, "estocada", Vector2.ZERO, "s3"], [600, "fin", Vector2.ZERO, ""],
+		"hand_l", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"]
+const SLIP := 0.03          # m por paso
+const TURN := 40.0          # grados por cuadro fuera de un golpe
+const SUNK := 0.03          # m por debajo del reposo del pie
+const STILL := 0.2          # grados
+const STILL_FRAMES := 18    # 0,3 s
+const APPROACH := 58.0      # px: al ir hacia el muñeco se para aquí
+## Direcciones de pantalla en coordenadas de la simulación (la cámara está girada 45°).
+const UP := Vector2(-0.7071, -0.7071)
+const RIGHT := Vector2(0.7071, -0.7071)
+const COLUMNS := 8
+const ROWS := 5
+const CELL := Vector2i(360, 282)
+const CROP := Vector2i(400, 312)
+## [nombre, cuadros, hacia dónde ("al" al muñeco, "lado", "atras" respecto a él, o Vector2), botón].
+## Botón: "" nada, "x" se pulsa 4 cuadros, "=x" se mantiene, "clics" clic repetido.
+var line := [
+	["parado", 60, Vector2.ZERO, ""], ["arranque", 40, "al", ""], ["golpe corriendo", 14, "al", "basic"],
+	["combo", 80, Vector2.ZERO, "clics"], ["salir corriendo", 40, -UP, ""], ["frenada", 40, Vector2.ZERO, ""],
+	["correr de lado", 40, RIGHT, ""], ["de espaldas", 40, UP, ""], ["media vuelta", 40, -UP, ""],
+	["acercarse", 50, "al", ""], ["defensa", 40, "lado", "dodge"], ["golpe tras defensa", 30, "al", "basic"],
+	["acercarse 2", 30, "al", ""], ["cargado", 60, Vector2.ZERO, "=basic"], ["soltar", 40, Vector2.ZERO, ""],
+	["habilidad Q", 64, Vector2.ZERO, "s1"], ["acercarse 3", 40, "al", ""], ["habilidad E", 64, Vector2.ZERO, "s2"],
+	["acercarse 4", 40, "al", ""], ["habilidad R", 80, Vector2.ZERO, "s3"], ["volver a andar", 40, -RIGHT, ""],
+	["acercarse 5", 60, "al", ""], ["golpes de lado", 70, "lado", "clics"], ["acercarse 6", 40, "al", ""],
+	["golpes hacia atrás", 70, "atras", "clics"], ["parar", 30, Vector2.ZERO, ""],
 ]
 
-const ARCHER := [
-	[0, "parado", Vector2.ZERO, ""], [30, "rápida 1", Vector2.ZERO, "basic"], [60, "rápida 2", Vector2.ZERO, "basic"], [93, "rápida 3", Vector2.ZERO, "basic"],
-	[150, "arranque", Vector2(0.8, 0.6), ""], [180, "tiro corriendo", Vector2(0.8, 0.6), "basic"], [212, "tiro corriendo 2", Vector2(-0.6, 0.8), "basic"],
-	[260, "media vuelta", Vector2(0.6, -0.8), ""], [290, "frenada", Vector2.ZERO, ""], [320, "tensado", Vector2.ZERO, "=basic"], [356, "suelta", Vector2.ZERO, ""],
-	[400, "voltereta", Vector2(-0.8, 0.6), "dodge"], [430, "tensado tras voltereta", Vector2.ZERO, "=basic"], [450, "suelta 2", Vector2.ZERO, ""],
-	[500, "gancho", Vector2.ZERO, "s1"], [560, "perforante", Vector2.ZERO, "s3"], [625, "cepo", Vector2.ZERO, "s2"], [675, "fin", Vector2.ZERO, ""],
-]
-
-var line: Array = LINE
-var archer := false
 var arena: Node
 var tick := -1
-var frames := 0
-var _last := {}
-var _feet := {}
-var _links := {}
-var _slips := {}   # tramo -> [metros, cuadros apoyados]
-var _hand := []    # [distancia, cuadro]
-var _rest_ball := 0.0
+var class_id := "warrior"
+var sex := "male"
+var kit := {}
+var strips: PackedStringArray = []
+var _starts: Array[int] = []
+var _total := 0
+var _last := {}          # hueso -> giro del cuadro anterior
+var _feet := {}          # lado -> {down, from, far, segment}
+var _links := {}         # tramo -> [grados, hueso, cuadro]
+var _turns := {}         # tramo -> [grados, hueso, cuadro, veces]
+var _steps := {}         # tramo -> [pasos, patinando, peor]
+var _sunk := {}          # tramo -> [peor, cuadros]
+var _frozen := {}        # tramo -> cuadros congelados de más
+var _still := {}         # pose con la que empezó la quietud
+var _still_for := 0
+var _hand := []          # [distancia, cuadro]
+var _rest := {}
+var _spot := Vector3.ZERO
 var _dir := OS.get_environment("CAPTURE_DIR")
+var _rows := {}          # tramo -> Array[Image]
 
 
 func _ready() -> void:
+	var args := OS.get_cmdline_user_args()
+	for arg in args:
+		var value := arg.get_slice("=", 1)
+		match arg.get_slice("=", 0):
+			"class":
+				class_id = value
+			"sex":
+				sex = value
+			"tira":
+				strips = value.split(",")
+			"kit":
+				for pair in value.split(","):
+					kit[pair.get_slice(":", 0)] = pair.get_slice(":", 1)
+	if "ocho" in args:
+		line = []
+		for i in 8:
+			var way := (-UP).rotated(i * PI / 4.0)
+			line.append(["ir %d" % i, 16, way, ""])
+			line.append(["quieto %d" % i, 54, Vector2.ZERO, ""])
+	for row: Array in line:
+		_starts.append(_total)
+		_total += row[1]
 	KitPanel.practice = "dummy"
-	archer = "arquero" in OS.get_cmdline_user_args()
-	if archer:
-		line = ARCHER
+	KitPanel.hero_class = class_id
 	arena = load("res://client/arena.tscn").instantiate()
 	arena.scripted_input = _drive
 	add_child(arena)
-	for arg in OS.get_cmdline_user_args():
-		if arg == "cerca":
-			arena.camera.size = 5.0
-		if arg.begins_with("sex="):
-			var old: Fighter = arena.hero
-			arena.hero = arena._fighter(arg.get_slice("=", 1), "neutra" if "female" in arg else "duro", "coleta", "", ["chest", "hands", "legs", "boots"] if "armadura" in OS.get_cmdline_user_args() else [])
-			old.queue_free()
+	if "cerca" in args:
+		arena.camera.size = 6.5
+	var old: Fighter = arena.hero
+	if old.sex != sex or "armadura" in args:
+		arena.hero = arena._fighter(sex, "neutra" if sex == "female" else "duro", "coleta", "", ["chest", "hands", "legs", "boots"] if "armadura" in args else [])
+		old.queue_free()
 	var world: CombatWorld = arena.server.world
 	arena.server.set_practice("dummy")
 	world.player.reset(Vector2(480, 760))
-	world.player.resource.generate(100.0)
 	var skeleton: Skeleton3D = arena.hero.skeleton
-	_rest_ball = skeleton.get_bone_global_rest(skeleton.find_bone("ball_l")).origin.y
+	for bone: String in ["ball_l", "ball_leaf_l"]:
+		_rest[bone] = skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin.y
 
 
-func _segment() -> Array:
-	var now: Array = line[0]
-	for row: Array in line:
-		if tick >= row[0]:
-			now = row
+func _segment() -> int:
+	var now := 0
+	for i in _starts.size():
+		if tick >= _starts[i]:
+			now = i
 	return now
 
 
 func _drive(message: InputMessage) -> void:
+	if not _dir.is_empty():
+		RenderingServer.render_loop_enabled = false
 	tick += 1
-	var row := _segment()
-	if row[1] == "fin" and tick > int(row[0]) + 20:
+	if tick >= _total:
 		_report()
+		_save()
 		get_tree().quit()
 		return
+	var at := _segment()
+	var row: Array = line[at]
+	var since := tick - _starts[at]
 	var world: CombatWorld = arena.server.world
-	var to: Vector2 = world.dummies[0].position - world.player.position
+	var player: PlayerSim = world.player
+	player.health = player.max_health
+	player.resource.generate(200.0)
+	if String(row[3]).begins_with("s") and since == 0:
+		player.cooldowns = {}
+	var to: Vector2 = world.dummies[0].position - player.position
 	message.practice = "dummy"
-	message.kit = {"S1": "charge", "S2": "war_cry", "S3": "piercing_thrust"}
-	if archer:
-		message.hero = "archer"
-		message.kit = {"S1": "arc_grapple", "S2": "arc_snare", "S3": "arc_pierce"}
+	message.kit = kit
 	message.aim_dir = to.normalized()
 	message.target_pos = world.dummies[0].position
-	message.move_dir = message.aim_dir if row[2] is String else row[2]
+	if row[2] is Vector2:
+		message.move_dir = row[2]
+	elif row[2] == "al" and to.length() > APPROACH:
+		message.move_dir = to.normalized()
+	elif row[2] == "lado":
+		message.move_dir = to.normalized().orthogonal()
+	elif row[2] == "atras":
+		message.move_dir = -to.normalized()
 	var button: String = row[3]
-	if button.begins_with("="):
-		message.actions[button.substr(1)] = true
-	elif not button.is_empty() and tick < int(row[0]) + 4:
-		message.actions[button] = true
-	if row[2] is String and to.length() < 58.0:
-		message.move_dir = Vector2.ZERO
+	if button == "defensa" or (row[0] == "defensa" and class_id == "warrior"):
+		message.actions = {"dodge": true}  # el guerrero bloquea mientras la mantiene
+	elif button == "clics":
+		message.actions = {"basic": since % 10 < 4}
+	elif button.begins_with("="):
+		message.actions = {button.substr(1): true}
+	elif not button.is_empty() and since < 4:
+		message.actions = {button: true}
 
 
 func _process(_delta: float) -> void:
-	if tick < 2:
+	if tick < 0 or tick >= _total:
 		return
-	_measure.call_deferred()
-	if not _dir.is_empty() and tick % 2 == 0:
-		_shot()
+	_measure.call_deferred(_segment(), tick)
+	if _dir.is_empty():
+		return
+	var at := _segment()
+	var since := tick - _starts[at]
+	var length: int = line[at][1]
+	var keep := false
+	if not strips.is_empty():
+		keep = line[at][0] in strips and since % 2 == 0
+	elif String(line[at][0]).begins_with("quieto"):
+		keep = since in [30, 48]
+	elif not String(line[at][0]).begins_with("acercarse") and not String(line[at][0]).begins_with("ir "):
+		var every := maxi(1, length / COLUMNS)
+		keep = since % every == every / 2 and since / every < COLUMNS
+	if keep:
+		RenderingServer.render_loop_enabled = true
+		_shot(at)
 
 
-func _measure() -> void:
+func _turn_of(a: Quaternion, b: Quaternion) -> float:
+	return rad_to_deg(a.angle_to(b))
+
+
+## En un golpe (anticipación, contacto y el primer arrastre de la hoja), su preparación o la voltereta sí se puede
+## girar de golpe; la recuperación y todo lo demás tienen que ir suaves.
+func _striking(hero: Fighter) -> bool:
+	if hero._clip.is_empty():
+		return false
+	if not hero._info.has("contact"):
+		return hero._clip.ends_with("roll") or hero._clip.ends_with("ready") or hero._clip.ends_with("_in") or hero._clip.ends_with("raise")
+	return hero._clip_time <= float(hero._info["contact"][1]) + 0.08
+
+
+func _measure(at: int, frame: int) -> void:
 	var hero: Fighter = arena.hero
 	var skeleton := hero.skeleton
-	var row := _segment()
-	var since := tick - int(row[0])
+	var id: String = line[at][0]
+	var since := frame - _starts[at]
+	if id == OS.get_environment("VER"):  # traza cuadro a cuadro de un tramo
+		var world: CombatWorld = arena.server.world
+		print("%3d %-22s t %.3f peso %.2f piernas %.2f | v %.2f gesto %s loco '%s' run %.2f | estado %d pos %s | pie_l %s pie_r %s" % [since, hero._clip, hero._clip_time, hero._weight, hero._legs_weight,
+				hero._velocity.length(), hero._gesture, hero._loco, hero._run, world.player.state, world.player.position.round(), hero._soles["l"]["on"], hero._soles["r"]["on"]])
+	var pose := {}
+	var moved := false
 	for bone: String in LIMBS:
 		var i := skeleton.find_bone(bone)
 		var q := (skeleton.global_basis * skeleton.get_bone_global_pose(i).basis).get_rotation_quaternion()
-		if _last.has(bone) and since < 4:
-			var jump := rad_to_deg((_last[bone] as Quaternion).angle_to(q))
-			if jump > float(_links.get(row[1], [0.0])[0]):
-				_links[row[1]] = [jump, bone, since]
-		_last[bone] = q
+		pose[bone] = q
+		if _last.has(bone) and frame > 2:
+			var jump := _turn_of(_last[bone], q)
+			if since < 4 and jump > float(_links.get(id, [0.0])[0]):
+				_links[id] = [jump, bone, since]
+			if jump > TURN and not _striking(hero):
+				var entry: Array = _turns.get_or_add(id, [0.0, "", 0, 0])
+				entry[3] += 1
+				if jump > entry[0]:
+					entry[0] = jump
+					entry[1] = bone
+					entry[2] = since
+		moved = moved or not _still.has(bone) or _turn_of(_still[bone], q) > STILL
+	_last = pose
+	if moved:
+		_still = pose.duplicate()
+		_still_for = 0
+	else:
+		_still_for += 1
+		if _still_for == STILL_FRAMES:
+			_frozen[id] = int(_frozen.get(id, 0)) + STILL_FRAMES
+		elif _still_for > STILL_FRAMES:
+			_frozen[id] = int(_frozen.get(id, 0)) + 1
+	var deep := 0.0
+	# Una embestida o un salto de habilidad (más de 8 m/s) arrastra los pies a propósito; en la voltereta van por el aire.
+	var dashing := hero.position.distance_to(_spot) > 8.0 / 60.0
+	_spot = hero.position
+	var rolling := hero._clip.ends_with("roll")
 	for side: String in ["l", "r"]:
 		var ball := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("ball_" + side)).origin
-		var down := ball.y - hero.position.y < _rest_ball + 0.02
-		if down and _feet.get(side, [false])[0]:
-			var slip: Array = _slips.get_or_add(row[1], [0.0, 0])
-			slip[0] += Vector2(ball.x - _feet[side][1].x, ball.z - _feet[side][1].z).length()
-			slip[1] += 1
-		_feet[side] = [down, ball]
-	if archer:
-		var gear := skeleton.get_node_or_null("ArcherGear") as ArcherGear
-		if gear != null and gear._pulling:
-			var hand := (gear._bone_world(gear._left) * gear._bow.transform).affine_inverse() * (gear._bone_world(gear._right) * gear._grip_right.origin)
-			_hand.append([Vector2(hand.x, maxf(0.0, absf(hand.y) - 0.03)).length(), tick])
-		return
-	var fist := skeleton.find_child("Izquierda", true, false) as Node3D
-	if fist == null:
-		fist = Node3D.new()
-		fist.name = "Izquierda"
-		hero.attach_to_hand(fist, "l")
-	_hand.append([(hero.sword.global_transform * GRIP).distance_to(fist.global_position), tick])
+		var toe := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("ball_leaf_" + side)).origin
+		if dashing or rolling:
+			_feet.erase(side)
+			continue
+		deep = maxf(deep, maxf(float(_rest["ball_l"]) - (ball.y - hero.position.y), float(_rest["ball_leaf_l"]) - (toe.y - hero.position.y)))
+		if id == OS.get_environment("PIE"):
+			var sole: Dictionary = hero._soles[side]
+			print("%3d %s alto %.3f x %.2f z %.2f | cuerpo %.2f %.2f | on %s paso %.2f off %.2f | fase %.2f %s t %.3f piernas %.2f v %.1f" % [since, side, ball.y - hero.position.y - float(_rest["ball_l"]), ball.x, ball.z, hero.position.x, hero.position.z,
+					sole["on"], sole["step"], (sole["off"] as Vector3).length(), hero._phase, hero._clip, hero._clip_time, hero._legs_weight, hero._velocity.length()])
+		var down := ball.y - hero.position.y < float(_rest["ball_l"]) + 0.02 and frame > 2
+		var foot: Dictionary = _feet.get_or_add(side, {"down": false, "from": ball, "far": 0.0, "id": id, "since": since})
+		if down and not foot["down"]:
+			foot["from"] = ball
+			foot["far"] = 0.0
+			foot["id"] = id
+			foot["since"] = since
+		elif down:
+			foot["far"] = maxf(foot["far"], Vector2(ball.x - foot["from"].x, ball.z - foot["from"].z).length())
+		elif foot["down"]:
+			_step(foot)
+		foot["down"] = down
+	if deep > SUNK and frame > 2:
+		var entry: Array = _sunk.get_or_add(id, [0.0, 0])
+		entry[0] = maxf(entry[0], deep)
+		entry[1] += 1
+	if Fighter.GRIPS.has(hero.class_id) and hero._hold_shown > 0.99 and hero.sword != null:
+		var fist := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("hand_l")) * (hero._fists["l"] as Transform3D)
+		_hand.append([(hero.sword.global_transform * (Fighter.GRIPS[hero.class_id] as Vector3)).distance_to(fist.origin), frame])
+
+
+func _step(foot: Dictionary) -> void:
+	var entry: Array = _steps.get_or_add(foot["id"], [0, 0, 0.0])
+	entry[0] += 1
+	if foot["far"] > SLIP:
+		entry[1] += 1
+		if OS.get_environment("VER") == "pasos":
+			print("patina %s %.0f cm, apoyo de %d a %d" % [foot["id"], foot["far"] * 100, foot["since"], tick - _starts[_segment()]])
+	entry[2] = maxf(entry[2], foot["far"])
 
 
 func _report() -> void:
-	print("--- salto máximo por hueso en cada enlace (grados por cuadro)")
-	for id: String in _links:
-		print("%-18s %5.0f  %s cuadro %d" % [id, _links[id][0], _links[id][1], _links[id][2]])
-	var total := 0.0
-	var count := 0
-	print("--- patinaje de pies apoyados (m/s)")
-	for id: String in _slips:
-		total += _slips[id][0]
-		count += _slips[id][1]
-		print("%-18s %.2f" % [id, _slips[id][0] / maxf(1.0, _slips[id][1]) * 60.0])
-	print("media %.2f" % (total / maxf(1.0, count) * 60.0))
-	var held := _hand.slice(0 if archer else 3)
-	if archer:  # cuadros con la mano a más de 5 cm de la cuerda
-		print("lejos de la cuerda: ", held.filter(func(h: Array) -> bool: return h[0] > 0.05).map(func(h: Array) -> String: return "%d:%.0f" % [h[1], h[0] * 100]))
-	held.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
-	print("--- mano a %s (cm): peor %.1f (cuadro %d), percentil 95 %.1f, mediana %.1f" % ["la cuerda" if archer else "el mango",
-			held[0][0] * 100, held[0][1], held[held.size() / 20][0] * 100, held[held.size() / 2][0] * 100])
+	for side: String in _feet:
+		if _feet[side]["down"]:
+			_step(_feet[side])
+	var sum := [0, 0, 0.0, 0, 0, 0]
+	print("### %s %s" % [class_id, sex])
+	print("| tramo | salto en el enlace | pasos que patinan (peor) | giros >40° fuera de golpe | pie bajo el suelo | congelada |")
+	print("|---|---|---|---|---|---|")
+	for row: Array in line:
+		var id: String = row[0]
+		var link: Array = _links.get(id, [0.0, "", 0])
+		var step: Array = _steps.get(id, [0, 0, 0.0])
+		var turn: Array = _turns.get(id, [0.0, "", 0, 0])
+		var sunk: Array = _sunk.get(id, [0.0, 0])
+		var still := float(_frozen.get(id, 0)) / 60.0
+		sum[0] += step[1]
+		sum[1] += step[0]
+		sum[2] = maxf(sum[2], step[2])
+		sum[3] += turn[3]
+		sum[4] += sunk[1]
+		sum[5] += int(_frozen.get(id, 0))
+		print("| %s | %.0f° %s | %d/%d (%.0f cm) | %s | %s | %s |" % [id, link[0], link[1], step[1], step[0], step[2] * 100,
+				"%d (%.0f° %s +%d)" % [turn[3], turn[0], turn[1], turn[2]] if turn[3] > 0 else "-",
+				"%.0f cm, %d c." % [sunk[0] * 100, sunk[1]] if sunk[1] > 0 else "-", "%.1f s" % still if still > 0.0 else "-"])
+	var hand := "-"
+	if _hand.size() > 20:
+		_hand.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		hand = "peor %.1f cm, p95 %.1f" % [_hand[0][0] * 100, _hand[_hand.size() / 20][0] * 100]
+	print("RESUMEN %s %s: patinan %d/%d pasos (peor %.0f cm) | giros %d | suelo %d cuadros | congelada %.1f s | mano %s" % [
+			class_id, sex, sum[0], sum[1], sum[2] * 100, sum[3], sum[4], sum[5] / 60.0, hand])
 
 
-func _shot() -> void:
-	frames += 1
-	var index := frames
+func _shot(at: int) -> void:
+	var into: Array = _rows.get_or_add(at, [])
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
-	image.resize(960, 540, Image.INTERPOLATE_LANCZOS)
-	image.save_jpg("%s/%04d.jpg" % [_dir, index], 0.92)
+	var camera: Camera3D = arena.camera
+	var size := Vector2(CROP) * (image.get_height() / 720.0)
+	var spot := camera.unproject_position(arena.hero.position + Vector3.UP * (0.6 if "cerca" in OS.get_cmdline_user_args() else 1.1)) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
+	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
+	cut.blit_rect(image, Rect2i(Vector2i(spot), Vector2i(size)), Vector2i.ZERO)
+	cut.resize(CELL.x, CELL.y)
+	into.append(cut)
+
+
+## Una fila por tramo (las tiras, las que hagan falta), cinco filas por hoja; el orden sale en el registro.
+func _save() -> void:
+	if _dir.is_empty():
+		return
+	var columns := 2 if _rows.size() > 0 and String(line[_rows.keys()[0]][0]).begins_with("quieto") else COLUMNS
+	var rows: Array = []  # [nombre, cuadros]
+	var pool: Array = []
+	for at: int in _rows:
+		var cells: Array = _rows[at]
+		if columns == 2:
+			pool.append_array(cells)
+			continue
+		for i in range(0, cells.size(), columns):
+			rows.append([line[at][0], cells.slice(i, i + columns)])
+	if columns == 2:  # ocho direcciones: cuatro por fila
+		columns = 8
+		for i in range(0, pool.size(), 8):
+			rows.append(["ocho", pool.slice(i, i + 8)])
+	var prefix := "%s/%s_%s" % [_dir, class_id, sex]
+	if not strips.is_empty():
+		prefix += "_tira"
+	elif columns == 8 and line[0][0] == "ir 0":
+		prefix += "_ocho"
+	for page in ceili(rows.size() / float(ROWS)):
+		var part := rows.slice(page * ROWS, (page + 1) * ROWS)
+		var sheet := Image.create(CELL.x * columns, CELL.y * part.size(), false, (part[0][1][0] as Image).get_format())
+		sheet.fill(Color.BLACK)
+		for y in part.size():
+			for x in (part[y][1] as Array).size():
+				sheet.blit_rect(part[y][1][x], Rect2i(Vector2i.ZERO, CELL - Vector2i(3, 3)), Vector2i(x, y) * CELL)
+		sheet.save_png("%s_%d.png" % [prefix, page + 1])
+		print("hoja %s_%d.png: %s" % [prefix.get_file(), page + 1, ", ".join(part.map(func(r: Array) -> String: return r[0]))])

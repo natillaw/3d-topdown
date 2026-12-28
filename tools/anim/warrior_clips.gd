@@ -62,11 +62,18 @@ static func all() -> Dictionary:
 
 
 static func _basics(c: Dictionary) -> void:
-	# Quieto en guardia: espada a dos manos delante de la cadera derecha; respira y mece la punta.
-	c["idle"] = {"length": 1.8, "loop": true, "upper": true, "keys": [
+	# Quieto en guardia: espada a dos manos delante de la cadera derecha. Respira (pecho y hombros), pasa el peso de una
+	# pierna a otra, mira y mece la punta. También es el reposo del bandido: a 100 px tiene que verse vivo.
+	c["idle"] = {"length": 3.6, "loop": true, "upper": true, "keys": [
 		[0.0, guard()],
-		[0.9, {"hip": [0.008, -0.135, 0.005], "chest": [12, -27, 0], "hr": [12, -44, 0.70], "br": [26, 51]}],
-		[1.8, guard()],
+		[0.45, {"hip": [0.045, -0.150, 0.02], "hipr": [7, -27, 3], "chest": [15, -24, 1], "hr": [13, -48, 0.69], "br": [27, 40]}],
+		[0.90, {"hip": [0.085, -0.115, 0.03], "hipr": [6, -24, 5], "chest": [7, -20, 2], "head": [3, 12, 0], "hr": [11, -36, 0.72], "br": [24, 60]}],
+		[1.35, {"hip": [0.05, -0.150, 0.015], "chest": [15, -25, 1], "hr": [13, -47, 0.69], "br": [28, 41]}],
+		[1.80, {"hip": [0.0, -0.110, 0.0], "hipr": [6, -30, 0], "chest": [6, -28, 0], "head": [5, 0, 0], "hr": [12, -37, 0.71], "br": [31, 58]}],
+		[2.25, {"hip": [-0.045, -0.150, -0.015], "hipr": [7, -34, -3], "chest": [15, -30, -1], "hr": [10, -48, 0.69], "br": [33, 40]}],
+		[2.70, {"hip": [-0.075, -0.115, -0.025], "hipr": [6, -37, -5], "chest": [7, -33, -2], "head": [6, -12, 0], "hr": [9, -36, 0.72], "br": [32, 58]}],
+		[3.15, {"hip": [-0.035, -0.150, -0.01], "chest": [15, -29, -1], "hr": [11, -47, 0.69], "br": [29, 41]}],
+		[3.60, guard()],
 	]}
 	# 1. Del hombro derecho a la cadera izquierda: la cadera abre, el pecho la sigue y la hoja llega la última.
 	c["basic_1"] = {"length": 0.66, "contact": [0.09, 0.14], "chain": 0.34, "upper": true, "keys": [
@@ -218,9 +225,11 @@ static func _skills(c: Dictionary) -> void:
 		[0.33, {"chest": [-21, -4, 0], "head": [-26, 3, 0], "hr": [-74, 50, 0.97]}],
 		[0.39, {"chest": [-24, -6, 0], "head": [-29, -3, 0], "hr": [-74, 52, 0.98]}],
 		[0.45, {"chest": [-21, -4, 0], "head": [-26, 2, 0], "hr": [-74, 50, 0.97], "hl": [88, -14, 0.9]}],
+		[0.52, {"two": [0]}],
 		[0.56, {"hip": [0, -0.09, 0.05], "hipr": [-4, -6, 0], "chest": [-18, -6, 0], "head": [-16, 0, 0], "hr": [-72, 46, 0.94], "br": [-66, 72], "hl": [80, -18, 0.86],
-				"fl": [0.24, 0.14, 20, 0, 0], "fr": [-0.24, -0.16, -36, 0, 0], "two": [0]}],
-		[0.74, {"two": [1]}],
+				"fl": [0.24, 0.14, 20, 0, 0], "fr": [-0.24, -0.16, -36, 0, 0]}],
+		[0.70, {"hr": [-28, -6, 0.80], "br": [-10, 74], "hl": [50, -28, 0.66]}],
+		[0.82, {"two": [1]}],
 		[0.86, guard()],
 	]}
 
