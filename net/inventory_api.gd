@@ -32,6 +32,15 @@ func _init(p_player: PlayerSim) -> void:
 	player.leveled_up.connect(_leveled_up)
 
 
+## Todo en una línea para un servidor: ejecuta la orden y deja en `state` la vista y los eventos.
+## Devuelve true si cambió algo que guardar.
+func serve(command: Variant, state: Dictionary) -> bool:
+	var changed := apply(command)
+	state["inventory"] = snapshot()
+	(state["events"] as Array).append_array(take_events())
+	return changed
+
+
 ## Ejecuta una orden. Devuelve true si cambió el inventario; si la rechaza, deja un evento con el motivo.
 ## Sin orden (null) no hace nada.
 func apply(command: Variant) -> bool:

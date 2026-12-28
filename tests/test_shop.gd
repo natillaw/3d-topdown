@@ -57,6 +57,7 @@ func _initialize() -> void:
 	test_purse()
 	test_shop()
 	test_early_rare()
+	test_no_profit()
 	wipe()
 	print("FALLOS: %d" % failures)
 	quit(1 if failures > 0 else 0)
@@ -119,3 +120,24 @@ func test_early_rare() -> void:
 		total += early[rarity]
 	check(is_equal_approx(total, 1.0), "las probabilidades suman 1")
 	check(is_equal_approx(Crafting.rarity_odds(1.0, false, 5)["rare"], free["rare"]), "desde el piso 5 el raro va entero, como antes")
+
+
+## Nada de lo que se paga con oro (comprar o encargar) se puede vender por más de lo que costó.
+func test_no_profit() -> void:
+	var cheapest_buy := 100000
+	for entry: Dictionary in ItemCatalog.shop_items():
+		cheapest_buy = mini(cheapest_buy, roundi(float(entry["value"]) * 3.0 * 0.85))
+	var common := ItemCatalog.sell_value({"id": "iron_sword", "rarity": "common"})
+	check(common < cheapest_buy, "lo comprado se vende siempre por menos (%d < %d)" % [common, cheapest_buy])
+	var by_rarity: Array = ["common", "uncommon", "rare"].map(func(r: String) -> int: return ItemCatalog.sell_value({"id": "claymore", "rarity": r, "fx": [{}, {}]}))
+	print("     vender común, poco común y raro: ", by_rarity)
+	check(by_rarity[1] >= 15 and by_rarity[1] <= 20 and by_rarity[2] <= 40 and by_rarity[2] > by_rarity[1], "raro 40 como mucho y poco común entre 15 y 20")
+	var losing := true
+	for recipe: Dictionary in RecipeCatalog.recipes():
+		if not Crafting.commissionable(recipe):
+			continue
+		for tier in range(1, 11):
+			# Un encargo llega como mucho a raro y lo entrega como pieza fabricada.
+			var best := ItemCatalog.sell_value({"id": recipe["item"], "rarity": "rare", "tier": tier, "crafted": true})
+			losing = losing and best < Crafting.commission_price(recipe, tier)
+	check(losing, "ningún encargo, ni saliendo raro, se vende por más de lo que cuesta")

@@ -4,32 +4,32 @@
 		"tajanombres": {
 			"name": "Tajanombres",
 			"item": "tajanombres",
-			"lore": "El hacha del piso 2, con el nombre de su dueno raspado hasta borrarlo. Quien lo raspo tenia prisa.",
+			"lore": "El hacha del piso 2, con el nombre de su dueno raspado hasta borrarlo. Quien lo raspo tenía prisa.",
 			"steps": [
 				{"floor": 2, "label": "Hacha abandonada", "channel": 2.5,
 					"condition": {"night": true},
 					"fail": "El hacha parece dormida bajo el sol. Esta no es su hora.",
-					"effects": [{"type": "flag", "id": "uq_tajanombres_1"}, {"type": "message", "text": "Bajo la mugre, el hacha tiene un nombre raspado a proposito. Quien lo borro tenia prisa: busca donde un capitan guarda sus secretos."}]},
-				{"floor": 5, "label": "Lapida del capitan", "channel": 2.5,
+					"effects": [{"type": "flag", "id": "uq_tajanombres_1"}, {"type": "message", "text": "Bajo la mugre, el hacha tiene un nombre raspado a proposito. Quien lo borro tenía prisa: busca donde un capitán guarda sus secretos."}]},
+				{"floor": 5, "label": "Lapida del capitán", "channel": 2.5,
 					"condition": {"flag": "uq_tajanombres_1", "sneaking": true},
-					"fail": "Aqui hay que acercarse sin hacer ruido, y sabiendo lo del hacha.",
-					"effects": [{"type": "flag", "id": "uq_tajanombres_2"}, {"type": "message", "text": "Bajo la lapida, tres letras del nombre. Faltan las demas, donde nadie vigila ya: en la Vigia."}]},
-				{"floor": 7, "label": "Altar de la Vigia", "channel": 3.0,
+					"fail": "Aquí hay que acercarse sin hacer ruido, y sabiendo lo del hacha.",
+					"effects": [{"type": "flag", "id": "uq_tajanombres_2"}, {"type": "message", "text": "Bajo la lapida, tres letras del nombre. Faltan las demas, donde nadie vigila ya: en la Vigía."}]},
+				{"floor": 7, "label": "Altar de la Vigía", "channel": 3.0,
 					"condition": {"flag": "uq_tajanombres_2", "class": "warrior", "no_damage": true, "day": true},
-					"fail": "El altar no responde. Quiza hay que llegar limpio, a la luz del dia y con las manos de un guerrero.",
+					"fail": "El altar no responde. Quizá hay que llegar limpio, a la luz del día y con las manos de un guerrero.",
 					"effects": [{"type": "unique", "id": "tajanombres"}]}
 			]
 		},
 		"moneda_ultimo_aliento": {
-			"name": "Moneda del Ultimo Aliento",
+			"name": "Moneda del Último Aliento",
 			"item": "moneda_ultimo_aliento",
 			"lore": "Una moneda negra que un mercader sin cara vende solo de noche, a un precio exacto.",
 			"steps": [
 				{"floor": 4, "label": "Mercader sin cara", "channel": 2.0,
 					"condition": {"night": true},
-					"fail": "Nadie vende aqui a esta hora.",
+					"fail": "Nadie vende aquí a esta hora.",
 					"effects": [{"type": "pay", "amount": 77}, {"type": "flag", "id": "uq_moneda_1"}, {"type": "message", "text": "El mercader se esfuma y te deja una moneda negra y unas palabras: 'Donde todos descansan, en la isla.'"}]},
-				{"floor": 8, "label": "Orilla del ultimo aliento", "channel": 3.0,
+				{"floor": 8, "label": "Orilla del último aliento", "channel": 3.0,
 					"condition": {"flag": "uq_moneda_1", "sneaking": true, "no_damage": true},
 					"fail": "La orilla pide silencio y que no hayas sangrado en este piso.",
 					"effects": [{"type": "unique", "id": "moneda_ultimo_aliento"}]}

@@ -6,7 +6,7 @@
 			"name": "Goblin chatarrero",
 			"tier": 2,
 			"role": "Cuerpo a cuerpo veloz",
-			"description": "Un goblin con un cuchillo de mineria. Rapido y cobarde: ataca en grupo y huye si lo miras.",
+			"description": "Un goblin con un cuchillo de minería. Rápido y cobarde: ataca en grupo y huye si lo miras.",
 			"stats": {
 				"health": 112,
 				"speed": 86,
@@ -378,10 +378,10 @@
 		},
 		{
 			"id": "goblin_shaman",
-			"name": "Chaman goblin",
+			"name": "Chamán goblin",
 			"tier": 2,
 			"role": "Apoyo (prioridad)",
-			"description": "Repite en voz baja lo que dijo su victima y cura a los suyos con ecos. Matalo primero.",
+			"description": "Repite en voz baja lo que dijo su victima y cura a los suyos con ecos. Mátalo primero.",
 			"stats": {
 				"health": 86,
 				"speed": 56,
@@ -517,7 +517,7 @@
 			"name": "Goblin cavador",
 			"tier": 2,
 			"role": "Emboscada veloz",
-			"description": "Sale del suelo, apunala y vuelve a esconderse. No lo pierdas de vista.",
+			"description": "Sale del suelo, apuñala y vuelve a esconderse. No lo pierdas de vista.",
 			"stats": {
 				"health": 79,
 				"speed": 110,
@@ -850,7 +850,7 @@
 			"name": "Pico Roto, el capataz",
 			"tier": 2,
 			"role": "Mini-jefe del tier 2",
-			"description": "El capataz de las minas del eco: un goblin que ya vendio su voz y manda con el eco de la ajena.",
+			"description": "El capataz de las minas del eco: un goblin que ya vendió su voz y manda con el eco de la ajena.",
 			"stats": {
 				"health": 560,
 				"speed": 72,
@@ -1563,7 +1563,7 @@
 					]
 				},
 				{
-					"name": "Ultimo aliento",
+					"name": "Último aliento",
 					"hp_below": 0.25,
 					"speed_mult": 1.55,
 					"attacks": [
@@ -1616,8 +1616,8 @@
 			"id": "goblin_burrow",
 			"name": "Madriguera goblin",
 			"tier": 2,
-			"role": "Nido (mision de destruccion)",
-			"description": "Una madriguera de la que no paran de salir goblins. Destruyela.",
+			"role": "Nido (misión de destrucción)",
+			"description": "Una madriguera de la que no paran de salir goblins. Destrúyela.",
 			"stats": {
 				"health": 260,
 				"speed": 0,
@@ -1671,8 +1671,8 @@
 			"id": "echo_totem",
 			"name": "Totem del eco",
 			"tier": 2,
-			"role": "Estandarte (mision de destruccion)",
-			"description": "Un totem que repite los gritos de guerra. Rompelo para callarlos.",
+			"role": "Estandarte (misión de destrucción)",
+			"description": "Un totem que repite los gritos de guerra. Rómpelo para callarlos.",
 			"stats": {
 				"health": 260,
 				"speed": 0,
