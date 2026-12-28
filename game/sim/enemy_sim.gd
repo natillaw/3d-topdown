@@ -587,7 +587,7 @@ func _step_flee(delta: float, distance: float, speed: float) -> bool:
 		var best := -INF
 		for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]:
 			var option := away.rotated(turn)
-			var reach := world.resolve_position(position + option * 90.0, radius, self).distance_to(position) - absf(turn) * 12.0
+			var reach: float = world.resolve_position(position + option * 90.0, radius, self).distance_to(position) - absf(turn) * 12.0
 			if reach > best:
 				best = reach
 				_flee_dir = option
