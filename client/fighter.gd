@@ -18,6 +18,7 @@ const FOOT_DOWN := 0.025   # por debajo de esta altura el pie está apoyado
 const STEP_TIME := 0.13    # lo que tarda un paso de recolocación
 const ARMS_EASE := 0.085   # semivida de los brazos al cambiar de andar: de la guardia a la carrera cambian de lado entero
 const LEAVE_EASE := 0.06
+const DRAW_EASE := 0.09
 ## Codo izquierdo hacia fuera y abajo al agarrar el mango: sin esto, a media mezcla el codo casi estirado salta de lado.
 const ELBOW_OUT := Vector3(0.5, -0.6, -0.2)   # y al soltar un golpe para echar a correr
 const DEATH := {"clip": "ual1/Death01", "length": 2.3, "rate": 1.35}
@@ -252,7 +253,8 @@ func start_clip(clip: String, at := 0.0) -> void:
 
 
 func _enter(clip: String, at: float, rate := 1.0, freeze := -1.0) -> void:
-	_blend_in(0.03)
+	# Al cargar el arco las manos van de la cadera a la cabeza: con la mezcla corta era un latigazo de un cuadro.
+	_blend_in(0.03, DRAW_EASE if class_id == "archer" and WarriorAnims.clips().get(clip, {}).has("draw") else 0.0)
 	# Si venía corriendo hacia el golpe, el primero entra con una zancada larga que aprovecha la inercia.
 	if clip == "basic_1" and _prefix.is_empty() and _drift.length() > 2.5 and _drift.normalized().dot(global_basis.z) > 0.5 and not _airborne:
 		clip = "basic_1_run"
@@ -632,6 +634,10 @@ func _compose(delta: float) -> void:
 			_swing_yaw = wrapf(_swing_yaw + _ahead, -PI, PI)
 			_swing_half = 0.03
 		_ahead = ahead
+		# La voltereta empieza girando el cuerpo de golpe: despega a la vez, para que los pies no barran el suelo.
+		if _info.has("along") and not _clip.is_empty() and _clip_time < 0.12:
+			var hop := 0.09 * (1.0 - smoothstep(0.06, 0.12, _clip_time))
+			positions[_pelvis] += _place_of(_parents[_pelvis], rotations, positions).basis.inverse() * (_up * hop)
 		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw + ahead) * (rotations[_root_bone] as Quaternion)
 	_posed_root = rotations[_root_bone]
 	_correct(delta, rotations, positions)
