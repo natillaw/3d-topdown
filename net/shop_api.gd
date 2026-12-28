@@ -22,9 +22,9 @@ func _init(p_player: PlayerSim) -> void:
 	player.class_changed.connect(_changed.unbind(1))
 
 
-## Cuánto cobra respecto al precio normal: la opinión del pueblo, sin rebajar nunca más de `shop.min_factor`.
+## Cuánto cobra respecto al precio normal: lo que diga el pueblo (TownMind.price limita la rebaja al 15 %).
 func factor() -> float:
-	return maxf(tower.town.price("merchant", tower), float(ItemCatalog.shop().get("min_factor", 0.85)))
+	return tower.town.price("merchant", tower)
 
 
 ## Precio de compra de `id` (equipo básico o consumible a la venta); -1 si la tienda no lo tiene.

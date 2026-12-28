@@ -101,10 +101,10 @@ func test_shop() -> void:
 	check(player.bag.size() == bag and player.gold > 115 and player.gold < 175, "se vende por menos de lo que cuesta")
 	check(denied(send(server, {"op": "sell", "index": 99, "id": "iron_sword"})) == "unknown", "un índice que no existe no vende")
 
-	server.tower.town.mind("merchant").opinion[NpcMind.AFFECTION] = 10
+	server.tower.town.mind("merchant").opinion[NpcMind.AFFECTION] = 100
 	check(is_equal_approx(server.shop.factor(), 0.85) and server.shop.price("iron_sword") == 51, "por mucho que te quieran, la rebaja no pasa del 15 %")
 	server.tower.town.mind("merchant").opinion[NpcMind.AFFECTION] = -5
-	check(server.shop.price("iron_sword") == 66, "si no se fían de ti, cobran de más")
+	check(server.shop.price("iron_sword") == 63, "si no se fían de ti, cobran de más")
 	send(server, {"op": "close"})
 	check((send(server, null)["shop"] as Dictionary).is_empty(), "se cierra")
 

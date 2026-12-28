@@ -6028,7 +6028,6 @@
 	],
 	"shop": {
 		"price_mult": 3,
-		"min_factor": 0.85,
 		"stock": 6,
 		"tier_lag": 1,
 		"rarity_weights": {
