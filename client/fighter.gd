@@ -16,6 +16,8 @@ extends LowpolyCharacter
 
 const FOOT_DOWN := 0.025   # por debajo de esta altura el pie está apoyado
 const STEP_TIME := 0.13    # lo que tarda un paso de recolocación
+const ARMS_EASE := 0.085   # semivida de los brazos al cambiar de andar: de la guardia a la carrera cambian de lado entero
+const LEAVE_EASE := 0.06   # y al soltar un golpe para echar a correr
 const DEATH := {"clip": "ual1/Death01", "length": 2.3, "rate": 1.35}
 const LOWER := ["root", "pelvis", "thigh_l", "calf_l", "foot_l", "ball_l", "ball_leaf_l",
 		"thigh_r", "calf_r", "foot_r", "ball_r", "ball_leaf_r"]
@@ -60,6 +62,8 @@ var _behind := 0.0      # retraso acumulado en las pausas de impacto; se recuper
 var _loco := "idle"  # "" = andando o corriendo
 var _loco_time := 0.0
 var _phase := 0.0       # ciclo de la zancada, 0-1; en 0 pisa el pie izquierdo
+## Encara la puntería aunque se mueva (lo pone la arena al disparar con arco).
+var strafing := false
 var _way := 0.0         # hacia dónde se anda respecto al cuerpo, en radianes (+ = izquierda)
 var _run := 0.0         # 0 pasos en guardia, 1 carrera
 var _gesture := ""      # arranque o frenada en curso
@@ -83,8 +87,12 @@ var _dead := false
 var _swing_yaw := 0.0  # lo que le falta al cuerpo para acabar un giro de golpe
 var _swing_speed := 0.0
 var _swing_half := 0.045
+var _ahead := 0.0      # giro extra del cuerpo mientras rueda hacia donde avanza
+var _heading := 0.0
 var _blend := 0.0      # mezcla pedida para este cuadro (semivida en segundos)
 var _half := 0.05
+var _arms := 0.0       # semivida aparte para torso y brazos en la mezcla pedida (0 = la misma)
+var _arms_half := 0.05
 var _off: PackedVector3Array  # por hueso: giro que falta (vector de rotación) y su velocidad
 var _off_speed: PackedVector3Array
 var _slide := Vector3.ZERO    # lo mismo para el sitio de la cadera
@@ -199,6 +207,28 @@ func dye(color: Color) -> void:
 		for i in mi.mesh.get_surface_count():
 			var copy := mi.mesh.surface_get_material(i).duplicate() as StandardMaterial3D
 			copy.albedo_color = copy.albedo_color * color
+			mi.set_surface_override_material(i, copy)
+
+
+## Repinta la armadura por material ("tela", "acero"…) o por pieza y material ("legs.tela") con un color
+## exacto y el acabado de cuero o tela, no de metal. Con {} vuelve al color de fábrica.
+func repaint(colors: Dictionary) -> void:
+	if colors.is_empty() and not get_meta("painted", false):
+		return  # no quita un tinte que no sea suyo (el rival de práctica)
+	set_meta("painted", not colors.is_empty())
+	for mi in meshes:
+		if not String(mi.name).begins_with("Armor_"):
+			continue
+		var slot := String(mi.name).trim_prefix("Armor_")
+		for i in mi.mesh.get_surface_count():
+			var base := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			var id := base.resource_name
+			var hex := String(colors.get(slot + "." + id, colors.get(id, "")))
+			var copy: StandardMaterial3D = null
+			if not hex.is_empty():
+				copy = base.duplicate() as StandardMaterial3D
+				copy.albedo_color = Color(hex)
+				copy.resource_name = "role:" + ("leather" if id in ["cuero", "acero_osc"] else "cloth")
 			mi.set_surface_override_material(i, copy)
 
 
@@ -350,6 +380,13 @@ func face_to(direction: Vector2, sharp := false) -> void:
 			_swing_half = 0.028 if sharp else 0.045
 
 
+## Andando de lado con el arco no hay pausa de impacto: la pose se quedaba quieta mientras el cuerpo seguía y patinaba.
+func hitstop(seconds: float) -> void:
+	if strafing and _velocity.length() > 0.5:
+		return
+	super(seconds)
+
+
 # --- Composición de la pose ----------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -381,8 +418,14 @@ func _advance(delta: float, extra := 0.0) -> void:
 	var lunge := _clip == "war/basic_1_run" and _clip_time < 0.2
 	# Tras el contacto las piernas salen primero, sea cual sea el golpe.
 	var leaving := speed > 0.4 and _clip_time > _contact_end()
-	var full: bool = not _airborne and (_clip.is_empty() or speed < 0.4 or lunge or (not _info["upper"] and not leaving))
-	_legs_weight = move_toward(_legs_weight, 1.0 if full else 0.0, delta * 9.0)
+	var full: bool = (not _airborne or bool(_info.get("air", false))) and (_clip.is_empty() or speed < 0.4 or lunge or (not _info["upper"] and not leaving))
+	# Las piernas cambian de dueño (el golpe o la zancada) de una vez y la inercia lo suaviza: un fundido por peso entre
+	# dos piernas muy distintas daba latigazos de rodilla.
+	var goal := 1.0 if full else 0.0
+	if _legs_weight != goal:
+		_legs_weight = goal
+		if not _clip.is_empty():
+			_blend_in(0.055)
 
 
 ## La capa de arrastrado entra y sale poco a poco; atacar, defenderse o quedar abierto mandan sobre ella.
@@ -413,17 +456,17 @@ func _advance_legs(delta: float) -> void:
 	_gesture_time += delta
 	if not _gesture.is_empty() and _gesture_time >= player.get_animation(_own(_gesture)).length:
 		_gesture = ""
-		_blend_in(0.05)
+		_blend_in(0.05, ARMS_EASE)
 	if free and speed > 1.0 and (cruise < 0.8 or _velocity.dot(_drift) < -0.5 * speed * cruise) and (_gesture != "push" or _gesture_time > 0.12):
 		if _owns("push"):
 			_gesture = "push"  # arranque o media vuelta
 			_gesture_time = 0.0
 		_phase = 0.76  # el derecho acaba de empujar: el siguiente apoyo es el izquierdo
-		_blend_in(0.035)
+		_blend_in(0.035, ARMS_EASE)
 	elif free and speed < 0.5 and cruise > 2.5 and _gesture != "brake" and _owns("brake"):
 		_gesture = "brake"
 		_gesture_time = 0.0
-		_blend_in(0.035)
+		_blend_in(0.035, ARMS_EASE)
 	elif _gesture == "brake" and speed > 1.0:
 		_gesture = ""
 
@@ -437,14 +480,16 @@ func _advance_legs(delta: float) -> void:
 	elif speed > 0.3:
 		clip = ""
 		_way = lerp_angle(_way, wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI), 1.0 if not _loco.is_empty() else 1.0 - exp(-delta / 0.04))
-		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(deg_to_rad(110.0), deg_to_rad(80.0), absf(_way))
+		# Encarando la puntería (`strafing`) de lado se anda con pasos cruzados, no con la carrera torcida: patinaba.
+		var cone := deg_to_rad(55.0 if strafing else 110.0)
+		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(cone, cone - deg_to_rad(30.0), absf(_way))
 		_run = move_toward(_run, fast, delta * 8.0) if _loco.is_empty() else fast
 		yaw = clampf(_way, -1.2, 1.2) * _run
 		_phase = fposmod(_phase + delta * speed / _cycle(), 1.0)
 	if clip != _loco:
 		_loco = clip
 		_loco_time = 0.0
-		_blend_in(0.05)
+		_blend_in(0.05, ARMS_EASE if _clip.is_empty() else 0.0)
 	_loco_time += delta
 	_legs_yaw = lerp_angle(_legs_yaw, yaw, minf(1.0, 16.0 * delta))
 
@@ -472,21 +517,32 @@ func _advance_clip(delta: float) -> void:
 		return
 	if _info["loop"]:
 		return
-	# Pasado el golpe, el resto del clip vuelve a la guardia; si se echa a andar, el torso lo suelta detrás de las piernas.
+	# Pasado el golpe, el resto del clip vuelve a la guardia; si se echa a andar, el golpe se suelta ya: las piernas
+	# salen primero (ver `_advance`) y el torso llega por inercia, sin pasar por la guardia. (Un fundido por peso entre dos
+	# poses tan distintas cambiaba de camino de un cuadro a otro y daba latigazos.)
+	# `leave`: segundo desde el que, andando, el torso ya suelta el gesto (el arco no sigue hacia atrás tras darse la vuelta).
 	var chain: float = _info["chain"]
-	if _clip_time > minf(chain, lerpf(_contact_end(), chain, 0.6)) and _velocity.length() > 0.4:
-		_weight -= delta / 0.16
-	if _clip_time >= float(_info["length"]) or _weight <= 0.0:
-		var ended := _weight > 0.0
+	var flying: bool = _airborne and _info.has("air")
+	if flying and not _info["air"]:  # en vuelo manda el clip entero o cede a la pose de vuelo
+		_weight -= delta / 0.08
+	if _weight <= 0.0:
 		_clip = ""
-		if ended:
-			_blend_in(0.05)
+	elif not flying and _clip_time > float(_info.get("leave", minf(chain, lerpf(_contact_end(), chain, 0.6)))) and _velocity.length() > 0.4:
+		_clip = ""
+		_blend_in(LEAVE_EASE, ARMS_EASE)
+	elif _clip_time >= float(_info["length"]):
+		_clip = ""
+		_blend_in(0.05)
 
 
 # --- Mezcla por inercia ---------------------------------------------------------
 
-## La pose va a cambiar de golpe: en este cuadro se mide lo que falta y se apaga con esta semivida (segundos).
-func _blend_in(half: float) -> void:
+## La pose va a cambiar de golpe: en este cuadro se mide lo que falta y se apaga con esta semivida (segundos). Torso y
+## brazos pueden ir más despacio (`arms`) para que las piernas respondan antes; si en el mismo cuadro entra un golpe,
+## manda la más corta.
+func _blend_in(half: float, arms := 0.0) -> void:
+	var upper := maxf(half, arms)
+	_arms = upper if _blend == 0.0 else minf(_arms, upper)
 	_blend = half if _blend == 0.0 else minf(_blend, half)
 
 
@@ -507,6 +563,7 @@ static func _turn_by(spin: Vector3) -> Quaternion:
 func _inertia(delta: float, rotations: Array, positions: Array) -> void:
 	if _blend > 0.0:
 		_half = _blend
+		_arms_half = _arms
 		_blend = 0.0
 		var before_r := _rest_rotations.duplicate()
 		var before_p := _rest_positions.duplicate()
@@ -519,15 +576,20 @@ func _inertia(delta: float, rotations: Array, positions: Array) -> void:
 		_slide_speed = ((_positions[_pelvis] - _past_pelvis - positions[_pelvis] + before_p[_pelvis]) / delta).limit_length(3.0)
 	var rate := 1.386 / _half
 	var fade := exp(-rate * delta)
+	var slow := 1.386 / _arms_half
+	var slow_fade := exp(-slow * delta)
 	for i in _bones.size():
+		var upper := not _bones[i] in LOWER
+		var pace := slow if upper else rate
+		var keep := slow_fade if upper else fade
 		var off := _off[i]
 		var speed := _off_speed[i]
 		if off.length_squared() + speed.length_squared() < 0.000001:
 			continue
-		var push := speed + off * rate
-		off = (off + push * delta) * fade
+		var push := speed + off * pace
+		off = (off + push * delta) * keep
 		_off[i] = off
-		_off_speed[i] = (speed - push * rate * delta) * fade
+		_off_speed[i] = (speed - push * pace * delta) * keep
 		rotations[i] = _turn_by(off) * (rotations[i] as Quaternion)
 	var shove := _slide_speed + _slide * rate
 	_slide = (_slide + shove * delta) * fade
@@ -556,7 +618,17 @@ func _compose(delta: float) -> void:
 	if not _dead:
 		var here := (skeleton.global_basis.inverse() * _lean) * (0.4 if not _clip.is_empty() else 1.0)
 		var tilt := _turn_by(_up.cross(here) * deg_to_rad(2.6))
-		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw) * (rotations[_root_bone] as Quaternion)
+		# Una voltereta rueda hacia donde se avanza; al salir de ella el cuerpo vuelve a encarar.
+		var ahead := 0.0
+		if _info.has("along") and not _clip.is_empty() and _clip_time < float(_info["along"]):
+			if _drift.length() > 0.5:
+				_heading = atan2(_drift.x, _drift.z)
+			ahead = wrapf(_heading - rotation.y - _swing_yaw, -PI, PI)
+		if ahead == 0.0 and _ahead != 0.0:  # lo que faltaba lo apaga el giro de siempre
+			_swing_yaw = wrapf(_swing_yaw + _ahead, -PI, PI)
+			_swing_half = 0.03
+		_ahead = ahead
+		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw + ahead) * (rotations[_root_bone] as Quaternion)
 	_plant(delta, rotations, positions)
 	_hold_shown = move_toward(_hold_shown, _hold, delta * 14.0)
 	if GRIPS.has(class_id) and _hold_shown > 0.01:
@@ -885,12 +957,12 @@ func blade() -> Array[Vector3]:
 ## Pies apoyados clavados en el suelo. Cada uno guarda dónde pisó; si el cuerpo se aleja o gira demasiado da un paso,
 ## y si el clip lo levanta lo suelta sin tirón.
 func _plant(delta: float, rotations: Array, positions: Array) -> void:
-	if _dead or _airborne:
+	if _dead or _airborne or _ahead != 0.0:
 		for side: String in _soles:
 			_soles[side].merge({"on": false, "off": Vector3.ZERO, "twist": 0.0, "step": -1.0}, true)
 		return
 	var world := skeleton.global_transform
-	var limit := 0.17 if _velocity.length() > 2.0 else 0.24
+	var limit := 0.11 if _velocity.length() > 2.0 else 0.2
 	# Arrastrado sin andar por su pie: la suela patina y los pasos son cortos, adelantados hacia donde lo llevan.
 	var dragged := _drag_weight > 0.3 and _velocity.length() < 0.6
 	var drift := _drag_velocity if dragged else Vector3.ZERO
@@ -935,7 +1007,8 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 				var to: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
 				sole["off"] = lead + ((sole["off"] as Vector3) - lead) * (to / maxf(from, 0.001))
 				sole["twist"] *= to / maxf(from, 0.001)
-				lift = 0.07 * sin(PI * minf(sole["step"], 1.0))
+				# El pie se levanta antes de moverse y baja ya en su sitio: nada de arrastrar la suela. De lado y deprisa, más alto.
+				lift = (0.13 if strafing else 0.09) * smoothstep(0.0, 0.18, sole["step"]) * (1.0 - smoothstep(0.78, 1.0, sole["step"]))
 				if sole["step"] >= 1.0:
 					sole["step"] = -1.0
 			else:
@@ -947,6 +1020,9 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 				sole["at"] = spot + sole["off"]
 				sole["yaw"] = yaw + sole["twist"]
 		var moved: Vector3 = world.basis.inverse() * (sole["off"] as Vector3) + _up * lift
+		var sunk := _ball_height - 0.012 - (ball + moved).dot(_up)  # las mezclas no pueden hundir el pie
+		if sunk > 0.0:
+			moved += _up * sunk
 		if moved.length_squared() < 0.000001 and absf(sole["twist"]) < 0.01:
 			continue
 		var turned := Basis(_up, sole["twist"]) * ankle.basis

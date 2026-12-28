@@ -219,6 +219,10 @@ func _hit(e: Dictionary) -> void:
 	if e["critical"]:  # por la espalda (o con suerte): aspa sobre el blanco y jirón de humo
 		_cross(at - dir * 0.3, dir, 0.75)
 		_puff(at - Vector3.UP * 0.6, 0.4)
+	if e["finisher"]:  # remate del pícaro: aspa enorme violeta y acero sobre el oro común
+		_cross(at - dir * 0.2, dir, 1.7)
+		_later.append([0.09, _cross.bind(at + Vector3.UP * 0.2, dir, 1.2)])
+		_puff(at - Vector3.UP * 0.8, 1.1)
 	if e["id"] == "rog_throat":
 		fx.art.blood(at, "blood", 1.0, at.y - 1.05, 2.0)
 

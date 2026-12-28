@@ -5,6 +5,10 @@ static var options: Dictionary = {}
 
 var net := NetMatch.new()
 var _me := 0
+
+
+func _local_player() -> int:
+	return _me
 var _score: Label
 var _banner := ""
 

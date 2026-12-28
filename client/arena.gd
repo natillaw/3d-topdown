@@ -279,7 +279,7 @@ func _track_foe(enemy: Dictionary, delta: float) -> void:
 ## Pausa del golpe [quien pega, quien recibe]: corta en los ligeros, larga en los fuertes y los remates.
 const LIGHT_STOP := [0.03, 0.045]
 const STRONG_STOP := [0.055, 0.08]
-const FINISHER_STOP := [0.07, 0.1]
+const FINISHER_STOP := [0.1, 0.14]  # el remate se tiene que sentir: el mundo se para un instante
 
 
 ## Lo que se golpea: el muñeco o el rival.
@@ -287,12 +287,31 @@ func _target() -> Node3D:
 	return dummy if _foe_kind == "dummy" else foe
 
 
+## El índice del jugador de esta pantalla en el servidor (en un duelo, el segundo es el 1).
+func _local_player() -> int:
+	return 0
+
+
+## El cuerpo que se ve de quien dice el servidor, o null si no se dibuja. El arquero puede ser el rival.
+func _fighter_of(who: Dictionary) -> Node3D:
+	if who.has("player"):
+		return hero if int(who["player"]) == _local_player() else foe
+	if who.has("dummy"):
+		return dummy
+	return foe if int(who.get("enemy", -1)) == 0 else null
+
+
+## Contra quién pega `fighter`: en un duelo, lo que hace el rival cae sobre nuestro personaje.
+func _opponent_of(fighter: Fighter) -> Node3D:
+	return _target() if fighter == hero else hero
+
+
 ## Pausa y sacudida de un golpe en los dos cuerpos.
 func _impact(attacker: Fighter, victim: Node3D, event: Dictionary) -> void:
 	var stop: Array = LIGHT_STOP
 	if event["finisher"]:
 		stop = FINISHER_STOP
-	elif event["slot"] in ["M2", "S1", "S2"] or event["combo"] == 2 or event["critical"] or event["id"] == "piercing_thrust":
+	elif event["slot"] in ["M2", "S1", "S2"] or event["combo"] >= 2 or event["critical"] or event["id"] == "piercing_thrust":
 		stop = STRONG_STOP
 	attacker.hitstop(stop[0])
 	if victim is Fighter:
@@ -325,12 +344,13 @@ func _tick_class(fighter: Fighter, view: Dictionary, rival: Dictionary, delta: f
 		own.tick(view, rival, delta)
 
 
-## Ropa de cada clase: `gear` = piezas puestas y `dye` su color. Sin ello, el guerrero: la del personaje.
+## Ropa de cada clase: `gear` = piezas puestas, `dye` un tinte sobre todas o `paint` un color por material. Sin ello, el guerrero: la del personaje.
 func _dress(fighter: Fighter, id: String) -> void:
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	var gear: Array = look.get("gear", _hero_gear if fighter == hero else ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
 		fighter.equip(slot, "knight" if slot in gear else "")
+	fighter.repaint(look.get("paint", {}))
 	if look.has("dye"):
 		fighter.dye(Color(look["dye"]))
 
@@ -415,6 +435,20 @@ func _process(delta: float) -> void:
 	hud.refresh(delta, me, enemy, _threat(enemy))
 
 
+## Segundos que el arquero sigue encarando la puntería después de disparar (retrocede a clics sin darse la vuelta).
+const AIM_HOLD := 0.5
+
+
+## Solo orientación: mientras dispara y un poco después, las piernas andan de lado o hacia atrás.
+func _keeps_aim(fighter: Fighter, data: Dictionary, delta: float) -> bool:
+	if fighter.class_id != "archer" or not data["alive"]:
+		return false
+	var shooting: bool = data["state"] != 0 or bool((data.get("kit", {}) as Dictionary).get("drawing", false))
+	var left := AIM_HOLD if shooting else maxf(0.0, float(fighter.get_meta("aim_hold", 0.0)) - delta)
+	fighter.set_meta("aim_hold", left)
+	return left > 0.0
+
+
 ## Coloca y anima un personaje a partir del estado de un jugador.
 func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var before := fighter.position
@@ -422,15 +456,20 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	# Tras el contacto, si se echa a andar, las piernas mandan y el cuerpo se gira hacia donde va.
-	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6
-	if data["state"] != 0 and not leaving:
+	var aiming := _keeps_aim(fighter, data, delta)
+	fighter.strafing = aiming
+	# Si se golpea andando hacia atrás, sigue de cara al rival: darse la vuelta entre golpe y golpe del combo lo rompía.
+	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6 \
+			and velocity.normalized().dot(Vector2(data["attack_dir"][0], data["attack_dir"][1])) > -0.35
+	if data["state"] != 0 and not leaving and not (aiming and data["state"] == PlayerSim.AttackState.RECOVERY):
 		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), true)
-	elif data["blocking"]:
+	elif data["blocking"] or aiming:
 		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]))
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
 		fighter.face_to(velocity)
 	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"], data.get("drag", []))
 	if fighter == hero:
+		fx.keep_clear = hero
 		_guard_area.visible = data["blocking"]
 		_guard_area.position = fighter.position + Vector3.UP * 0.04
 		_guard_area.rotation.y = atan2(data["aim"][0], data["aim"][1])

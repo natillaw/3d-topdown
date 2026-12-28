@@ -114,7 +114,7 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 		info["reach"] = snappedf(reach, 0.01)
 	info["chain"] = clip.get("chain", length)
 	info["upper"] = clip.get("upper", false)
-	for extra: String in ["stop", "speed", "holds", "draw", "arrow"]:
+	for extra: String in ["stop", "speed", "holds", "draw", "arrow", "arrows", "along", "air", "leave"]:
 		if clip.has(extra):
 			info[extra] = clip[extra]
 	if absf(travel[-1]) > 0.001:

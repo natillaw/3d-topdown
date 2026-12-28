@@ -17,6 +17,7 @@ const ANCHOR_TIME := 2.5
 const EXIT_TIME := 3.0         # s tras salir del humo en los que el primer golpe abre
 const HOP := Vector2(0.06, 0.2)  # dentro de cada corte de la Danza, cuándo salta
 const DANCE_REACH := 170.0
+const DANCE_GAP := 30.0        # px de hueco al cortar en la Danza: a distancia de brazo, sin meterse en el otro
 
 var venom_left := 0
 var venom_time := 0.0
@@ -338,7 +339,7 @@ func _dance(delta: float) -> void:
 			return
 		_hop = {"k": k, "from": me.position, "to": _landing(_beside(next, k)), "target": next}
 	if p <= HOP.y:
-		me.position = (_hop["from"] as Vector2).lerp(_hop["to"], clampf((p - HOP.x) / (HOP.y - HOP.x), 0.0, 1.0))
+		me.position = _solid(_around(_hop["from"], _hop["to"], (_hop["target"] as Object).position, clampf((p - HOP.x) / (HOP.y - HOP.x), 0.0, 1.0)))
 	else:
 		me.position = _hop["to"]
 	_face((_hop["target"] as Object).position)
@@ -348,7 +349,17 @@ func _dance(delta: float) -> void:
 func _beside(target: Object, k: int) -> Vector2:
 	var facing: Vector2 = target.facing
 	var side := 0.0 if k == 0 else (0.75 if k % 2 == 1 else -0.75)
-	return target.position - facing.rotated(side) * (float(target.radius) + PlayerSim.RADIUS + BACK_GAP)
+	return target.position - facing.rotated(side) * (float(target.radius) + PlayerSim.RADIUS + DANCE_GAP)
+
+
+## El salto de un lado a otro del mismo blanco lo rodea; en línea recta lo atravesaba. A otro blanco va directo.
+func _around(from: Vector2, to: Vector2, center: Vector2, t: float) -> Vector2:
+	var a := from - center
+	var b := to - center
+	var near := float(DANCE_GAP) + PlayerSim.RADIUS * 3.0
+	if a.length() > near or b.length() > near:
+		return from.lerp(to, t)
+	return center + Vector2.from_angle(lerp_angle(a.angle(), b.angle(), t)) * lerpf(a.length(), b.length(), t)
 
 
 func _behind(target: Object) -> Vector2:

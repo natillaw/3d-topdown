@@ -9,7 +9,7 @@
 		"name": "Focus",
 		"kind": "focus",
 		"max": 100,
-		"start": 40,
+		"start": 100,
 		"regen_per_second": 0,
 		"display_name": "Concentración"
 	},
@@ -20,8 +20,8 @@
 		"intellect": 5,
 		"armor": 20,
 		"crit_chance": 0.1,
-		"weapon_min": 17,
-		"weapon_max": 23,
+		"weapon_min": 19,
+		"weapon_max": 25,
 		"weapon_speed": 2.4
 	},
 	"passive": "",
@@ -198,7 +198,10 @@
 	"help_es": "WASD moverse · cursor apuntar · clic flecha (mantener: tensar, suelta en el destello) · clic der. salto\nQ E R habilidades · Tab cambiar kit · Esc menú",
 	"arena_look": {
 		"gear": ["chest", "hands", "legs", "boots"],
-		"dye": "#6d8f4e"
+		"paint": {
+			"tela": "#3a9460", "acero": "#60b67c", "acero_osc": "#8a5a30", "cuero": "#9a6232", "oro": "#f0962c", "rojo": "#e8702a",
+			"legs.tela": "#d0ae76", "legs.acero": "#c09a66", "hands.acero": "#a06a38", "boots.acero": "#7d4f2a"
+		}
 	},
 	"archer": {
 		"perfect": {
@@ -216,10 +219,15 @@
 			"mult": 0.75
 		},
 		"focus": {
-			"far": 8,
-			"far_distance": 160,
-			"perfect": 20,
-			"lost": 15
+			"quick": 10,
+			"draw": 10,
+			"perfect": 30,
+			"lost": 10,
+			"calm": 0.6,
+			"regen": 25,
+			"recover": 20,
+			"weak_mult": 0.15,
+			"winded_slow": 0.35
 		},
 		"mark": {
 			"step": 0.1,

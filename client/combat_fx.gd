@@ -41,6 +41,8 @@ var _combo_target: Node3D
 var _combo_hits := 0
 var _combo_total := 0.0
 var _combo_left := 0.0
+var _combo_lift := 0.0
+var keep_clear: Node3D  # nuestro personaje: el rótulo de combo no lo tapa
 var _shake := 0.0
 var _shake_time := 0.0
 
@@ -111,17 +113,45 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
 	# En el costado por el que entra la hoja, por debajo de la cara.
 	var chest := target.position + Vector3.UP * 1.0 + _flat_dir(target.position, from) * 0.28
-	var strong: bool = event["slot"] != "M1" or event["combo"] == 2
+	var strong: bool = event["slot"] != "M1" or event["combo"] >= 2
+	if event["finisher"]:
+		_finish(target, chest, from, event["damage"])
+		_count(target, event["damage"])
+		return
 	var big: bool = event["finisher"] or event["critical"]
 	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 0.8 if big else (0.65 if strong else 0.5))
-	if event["finisher"]:
-		art.shockwave(target.position, 1.1, "gold", 0.3, false)
 	if strong:
 		_dust(target.position, 0.8)
 	shake(0.07 if big else (0.045 if strong else 0.0))
 	_number(target.position + Vector3.UP * 1.7, ("%d!" if event["critical"] else "%d") % roundi(event["damage"]), WHITE,
 			1.0 if big else (0.85 if strong else 0.7))
 	_count(target, event["damage"])
+
+
+## Remate sobre un abierto: el golpe grande de cada combo. Estrella doble, tajo de oro, suelo roto, dos ondas, sacudida
+## y el número en dorado; la pausa del golpe la pone el cliente.
+func _finish(target: Node3D, chest: Vector3, from: Vector3, damage: float) -> void:
+	var feet := target.position
+	var dir := _flat_dir(from, feet)
+	art.impact(chest, "gold", 1.5)
+	art.slash(chest, dir, 1.7, 160.0, "gold", false, 0.6, 0.28)
+	art.slash(chest, dir, 1.7, 160.0, "fire", true, -0.6, 0.28)
+	art.cracks(feet, 1.2, "ground")
+	art.shockwave(feet, 2.2, "gold", 0.4, false)
+	_later.append([0.1, func() -> void:
+			art.shockwave(feet, 1.5, "fire", 0.3, false)
+			art.impact(chest + Vector3.UP * 0.2, "fire", 1.2)])
+	_dust(feet, 1.6, 7)
+	shake(0.17)
+	# Ya no está abierto: su aviso sale al instante, y «¡Remate!» va pegado debajo del número (lejos del rótulo del combo).
+	for entry in _texts:
+		if entry.node.text == "¡Abierto!":
+			entry.life = 0.0
+			entry.node.visible = false
+	var number := _number(feet + Vector3.UP * 1.9, "%d!" % roundi(damage), GOLD, 1.6)
+	var word := _number(number.from, "¡Remate!", GOLD, 0.6)
+	word.from = number.from + Vector3.DOWN * 0.55
+	_place(word)
 
 
 ## Daño recibido por nuestro personaje.
@@ -160,6 +190,11 @@ func landed(at: Vector3) -> void:
 func opened(target: Node3D, left: float) -> void:
 	if left > 0.0 and not _marks.has(target):
 		_marks[target] = art.vulnerable(target, left, "gold")
+		# Se abre: que se vea desde lejos antes de rematar.
+		art.impact(target.position + Vector3.UP * 1.3, "gold", 1.2)
+		art.shockwave(target.position, 1.4, "gold", 0.35, false)
+		note(target.position, "¡Abierto!")
+		shake(0.06)
 	elif left <= 0.0 and _marks.has(target):
 		art.stop(_marks[target])
 		_marks.erase(target)
@@ -234,16 +269,32 @@ func _process(delta: float) -> void:
 		var since := COMBO_RESET - _combo_left
 		_combo.visible = _combo_left > 0.0 and is_instance_valid(_combo_target) and _combo_target.visible
 		if _combo.visible:
-			_combo.position = _combo_target.position + Vector3.UP * 3.5
+			_place_combo(delta)
 			_combo.scale = Vector3.ONE * (1.0 + 0.3 * maxf(0.0, 1.0 - since / 0.14))
 			_combo.modulate.a = clampf(_combo_left / 0.35, 0.0, 1.0)
 			_combo.outline_modulate.a = _combo.modulate.a
+
+
+## Encima del rival; si ahí queda nuestro personaje (está detrás en pantalla), sube hasta librar su cabeza.
+## Solo se mueve en vertical y con suavidad: no baila de lado a lado.
+func _place_combo(delta: float) -> void:
+	var base := _combo_target.position + Vector3.UP * 3.5
+	var lift := 0.0
+	if is_instance_valid(keep_clear) and keep_clear != _combo_target:
+		var away := keep_clear.position - base
+		var up := away.dot(_view.y)  # cuánto queda su pie por encima del rótulo, en pantalla
+		var wide := 2.5 if _combo_lift > 0.01 else 2.2  # el rótulo mide 3 m de ancho; con margen para que no entre y salga
+		if absf(away.dot(_view.x)) < wide and up > -2.0 and up < 0.5:
+			lift = (up + 2.15) / _view.y.y
+	_combo_lift = move_toward(_combo_lift, lift, delta * 9.0)
+	_combo.position = base + Vector3.UP * _combo_lift
 
 
 func _count(target: Node3D, damage: float) -> void:
 	if _combo_left <= 0.0 or target != _combo_target:
 		_combo_hits = 0
 		_combo_total = 0.0
+		_combo_lift = 0.0
 	_combo_target = target
 	_combo_hits += 1
 	_combo_total += damage
@@ -259,7 +310,7 @@ func _dust(at: Vector3, scale: float, count := 4) -> void:
 	art.dust(at + Vector3.DOWN * 0.12 * scale, scale * 0.7, SOFT_DUST, count)
 
 
-func _number(at: Vector3, text: String, color: Color, size: float) -> void:
+func _number(at: Vector3, text: String, color: Color, size: float) -> Text:
 	var entry: Text
 	if _texts.size() < MAX_LABELS:
 		entry = Text.new()
@@ -278,6 +329,7 @@ func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	entry.life = 0.9
 	entry.node.visible = true
 	_place(entry)
+	return entry
 
 
 ## Busca un hueco sin otro número: en su sitio, a la derecha o una fila más arriba.
