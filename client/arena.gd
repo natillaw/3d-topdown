@@ -56,7 +56,7 @@ func _ready() -> void:
 	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], [])
 	saved["gear"] = []
 	CharacterSave.apply(hero, saved)
-	GearLook.dress(hero, _wardrobe.get("warrior", {}))
+	GearLook.dress(hero, _wardrobe.get("warrior", {}), true, "warrior")
 	foe = _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"])
 	_dress_bandit("bandit_swordsman")
 	add_child(dummy)
@@ -417,7 +417,7 @@ func _dress(fighter: Fighter, id: String) -> void:
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	# El héroe enseña su equipo guardado; sin él, el guerrero va en ropa interior y las demás con su atuendo.
 	if fighter == hero and (_wardrobe.has(id) or not look.has("gear")):
-		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage")  # el mago ya lleva su sombrero
+		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage", id)  # el mago ya lleva su sombrero
 		return
 	var gear: Array = look.get("gear", ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
