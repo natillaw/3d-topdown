@@ -143,7 +143,7 @@ func _basics() -> void:
 
 func _heavy() -> void:
 	var taps: Array = []
-	for hold: float in [0.62, 2.2]:
+	for hold: float in [0.45, 2.2]:
 		stage(1.5)
 		run(3.0, {"basic": true}, hold)
 		taps.append(damage(hits("M2")[0]) if not hits("M2").is_empty() else 0.0)
@@ -344,7 +344,8 @@ func _fairness() -> void:
 	me.health = 1.0
 	foe.health = 1.0
 	for i in 20:
-		server.tick_duel([input({"basic": true}), input({"basic": true}, Vector2.ZERO, Vector2.DOWN)])
+		var tap := {"basic": true} if i < 3 else {}
+		server.tick_duel([input(tap), input(tap, Vector2.ZERO, Vector2.DOWN)])
 	check(not me.alive and not foe.alive and server.score == [0, 0], "morir a la vez es empate")
 
 
@@ -368,6 +369,8 @@ func _choice() -> void:
 	var other := InputMessage.new()
 	other.kit = {"S1": "charge"}
 	other.actions = {"basic": true}
+	server.tick_duel([input(), other.to_dict()])
+	other.actions = {}
 	server.tick_duel([input(), other.to_dict()])
 	for i in 60:
 		other.kit = {"S1": "iron_counter"}
@@ -403,13 +406,17 @@ func _test_links() -> void:
 	# Andar libera las piernas pero el siguiente tajo guarda su ritmo.
 	stage(1.5)
 	server.tick(input({"basic": true}))
+	server.tick(input())
+	var first := -1
 	var starts := 0
 	var fast := false
 	for i in 40:
 		var state: Dictionary = server.tick(input({"basic": true} if i % 6 < 3 else {}, Vector2.RIGHT))
 		for event: Dictionary in state["events"]:
+			if event["t"] == "clip" and String(event["clip"]).begins_with("basic_1") and first < 0:
+				first = i
 			if event["t"] == "clip" and event["clip"] == "basic_2":
-				starts = i + 2
+				starts = i - maxi(first, -1)
 		fast = fast or (me.state == PlayerSim.AttackState.RECOVERY and me.velocity.length() > 190.0)
 	check(fast, "tras el contacto se sale corriendo a velocidad plena")
 	check(absf(starts * TICK - float(WarriorAnims.clips()["basic_1"]["chain"])) < 0.05, "y el segundo tajo no se adelanta (%.2f s)" % (starts * TICK))

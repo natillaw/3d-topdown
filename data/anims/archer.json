@@ -16,7 +16,7 @@
 				0.34
 			],
 			"reach": 1.01,
-			"chain": 0.55,
+			"chain": 0.65,
 			"upper": true,
 			"draw": [
 				0.155,
@@ -35,7 +35,7 @@
 				0.34
 			],
 			"reach": 1.19,
-			"chain": 0.55,
+			"chain": 0.65,
 			"upper": true,
 			"draw": [
 				0.155,
@@ -54,7 +54,7 @@
 				0.42
 			],
 			"reach": 1.02,
-			"chain": 0.75,
+			"chain": 0.76,
 			"upper": true,
 			"draw": [
 				0.17,

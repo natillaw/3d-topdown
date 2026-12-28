@@ -2,8 +2,13 @@
 # Godot por turnos: como mucho DOS procesos a la vez entre todas las copias de trabajo, en baja prioridad.
 # (El PC del dueño llegó a 97 °C.)  Uso: tools/godot.sh SEGUNDOS argumentos-de-godot...
 # SEGUNDOS es el límite del proceso; la espera del turno no cuenta. Sale con el código de Godot, 124 si se pasa.
-GODOT=/c/Users/natha/AppData/Local/Programs/Godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe
+# Fuera del PC del dueño (la nube) usa el Godot de Linux que instala tools/nube.sh, o el de la variable GODOT.
+GODOT=${GODOT:-/c/Users/natha/AppData/Local/Programs/Godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe}
 LOCKS=/c/Users/natha/AppData/Local/Temp/pixelcombat-godot
+if [ ! -x "$GODOT" ]; then
+	GODOT=$HOME/.local/bin/godot
+	LOCKS=/tmp/pixelcombat-godot
+fi
 limit=$1
 shift
 mkdir -p "$LOCKS"

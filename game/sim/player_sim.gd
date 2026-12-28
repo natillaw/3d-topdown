@@ -235,6 +235,8 @@ var _m1_held: bool = false
 static var BASIC_HOLD: float = CombatTuning.value("player", "basic_hold")
 var _basic_time: float = 0.0
 var _heavy_held: bool = false
+var _heavy_fired: bool = false
+var _raise_time: float = -1.0  # segundos con el arma alzada antes de saber si es toque o carga
 ## Combo del basico (pasos) y ultimo tick en que se uso.
 var _combo_index: int = 0
 var _combo_tick: int = -100000
@@ -277,6 +279,8 @@ func _set_class_data(new_class_id: String) -> void:
 	class_id = new_class_id
 	class_def = ClassCatalog.class_def(class_id)
 	resource_kind = String(class_def["resource"]["kind"])
+	if class_kit != null:
+		class_kit.reset()  # lo que dejó en el suelo se va con ella
 	class_kit = ClassKit.create(self)
 
 
@@ -1265,6 +1269,8 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	vz = 0.0
 	_block_queued = false
 	_basic_time = 0.0
+	_heavy_fired = false
+	_raise_time = -1.0
 	_heavy_held = false
 	vengeful_active = false
 	vengeful_until_tick = 0
@@ -1384,27 +1390,43 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 		_slot_prev = {}
 		return
 	move_input = (input.move_dir as Vector2).limit_length(1.0)
+	class_kit.cursor = input.target_pos
 	_update_sneak()
 	var aim: Vector2 = input.aim_dir
 	if aim.length_squared() > 0.0001:
 		aim_dir = aim.normalized()
 	class_kit.input(input, _actions, delta)
-	# Boton basico: al pulsar sale el M1 (entra en el buffer, asi los clics seguidos encadenan) y mantener lo repite.
-	# Si al cumplir BASIC_HOLD el pesado (M2) esta disponible, se lanza y se carga mientras siga pulsado.
+	# Boton basico: si el pesado (M2) esta listo, pulsar ya empieza a cargarlo; soltar antes de BASIC_HOLD da el M1.
+	# Sin pesado disponible, pulsar da el M1 y mantener lo repite hasta que vuelva.
 	if bool(_actions.get("basic", false)):
-		if _basic_time == 0.0 and buffered_slot in ["", "M1"]:
-			buffered_slot = "M1"
-			buffer_timer = maxf(BUFFER_SECONDS, total_attack_duration(loadout.get("M1", {})) + 0.1)  # un clic al empezar el tajo no se pierde
-		var before := _basic_time
+		if _basic_time == 0.0:
+			_heavy_held = _heavy_ready()
+			if not _heavy_held:
+				_buffer_basic()
 		_basic_time += delta
-		if before < BASIC_HOLD and _basic_time >= BASIC_HOLD:
-			_heavy_held = attack_cooldown_left("M2") <= 0.0 and _afford_reason("M2").is_empty()
+		if not _heavy_held and _basic_time >= BASIC_HOLD and buffered_slot in ["", "M1"] and _heavy_ready():
+			_heavy_held = true
+			_basic_time = BASIC_HOLD
+			buffered_slot = ""
 		if _heavy_held:
 			_actions["m2"] = true
-		_actions["m1"] = true
+			_slot_prev["M2"] = true
+			if String(current_skill.get("slot", "")) == "M2":
+				_heavy_fired = true
+			elif _heavy_fired:  # ya salio y sigue pulsado: vuelven los basicos
+				_heavy_held = false
+				_heavy_fired = false
+			elif _basic_time >= BASIC_HOLD and buffered_slot in ["", "M1"]:
+				buffered_slot = "M2"
+				buffer_timer = BUFFER_SECONDS
+		_actions["m1"] = not _heavy_held
 	else:
+		if _heavy_held and not _heavy_fired and _basic_time < BASIC_HOLD and buffered_slot in ["", "M1"]:
+			_buffer_basic()
 		_basic_time = 0.0
 		_heavy_held = false
+		_heavy_fired = false
+	_show_raise(delta)
 	_m1_held = bool(_actions.get("m1", false))
 	var dodge_pressed := bool(_actions.get("dodge", false))
 	if dodge_pressed and not _dodge_prev:
@@ -1437,6 +1459,31 @@ func _read_input(input: Object, delta: float = 1.0 / 60.0) -> void:
 				var ids := ClassCatalog.all_ids()
 				switch_class(ids[(ids.find(class_id) + 1) % ids.size()])
 		_slot_prev[action] = down
+
+
+func _heavy_ready() -> bool:
+	return loadout.has("M2") and attack_cooldown_left("M2") <= 0.0 and _afford_reason("M2").is_empty()
+
+
+func _buffer_basic() -> void:
+	if buffered_slot in ["", "M1"]:
+		buffered_slot = "M1"
+		buffer_timer = maxf(BUFFER_SECONDS, total_attack_duration(loadout.get("M1", {})) + 0.1)  # un clic al empezar el tajo no se pierde
+
+
+## Mientras se decide entre toque y carga ya se ve levantar el arma: la carga sigue luego desde ese segundo.
+func _show_raise(delta: float) -> void:
+	var waiting := _heavy_held and not _heavy_fired and state == AttackState.IDLE and alive and not dodging and not blocking and not helpless()
+	if waiting:
+		if _raise_time < 0.0:
+			_raise_time = 0.0
+			clip_started.emit(String((loadout["M2"].get("clips", {}) as Dictionary).get("ready", "")), 0.0)
+		else:
+			_raise_time += delta
+	elif _raise_time >= 0.0:
+		_raise_time = -1.0
+		if state == AttackState.IDLE and buffered_slot == "":
+			clip_started.emit("", 0.0)
 
 
 ## Aplica un estado al jugador (stun, slow, veneno). Devuelve false si es inmune.
@@ -1535,7 +1582,7 @@ func mobility() -> Dictionary:
 
 ## El Blink es un teletransporte en PvE; en PvP (DuelLab, stats normalizados) conserva el salto rapido con colisiones.
 func _is_teleporting(mob: Dictionary) -> bool:
-	return String(mob.get("kind", "")) == "blink" and rule_mode == "pve"
+	return String(mob.get("kind", "")) == "blink" and (rule_mode == "pve" or bool(mob.get("teleport", false)))
 
 
 func _start_dodge(delta_for_start: float) -> void:
@@ -1970,7 +2017,10 @@ func _start_attack(slot: String) -> void:
 	attack_started.emit(current_skill, attack_aim)
 	for role: String in ["ready", "stance", "strike"]:
 		if (current_skill.get("clips", {}) as Dictionary).has(role):
-			_set_clip(role)
+			var raised := maxf(_raise_time, 0.0) if slot == "M2" and role == "ready" else 0.0
+			_raise_time = -1.0
+			state_time = raised
+			_set_clip(role, raised)
 			break
 
 
