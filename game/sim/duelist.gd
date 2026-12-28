@@ -208,6 +208,14 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 			foe.leap_target = foe._landing(warrior.position)
 		_attack(foe, signature, signature)
 		return
+	# Contra quien huye (`ai.anti_flee`): si se le va, le lanza algo que frena.
+	var anti := _cfg(foe, "anti_flee")
+	if not anti.is_empty() and foe._ready_attack(anti["attack"]) and distance >= float(anti["from"]) \
+			and distance <= _trigger(foe, anti["attack"]) and world.clear_shot(foe.position, warrior.position) \
+			and _target_velocity.dot(to) > 40.0:
+		foe.facing = (warrior.position + _target_velocity * float(foe._attack(anti["attack"])["windup"]) - foe.position).normalized()
+		_attack(foe, anti["attack"], anti["attack"])
+		return
 	# Aporrearlo sin leerlo se paga: al tercer golpe seguido contesta, esté como esté, con su aviso.
 	var patience := int(foe.data["ai"].get("retaliate", 0))
 	if patience > 0 and foe._hits_taken >= patience and foe._ready_attack("riposte") \
