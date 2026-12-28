@@ -6,18 +6,20 @@
 			"name": "Maton del Cuervo",
 			"tier": 1,
 			"role": "Maton de maza",
-			"description": "Un bruto del Cuervo con una maza. Golpe alto con aviso largo y, si te alejas, una embestida de hombro corta.",
+			"description": "Un bruto del Cuervo con una maza. Golpes anchos con aviso largo que tiran al suelo: entra, pega y sal.",
 			"stats": {
-				"health": 150,
-				"speed": 61,
-				"radius": 13,
+				"health": 260,
+				"speed": 68,
+				"radius": 16,
 				"damage": 14,
 				"armor": 10,
 				"xp": 34
 			},
 			"ai": {
-				"aggro_range": 210,
-				"leash": 1.6
+				"aggro_range": 230,
+				"leash": 2.0,
+				"pack": true,
+				"wait_distance": 95
 			},
 			"respawn_seconds": 10,
 			"sprite": {
@@ -60,42 +62,71 @@
 				{
 					"id": "smash",
 					"shape": "cone",
-					"windup": 0.8,
-					"active": 0.1,
-					"recovery": 0.7,
-					"cooldown": 1.6,
-					"damage_mult": 1.0,
-					"trigger_range": 48,
-					"weight": 1,
+					"windup": 0.95,
+					"active": 0.12,
+					"recovery": 1.15,
+					"cooldown": 2.0,
+					"damage_mult": 1.6,
+					"trigger_range": 56,
+					"weight": 2,
 					"anim": "slash",
-					"range": 54,
-					"arc": 110,
+					"clip": "heavy",
+					"range": 68,
+					"arc": 100,
 					"on_hit": [
 						{
 							"id": "stun",
-							"duration": 0.3
+							"duration": 0.45
+						},
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 60
+						}
+					]
+				},
+				{
+					"id": "sweep",
+					"shape": "cone",
+					"windup": 0.85,
+					"active": 0.12,
+					"recovery": 1.0,
+					"cooldown": 3.4,
+					"damage_mult": 1.1,
+					"trigger_range": 60,
+					"weight": 2,
+					"anim": "slash",
+					"clip": "basic_2",
+					"range": 72,
+					"arc": 220,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 110
 						}
 					]
 				},
 				{
 					"id": "shoulder",
 					"shape": "line",
-					"windup": 0.6,
+					"windup": 0.7,
 					"active": 0.25,
-					"recovery": 0.8,
-					"cooldown": 4.0,
+					"recovery": 1.0,
+					"cooldown": 5.0,
 					"damage_mult": 0.9,
-					"trigger_range": 120,
+					"trigger_range": 130,
 					"weight": 1,
 					"anim": "thrust",
-					"range": 110,
-					"width": 28,
-					"dash_distance": 100,
+					"clip": "thrust",
+					"range": 115,
+					"width": 32,
+					"dash_distance": 105,
 					"on_hit": [
 						{
 							"id": "knockback",
 							"duration": 0.2,
-							"strength": 90
+							"strength": 80
 						}
 					]
 				}
@@ -153,12 +184,57 @@
 				"poise": 0.5,
 				"pause_min": 0.25,
 				"pause_max": 0.8,
-				"plans": {"slash": 3, "double": 2, "feint": 2, "lunge": 3},
-				"rush": {"far": 120, "after": 1.0, "speed": 1.4, "speed_busy": 1.65, "zigzag": 25, "zig_seconds": 0.45, "until": 60, "lead": 0.6, "leap_from": 170, "leap_lead": 0.85, "recovery_mult": 0.6},
-				"sidestep": {"reaction": 0.25, "jitter": 0.07, "chance": 0.6, "cooldown": 2.5, "distance": 46, "seconds": 0.18},
-				"guard": {"chance": 0.55, "seconds": 0.8, "cooldown": 3.0, "arc": 130, "walk": 0.45, "far_walk": 0.8, "after_hits": 2, "parried": 0.2},
-				"read": {"reaction": 0.35, "jitter": 0.08, "chance": 0.7, "speed": 1.25},
-				"fury": {"below": 0.4, "speed": 1.12, "cooldown_mult": 0.75, "pause_mult": 0.45}
+				"plans": {
+					"slash": 3,
+					"double": 2,
+					"feint": 2,
+					"lunge": 3
+				},
+				"rush": {
+					"far": 120,
+					"after": 1.0,
+					"speed": 1.4,
+					"speed_busy": 1.65,
+					"zigzag": 25,
+					"zig_seconds": 0.45,
+					"until": 60,
+					"lead": 0.6,
+					"leap_from": 170,
+					"leap_lead": 0.85,
+					"recovery_mult": 0.6
+				},
+				"sidestep": {
+					"reaction": 0.25,
+					"jitter": 0.07,
+					"chance": 0.6,
+					"cooldown": 2.5,
+					"distance": 46,
+					"seconds": 0.18
+				},
+				"guard": {
+					"chance": 0.55,
+					"seconds": 0.8,
+					"cooldown": 3.0,
+					"arc": 130,
+					"walk": 0.45,
+					"far_walk": 0.8,
+					"after_hits": 2,
+					"parried": 0.2
+				},
+				"read": {
+					"reaction": 0.35,
+					"jitter": 0.08,
+					"chance": 0.7,
+					"speed": 1.25
+				},
+				"fury": {
+					"below": 0.4,
+					"speed": 1.12,
+					"cooldown_mult": 0.75,
+					"pause_mult": 0.45
+				},
+				"pack": true,
+				"wait_distance": 100
 			},
 			"respawn_seconds": 10,
 			"sprite": {
@@ -328,7 +404,13 @@
 					"weight": 1,
 					"anim": "slash",
 					"range": 1,
-					"cast": [{"id": "haste", "duration": 1.0, "strength": 0.05}],
+					"cast": [
+						{
+							"id": "haste",
+							"duration": 1.0,
+							"strength": 0.05
+						}
+					],
 					"special": true,
 					"clip": "war_cry"
 				}
@@ -362,26 +444,40 @@
 			"materials": {
 				"hide": 0.5
 			},
-			"plural": "Espadachines del Cuervo"
+			"plural": "Espadachines del Cuervo",
+			"floors": {
+				"1": {
+					"health": 1.35,
+					"damage": 1.0,
+					"speed": 115
+				}
+			}
 		},
 		{
 			"id": "bandit_archer",
 			"name": "Arquero del Cuervo",
 			"tier": 1,
 			"role": "Arquero a distancia",
-			"description": "Mantiene la distancia. Una flecha rapida y, cada pocos segundos, una descarga de tres flechas en abanico.",
+			"description": "Se mantiene lejos, apunta con una línea a la vista antes de soltar y huye si te le echas encima. De cerca no aguanta.",
 			"stats": {
-				"health": 82,
-				"speed": 71,
+				"health": 150,
+				"speed": 82,
 				"radius": 11,
-				"damage": 12,
+				"damage": 13,
 				"armor": 0,
 				"xp": 32
 			},
 			"ai": {
-				"aggro_range": 280,
-				"leash": 1.6,
-				"keep_distance": 170
+				"aggro_range": 300,
+				"leash": 2.0,
+				"keep_distance": 170,
+				"pack": true,
+				"flee": {
+					"at": 75,
+					"seconds": 0.9,
+					"speed": 1.5,
+					"cooldown": 3.5
+				}
 			},
 			"respawn_seconds": 10,
 			"sprite": {
@@ -424,43 +520,51 @@
 				{
 					"id": "arrow",
 					"shape": "projectile",
-					"windup": 0.7,
+					"windup": 0.85,
 					"active": 0.1,
-					"recovery": 0.5,
-					"cooldown": 1.8,
+					"recovery": 0.7,
+					"cooldown": 2.2,
 					"damage_mult": 1.0,
-					"trigger_range": 290,
-					"weight": 1,
+					"trigger_range": 300,
+					"weight": 3,
 					"anim": "shoot",
+					"clip": "bow",
+					"range": 330,
+					"width": 14,
+					"arc": 0,
 					"projectile": {
-						"speed": 279,
+						"speed": 380,
 						"range": 330,
 						"radius": 5,
 						"count": 1,
 						"spread": 0,
 						"pierce": 0,
-						"visual": "stinger"
+						"visual": "arrow"
 					}
 				},
 				{
 					"id": "volley",
 					"shape": "projectile",
-					"windup": 1.0,
+					"windup": 1.1,
 					"active": 0.1,
-					"recovery": 0.7,
-					"cooldown": 4.5,
+					"recovery": 0.9,
+					"cooldown": 7.0,
 					"damage_mult": 0.7,
-					"trigger_range": 270,
+					"trigger_range": 260,
 					"weight": 1,
 					"anim": "shoot",
+					"clip": "bow",
+					"range": 300,
+					"width": 90,
+					"arc": 34,
 					"projectile": {
-						"speed": 252,
+						"speed": 300,
 						"range": 300,
 						"radius": 5,
 						"count": 3,
 						"spread": 34,
 						"pierce": 0,
-						"visual": "stinger"
+						"visual": "arrow"
 					},
 					"on_hit": [
 						{
@@ -501,6 +605,318 @@
 				"hide": 0.5
 			},
 			"plural": "Arqueros del Cuervo"
+		},
+		{
+			"id": "crow_captain",
+			"name": "Capitán del Cuervo",
+			"tier": 1,
+			"role": "Jefe menor del piso 1",
+			"description": "Manda la banda en la linde. Tajo encadenado, estocada y, herido, llama a dos matones y se lanza tres veces seguidas desde el aire.",
+			"stats": {
+				"health": 1700,
+				"speed": 112,
+				"radius": 15,
+				"damage": 13,
+				"armor": 10,
+				"xp": 180
+			},
+			"ai": {
+				"aggro_range": 300,
+				"leash": 3.0,
+				"duelist": true,
+				"retaliate": 3,
+				"poise": 0.6,
+				"pause_min": 0.3,
+				"pause_max": 0.8,
+				"plans": {
+					"slash": 3,
+					"double": 2,
+					"feint": 2,
+					"lunge": 3
+				},
+				"rush": {
+					"far": 120,
+					"after": 1.0,
+					"speed": 1.4,
+					"speed_busy": 1.65,
+					"zigzag": 25,
+					"zig_seconds": 0.45,
+					"until": 60,
+					"lead": 0.6,
+					"leap_from": 170,
+					"leap_lead": 0.85,
+					"recovery_mult": 0.6
+				},
+				"sidestep": {
+					"reaction": 0.25,
+					"jitter": 0.07,
+					"chance": 0.6,
+					"cooldown": 2.5,
+					"distance": 46,
+					"seconds": 0.18
+				},
+				"guard": {
+					"chance": 0.55,
+					"seconds": 0.8,
+					"cooldown": 7.0,
+					"arc": 130,
+					"walk": 0.45,
+					"far_walk": 0.8,
+					"after_hits": 2,
+					"parried": 0.2
+				},
+				"read": {
+					"reaction": 0.35,
+					"jitter": 0.08,
+					"chance": 0.7,
+					"speed": 1.25
+				},
+				"pack": true,
+				"wait_distance": 100,
+				"signature": "dive1"
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"lpc": {
+					"look": {
+						"body": "male",
+						"skin": "light",
+						"eyes": "brown",
+						"head": "head_human_male",
+						"hair": "hair_plain",
+						"hair_color": "chestnut",
+						"beard": ""
+					},
+					"equipment": {
+						"chest": [
+							"shirt_longsleeve",
+							"tan"
+						],
+						"legs": [
+							"pants",
+							"charcoal"
+						],
+						"feet": [
+							"boots_basic",
+							"black"
+						],
+						"head": [
+							"bandana",
+							"maroon"
+						],
+						"main_hand": [
+							"weapon_arming",
+							"default"
+						]
+					}
+				},
+				"scale": 1.0
+			},
+			"attacks": [
+				{
+					"id": "slash",
+					"shape": "cone",
+					"windup": 0.55,
+					"active": 0.12,
+					"recovery": 0.55,
+					"cooldown": 0.9,
+					"damage_mult": 1.0,
+					"trigger_range": 54,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 68,
+					"arc": 100,
+					"chain": "backslash"
+				},
+				{
+					"id": "backslash",
+					"shape": "cone",
+					"windup": 0.42,
+					"active": 0.12,
+					"recovery": 0.75,
+					"cooldown": 1.0,
+					"damage_mult": 0.8,
+					"trigger_range": 60,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "basic_2",
+					"range": 72,
+					"arc": 120,
+					"special": true
+				},
+				{
+					"id": "feint",
+					"shape": "cone",
+					"windup": 0.85,
+					"active": 0.12,
+					"recovery": 0.65,
+					"cooldown": 3.0,
+					"damage_mult": 1.1,
+					"trigger_range": 54,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 68,
+					"arc": 100,
+					"feint_at": 0.4,
+					"special": true
+				},
+				{
+					"id": "lunge",
+					"shape": "line",
+					"windup": 0.65,
+					"active": 0.2,
+					"recovery": 0.8,
+					"cooldown": 3.0,
+					"damage_mult": 1.2,
+					"trigger_range": 140,
+					"weight": 1,
+					"anim": "thrust",
+					"clip": "thrust",
+					"range": 135,
+					"width": 26,
+					"dash_distance": 120,
+					"whiff_recovery": 1.4
+				},
+				{
+					"id": "dash_cut",
+					"shape": "line",
+					"windup": 0.45,
+					"active": 0.2,
+					"recovery": 0.6,
+					"cooldown": 2.4,
+					"damage_mult": 0.8,
+					"trigger_range": 175,
+					"weight": 1,
+					"anim": "thrust",
+					"clip": "thrust",
+					"range": 180,
+					"width": 40,
+					"dash_distance": 160,
+					"whiff_recovery": 0.9,
+					"special": true
+				},
+				{
+					"id": "leap",
+					"shape": "circle",
+					"windup": 0.6,
+					"active": 0.4,
+					"recovery": 0.9,
+					"cooldown": 4.0,
+					"damage_mult": 1.3,
+					"trigger_range": 260,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 46,
+					"leap": 40,
+					"whiff_recovery": 1.3,
+					"special": true
+				},
+				{
+					"id": "riposte",
+					"shape": "circle",
+					"windup": 0.45,
+					"active": 0.12,
+					"recovery": 0.7,
+					"cooldown": 1.4,
+					"damage_mult": 0.8,
+					"trigger_range": 66,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 68,
+					"special": true
+				},
+				{
+					"id": "dive1",
+					"shape": "circle",
+					"windup": 0.7,
+					"active": 0.4,
+					"recovery": 0.3,
+					"cooldown": 13.0,
+					"damage_mult": 1.1,
+					"trigger_range": 240,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 52,
+					"leap": 60,
+					"special": true,
+					"chain": "dive2",
+					"combo": true
+				},
+				{
+					"id": "dive2",
+					"shape": "circle",
+					"windup": 0.55,
+					"active": 0.4,
+					"recovery": 0.3,
+					"cooldown": 1.0,
+					"damage_mult": 1.1,
+					"trigger_range": 240,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 52,
+					"leap": 60,
+					"special": true,
+					"chain": "dive3",
+					"combo": true
+				},
+				{
+					"id": "dive3",
+					"shape": "circle",
+					"windup": 0.75,
+					"active": 0.45,
+					"recovery": 2.0,
+					"cooldown": 1.0,
+					"damage_mult": 1.5,
+					"trigger_range": 240,
+					"weight": 1,
+					"anim": "slash",
+					"clip": "heavy",
+					"range": 70,
+					"leap": 80,
+					"special": true
+				}
+			],
+			"boss": true,
+			"phases": [
+				{
+					"name": "Capitán del Cuervo",
+					"hp_below": 1,
+					"speed_mult": 1,
+					"attacks": [
+						"slash",
+						"lunge"
+					]
+				},
+				{
+					"name": "El Cuervo enseña el pico",
+					"hp_below": 0.5,
+					"speed_mult": 1.1,
+					"attacks": [
+						"slash",
+						"lunge"
+					],
+					"summons": [
+						{
+							"id": "bandit_thug",
+							"count": 2
+						}
+					]
+				}
+			],
+			"resist": {
+				"stun": 0.6
+			},
+			"materials": {
+				"insignia": 1.0,
+				"hide": 0.6
+			},
+			"plural": "Capitanes del Cuervo"
 		},
 		{
 			"id": "bandit_hexer",

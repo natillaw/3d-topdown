@@ -1,9 +1,19 @@
 extends Node3D
 ## Cliente de la ciudad: dibuja el plano y a sus habitantes y muestra lo que responde el servidor.
 
+const Loading := preload("res://client/art/loading.gd")
 const CityServer := preload("res://net/city_server.gd")
 const Scenery := preload("res://client/city_scenery.gd")
 const NpcLife := preload("res://client/npc_life.gd")
+const GearLook := preload("res://client/gear_look.gd")
+const InventoryPanel := preload("res://client/inventory_panel.gd")
+const CraftPanel := preload("res://client/craft_panel.gd")
+const XpBar := preload("res://client/xp_bar.gd")
+const LevelUpToast := preload("res://client/level_up_toast.gd")
+const DialogPanel := preload("res://client/dialog_panel.gd")
+const TownSigns := preload("res://client/town_signs.gd")
+const TownProps := preload("res://client/town_props.gd")
+const JournalPanel := preload("res://client/journal_panel.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -14,7 +24,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · F taller · I mochila · J encargos · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -32,6 +42,19 @@ var camera := Camera3D.new()
 var scenery := Scenery.new()
 ## Sustituye al teclado (capturas y pruebas): func() -> Dictionary.
 var scripted_input: Callable
+## Archivo del progreso. Vacío = el del jugador, salvo con entrada automática (capturas), que no guarda nada.
+var save_path := ""
+## Aspecto del héroe; vacío = el guardado (las capturas ponen otro sin tocar la partida).
+var look: Dictionary = {}
+
+var inventory := InventoryPanel.new()
+var workshop := CraftPanel.new()
+var _craft_orders: Array = []  # órdenes del taller pendientes de mandar
+var toast := LevelUpToast.new()
+var _xp := XpBar.new()
+var _hud := Control.new()  # todo lo que se esconde con la mochila abierta
+var _orders: Array = []  # órdenes de inventario pendientes de mandar
+var _dressed := {}
 
 var _npcs: Array = []  # {data, node: LowpolyCharacter|null, bubble}
 var _blobs := MultiMesh.new()  # sombra falsa de los habitantes, en una sola llamada
@@ -39,10 +62,13 @@ var _cloth := {}
 var _art: Node3D
 var _prompt: Label
 var _clock: Label
-var _dialog: PanelContainer
-var _speaker: Label
-var _line: Label
+var _dialog := DialogPanel.new()
+var _choice := -1  # respuesta elegida pendiente de mandar
+var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
+var _props := TownProps.new()
+var _journal := JournalPanel.new()
+var _shut: Array = []  # talleres que se ven apagados
 
 
 func _ready() -> void:
@@ -56,13 +82,22 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	_make_blobs()
+	add_child(_signs)
+	_signs.setup(server.layout)
+	add_child(_props)
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
+	if save_path.is_empty() and not scripted_input.is_valid():
+		save_path = ProgressStore.client_path()
+	if not save_path.is_empty():
+		server.open_save(save_path)
+	server.craft.author = String(look.get("name", ""))
 	_interface()
 	state = server.snapshot()
 	_place_hero(0.0)
 	for npc: Dictionary in _npcs:
 		_build_npc(npc)
+	_show_town()
 	_update_npcs(0.0)
 
 
@@ -70,6 +105,16 @@ func _lights() -> void:
 	_art = ArtKit.environment(GameClock.light())
 	_art.day_glow = false  # en la ciudad de día casi no se ve y cuesta lo mismo
 	add_child(_art)
+
+
+## Puertas, ventanas y humo según quién esté.
+func _show_town() -> void:
+	_signs.apply(state["town"])
+	_props.apply(state["town"])
+	_journal.show_entries(state["town"]["jobs"])
+	if state["town"]["closed"] != _shut:
+		_shut = (state["town"]["closed"] as Array).duplicate()
+		scenery.set_closed(_shut)
 
 
 ## La hora del mundo solo cambia la luz.
@@ -103,12 +148,16 @@ func _make_blobs() -> void:
 
 
 func _hero() -> LowpolyCharacter:
-	var data := CharacterSave.load_character()
+	if look.is_empty():
+		look = CharacterSave.load_character()
+	var data := look
 	var character := LowpolyCharacter.new()
 	character.sex = data["sex"]
 	add_child(character)
 	character.build()
 	CharacterSave.apply(character, data)
+	for slot: String in LowpolyCharacter.SLOTS:
+		character.equip(slot, "")  # la ropa sale del equipo guardado
 	ArtKit.apply_character(character, false)  # a tamaño de juego la versión fina no se distingue
 	_loop(character, ["ual1/Idle", "ual1/Jog_Fwd"])
 	character.play("ual1/Idle", 0.0)
@@ -123,7 +172,7 @@ func _loop(character: LowpolyCharacter, anims: Array) -> void:
 ## Aspecto de un habitante, siempre el mismo para el mismo id.
 func _resident(data: Dictionary) -> LowpolyCharacter:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = String(data["id"]).hash()
+	rng.seed = String(data.get("seed_id", data["id"])).hash()
 	var look: Dictionary = data["look"]
 	var character := LowpolyCharacter.new()
 	character.sex = "female" if String(look.get("body", "male")) == "female" else "male"
@@ -139,6 +188,8 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 		character.scale = Vector3.ONE * 0.68
 		character.beard = "sin"
 		character.refresh()
+	elif data.has("scale"):
+		character.scale = Vector3.ONE * float(data["scale"])
 	var equipment: Dictionary = data["equipment"]
 	var armored: bool = equipment.has("head") and String(equipment["head"][0]).begins_with("helmet")
 	var wear := {"chest": "chest", "legs": "legs", "boots": "feet"}
@@ -188,46 +239,54 @@ func _label3d(text: String, height: float, size := 40) -> Label3D:
 func _interface() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)  # el diálogo se ancla a su borde de abajo
+	layer.add_child(_hud)
 	var help := Label.new()
 	help.text = HINT
 	help.position = Vector2(14, 10)
 	help.add_theme_font_size_override("font_size", 13)
 	help.add_theme_constant_override("outline_size", 4)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)
-	layer.add_child(help)
+	_hud.add_child(help)
 	_clock = help.duplicate()
 	_clock.position = Vector2(14, 30)
-	layer.add_child(_clock)
+	_hud.add_child(_clock)
 	_prompt = help.duplicate()
 	_prompt.position = Vector2(0, 520)
 	_prompt.size = Vector2(1280, 30)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 20)
-	layer.add_child(_prompt)
-	_dialog = PanelContainer.new()
-	_dialog.position = Vector2(290, 560)
-	_dialog.custom_minimum_size = Vector2(700, 110)
-	_dialog.visible = false
-	layer.add_child(_dialog)
-	var margin := MarginContainer.new()
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 14)
-	_dialog.add_child(margin)
-	var box := VBoxContainer.new()
-	margin.add_child(box)
-	_speaker = Label.new()
-	_speaker.add_theme_color_override("font_color", Color(1.0, 0.82, 0.4))
-	_speaker.add_theme_font_size_override("font_size", 18)
-	box.add_child(_speaker)
-	_line = Label.new()
-	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line.custom_minimum_size.x = 670
-	_line.add_theme_font_size_override("font_size", 16)
-	box.add_child(_line)
+	_hud.add_child(_prompt)
+	_hud.add_child(_journal)
+	_hud.add_child(_dialog)
+	_dialog.chosen.connect(func(index: int) -> void: _choice = index)
+	_xp.position = Vector2(14, 56)
+	_hud.add_child(_xp)
+	layer.add_child(toast)
+	layer.add_child(inventory)
+	inventory.setup(look)
+	inventory.order.connect(func(command: Dictionary) -> void: _orders.append(command))
+	layer.add_child(workshop)
+	workshop.order.connect(func(command: Dictionary) -> void: _craft_orders.append(command))
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and workshop.visible):
+		toggle_workshop()
+	elif workshop.visible:
+		return
+	elif event.physical_keycode == KEY_J:
+		_journal.visible = not _journal.visible
+	elif event.physical_keycode == KEY_ESCAPE and _journal.visible and not inventory.visible:
+		_journal.visible = false
+	elif event.physical_keycode == KEY_I:
+		inventory.visible = not inventory.visible
+	elif event.physical_keycode == KEY_ESCAPE and inventory.visible:
+		inventory.visible = false
+	elif event.physical_keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file("res://client/menu.tscn")
 
 
@@ -235,6 +294,8 @@ func _read_input() -> Dictionary:
 	if scripted_input.is_valid():
 		return scripted_input.call()
 	var message := InputMessage.new()
+	if inventory.visible or workshop.visible:
+		return message.to_dict()  # con la mochila abierta, el personaje se queda quieto
 	message.move_dir = Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))).normalized().rotated(-CAM_YAW)
@@ -245,19 +306,43 @@ func _read_input() -> Dictionary:
 
 
 func _physics_process(delta: float) -> void:
-	state = server.tick(_read_input(), delta)
+	var input := _read_input()
+	if not _orders.is_empty():
+		input["actions"] = (input["actions"] as Dictionary).duplicate()
+		input["actions"]["inventory"] = _orders.pop_front()
+	if not _craft_orders.is_empty():
+		input["actions"] = (input["actions"] as Dictionary).duplicate()
+		input["actions"]["craft"] = _craft_orders.pop_front()
+	if _choice >= 0:
+		input["actions"] = (input["actions"] as Dictionary).duplicate()
+		input["actions"]["choose"] = _choice
+		_choice = -1
+	state = server.tick(input, delta)
+	_show_town()
 	for event: Dictionary in state["events"]:
 		match String(event["t"]):
 			"talk":
-				_speaker.text = event["name"]
-				_line.text = event["line"]
-				_dialog.visible = true
+				_dialog.show_talk(event["name"], event["line"], event["options"])
 				_talk_at = Vector2(state["player"]["position"][0], state["player"]["position"][1])
+			"level_up":
+				toast.show_level(int(event["level"]))
+			"inventory_denied":
+				inventory.deny(String(event["reason"]))
+			"craft_denied":
+				workshop.deny(String(event["reason"]))
+			"crafted":
+				workshop.made(event)
 			"goto":
-				get_tree().change_scene_to_file.call_deferred(String(event["scene"]))
+				if String(event["scene"]) == "res://client/floor.tscn":
+					Loading.change_scene(get_tree(), event["scene"])  # el bosque tarda en montarse
+				else:
+					get_tree().change_scene_to_file.call_deferred(String(event["scene"]))
 
 
 func _process(delta: float) -> void:
+	_show_inventory()
+	workshop.show_state(state["craft"])
+	_hud.visible = not (inventory.visible or workshop.visible)
 	_place_hero(delta)
 	_update_npcs(delta)
 	_daylight()
@@ -267,8 +352,45 @@ func _process(delta: float) -> void:
 	var near: Dictionary = state["near"]
 	_prompt.visible = not near.is_empty() and not _dialog.visible
 	if _prompt.visible:
-		_prompt.text = "E · " + String(near["label"])
+		_prompt.text = "E · " + String(near["label"]) + ("   F · Taller" if not _near_workshop().is_empty() else "")
 	_clock.text = "Es de día" if state["day"] else "Es de noche"
+
+
+## Taller cuya puerta está al lado y abierta ("" si no hay).
+func _near_workshop() -> String:
+	var action := String((state["near"] as Dictionary).get("action", ""))
+	var id := action.get_slice(":", 1)
+	return id if CraftApi.workshops().has(id) and not id in state["town"]["closed"] else ""
+
+
+## F: abre el taller de al lado o cierra el que está abierto.
+func toggle_workshop() -> void:
+	if not (state["craft"] as Dictionary).is_empty():
+		_craft_orders.append({"op": "close"})
+	elif not _near_workshop().is_empty():
+		inventory.visible = false
+		_dialog.visible = false
+		_craft_orders.append({"op": "open", "station": _near_workshop()})
+
+
+## Nivel en el HUD, la mochila si está abierta y el equipo puesto sobre el héroe.
+func _show_inventory() -> void:
+	var view: Dictionary = state["inventory"]
+	_xp.show_xp(view["level"], view["xp"], view["xp_next"])
+	_hud.visible = not inventory.visible
+	if inventory.visible:
+		inventory.show_state(view)
+	var equipment: Dictionary = view["equipment"]
+	if hero.has_meta("dressed") and equipment == _dressed:
+		return
+	_dressed = equipment.duplicate(true)
+	hero.set_meta("dressed", true)
+	GearLook.dress(hero, equipment)
+	Wearables.carry(hero, equipment)
+
+
+func _exit_tree() -> void:
+	server.save()
 
 
 func _place_hero(delta: float) -> void:
@@ -291,15 +413,19 @@ func _place_hero(delta: float) -> void:
 ## Todos se construyen al cargar: crearlos al acercarse daba tirones al caminar.
 func _build_npc(npc: Dictionary) -> void:
 	var data: Dictionary = npc["data"]
+	if npc.get("sub", false):
+		data = _stand_in(data)
 	var node := _resident(data)
 	npc["node"] = node
 	for mi in node.meshes:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	npc["label"] = _label3d(String(data["name"]), 2.15, 40)
+	(npc["label"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su nombre y su signo, no
 	node.add_child(npc["label"])
-	if bool(data.get("bubble", false)):
-		npc["bubble"] = _label3d("…", 2.45, 72)
-		node.add_child(npc["bubble"])
+	if not data.has("wander"):
+		npc["mood"] = _label3d("", 2.15 + 0.3 / node.scale.x, 72)
+		(npc["mood"] as Label3D).pixel_size /= node.scale.x
+		node.add_child(npc["mood"])
 	var life := NpcLife.new()
 	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
 	npc["life"] = life
@@ -307,6 +433,18 @@ func _build_npc(npc: Dictionary) -> void:
 	var paint := node.get_node("ArtPaint")
 	paint.update()
 	paint.set_process(false)
+
+
+## Quien ocupa el puesto de otro no es la misma persona: sin yelmo, otra cara, pelirrojo y más menudo.
+func _stand_in(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	out["seed_id"] = "rufo"
+	out["look"]["beard"] = ""
+	out["look"]["hair_color"] = "ginger"
+	out["equipment"].erase("head")
+	out["equipment"]["chest"] = ["armour_leather", "forest"]
+	out["scale"] = 0.9
+	return out
 
 
 ## Muestra y mueve a los habitantes cercanos.
@@ -323,7 +461,16 @@ func _update_npcs(delta: float) -> void:
 			spot = Vector2(walking[0], walking[1])
 		var life: NpcLife = npc["life"]
 		var at := Vector3(spot.x * PX, 0.0, spot.y * PX) + life.offset
+		var who := CityServer.mind_id(id)
+		var town: Dictionary = state["town"]
+		if bool(npc.get("sub", false)) != (who in town["subs"]):
+			npc["sub"] = who in town["subs"]
+			(npc["node"] as Node).queue_free()
+			npc.erase("mood")
+			_build_npc(npc)
+			life = npc["life"]
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
+				and not who in town["absent"] \
 				and at.distance_to(hero.position) < NPC_RANGE
 		var node: LowpolyCharacter = npc["node"]
 		node.visible = shown
@@ -339,6 +486,7 @@ func _update_npcs(delta: float) -> void:
 		(npc["label"] as Label3D).visible = close
 		var talking := near_action == "talk:" + id.trim_prefix("res_") or near_action == "building:" + id.trim_prefix("npc_")
 		life.update(delta, walking, talking, hero.position)
-		if npc.has("bubble"):
-			(npc["bubble"] as Label3D).visible = not talking
+		if npc.has("mood"):
+			(npc["label"] as Label3D).text = String(town["names"].get(who, data["name"]))
+			TownSigns.show_mood(npc["mood"], String(town["moods"].get(who, "")), at.distance_to(hero.position), talking and _dialog.visible)
 	_blobs.visible_instance_count = blobs

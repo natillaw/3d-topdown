@@ -34,13 +34,17 @@ var _kits: Array = [{}, {}]
 var _committed := [false, false]  # ya ha atacado en esta ronda: el kit no se cambia hasta la siguiente
 
 
-func _init(seed_value := 1337, duel := false) -> void:
+## `arena` = false: solo el mundo y el jugador, para servidores que cargan su propio escenario (net/floor_server.gd).
+func _init(seed_value := 1337, duel := false, arena := true) -> void:
 	pvp = duel
 	world = CombatWorld.new(seed_value)
-	world.setup_arena(ARENA, cover())
 	var player := world.player
 	player.safe_zone = false
 	players = [player]
+	if not arena:
+		_watch(player, 0)
+		return
+	world.setup_arena(ARENA, cover())
 	if pvp:
 		player.enter_rules("pvp")  # nivel fijo y sin equipo: decide la habilidad
 		player.choose_kit({})
@@ -309,19 +313,7 @@ func snapshot() -> Dictionary:
 	var me := _view(world.player)
 	var foes: Array = []
 	for enemy: EnemySim in world.enemies:
-		var foe := enemy.snapshot()
-		foe["kind"] = String(enemy.def_id)
-		foe["radius"] = enemy.radius
-		foe["z"] = enemy.z
-		foe["facing"] = [enemy.facing.x, enemy.facing.y]
-		if not enemy.current_attack.is_empty():
-			var attack: Dictionary = enemy.current_attack
-			foe["attack"] = {"id": String(attack.get("id", "")), "clip": String(attack.get("clip", "")), "shape": String(attack.get("shape", "cone")),
-				"range": float(attack.get("range", 40.0)), "arc": float(attack.get("arc", 360.0)),
-				"width": float(attack.get("width", 30.0)), "windup": float(attack.get("windup", 0.5)),
-				"active": float(attack.get("active", 0.1)), "recovery": float(attack.get("recovery", 0.5)),
-				"leap": attack.has("leap"), "feint_at": float(attack.get("feint_at", 0.0)), "at": [enemy.leap_target.x, enemy.leap_target.y],
-				"dir": [enemy.attack_direction.x, enemy.attack_direction.y]}
+		var foe := _foe_view(enemy)
 		foes.append(foe)
 	for dummy: DummySim in world.dummies:
 		var foe := dummy.snapshot()
@@ -331,14 +323,37 @@ func snapshot() -> Dictionary:
 		"projectiles": _projectile_views(), "zones": _zone_views()}
 
 
+## Lo que el cliente necesita de un enemigo.
+func _foe_view(enemy: EnemySim) -> Dictionary:
+	var foe := enemy.snapshot()
+	foe["kind"] = String(enemy.def_id)
+	foe["radius"] = enemy.radius
+	foe["z"] = enemy.z
+	foe["facing"] = [enemy.facing.x, enemy.facing.y]
+	if not enemy.current_attack.is_empty():
+		var attack: Dictionary = enemy.current_attack
+		foe["attack"] = {"id": String(attack.get("id", "")), "clip": String(attack.get("clip", "")), "shape": String(attack.get("shape", "cone")),
+			"range": float(attack.get("range", 40.0)), "arc": float(attack.get("arc", 360.0)),
+			"width": float(attack.get("width", 30.0)), "windup": float(attack.get("windup", 0.5)),
+			"active": float(attack.get("active", 0.1)), "recovery": float(attack.get("recovery", 0.5)),
+			"leap": attack.has("leap"), "feint_at": float(attack.get("feint_at", 0.0)), "at": [enemy.leap_target.x, enemy.leap_target.y],
+			"dir": [enemy.attack_direction.x, enemy.attack_direction.y]}
+	return foe
+
+
 ## Proyectiles y zonas en el suelo para dibujarlos. `owner`: índice del jugador que los puso o -1.
 func _projectile_views() -> Array:
 	return world.projectiles.map(func(p: ProjectileSim) -> Dictionary:
 		return {"id": p.id, "visual": p.visual, "position": [p.position.x, p.position.y], "z": p.z,
-			"direction": [p.direction.x, p.direction.y], "radius": p.radius, "owner": players.find(p.owner)})
+			"direction": [p.direction.x, p.direction.y], "radius": p.radius, "owner": _player_index(p.owner)})
 
 
 func _zone_views() -> Array:
 	return world.zones.map(func(zone: GroundZone) -> Dictionary:
 		return {"id": zone.id, "visual": zone.visual, "position": [zone.position.x, zone.position.y], "z": zone.z,
-			"radius": zone.radius, "age": zone.age, "duration": zone.duration, "owner": players.find(zone.owner)})
+			"radius": zone.radius, "age": zone.age, "duration": zone.duration, "owner": _player_index(zone.owner)})
+
+
+## -1 si no es de un jugador (una flecha de bandido).
+func _player_index(who: Object) -> int:
+	return players.find(who) if who is PlayerSim else -1

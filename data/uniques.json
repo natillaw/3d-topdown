@@ -52,8 +52,8 @@
 		}
 	},
 	"passives": {
-		"last_breath": {"name": "Ultimo aliento", "text": "Una vez por piso (o por duelo), un golpe mortal te deja en 1 de vida y un escudo de 1,5 s.", "shield_seconds": 1.5, "shield_fraction": 0.15},
-		"scraped_name": {"name": "Nombre raspado", "text": "Cada 4 golpes seguidos sin recibir dano marcas al enemigo: +20 % de dano tuyo durante 4 s (enfr. 8 s).", "streak": 4, "mark_mult": 1.2, "mark_seconds": 4.0, "cooldown": 8.0},
+		"last_breath": {"name": "Último aliento", "text": "Una vez por piso (o por duelo), un golpe mortal te deja en 1 de vida y un escudo de 1,5 s.", "shield_seconds": 1.5, "shield_fraction": 0.15},
+		"scraped_name": {"name": "Nombre raspado", "text": "Cada 4 golpes seguidos sin recibir daño marcas al enemigo: +20 % de daño tuyo durante 4 s (enfr. 8 s).", "streak": 4, "mark_mult": 1.2, "mark_seconds": 4.0, "cooldown": 8.0},
 		"silent_fang": {"name": "Sin ruido", "text": "El primer golpe tras salir del sigilo silencia al enemigo 1,5 s (enfr. 10 s).", "silence_seconds": 1.5, "cooldown": 10.0}
 	}
 }

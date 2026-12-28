@@ -157,11 +157,19 @@ func _dress() -> void:
 	var blue := ArtKit.material("holy_deep", Color(0.75, 0.75, 0.95), true)
 	var dark := ArtKit.material("holy_deep", Color(0.45, 0.45, 0.68), true)
 	var gold := ArtKit.material("gold", Color.WHITE, true)
-	_hang("Head", [[_tube(0.3, 0.3, 0.025), dark, Vector3(0, 0.17, 0), 0.0], [_tube(0.125, 0.165, 0.06), gold, Vector3(0, 0.2, 0), 0.0],
-			[_tube(0.055, 0.14, 0.24), blue, Vector3(0, 0.34, -0.01), -0.12], [_tube(0.0, 0.058, 0.2), blue, Vector3(0, 0.53, -0.08), -0.6]])
+	_hang("Head", hat_pieces())
 	_hang("spine_03", [[_tube(0.11, 0.3, 0.19), dark, Vector3(0, 0.13, -0.01), 0.0]])
 	_hang("pelvis", [[_tube(0.165, 0.3, 0.5), blue, Vector3(0, -0.19, 0), 0.0], [_tube(0.297, 0.31, 0.05), gold, Vector3(0, -0.43, 0), 0.0],
 			[_tube(0.18, 0.185, 0.07), gold, Vector3(0, 0.07, 0), 0.0]])
+
+
+## El sombrero del mago, también el de sus sombreros de equipo (client/wearables.gd).
+static func hat_pieces() -> Array:
+	var blue := ArtKit.material("holy_deep", Color(0.75, 0.75, 0.95), true)
+	var dark := ArtKit.material("holy_deep", Color(0.45, 0.45, 0.68), true)
+	var gold := ArtKit.material("gold", Color.WHITE, true)
+	return [[_tube(0.3, 0.3, 0.025), dark, Vector3(0, 0.17, 0), 0.0], [_tube(0.125, 0.165, 0.06), gold, Vector3(0, 0.2, 0), 0.0],
+			[_tube(0.055, 0.14, 0.24), blue, Vector3(0, 0.34, -0.01), -0.12], [_tube(0.0, 0.058, 0.2), blue, Vector3(0, 0.53, -0.08), -0.6]]
 
 
 ## `pieces`: [malla, material, sitio desde el hueso en reposo, inclinación].

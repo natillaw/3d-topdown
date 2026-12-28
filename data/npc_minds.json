@@ -1,0 +1,1406 @@
+{
+	"_doc": "La mente del pueblo (game/world/town_mind.gd). tags = [cariño, respeto, miedo] que deja cada etiqueta; traits = añadidos según carácter. deeds: who = quién lo ve ([id, n] = se entera n pisos después), gist = cómo lo cuenta quien te quiere, quien ni fu ni fa y quien te tiene ganas. npcs: lines = [condiciones, frase]; prompts = decisiones con 2 o 3 respuestas; desire.steps = en cada paso, la primera salida cuyas condiciones (y suerte) se cumplan; voice = forma de contar lo que le dicen (voices; o rumor propio: [buenas], [malas]); views = actos que le sientan distinto que al resto; bonds = a quién se lo cuenta. Condiciones: floor, before, flag, flags, not, mem, aff, aff_max, res, res_max, fear, gear (bare|fine), class, night, hurt, first, away, pupil (si es tu maestro). teaches_class + pupil = lo que solo lleva tu maestro. Una frase con un tercer elemento deja esas marcas al decirla. deeds.sets = marca que deja el acto. Las marcas son TowerState.flags.",
+	"tags": {
+		"rescue": [2, 1, 0],
+		"mercy": [1, 0, 0],
+		"care": [1, 1, 0],
+		"generous": [2, 0, 0],
+		"honest": [1, 1, 0],
+		"faith": [1, 0, 0],
+		"brave": [0, 2, 0],
+		"justice": [0, 1, 0],
+		"violence": [0, 1, 1],
+		"cold": [-1, 0, 0],
+		"lie": [-1, -1, 0],
+		"greed": [-1, 0, 0],
+		"coward": [-1, -2, 0],
+		"cruel": [-2, 0, 2],
+		"theft": [-2, -1, 1]
+	},
+	"traits": {
+		"orgulloso": {"brave": [0, 1, 0], "cold": [-1, -1, 0], "greed": [0, -1, 0]},
+		"agradecido": {"rescue": [1, 0, 0], "generous": [1, 0, 0]},
+		"rencoroso": {"cruel": [-1, 0, 0], "theft": [-1, 0, 0], "cold": [-1, 0, 0], "lie": [-1, 0, 0]},
+		"curioso": {"brave": [1, 0, 0]},
+		"miedoso": {"violence": [0, 0, 1], "cruel": [0, 0, 1]},
+		"compasivo": {"mercy": [1, 1, 0], "cruel": [-1, -1, 0], "violence": [-1, 0, 0]},
+		"pragmatico": {"cruel": [1, 0, -1], "greed": [1, 0, 0], "faith": [-1, 0, 0]},
+		"severo": {"mercy": [-1, 0, 0], "justice": [1, 1, 0], "violence": [0, 1, 0]},
+		"leal": {"lie": [-1, -1, 0], "honest": [1, 1, 0]}
+	},
+	"workshops": {
+		"blacksmith": {"open": "artisans_rescued", "closed": "La fragua está fría: el Cuervo se llevó a Brann y a los otros maestros."},
+		"tailor": {"open": "artisans_rescued", "closed": "Cuero a medio curtir y nadie dentro: a Lena se la llevó el Cuervo."},
+		"carpenter": {"open": "artisans_rescued", "closed": "Un arco a medio tensar sobre el banco: Tomás no ha vuelto."},
+		"alchemist": {"open": "artisans_rescued", "closed": "Las velas se han consumido solas: falta Mira."},
+		"merchant": {"open": "", "floor": 2, "closed": "Cajas vacías: las caravanas de Orla no cruzan el Vado todavía."}
+	},
+	"deeds": {
+		"rescued_artisans": {
+			"tags": ["rescue", "brave"],
+			"imp": 3,
+			"who": ["blacksmith", "alchemist", "tailor", "carpenter", "gate_guard_a", "tavern", ["fruit_seller", 1]],
+			"gist": ["trajiste a los cuatro maestros enteros a casa", "sacaste a los maestros del campamento del Cuervo", "entraste a por los maestros dejando un reguero detrás"]
+		},
+		"spared_captain": {
+			"tags": ["mercy"],
+			"imp": 2,
+			"who": ["gate_guard_a", "blacksmith", ["tailor", 1], ["carpenter", 1], ["hunter", 1]],
+			"gist": ["diste otra oportunidad al capitán del Cuervo", "perdonaste al capitán del Cuervo", "soltaste al capitán del Cuervo como si nada"],
+			"sets": "captain_spared"
+		},
+		"delivered_captain": {
+			"tags": ["justice"],
+			"imp": 2,
+			"who": ["gate_guard_a", "guild", ["tailor", 1]],
+			"gist": ["pusiste al capitán del Cuervo ante la ley", "entregaste al capitán del Cuervo", "vendiste al capitán del Cuervo a la guardia"],
+			"sets": "captain_delivered"
+		},
+		"smoked_hives": {
+			"tags": ["care", "mercy"],
+			"imp": 2,
+			"who": ["alchemist", ["fruit_seller", 1], ["ilaria", 1], ["merchant", 1], ["hunter", 1]],
+			"gist": ["ahumaste las colmenas con paciencia y sin romper nada", "ahumaste las colmenas del Vado", "anduviste media mañana soplando humo a unas abejas"],
+			"sets": "hives_smoked"
+		},
+		"burned_hives": {
+			"tags": ["cruel", "brave"],
+			"imp": 3,
+			"who": ["alchemist", "hunter", ["merchant", 1], ["guild", 1]],
+			"gist": ["abriste el vado a la brava para que pasaran pronto", "quemaste las colmenas del Vado", "prendiste fuego a las colmenas y ni miraste atrás"],
+			"sets": "hives_burned"
+		},
+		"freed_children_first": {
+			"tags": ["rescue", "mercy"],
+			"imp": 3,
+			"who": ["child", "tavern", "tailor"],
+			"gist": ["sacaste primero a los niños", "abriste antes la jaula de los niños", "dejaste al sastre esperando entre barrotes"],
+			"sets": "children_first"
+		},
+		"freed_apothecary_first": {
+			"tags": ["rescue"],
+			"imp": 3,
+			"who": ["alchemist", "merchant"],
+			"gist": ["sacaste a tiempo al boticario Aurel", "abriste antes la jaula del boticario", "dejaste a los críos para luego"],
+			"sets": "apothecary_first"
+		},
+		"accused_culprit": {
+			"tags": ["justice"],
+			"imp": 2,
+			"who": ["gate_guard_a", "tavern", ["tailor", 1]],
+			"gist": ["dijiste en voz alta quién ayudaba al Cuervo", "acusaste a la mujer de la Hondonada", "señalaste a una madre delante de toda la aldea"]
+		},
+		"hushed_culprit": {
+			"tags": ["lie"],
+			"imp": 2,
+			"who": ["tavern", ["gate_guard_a", 1]],
+			"gist": ["preferiste no remover lo de la Hondonada", "te callaste quién ayudaba al Cuervo", "sabes quién avisa al Cuervo y miras para otro lado"]
+		},
+		"protected_culprit": {
+			"tags": ["mercy", "lie"],
+			"imp": 2,
+			"who": ["tavern", "old_man", ["tailor", 1], ["gate_guard_a", 1]],
+			"gist": ["cubriste a una madre que no tenía salida", "protegiste a la que ayudaba al Cuervo", "encubres a la gente del Cuervo"]
+		},
+		"allied_rask": {
+			"tags": ["violence"],
+			"imp": 2,
+			"who": ["guild", "gate_guard_a", "ilaria"],
+			"gist": ["usaste a Rask para acabar con la tormenta", "te aliaste con Rask contra Veyra", "te has hecho de la banda de Rask"]
+		},
+		"allied_veyra": {
+			"tags": ["violence"],
+			"imp": 2,
+			"who": ["guild", "ilaria", ["gate_guard_a", 1], ["blacksmith", 1]],
+			"gist": ["pactaste con Veyra para parar la sangre", "te aliaste con Veyra contra Rask", "haces tratos con la que lee relicarios ajenos"]
+		},
+		"fought_both": {
+			"tags": ["brave", "violence"],
+			"imp": 3,
+			"who": ["guild", "gate_guard_a", "child"],
+			"gist": ["no quisiste deber nada a Rask ni a Veyra", "plantaste cara a Rask y a Veyra a la vez", "no te fías ni de tu sombra y repartiste a los dos"]
+		},
+		"returned_relic": {
+			"tags": ["generous", "faith"],
+			"imp": 3,
+			"who": ["old_man", "seer", "alchemist", "ilaria", ["merchant", 1]],
+			"gist": ["devolviste al bosque lo que era suyo", "llevaste el relicario a su altar", "tiraste en una piedra una fortuna"],
+			"sets": "relic_returned"
+		},
+		"sold_relic": {
+			"tags": ["greed"],
+			"imp": 3,
+			"who": ["ilaria", ["merchant", 1], ["old_man", 1], ["bank", 1]],
+			"gist": ["le diste el relicario a quien sabe leerlo", "vendiste el relicario a Ilaria", "cambiaste los recuerdos del bosque por un arma"],
+			"sets": "relic_sold"
+		},
+		"told_lookouts_truth": {
+			"tags": ["honest", "brave"],
+			"imp": 2,
+			"who": ["lookout", "gate_guard_a", "tavern"],
+			"gist": ["contaste a los vigías la verdad de su capitán", "dijiste a los vigías lo que hizo su capitán", "fuiste a romperles el corazón a los vigías"],
+			"sets": "lookouts_told"
+		},
+		"kept_lookouts_blind": {"tags": ["lie"], "imp": 2, "who": ["lookout"], "gist": ["les ahorraste un disgusto a los vigías", "ocultaste a los vigías la verdad", "engañaste a los vigías"]},
+		"opened_bridge": {
+			"tags": ["mercy", "brave"],
+			"imp": 3,
+			"who": ["carpenter", "gate_guard_a", "tailor", ["bank", 1]],
+			"gist": ["dejaste pasar a gente que no tenía adónde ir", "abriste el puente a los desertores", "nos has metido el Cuervo en casa"],
+			"sets": "bridge_open"
+		},
+		"closed_bridge": {
+			"tags": ["cruel"],
+			"imp": 3,
+			"who": ["carpenter", "gate_guard_a", "tailor", ["bank", 1]],
+			"gist": ["cerraste el puente por proteger Albor", "cerraste el puente a los desertores", "dejaste a familias enteras al otro lado del agua"],
+			"sets": "bridge_closed"
+		},
+		"lit_beacons": {
+			"tags": ["brave"],
+			"imp": 2,
+			"who": ["guild", "lookout", "child", ["ilaria", 1]],
+			"gist": ["encendiste las balizas con todos tus amigos", "encendiste las balizas de la antesala", "llamaste a medio pueblo a jugarse el cuello"]
+		},
+		"sent_friend_danger": {"tags": ["cold"], "imp": 2, "who": ["tavern", "gate_guard_a"], "gist": ["tuviste que elegir quién iba a lo peor", "mandaste a otro al sitio peligroso", "usas a la gente de parapeto"]},
+		"killed_garrick": {
+			"tags": ["justice", "violence"],
+			"imp": 3,
+			"who": ["gate_guard_a", "tavern", "blacksmith", "child", ["tailor", 1]],
+			"gist": ["acabaste con la pena de Garrick", "mataste a Garrick", "remataste a Garrick en el suelo"],
+			"sets": "garrick_killed"
+		},
+		"exiled_garrick": {
+			"tags": ["mercy"],
+			"imp": 3,
+			"who": ["gate_guard_a", "tavern", "blacksmith", "child"],
+			"gist": ["dejaste que Garrick se fuera en paz", "desterraste a Garrick", "dejaste suelto a Garrick"],
+			"sets": "garrick_exiled"
+		},
+		"named_garrick": {
+			"tags": ["mercy", "honest", "faith"],
+			"imp": 3,
+			"who": ["gate_guard_a", "tavern", "blacksmith", "old_man", ["tailor", 1]],
+			"gist": ["le devolviste a Garrick sus doce nombres", "le dijiste a Garrick los doce nombres", "te pusiste a charlar con Garrick en vez de acabar"],
+			"sets": "garrick_named"
+		},
+		"freed_prisoner": {"tags": ["rescue"], "imp": 2, "who": ["child", "gate_guard_b"], "gist": ["soltaste a un preso de su jaula", "liberaste a un preso", "andas soltando a cualquiera de las jaulas"]},
+		"left_prisoner": {"tags": ["coward", "cruel"], "imp": 2, "who": ["hunter", "wounded"], "gist": ["no pudiste parar por un preso", "dejaste a un preso en su jaula", "pasaste de largo ante uno que pedía ayuda"]},
+		"paid_merchant": {
+			"tags": ["generous"],
+			"imp": 2,
+			"who": [["merchant", 1], ["bank", 1]],
+			"gist": ["echaste una mano a un mercader en apuros", "pagaste lo justo a un mercader del camino", "fuiste tirando monedas por el camino"]
+		},
+		"robbed_merchant": {"tags": ["theft", "cruel"], "imp": 3, "who": [["merchant", 1]], "gist": ["tuviste un mal día con un mercader", "robaste a un mercader del camino", "desvalijaste al primo de Orla"]},
+		"helped_scout": {"tags": ["mercy"], "imp": 2, "who": ["lookout"], "gist": ["cargaste con un explorador malherido", "ayudaste a un explorador herido", "te entretuviste vendando a un desconocido"]},
+		"ignored_scout": {"tags": ["coward"], "imp": 2, "who": ["lookout"], "gist": ["no llegaste a tiempo con un explorador", "dejaste tirado a un explorador", "pisaste casi a un explorador y seguiste"]},
+		"prayed": {"tags": ["faith"], "imp": 1, "who": ["seer"], "gist": ["rezaste en un santuario", "rezaste en un santuario", "te ponen las piedras de rodillas"]},
+		"gambled": {"tags": ["greed"], "imp": 1, "who": ["tavern"], "gist": ["probaste suerte", "apostaste en la torre", "te juegas hasta las botas"]},
+		"refused_gift": {"tags": ["cold"], "imp": 2, "who": ["master"], "gist": ["no quisiste cargar con el regalo de tu maestro", "rechazaste el arma que te hizo tu maestro", "despreciaste el arma que te hizo tu maestro"]},
+		"sold_gift": {
+			"tags": ["greed", "cold"],
+			"imp": 2,
+			"who": ["master", "gate_guard_a"],
+			"gist": ["tuviste que vender el arma de tu maestro", "vendiste el arma que te hizo tu maestro", "cambiaste por cuatro monedas el arma de tu maestro"]
+		},
+		"taught_child": {"tags": ["generous", "brave"], "imp": 2, "who": ["child", "gate_guard_a"], "gist": ["tuviste paciencia con Pip", "enseñaste a Pip a coger la espada", "le metiste a Pip pájaros en la cabeza"]},
+		"mocked_child": {"tags": ["cruel"], "imp": 2, "who": ["child", "tavern"], "gist": ["no supiste qué decirle a Pip", "te reíste de Pip", "hiciste llorar a Pip"]},
+		"recovered_gift": {
+			"tags": ["honest", "brave"],
+			"imp": 3,
+			"who": ["master", "gate_guard_a", "child"],
+			"gist": ["trajiste de vuelta el arma de tu maestro", "recuperaste el arma de tu maestro", "fuiste a por el arma que tú habías soltado"]
+		},
+		"told_dye": {
+			"tags": ["honest", "brave"],
+			"imp": 2,
+			"who": ["tailor", "gate_guard_a", "tavern"],
+			"gist": ["animaste a Lena a contar la verdad", "hiciste que Lena contara lo del tinte", "empujaste a Lena a señalar a la guardia"]
+		}
+	},
+	"voices": {
+		"exagera": [
+			["¡Que {gist}! Y a oscuras, con una mano, según se jura en la barra.", "¡Lo nunca visto: {gist}! Ya van tres versiones y en la última hay un oso."],
+			["¡Que {gist}! Y que temblaban hasta las tejas, dicen.", "¡Medio Albor sin dormir: {gist}! El otro medio lo está inventando."]
+		],
+		"insinua": [
+			["Hay quien cuenta cosas bonitas... que {gist}, por ejemplo.", "Alguien, no diré quién, asegura que {gist}. Curioso, ¿no?"],
+			["Qué cosas se oyen... que {gist}. Yo ahí lo dejo.", "No es que me importe, pero se comenta que {gist}."]
+		],
+		"pregunta": [
+			["¿Es verdad eso de que {gist}? Cuéntamelo sin adornos.", "¿Así que {gist}? Me gustaría oírlo de tu boca."],
+			["¿De verdad {gist}? Dime que falta un trozo de la historia.", "¿Cómo es eso de que {gist}? Te escucho."]
+		],
+		"calla": [
+			["... Nada. (Asiente despacio; ha oído que {gist}.)", "(Empieza a hablar, sonríe a medias y lo deja. Sabe que {gist}.)"],
+			["... No. Nada. (Ha oído que {gist}, y se le nota.)", "(Te mira más de la cuenta. Alguien le ha contado que {gist}.)"]
+		]
+	},
+	"daily": [
+		"Llueve sobre Albor y Maren tapa la fruta con un toldo remendado.",
+		"Hoy hay pan de sobra: la primera hornada ha salido doble.",
+		"Los críos han pintado un ojo en la fuente y nadie confiesa.",
+		"Fenn ensaya la misma estrofa toda la tarde en la escalinata.",
+		"Se ha escapado la cabra de Perrin y media avenida ha ido detrás.",
+		"Sopla viento del bosque; se recoge la ropa antes de hora.",
+		"Orla y Tessin discuten por una moneda hasta que anochece.",
+		"Alguien ha dejado flores al pie de la Torre.",
+		"Los guardias cambian el turno y se cuentan el mismo chiste de siempre.",
+		"Ottis saca las mesas fuera porque hace buena noche."
+	],
+	"substitutes": {
+		"gate_guard_a": {
+			"name": "Rufo, guardia novato",
+			"lines": [
+				[{}, "¡Alto! Digo... pasa. Todavía me lío."],
+				[{}, "Bram dejó el parte a medias; yo lo sigo con mi letra, que es peor."],
+				[{}, "Me han dado su lanza y me sobra por arriba."],
+				[{"night": true}, "De noche oigo cosas y digo «sin novedad» muy fuerte."],
+				[{"hurt": true}, "¿Llamo a alguien? No sé a quién se llama."],
+				[{"floor": 10}, "Si vuelve, le devuelvo el puesto y el miedo."]
+			]
+		}
+	},
+	"npcs": {
+		"blacksmith": {
+			"name": "Brann, el herrero",
+			"short": "Brann",
+			"traits": ["orgulloso", "agradecido"],
+			"bonds": ["gate_guard_a", "tavern", "carpenter"],
+			"rumor": [
+				["Mmf. (Golpea dos veces más, flojo. Ha oído que {gist}.)", "(Deja el martillo, carraspea y te acerca el taburete. Sabe que {gist}.)"],
+				["Mmf... nada. (Martillea más fuerte de lo que pide el hierro: le han contado que {gist}.)", "(Te mira, mira el yunque y se traga la frase. Era sobre que {gist}.)"]
+			],
+			"lines": [
+				[{}, "Mmf. Habla, que el hierro no espera."],
+				[{}, "Si vas a mirar, sopla el fuelle."],
+				[{}, "Hoy el carbón viene húmedo; todo el mundo quiere fastidiarme."],
+				[{"first": true}, "Brann. Herrero. Las presentaciones largas, para el ayuntamiento."],
+				[{"mem": "rescued_artisans"}, "Todavía me despierto oliendo aquella cuerda; y entonces me acuerdo de quién la cortó."],
+				[{"pupil": true}, "Saca el arma. Mmf... la cuidas como a un pariente que te cae regular."],
+				[{"pupil": true, "floor": 1}, "Te conozco el golpe desde que cortaste mi cuerda: entra con el hombro, no con la muñeca."],
+				[{"pupil": true, "floor": 4}, "Cien golpes al tocón antes de pedirme receta; yo los cuento aunque no mire."],
+				[{"pupil": true, "aff": 4}, "No te lo digo dos veces: se te está quedando pulso de herrería."],
+				[{"class": "rogue"}, "¿Dagas? Eso es de Lena; yo no coso vainas ni mezclo porquerías."],
+				[{"class": "archer"}, "Arcos, donde Tomás; yo lo más que doblo son herraduras."],
+				[{"class": "mage"}, "Bastones y trapos encantados, a Mira; a mi yunque ni te acerques chispeando."],
+				[{"away": 3}, "Creí que la Torre te había tragado; y yo sin cobrar."],
+				[{"hurt": true}, "Vuelves como herradura vieja: con un lado gastado y clavos de menos."],
+				[{"gear": "bare"}, "¿Subes así, en camisa? Mmf, eso no es valor, es falta de herrero."],
+				[{"gear": "fine"}, "Buen trabajo ese que llevas; no es mío y me escuece."],
+				[{"night": true}, "De noche el yunque suena distinto, como si contestara."],
+				[{"floor": 2}, "Tengo mineral del Vado; huele a río, pero templa."],
+				[{"floor": 4}, "Acero granate... lo he visto en el yunque de la Vigía, cuando yo era aprendiz."],
+				[{"floor": 8}, "Mientras subes, forjo puntas para la muralla. Nadie me las pidió."],
+				[{"floor": 10}, "La estatua del guardián la quieren de bronce; yo de bronce no sé mentir."],
+				[{"flag": "bell_names"}, "Grabo en la campana a los que no volvieron; voy por el noveno y me tiembla el cincel."],
+				[{"flag": "bell_plain"}, "La campana va lisa. Que suene y cada cual ponga el nombre."],
+				[{"flag": "bell_cracked"}, "La campana se ha rajado. No quiero hablar de la campana."],
+				[{"flag": "bell_rings"}, "¿La oíste? Esa seguirá sonando cuando yo sea polvo."],
+				[{"flag": "gift_kept", "pupil": true}, "¿Primera Luz sigue entera? No la golpees contra piedra, que la conozco."],
+				[{"flag": "gift_promised", "not": ["gift_returned"], "pupil": true}, "Primera Luz está en el puesto avanzado; tráela aunque sea partida."],
+				[{"flag": "gift_returned", "pupil": true}, "Primera Luz colgada otra vez: es lo único que he forjado que ha vuelto a casa."],
+				[{"flag": "secret_blacksmith", "pupil": true}, "La receta está bajo el yunque; la lees aquí y la quemas aquí."],
+				[{"flag": "master_bitter", "pupil": true}, "A ti te hago herraduras. Los caballos no venden lo que les pongo."],
+				[{"mem": "spared_captain"}, "El capitán que perdonaste me ató él mismo; yo no habría tenido tu pulso."],
+				[{"mem": "killed_garrick"}, "Garrick me encargó su primera espada; hoy no enciendo hasta tarde."],
+				[{"mem": "named_garrick"}, "Doce nombres... voy a forjar doce clavos y ponerlos en la puerta."],
+				[{"mem": "exiled_garrick"}, "Que ande lejos, Garrick; pero que ande sin acero mío."],
+				[{"aff": 6}, "Siéntate en el tocón bueno. No se lo dejo a nadie."],
+				[{"aff_max": -3}, "Paga antes. Hoy y siempre."]
+			],
+			"prompts": [
+				{
+					"id": "brann_bell",
+					"when": {"flag": "artisans_rescued", "floor": 2},
+					"line": "Voy a fundir una campana que me sobreviva: ¿le grabo los nombres de los que no volvieron?",
+					"options": [
+						{"text": "Grábalos todos", "reply": "Mmf... pues tráeme los que oigas arriba.", "flags": ["bell_names"], "feel": [2, 0, 0]},
+						{"text": "Que suene sin nombres", "reply": "Sin nombres. Así no sobra ni falta nadie.", "flags": ["bell_plain"], "feel": [0, 1, 0]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Forjar algo que le sobreviva.",
+				"steps": [
+					[{"when": {"floor": 2, "flag": "artisans_rescued"}, "text": "Brann enciende la fragua y empieza a juntar bronce para una campana.", "flags": ["bell_started"]}],
+					[
+						{"when": {"floor": 5, "flag": "bell_started"}, "text": "Brann funde la campana y el molde aguanta.", "chance": 0.7, "flags": ["bell_cast"]},
+						{"when": {"floor": 5, "flag": "bell_started"}, "text": "La campana de Brann se raja al enfriar. No abre en dos días.", "flags": ["bell_cracked"]}
+					],
+					[
+						{"when": {"floor": 9, "flag": "bell_cast"}, "text": "La campana de Brann suena por primera vez la noche de las balizas.", "clear": ["bell_cracked"], "flags": ["bell_rings"]},
+						{"when": {"floor": 8, "flag": "bell_cracked"}, "text": "Brann vuelve a fundir la campana rajada, sin decir palabra.", "clear": ["bell_cracked"], "flags": ["bell_cast"]}
+					]
+				]
+			},
+			"teaches_class": "warrior",
+			"pupil": {
+				"prompts": [
+					{
+						"id": "blacksmith_gift",
+						"when": {"pupil": true, "flag": "artisans_rescued"},
+						"line": "Te he hecho una hoja y le he puesto nombre, Primera Luz: ¿la quieres o no?",
+						"options": [
+							{"text": "La llevaré con orgullo", "reply": "Mmf. Pues no la pierdas, que no sé hacer dos iguales.", "flags": ["gift_kept"], "feel": [2, 1, 0]},
+							{"text": "Me vendría mejor el oro", "reply": "Toma tus monedas... y que te pesen.", "flags": ["gift_sold"], "deed": "sold_gift"},
+							{"text": "Guárdala, no la necesito", "reply": "Vale. Se queda colgada mirándonos a los dos.", "flags": ["gift_refused"], "deed": "refused_gift"}
+						]
+					},
+					{
+						"id": "blacksmith_gift_back",
+						"when": {"pupil": true, "flag": "crow_has_gift"},
+						"line": "Un Cuervo pelea con Primera Luz en el puesto avanzado: ¿vas a por ella?",
+						"options": [
+							{"text": "La traeré de vuelta", "reply": "Tráela y hablamos de una cosa que no enseño.", "flags": ["gift_promised"], "feel": [1, 1, 0]},
+							{"text": "Ya no es asunto mío", "reply": "Entonces tampoco es asunto tuyo mi fragua.", "flags": ["gift_given_up"], "feel": [-2, -1, 0]}
+						]
+					}
+				],
+				"steps": [
+					[
+						{"when": {"floor": 3, "flag": "gift_sold"}, "text": "Primera Luz, la hoja que te hizo Brann, aparece en manos de un Cuervo.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_refused"}, "text": "Brann vende Primera Luz a una caravana, y la caravana no llega.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_kept"}, "text": "Brann graba «Primera Luz» en el canto del yunque.", "flags": ["master_proud"]}
+					],
+					[
+						{"when": {"floor": 6, "flag": "gift_promised"}, "text": "Primera Luz vuelve a Albor. Brann cierra la puerta y te enseña la receta que no enseña a nadie.", "deed": "recovered_gift", "clear": ["crow_has_gift"], "flags": ["gift_returned", "secret_blacksmith"]},
+						{"when": {"floor": 6, "flag": "gift_kept", "aff": 3}, "text": "Brann te llama a la trastienda y te enseña la receta que no enseña a nadie.", "flags": ["secret_blacksmith"]},
+						{"when": {"floor": 6, "flag": "crow_has_gift"}, "text": "Brann descuelga tu nombre de la pizarra de encargos.", "flags": ["master_bitter", "price_up_blacksmith"]},
+						{"when": {"floor": 6}, "text": "Brann te pide todavía cien golpes más al tocón."}
+					],
+					[
+						{"when": {"floor": 8, "flag": "secret_blacksmith"}, "text": "Brann te confía su último encargo: acero de guardián para una hoja que no hará dos veces.", "flags": ["errand_blacksmith"]},
+						{"when": {"floor": 8}, "text": "Brann guarda el acero bueno para quien se lo gane."}
+					]
+				]
+			},
+			"arrives": "artisans_rescued",
+			"voice": "calla",
+			"views": {"spared_captain": [-2, 1, 0], "allied_veyra": [-1, 0, 0]}
+		},
+		"alchemist": {
+			"name": "Mira, la alquimista",
+			"short": "Mira",
+			"traits": ["curioso", "compasivo"],
+			"bonds": ["fruit_seller", "old_man", "guild"],
+			"rumor": [
+				["¿Es cierto que {gist}? {from} no supo darme cifras.", "Pregunta para mis notas: ¿{gist}? Contesta despacio, que apunto."],
+				["¿De verdad {gist}? Dime que {from} ha medido mal.", "¿Hay otra explicación? Porque {from} asegura que {gist}."]
+			],
+			"lines": [
+				[{}, "No toques el frasco verde; ni el que parece que no es verde."],
+				[{}, "Estoy a tres gotas de algo o a una de quedarme sin cejas."],
+				[{}, "¿Me sujetas esto? No, mejor no, que respiras fuerte."],
+				[{"first": true}, "Mira, alquimista y encantadora; si algo burbujea detrás de mí, avisa con educación."],
+				[{"mem": "rescued_artisans"}, "Conté doscientos latidos atada en aquella tienda, y en el doscientos uno llegaste tú."],
+				[{"pupil": true}, "Enséñame las manos: si tiemblan, hoy no encantamos nada."],
+				[{"pupil": true, "floor": 1}, "Lanzas con el codo y piensas con la prisa; lo segundo es peor, apúntatelo."],
+				[{"pupil": true, "floor": 4}, "Diez repeticiones del sello antes de tocar mis orbes, y las quiero idénticas."],
+				[{"pupil": true, "aff": 4}, "Tu trazo ya se parece al mío, con menos manchas; me fastidia una cantidad medible."],
+				[{"class": "warrior"}, "¿Espadas? Brann; yo una vez fundí un cucharón y todavía se habla."],
+				[{"class": "rogue"}, "Para tus venenos, Lena; yo los míos los etiqueto y ella hace algo mejor: no los derrama."],
+				[{"class": "archer"}, "Arcos y puntas, con Tomás; si quieres te encanto una flecha, pero primero la necesito."],
+				[{"floor": 1}, "La fiebre del bosque ha tumbado a cuatro en Albor mientras yo estaba fuera."],
+				[{"floor": 2}, "El agua del Vado sabe a hierro; la he probado dos veces, por rigor."],
+				[{"floor": 4}, "La niebla de la Hondonada tiene esporas: respirad por un paño, todos."],
+				[{"floor": 6}, "Ceniza del camino quemado en un frasco: sigue caliente desde ayer."],
+				[{"floor": 9}, "He preparado vendas para la noche de las balizas; muchas más de las que me gustaría."],
+				[{"hurt": true}, "Ese color de cara no está en ninguna de mis tablas: siéntate."],
+				[{"gear": "bare"}, "Sin protección, la probabilidad de volver en camilla sube una barbaridad."],
+				[{"gear": "fine"}, "Eso brilla raro; si humea, tráelo, que quiero verlo humear."],
+				[{"night": true}, "De noche me viene una canción que no sé de dónde es."],
+				[{"away": 3}, "Han pasado tantos pisos que se me ha secado tu muestra de pelo."],
+				[{"flag": "apothecary_first"}, "Aurel, el boticario, me discute las dosis; qué gusto tener con quién equivocarse."],
+				[{"flag": "mira_syrup"}, "El jarabe de miel funciona: tres han dejado de delirar y uno pide sopa."],
+				[{"flag": "mira_no_honey"}, "Sin miel ni cera no hay jarabe; hiervo corteza y rezo, y yo no rezo."],
+				[{"flag": "mira_promise", "not": ["mira_remembers", "mira_hurt"]}, "¿Sigue en pie lo del relicario? Tengo los guantes puestos desde el martes."],
+				[{"flag": "mira_refused"}, "No te guardo rencor; recordaré por otro camino, o no."],
+				[{"flag": "mira_remembers"}, "Recuerdo una cocina amarilla y alguien que me llamaba Mirela; no sé si llorar o anotarlo."],
+				[{"flag": "mira_hurt"}, "La mano mala no coge el cuentagotas; no pongas esa cara, tengo otra."],
+				[{"flag": "mira_home"}, "He decidido que fui quien soy ahora, con notas al margen."],
+				[{"flag": "moved_alchemist"}, "Duermo junto a la fuente, donde desperté; por si vuelve algo."],
+				[{"flag": "gift_kept", "pupil": true}, "Vigilia zumba cuando dudas; escúchala antes que a mí."],
+				[{"flag": "gift_returned", "pupil": true}, "Vigilia ha vuelto oliendo a Cuervo; la he lavado tres veces."],
+				[{"flag": "secret_alchemist", "pupil": true}, "El sello del cajón de abajo no está en venta: está esperándote."],
+				[{"flag": "master_bitter", "pupil": true}, "Te doy la lección corta, la de cualquiera; la larga era para quien cuida las cosas."],
+				[{"mem": "burned_hives"}, "Quemaste las colmenas; cada enfermo que miro me pregunta por la miel."],
+				[{"mem": "smoked_hives"}, "Las abejas del Vado siguen zumbando, y mis alambiques te lo agradecen."],
+				[{"mem": "returned_relic"}, "El bosque huele a verde otra vez; lo he embotellado para los días malos."],
+				[{"mem": "sold_relic"}, "¿A Ilaria? Ella lee lo que yo solo huelo... y yo no vendo lo que huelo."],
+				[{"aff_max": -3}, "Lo dejo en el mostrador y te apartas, que así medimos mejor."]
+			],
+			"prompts": [
+				{
+					"id": "mira_relic",
+					"when": {"flag": "artisans_rescued", "floor": 2},
+					"line": "Si oliera un relicario quizá sabría quién fui antes de despertar: ¿me traerías uno?",
+					"options": [
+						{"text": "Te traeré uno", "reply": "Apunto: promesa verbal, una. No te mueras con ella encima.", "flags": ["mira_promise"], "feel": [2, 0, 0]},
+						{"text": "Es demasiado peligroso", "reply": "Es probable; lo probable nunca me ha frenado.", "flags": ["mira_refused"], "feel": [0, 1, 0]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Saber quién fue antes de despertar.",
+				"steps": [
+					[
+						{"when": {"floor": 2, "flag": "hives_burned"}, "text": "En el Vado ya no queda miel. La fiebre se lleva otra cama del dispensario de Mira.", "flags": ["mira_no_honey", "price_up_alchemist"]},
+						{"when": {"floor": 2, "flag": "hives_smoked"}, "text": "Llega el primer tarro del Vado y Mira cuece jarabe toda la noche.", "flags": ["mira_syrup"]},
+						{"when": {"floor": 3, "flag": "artisans_rescued"}, "text": "Mira escribe en la pared todo lo que cree recordar. Son cuatro líneas."}
+					],
+					[
+						{"when": {"floor": 4, "flag": "mira_promise"}, "text": "Mira huele el fragmento que le prometiste y recuerda una cocina amarilla.", "chance": 0.65, "flags": ["mira_remembers"]},
+						{"when": {"floor": 4, "flag": "mira_promise"}, "text": "Mira se impacienta, prueba sola con un fragmento y se quema la mano.", "flags": ["mira_hurt"]},
+						{"when": {"floor": 5, "flag": "artisans_rescued"}, "text": "Mira sueña con una voz que la llama de otra manera. No la apunta a tiempo."}
+					],
+					[
+						{"when": {"floor": 7, "flag": "mira_remembers"}, "text": "Mira quema la pared de notas: ya sabe quién fue y elige quedarse.", "flags": ["mira_home"]},
+						{"when": {"floor": 7, "flag": "mira_hurt", "aff": 2}, "text": "Mira te pide las manos prestadas y juntáis lo que recuerda.", "flags": ["mira_remembers"]},
+						{"when": {"floor": 7, "flag": "artisans_rescued"}, "text": "Mira se muda junto a la fuente donde despertó, por si vuelve algo.", "flags": ["moved_alchemist"]}
+					]
+				]
+			},
+			"teaches_class": "mage",
+			"pupil": {
+				"prompts": [
+					{
+						"id": "alchemist_gift",
+						"when": {"pupil": true, "flag": "artisans_rescued"},
+						"line": "He encantado un bastón para ti y se llama Vigilia: ¿lo aceptas?",
+						"options": [
+							{"text": "Lo cuidaré", "reply": "Hipótesis confirmada: tienes buen gusto. No lo mojes.", "flags": ["gift_kept"], "feel": [2, 1, 0]},
+							{"text": "Preferiría el oro", "reply": "Ah. Sí. Claro. El oro no necesita instrucciones.", "flags": ["gift_sold"], "deed": "sold_gift"},
+							{"text": "No me hace falta", "reply": "Lo guardo, entonces; ocupa justo el sitio que no tengo.", "flags": ["gift_refused"], "deed": "refused_gift"}
+						]
+					},
+					{
+						"id": "alchemist_gift_back",
+						"when": {"pupil": true, "flag": "crow_has_gift"},
+						"line": "Un Cuervo agita a Vigilia como si fuera un palo: ¿vas a por ella?",
+						"options": [
+							{"text": "La traeré", "reply": "Tráela y te enseño un sello que no está en ningún libro.", "flags": ["gift_promised"], "feel": [1, 1, 0]},
+							{"text": "Que se la quede", "reply": "Pues que le estalle. Y tú, a la cola de las lecciones.", "flags": ["gift_given_up"], "feel": [-2, -1, 0]}
+						]
+					}
+				],
+				"steps": [
+					[
+						{"when": {"floor": 3, "flag": "gift_sold"}, "text": "Vigilia, el bastón que encantó Mira, aparece en manos de un Cuervo.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_refused"}, "text": "Mira vende a Vigilia a una caravana, y la caravana no llega.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_kept"}, "text": "Mira apunta «Vigilia» en la primera página de su cuaderno bueno.", "flags": ["master_proud"]}
+					],
+					[
+						{"when": {"floor": 6, "flag": "gift_promised"}, "text": "Vigilia vuelve a Albor. Mira cierra las contraventanas y te enseña un sello que no está escrito.", "deed": "recovered_gift", "clear": ["crow_has_gift"], "flags": ["gift_returned", "secret_alchemist"]},
+						{"when": {"floor": 6, "flag": "gift_kept", "aff": 3}, "text": "Mira cierra las contraventanas y te enseña un sello que no está escrito.", "flags": ["secret_alchemist"]},
+						{"when": {"floor": 6, "flag": "crow_has_gift"}, "text": "Mira deja de guardarte la tarde de las lecciones.", "flags": ["master_bitter", "price_up_alchemist"]},
+						{"when": {"floor": 6}, "text": "Mira te pide todavía diez sellos más."}
+					],
+					[{"when": {"floor": 8, "flag": "secret_alchemist"}, "text": "Mira te confía su encargo más serio: un orbe con el fuego de un guardián.", "flags": ["errand_alchemist"]}, {"when": {"floor": 8}, "text": "Mira deja cerrado el cajón de los orbes."}]
+				]
+			},
+			"arrives": "artisans_rescued",
+			"voice": "pregunta"
+		},
+		"tailor": {
+			"name": "Lena, la peletera",
+			"short": "Lena",
+			"traits": ["rencoroso", "leal"],
+			"bonds": ["merchant", "alchemist", "tavern"],
+			"rumor": [
+				["Hay quien ha empezado a hablar bien de ti. Algo de que {gist}. Ya se le pasará.", "No pregunto. Solo digo que {from} sonreía al contar que {gist}."],
+				["Curioso lo que aguanta el cuero... y la memoria. {from} no olvida que {gist}.", "Yo no digo nada. Digo que hay correas que se cortan solas, y que {gist}."]
+			],
+			"lines": [
+				[{}, "No te pongas a mi espalda; manías de oficio."],
+				[{}, "Curtir es esperar con mal olor."],
+				[{}, "Ese filo está limpio; este no, así que no lo toques."],
+				[{}, "Mido la dosis y luego mido otra vez; los errores aquí no protestan."],
+				[{"first": true}, "Lena. Cuero, filos y lo que no se pregunta."],
+				[{"mem": "rescued_artisans"}, "Ya me había soltado una mano cuando llegaste; la otra te la debo."],
+				[{"pupil": true}, "A ver esas muñequeras... flojas. Así se muere la gente discreta."],
+				[{"pupil": true, "floor": 1}, "Te oí llegar al campamento: pisas con el talón, y eso lo vamos a quitar."],
+				[{"pupil": true, "floor": 4}, "Afila, limpia, guarda; y en ese orden, o no te enseño la mezcla."],
+				[{"pupil": true, "aff": 4}, "Hoy no te he oído entrar. No te acostumbres a que lo diga."],
+				[{"class": "warrior"}, "¿Placas? Eso lo golpea Brann; yo trabajo lo que no suena."],
+				[{"class": "archer"}, "El arco es de Tomás; yo, como mucho, le coso el carcaj cuando llora."],
+				[{"class": "mage"}, "Para encantar, Mira; lo mío mata sin luces."],
+				[{"floor": 2}, "Del Vado traen pieles mojadas; hay que rasparlas hoy."],
+				[{"floor": 4}, "Ese granate del Cuervo lo conozco: es baño de cuero, no de paño."],
+				[{"floor": 7}, "En la niebla de la Vigía el cuero cruje: engrásalo."],
+				[{"floor": 10}, "Quieren correas nuevas para la fiesta, o para las parihuelas; me da igual cortarlas."],
+				[{"hurt": true}, "Te han abierto por donde no había costura. Eso se evita."],
+				[{"gear": "bare"}, "Sin cuero encima eres una diana con opiniones."],
+				[{"gear": "fine"}, "Buen corte. ¿A quién se lo has quitado? No, mejor no."],
+				[{"night": true}, "De noche se afila mejor: nadie habla."],
+				[{"away": 3}, "Tu piel de ciervo lleva tanto en remojo que ya se cree pez."],
+				[{"flag": "knows_informer"}, "Ottis calla algo y tú también; lo veo en cómo miras el pan."],
+				[{"flag": "lena_told"}, "Desde que conté lo del tinte hay quien no me saluda; ahorro tiempo."],
+				[{"flag": "lena_silent"}, "Lo del tinte sigue en el fondo del baúl, bajo la sal de curtir."],
+				[{"flag": "lena_trail"}, "Tengo una correa de las que nos ataron; se cortó en Albor, no en el bosque."],
+				[{"flag": "lena_found"}, "Sé quién nos vendió. Duermo peor que antes, y eso que creí que no se podía."],
+				[{"flag": "informer_delivered"}, "La que avisaba está bajo llave; yo he dejado el cuchillo en su sitio."],
+				[{"flag": "informer_spared"}, "La dejé ir por sus hijos; si vuelve a mirar mi puerta, no habrá hijos que valgan."],
+				[{"flag": "lena_peace"}, "He vuelto a trabajar de espaldas a la ventana; ya ves."],
+				[{"flag": "gift_kept", "pupil": true}, "Mala Hora se limpia cada noche; ella no perdona y yo tampoco."],
+				[{"flag": "gift_returned", "pupil": true}, "Mala Hora ha vuelto. Le he cambiado las cachas: olían a otro."],
+				[{"flag": "secret_tailor", "pupil": true}, "La mezcla del frasco sin etiqueta te la enseño a ti y a nadie."],
+				[{"flag": "master_bitter", "pupil": true}, "Te vendo cuero. Enseñar, ya no."],
+				[{"mem": "burned_hives"}, "Sin cera no engraso nada; gracias por el humo."],
+				[{"mem": "opened_bridge"}, "Desertores en Albor... duermo con dos dagas en vez de una."],
+				[{"mem": "spared_captain"}, "Soltaste al capitán; él sabe dónde queda mi puerta."],
+				[{"mem": "delivered_captain"}, "El capitán está entre rejas; he pasado a verlo dos veces, sin nada en las manos."],
+				[{"aff_max": -3}, "El mostrador es el límite; no lo cruces."]
+			],
+			"prompts": [
+				{
+					"id": "lena_dye",
+					"when": {"flag": "artisans_rescued", "floor": 3},
+					"line": "El granate del Cuervo es el baño de las viejas correas de la guardia: ¿lo cuento o lo callo?",
+					"options": [
+						{"text": "Cuéntalo", "reply": "Bien. Que les pique donde les tenga que picar.", "flags": ["lena_told"], "feel": [0, 2, 0], "deed": "told_dye"},
+						{"text": "Calla, por ahora", "reply": "Callar sé; gracias por preguntar antes de opinar.", "flags": ["lena_silent"], "feel": [1, 0, 0]}
+					]
+				},
+				{
+					"id": "lena_informer",
+					"when": {"flag": "lena_found"},
+					"line": "He dado con quien avisó al Cuervo de nuestro carro: ¿la entrego o la dejo marchar?",
+					"options": [
+						{"text": "Entrégala a la guardia", "reply": "A la guardia, entera. Que conste que me cuesta.", "flags": ["informer_delivered", "informer_stopped"], "clear": ["informer_loose"], "feel": [1, 1, 0]},
+						{"text": "Deja que se vaya", "reply": "Se irá esta noche con los críos; yo no la he visto.", "flags": ["informer_spared"], "feel": [1, 0, 0]},
+						{"text": "Haz lo que quieras", "reply": "Lo que quiero es lo que me da miedo. Vete.", "flags": ["informer_vanished"], "feel": [-1, 0, 1]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Saber quién vendió a los artesanos al Cuervo.",
+				"steps": [
+					[{"when": {"floor": 2, "flag": "artisans_rescued"}, "text": "Lena guarda una correa de las que los ataron: ese corte se hizo en Albor.", "flags": ["lena_trail"]}],
+					[
+						{"when": {"floor": 5, "flag": "knows_informer"}, "text": "Lena sigue a Ottis con la mirada y acaba delante de la casa correcta.", "flags": ["lena_found"]},
+						{"when": {"floor": 5, "flag": "lena_trail"}, "text": "Lena recorre las curtidurías y da con quien vendió la cuerda.", "chance": 0.6, "flags": ["lena_found"]},
+						{"when": {"floor": 6, "flag": "lena_trail"}, "text": "El rastro de Lena muere en el río. Ella no.", "flags": ["lena_trail"]}
+					],
+					[
+						{"when": {"floor": 8, "flag": "informer_delivered"}, "text": "Lena vuelve a trabajar de espaldas a la ventana.", "flags": ["lena_peace"]},
+						{"when": {"floor": 8, "flag": "informer_vanished"}, "text": "Una casa de Albor amanece vacía. Nadie le pregunta nada a Lena.", "flags": ["moved_informer"]},
+						{"when": {"floor": 8, "flag": "informer_spared"}, "text": "La mujer a la que Lena dejó ir manda pan sin firmar.", "flags": ["lena_peace"]},
+						{"when": {"floor": 8, "flag": "artisans_rescued"}, "text": "Lena pone un cerrojo nuevo en su puerta, y después otro."}
+					]
+				]
+			},
+			"teaches_class": "rogue",
+			"pupil": {
+				"prompts": [
+					{
+						"id": "tailor_gift",
+						"when": {"pupil": true, "flag": "artisans_rescued"},
+						"line": "He templado una daga para ti; se llama Mala Hora: ¿la coges?",
+						"options": [
+							{"text": "Es mía", "reply": "Es tuya. Si te cortas, es que la mereces poco.", "flags": ["gift_kept"], "feel": [2, 1, 0]},
+							{"text": "La vendería", "reply": "Véndela. Ya sé lo que vale tu palabra.", "flags": ["gift_sold"], "deed": "sold_gift"},
+							{"text": "Tengo las mías", "reply": "Como quieras. A esta no le gusta esperar.", "flags": ["gift_refused"], "deed": "refused_gift"}
+						]
+					},
+					{
+						"id": "tailor_gift_back",
+						"when": {"pupil": true, "flag": "crow_has_gift"},
+						"line": "Un Cuervo se limpia las uñas con Mala Hora: ¿vas a por ella?",
+						"options": [
+							{"text": "Se la quito", "reply": "Quítasela sin ruido y te enseño lo que no enseño.", "flags": ["gift_promised"], "feel": [1, 1, 0]},
+							{"text": "Déjasela", "reply": "Entonces déjame a mí también.", "flags": ["gift_given_up"], "feel": [-2, -1, 0]}
+						]
+					}
+				],
+				"steps": [
+					[
+						{"when": {"floor": 3, "flag": "gift_sold"}, "text": "Mala Hora, la daga que te templó Lena, aparece en el cinto de un Cuervo.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_refused"}, "text": "Lena vende Mala Hora a una caravana, y la caravana no llega.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_kept"}, "text": "Lena raspa una muesca en el marco de la puerta, junto a las suyas.", "flags": ["master_proud"]}
+					],
+					[
+						{"when": {"floor": 6, "flag": "gift_promised"}, "text": "Mala Hora vuelve a Albor. Lena atranca la puerta y te enseña una mezcla que no tiene nombre.", "deed": "recovered_gift", "clear": ["crow_has_gift"], "flags": ["gift_returned", "secret_tailor"]},
+						{"when": {"floor": 6, "flag": "gift_kept", "aff": 3}, "text": "Lena atranca la puerta y te enseña una mezcla que no tiene nombre.", "flags": ["secret_tailor"]},
+						{"when": {"floor": 6, "flag": "crow_has_gift"}, "text": "Lena quita tu funda del clavo donde la tenía.", "flags": ["master_bitter", "price_up_tailor"]},
+						{"when": {"floor": 6}, "text": "Lena te manda todavía raspar pieles una semana."}
+					],
+					[{"when": {"floor": 8, "flag": "secret_tailor"}, "text": "Lena te confía su trabajo más fino: veneno del colmillo de un guardián.", "flags": ["errand_tailor"]}, {"when": {"floor": 8}, "text": "Lena guarda el colmillo bueno sin decir para quién."}]
+				]
+			},
+			"arrives": "artisans_rescued",
+			"voice": "insinua",
+			"views": {
+				"spared_captain": [-4, -1, 0],
+				"protected_culprit": [-6, -1, 0],
+				"opened_bridge": [-4, 0, 0],
+				"named_garrick": [-2, 0, 0],
+				"delivered_captain": [3, 1, 0],
+				"accused_culprit": [3, 1, 0],
+				"closed_bridge": [2, 0, 0],
+				"killed_garrick": [2, 1, 0]
+			}
+		},
+		"carpenter": {
+			"name": "Tomás, el arquero viejo",
+			"short": "Tomás",
+			"traits": ["pragmatico", "leal"],
+			"bonds": ["gate_guard_a", "blacksmith", "bank"],
+			"rumor": [
+				["(Sopla el serrín y te hace sitio en el banco.) Nada. Me han contado que {gist}. Nada más.", "(Lija la misma tabla un buen rato.) ... Que {gist}, dicen. Bien."],
+				["(Parte una vara que estaba sana.) No pasa nada. No he oído que {gist}.", "(Mide, vuelve a medir y no corta.) ... No me hagas hablar de que {gist}."]
+			],
+			"lines": [
+				[{}, "Medir dos veces, cortar una y no hablar mientras."],
+				[{}, "Toda vara tiene un lado bueno; hay que darle la vuelta sin prisa."],
+				[{}, "Ojo con el serrín, que se mete en todo y en la sopa."],
+				[{}, "La cuerda avisa antes de romperse; la gente, no siempre."],
+				[{"first": true}, "Tomás. Arcos; y si hay que hacer una puerta, también."],
+				[{"mem": "rescued_artisans"}, "En la jaula conté las tablas: cuarenta y dos, mal cepilladas. Menos mal que llegaste."],
+				[{"pupil": true}, "Ténsalo en vacío... así no. Otra vez, y respira cuando toca."],
+				[{"pupil": true, "floor": 1}, "Disparas como viniste a buscarme: recto y sin mirar el viento."],
+				[{"pupil": true, "floor": 4}, "Cincuenta flechas al fardo antes de hablar de puntas nuevas."],
+				[{"pupil": true, "aff": 4}, "Esa suelta ha sido limpia; no lo estropees celebrándolo."],
+				[{"class": "warrior"}, "Para el mandoble, Brann; yo solo te arreglaría el mango, y protestaría."],
+				[{"class": "rogue"}, "Dagas y cuero fino, donde Lena; ella corta mejor que yo y habla menos."],
+				[{"class": "mage"}, "Bastón con poder dentro lo ve Mira; yo te vendo el palo."],
+				[{"floor": 1}, "Del bosque sale la madera llorando savia; no me gusta trabajarla así."],
+				[{"floor": 2}, "Con el Vado abierto bajan troncos; ya se puede hacer algo serio."],
+				[{"floor": 3}, "La empalizada de la colina es de mis postes; lo noto en la forma de clavarlos."],
+				[{"floor": 5}, "La tormenta del puesto partió vigas que puse yo; aquellas, mal puestas."],
+				[{"floor": 8}, "Un puente se aguanta por los dos lados o no se aguanta."],
+				[{"floor": 10}, "Quieren un estrado para la plaza; fiesta o funeral, los clavos son los mismos."],
+				[{"hurt": true}, "Vienes como silla coja; siéntate en una que no lo esté."],
+				[{"gear": "bare"}, "Sin un triste peto... yo no subo ni a mi tejado así."],
+				[{"gear": "fine"}, "Buena pieza: se ve que alguien lijó por dentro, donde nadie mira."],
+				[{"night": true}, "De noche lijo, que no hace ruido y no hay que pensar."],
+				[{"away": 3}, "Desde que subiste he hecho dos arcos y he deshecho uno."],
+				[{"flag": "tomas_houses"}, "Las casas van por la cumbrera; los críos ya se pelean por las ventanas."],
+				[{"flag": "tomas_wall"}, "La empalizada está alta; no se ve el río, y lo echo de menos."],
+				[{"flag": "new_quarter"}, "El barrio nuevo huele a pino y a guiso que no conozco."],
+				[{"flag": "wall_held"}, "La empalizada aguantó toda la noche; dormí encima de ella como un tronco."],
+				[{"flag": "night_shop"}, "De día, encargos de pago; de noche, camas para los de fuera, y que no se sepa."],
+				[{"flag": "secret_timber"}, "Tengo una madera del altar guardada; pide hacerse algo y todavía no sé qué."],
+				[{"flag": "gift_kept", "pupil": true}, "¿Alondra descordada para dormir? Bien. Un arco también descansa."],
+				[{"flag": "gift_returned", "pupil": true}, "Alondra ha vuelto con una muesca; no la voy a lijar, es su historia."],
+				[{"flag": "secret_carpenter", "pupil": true}, "La cola de las palas la hago a puerta cerrada; hoy la puerta se cierra contigo dentro."],
+				[{"flag": "master_bitter", "pupil": true}, "Arcos de serie tengo. De los otros, para ti no quedan."],
+				[{"mem": "opened_bridge"}, "Abriste el puente; yo ya estaba contando tablas por si acaso."],
+				[{"mem": "closed_bridge"}, "Cerraste el puente; la madera que sobró la miro y no me gusta."],
+				[{"aff": 5}, "Te he hecho un taburete; no preguntes, no te muevas y úsalo."],
+				[{"aff_max": -3}, "El encargo se paga entero y por adelantado."]
+			],
+			"prompts": [
+				{
+					"id": "tomas_wood",
+					"when": {"flag": "artisans_rescued", "floor": 2},
+					"line": "Me queda madera para una cosa: ¿casas para los que llegan o empalizada?",
+					"options": [
+						{"text": "Casas", "reply": "Pues casas, que la gente con techo pelea mejor.", "flags": ["tomas_houses"], "feel": [1, 0, 0]},
+						{"text": "Empalizada", "reply": "Empalizada; primero que no entre nadie y luego ya veremos.", "flags": ["tomas_wall"], "feel": [0, 1, 0]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Dejar en pie algo donde quepa gente.",
+				"steps": [
+					[
+						{"when": {"floor": 3, "flag": "tomas_houses"}, "text": "Tomás levanta dos casas junto a la muralla."},
+						{"when": {"floor": 3, "flag": "tomas_wall"}, "text": "Tomás clava una empalizada al norte de Albor."},
+						{"when": {"floor": 3, "flag": "artisans_rescued"}, "text": "Tomás corta vigas sin saber todavía para qué."}
+					],
+					[
+						{"when": {"floor": 6, "flag": "tomas_houses"}, "text": "Una familia de la colina estrena tejado y paga a Tomás en huevos.", "chance": 0.7},
+						{"when": {"floor": 6, "flag": "tomas_wall"}, "text": "Un vendaval tumba media empalizada y Tomás la rehace jurando."},
+						{"when": {"floor": 6, "flag": "artisans_rescued"}, "text": "El banquero le presta a Tomás para una sierra grande."}
+					],
+					[
+						{"when": {"floor": 8, "flag": "bridge_open", "not": ["tomas_wall"]}, "text": "Tomás clava la primera placa del barrio de los desertores.", "flags": ["new_quarter", "secret_timber"]},
+						{"when": {"floor": 8, "flag": "bridge_open"}, "text": "Los desertores no caben dentro de la empalizada; Tomás les abre el taller de noche.", "flags": ["night_shop"]},
+						{"when": {"floor": 8, "flags": ["bridge_closed", "tomas_wall"]}, "text": "Los del otro lado intentan cruzar de noche y la empalizada de Tomás aguanta.", "flags": ["wall_held"]},
+						{"when": {"floor": 8, "flag": "artisans_rescued"}, "text": "Tomás arregla el estrado de la plaza para lo que venga."}
+					]
+				]
+			},
+			"teaches_class": "archer",
+			"pupil": {
+				"prompts": [
+					{
+						"id": "carpenter_gift",
+						"when": {"pupil": true, "flag": "artisans_rescued"},
+						"line": "He sacado un arco de la mejor vara que tenía; se llama Alondra: ¿lo quieres?",
+						"options": [
+							{"text": "Lo quiero", "reply": "Pues trátalo como a una vara verde: con paciencia.", "flags": ["gift_kept"], "feel": [2, 1, 0]},
+							{"text": "Lo venderé", "reply": "Es tuyo para hacer lo que quieras. Eso es lo que me duele.", "flags": ["gift_sold"], "deed": "sold_gift"},
+							{"text": "Me basta el mío", "reply": "Vale. Lo descuerdo y a la pared.", "flags": ["gift_refused"], "deed": "refused_gift"}
+						]
+					},
+					{
+						"id": "carpenter_gift_back",
+						"when": {"pupil": true, "flag": "crow_has_gift"},
+						"line": "Un Cuervo dispara con Alondra, y la está destensando mal: ¿vas a por ella?",
+						"options": [
+							{"text": "La recupero", "reply": "Recupérala y te enseño la cola que no enseño.", "flags": ["gift_promised"], "feel": [1, 1, 0]},
+							{"text": "Ya da igual", "reply": "Igual te dará a ti. A mí, no.", "flags": ["gift_given_up"], "feel": [-2, -1, 0]}
+						]
+					}
+				],
+				"steps": [
+					[
+						{"when": {"floor": 3, "flag": "gift_sold"}, "text": "Alondra, el arco que te hizo Tomás, aparece en manos de un Cuervo.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_refused"}, "text": "Tomás vende Alondra a una caravana, y la caravana no llega.", "flags": ["crow_has_gift"]},
+						{"when": {"floor": 3, "flag": "gift_kept"}, "text": "Tomás marca «Alondra» en la viga, donde apunta los arcos que le salieron bien.", "flags": ["master_proud"]}
+					],
+					[
+						{
+							"when": {"floor": 6, "flag": "gift_promised"},
+							"text": "Alondra vuelve a Albor. Tomás cierra el taller y te enseña la cola de las palas, que no enseña a nadie.",
+							"deed": "recovered_gift",
+							"clear": ["crow_has_gift"],
+							"flags": ["gift_returned", "secret_carpenter"]
+						},
+						{"when": {"floor": 6, "flag": "gift_kept", "aff": 3}, "text": "Tomás cierra el taller y te enseña la cola de las palas, que no enseña a nadie.", "flags": ["secret_carpenter"]},
+						{"when": {"floor": 6, "flag": "crow_has_gift"}, "text": "Tomás borra tu nombre de la viga con el cepillo.", "flags": ["master_bitter", "price_up_carpenter"]},
+						{"when": {"floor": 6}, "text": "Tomás te pone todavía a enderezar varas."}
+					],
+					[{"when": {"floor": 8, "flag": "secret_carpenter"}, "text": "Tomás te confía su última vara del altar: falta el tendón de un guardián.", "flags": ["errand_carpenter"]}, {"when": {"floor": 8}, "text": "Tomás deja su mejor vara secando otro año."}]
+				]
+			},
+			"arrives": "artisans_rescued",
+			"voice": "calla",
+			"views": {"spared_captain": [-2, 0, 0], "closed_bridge": [-3, -1, 0]}
+		},
+		"tavern": {
+			"name": "Ottis, el tabernero",
+			"short": "Ottis",
+			"traits": ["curioso", "leal"],
+			"bonds": ["gate_guard_a", "merchant", "old_man"],
+			"rumor": [
+				["¡Ay, alma de cántaro! ¡Que {gist}! Lo he contado ocho veces y en cada una sales con más brazos.", "¡Ronda por tu salud! {from} jura que {gist}, y yo le he añadido una tormenta, que quedaba sosa."],
+				["¡Virgen del tonel! ¡Que {gist}! Con rayos, con lobos, con la luna roja... bueno, la luna la pongo yo.", "Se me ha cortado el caldo: {gist}. {from} lo contaba subido a una mesa."]
+			],
+			"lines": [
+				[{}, "Siéntate, que de pie se cuentan las cosas a medias."],
+				[{}, "El guiso de hoy tiene de todo y no preguntes por el orden."],
+				[{}, "Aquí se fía una vez; la segunda se friega."],
+				[{}, "Quien entra callado y pide agua... mala señal."],
+				[{"first": true}, "Ottis, para servirte; el taburete del fondo cojea y lo sabe todo el mundo menos tú."],
+				[{"floor": 1}, "Desde que volvió la primera caravana la gente bebe más, que es su modo de rezar."],
+				[{"floor": 3}, "Los que vienen de la colina piden pan antes que vino."],
+				[{"floor": 5}, "Un tal Rask y una tal Veyra: anoche dos parroquianos casi llegan a las manos por ellos."],
+				[{"floor": 8}, "Tengo gente durmiendo en las mesas; a los del suelo no les cobro."],
+				[{"floor": 10}, "He abierto el tonel del año en que bajó la Vigía: se bebe hoy o nunca."],
+				[{"hurt": true}, "Tienes cara de haber vuelto por los pelos; el caldo va por delante."],
+				[{"gear": "bare"}, "¿Y la armadura? No me digas que la empeñaste, que eso es cosa de mis clientes."],
+				[{"gear": "fine"}, "Entras reluciendo y medio comedor echa cuentas de lo que vale."],
+				[{"class": "warrior"}, "El mandoble en la puerta, que aquí me ha cortado dos vigas gente muy educada."],
+				[{"class": "rogue"}, "Las manos donde las vea el queso."],
+				[{"class": "mage"}, "Nada de encender la chimenea con los dedos, que la última vez fue la cortina."],
+				[{"class": "archer"}, "Te guardo la mesa de la pared, la que mira a las dos puertas."],
+				[{"night": true}, "A estas horas solo quedan los que no quieren soñar."],
+				[{"away": 3}, "Tu jarra tiene telarañas, y las arañas ya le han puesto nombre."],
+				[{"flag": "knows_informer"}, "Lo de la caravana ya lo sabes; no lo digas aquí, que las tablas oyen."],
+				[{"flag": "trusts_ottis"}, "Tú no quisiste saber; qué descanso, alguien que no pregunta."],
+				[{"flag": "informer_stopped"}, "Las caravanas llegan enteras y yo he dejado de contar cucharas."],
+				[{"flag": "informer_loose"}, "Otra carreta vacía; brindo por ella sin ganas."],
+				[{"flag": "secret_tavern"}, "Detrás del tonel tengo un libro de la Vigía con un nombre que te interesa."],
+				[{"flag": "vigia_table"}, "Los viejos vigías se sientan juntos los jueves y no hablan: beben y ya."],
+				[{"mem": "freed_children_first"}, "Los críos de la colina me han dejado la mesa llena de migas, gracias a ti."],
+				[{"mem": "accused_culprit"}, "Desde que acusaste a la de la Hondonada se miran mucho los unos a los otros."],
+				[{"mem": "killed_garrick"}, "Serví a Garrick su última jarra antes de subir; hoy no cobro y no hablo."],
+				[{"mem": "named_garrick"}, "He colgado doce jarras de doce ganchos, con su nombre cada una."],
+				[{"mem": "exiled_garrick"}, "Si Garrick pasa de noche por la puerta de atrás, aquí hay sopa; yo no lo he dicho."],
+				[{"aff": 5}, "Tu jarra es la de estaño buena, la que no presto ni al alcalde."],
+				[{"aff_max": -3}, "La cocina ha cerrado. Para ti, ha cerrado."]
+			],
+			"prompts": [
+				{
+					"id": "ottis_secret",
+					"when": {"floor": 3},
+					"line": "Creo saber quién avisa al Cuervo de las caravanas: ¿quieres oírlo?",
+					"options": [
+						{"text": "Dímelo", "reply": "Alguien que compra pan para dos y vive sola; y yo no he dicho nada.", "flags": ["knows_informer"], "feel": [0, 1, 0]},
+						{"text": "No me van los chismes", "reply": "Pues me lo como yo, con pan.", "flags": ["trusts_ottis"], "feel": [2, 0, 0]},
+						{"text": "Cuéntaselo a la guardia", "reply": "A Bram, ¿eh? Bueno... que cargue él con ello.", "flags": ["informer_to_guard"], "feel": [-1, 1, 0]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Volver a reunir a la Vigía alrededor de una mesa.",
+				"steps": [
+					[
+						{"when": {"floor": 5, "flag": "informer_to_guard"}, "text": "Bram vigila una casa toda la noche y las caravanas dejan de caer.", "flags": ["informer_stopped"]},
+						{"when": {"floor": 5, "flag": "knows_informer"}, "text": "Cae otra caravana. Ottis deja de dormir por lo que sabe.", "flags": ["informer_loose", "price_up_tavern"]},
+						{"when": {"floor": 5}, "text": "Ottis anota en la pared quién paga y quién pregunta demasiado."}
+					],
+					[{"when": {"floor": 7, "flag": "lookouts_know"}, "text": "Los vigías bajan a la taberna y piden la mesa larga.", "flags": ["vigia_table"]}, {"when": {"floor": 7}, "text": "Ottis manda recado a los antiguos vigías; contesta uno de cada tres."}],
+					[{"when": {"floor": 9, "aff": 3}, "text": "Ottis desempolva el libro de la Vigía: hay un nombre de los doce escrito en el margen.", "flags": ["secret_tavern"]}, {"when": {"floor": 9}, "text": "Ottis se guarda el libro de la Vigía bajo el tonel."}]
+				]
+			},
+			"voice": "exagera"
+		},
+		"child": {
+			"name": "Pip",
+			"short": "Pip",
+			"traits": ["curioso", "agradecido"],
+			"bonds": ["merchant", "gate_guard_a"],
+			"rumor": [
+				["¡Que {gist}! ¡Con los ojos cerrados y a la pata coja! ¿A que sí?", "¡{from} dice que {gist}! Yo lo cuento con dragón. ¡Queda mejor con dragón!"],
+				["¿Que {gist}? ¡Y que echabas humo por las orejas! Eso lo he puesto yo.", "Oye... {from} dice que {gist}. Con voz de trueno. Es mentira, ¿no?"]
+			],
+			"lines": [
+				[{}, "¡Hoy he vencido a un cubo! Bueno, se cayó solo, pero yo estaba."],
+				[{}, "¿Cuántos pisos tiene la Torre? Yo digo que mil y pico."],
+				[{}, "Si me dejas la espada un ratito no se lo digo a nadie."],
+				[{}, "Mi madre dice que no me acerque, así que me acerco de lado."],
+				[{"first": true}, "¡Me llamo Pip y voy a subir la Torre, así que ve dejándome sitio!"],
+				[{"floor": 1}, "¡Has entrado en el bosque! ¿Muerden los árboles? A mí me han dicho que muerden."],
+				[{"floor": 3}, "Los niños de la colina saben un juego de atar nudos, y gano yo, casi."],
+				[{"floor": 5}, "¿Es verdad que arriba llueve hacia los lados?"],
+				[{"floor": 9}, "Estoy guardando leña para la baliza, ¡la mía es la más gorda!"],
+				[{"hurt": true}, "¿Eso es sangre de la tuya? Jo... ¿quieres mi venda? Era del perro."],
+				[{"gear": "bare"}, "¡Vas en camisa, igual que yo! Somos un equipo."],
+				[{"gear": "fine"}, "¡Halaaa, cómo brilla! ¿Puedo tocar? Ya he tocado."],
+				[{"class": "warrior"}, "¡Tu espada es más larga que yo! Por poco."],
+				[{"class": "mage"}, "¡Haz salir una luz! Pequeña, para que no se entere mi madre."],
+				[{"class": "rogue"}, "Yo también sé esconderme: antes no me has visto, ¿a que no?"],
+				[{"class": "archer"}, "¿Me enseñas a tirar? Tengo una cuerda y mucha fe."],
+				[{"away": 3}, "¿Dónde estabas? Te he guardado un caracol, pero se ha ido."],
+				[{"flag": "pip_taught"}, "¡Mira! Pie delante, codo abajo y no cerrar los ojos; bueno, uno."],
+				[{"flag": "pip_scolded"}, "No estoy practicando nada; este palo es para... para el palo."],
+				[{"flag": "pip_mocked"}, "Ya no juego a subir; juego a contar cajas de Orla, que es de mayores."],
+				[{"flag": "pip_hero"}, "¡Subí y volví! Me temblaban las piernas todo el rato, no se lo digas a nadie."],
+				[{"flag": "pip_limp"}, "Cojeo un poquito, así que ahora soy un aventurero con historia."],
+				[{"mem": "rescued_artisans"}, "¡Han vuelto los cuatro! Brann me ha gritado que no toque el fuelle, qué alegría."],
+				[{"mem": "freed_prisoner"}, "¡Abriste una jaula! ¿Hacía ruido? Haz el ruido."],
+				[{"mem": "fought_both"}, "¡Uno contra dos! Lo he jugado en la plaza y he perdido."],
+				[{"mem": "lit_beacons"}, "¡Se veía el fuego desde mi ventana! Saludé, ¿lo viste?"],
+				[{"mem": "killed_garrick"}, "¿Ya no hay hombre de la mano negra? Entonces, ¿a quién le gano yo?"],
+				[{"mem": "exiled_garrick"}, "El de la mano negra se ha ido andando; yo le dije adiós flojito."],
+				[{"night": true}, "No estoy despierto; es que la noche ha venido muy pronto."],
+				[{"aff": 4}, "Cuando yo sea famoso diré que me enseñaste tú, pero solo un poco."],
+				[{"aff_max": -2}, "Contigo no hablo; bueno, solo para decirte que no hablo."]
+			],
+			"prompts": [
+				{
+					"id": "pip_sword",
+					"when": {"floor": 1},
+					"line": "¿Me enseñas a coger una espada? ¡Aunque sea con este palo!",
+					"options": [
+						{"text": "Ven, los pies primero", "reply": "¡Sí! ¿Los dos pies? ¡Vale, los dos!", "flags": ["pip_taught"], "deed": "taught_child"},
+						{"text": "La Torre no es para niños", "reply": "¡No soy un niño, soy casi ocho!", "flags": ["pip_scolded"], "feel": [-1, 1, 0]},
+						{"text": "¿Tú? Ja, claro que sí", "reply": "...Vale. Era una broma mía también.", "flags": ["pip_mocked"], "deed": "mocked_child"}
+					]
+				}
+			],
+			"desire": {
+				"text": "Subir la Torre.",
+				"steps": [
+					[
+						{"when": {"floor": 3, "flag": "pip_taught"}, "text": "Pip monta una escuela de palos en la plaza, con un alumno: su perro."},
+						{"when": {"floor": 3, "flag": "pip_scolded"}, "text": "Pip practica a escondidas detrás de la fuente."},
+						{"when": {"floor": 3, "flag": "pip_mocked"}, "text": "Pip deja el palo apoyado en la pared y no vuelve a cogerlo."},
+						{"when": {"floor": 3}, "text": "Pip intenta colarse por la puerta de la Torre; Bram lo devuelve por el cuello de la camisa."}
+					],
+					[
+						{"when": {"floor": 6, "flag": "pip_mocked"}, "text": "Pip se pasa los días contando cajas para Orla, muy serio."},
+						{"when": {"floor": 6}, "text": "Pip se cuela en la Torre. No vuelve a la hora de cenar.", "chance": 0.75, "flags": ["absent_child"]},
+						{"when": {"floor": 6}, "text": "Pip llega hasta el primer escalón y se vuelve a por el almuerzo."}
+					],
+					[
+						{"when": {"floor": 8, "flags": ["absent_child", "pip_taught"]}, "text": "Pip vuelve por su propio pie: pie delante, codo abajo, y sin un rasguño.", "clear": ["absent_child"], "flags": ["pip_hero"]},
+						{"when": {"floor": 8, "flag": "absent_child"}, "text": "Bram trae a Pip en brazos, con la pierna rota.", "clear": ["absent_child"], "flags": ["pip_limp"]},
+						{"when": {"floor": 8}, "text": "Pip se hace una capa con un saco y desfila por la avenida."}
+					]
+				]
+			},
+			"voice": "exagera"
+		},
+		"gate_guard_a": {
+			"name": "Bram, guardia de la Torre",
+			"short": "Bram",
+			"traits": ["severo", "leal", "rencoroso"],
+			"bonds": ["tavern", "guild", "gate_guard_b"],
+			"rumor": [
+				["¿Confirmas que {gist}? Es para el parte. Y para mí.", "{from} informa de que {gist}. ¿Correcto? Bien."],
+				["¿Algo que declarar? Me consta que {gist}.", "¿Es así? ¿De verdad {gist}? Piensa bien lo que contestas."]
+			],
+			"lines": [
+				[{}, "Puerta abierta. Lo que pase dentro no es mío."],
+				[{}, "Sin novedad. Eso aquí es mucho decir."],
+				[{}, "Se entra de cara y se sale como se pueda."],
+				[{}, "No te pares en el umbral: trae mala guardia."],
+				[{"first": true}, "Bram, guardia. Nombre, oficio y no me cuentes tu vida."],
+				[{"floor": 1}, "Primer piso hecho. Ahora te creen capaz, que es peor."],
+				[{"floor": 3}, "Han llegado presos de la colina; dos eran de mi compañía, de antes."],
+				[{"floor": 5}, "Quien pasa el muro deja de ser recluta. Tú todavía lo eres, por costumbre."],
+				[{"floor": 7}, "La Vigía. Serví allí. No preguntes con quién."],
+				[{"floor": 9}, "Si hay balizas, yo cubro la puerta: alguien tiene que quedarse."],
+				[{"floor": 10}, "Se acabó el parte. Por hoy."],
+				[{"hurt": true}, "Vuelves mal. Vuelves. Con eso vale."],
+				[{"gear": "bare"}, "¿Sin peto? Te apunto ya en la lista de quienes no salen."],
+				[{"gear": "fine"}, "Buen equipo. Doce tenían buen equipo."],
+				[{"class": "warrior"}, "Sube la guardia: llevas el codo de quien no ha hecho guardias."],
+				[{"class": "rogue"}, "A ti te cuento las monedas al salir."],
+				[{"class": "mage"}, "Nada de fuego bajo el arco, que lo barniqué yo."],
+				[{"class": "archer"}, "Cuenta flechas antes de entrar, no después."],
+				[{"night": true}, "La guardia de noche es la buena: no hay que saludar."],
+				[{"away": 3}, "Te borré de la lista y luego te volví a escribir."],
+				[{"flag": "bram_listen", "not": ["absent_gate_guard_a"]}, "Si hablas con él antes de desenvainar, ya habrás hecho más que yo."],
+				[{"flag": "bram_kill", "not": ["absent_gate_guard_a"]}, "Rápido y sin discursos; así se lo pediría él, el de antes."],
+				[{"flag": "bram_drinks"}, "Anoche bebí. No es asunto del parte."],
+				[{"flag": "bram_name"}, "El nombre que te di está en mi insignia; devuélvesela al que lo entienda."],
+				[{"flag": "bram_returned"}, "He vuelto. No lo alcancé. Me alegro, creo."],
+				[{"flag": "bram_at_peace"}, "Ayer dormí del tirón por primera vez en once años."],
+				[{"mem": "rescued_artisans"}, "Los cuatro maestros, en casa. Buen trabajo. No lo diré dos veces."],
+				[{"mem": "spared_captain"}, "Perdonaste al capitán. Yo lo habría atado más fuerte."],
+				[{"mem": "delivered_captain"}, "Capitán entregado, firmado y bajo llave. Así se hace."],
+				[{"mem": "taught_child"}, "El crío me saluda con la guardia alta; eso es cosa tuya."],
+				[{"mem": "allied_rask"}, "Con Rask no se hacen tratos; se hacen entierros."],
+				[{"mem": "opened_bridge"}, "Desertores dentro. Duermo con las botas puestas."],
+				[{"aff": 5}, "Te cubro la puerta aunque acabe mi turno."],
+				[{"aff_max": -3}, "Pasa. No te miro."]
+			],
+			"prompts": [
+				{
+					"id": "bram_garrick",
+					"when": {"floor": 3},
+					"line": "Serví doce años con Garrick: si llegas hasta él, ¿qué harás?",
+					"options": [
+						{"text": "Escucharle primero", "reply": "Escuchar... de acuerdo. Toma, empieza por un nombre: Aldo.", "flags": ["bram_listen", "bram_name"], "feel": [2, 0, 0]},
+						{"text": "Acabar con él", "reply": "Bien. Alguien tiene que decirlo.", "flags": ["bram_kill"], "feel": [0, 2, 0]},
+						{"text": "Lo que me pague mejor", "reply": "Entonces no tenemos nada que hablar.", "flags": ["bram_mercenary"], "feel": [-2, -2, 0]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Saber qué fue de su capitán.",
+				"steps": [
+					[
+						{"when": {"floor": 5, "flag": "bram_listen"}, "text": "Bram recita nombres en voz baja durante la guardia y se apunta los que recuerda."},
+						{"when": {"floor": 5}, "text": "Bram empieza a cerrar la taberna de Ottis, noche tras noche.", "flags": ["bram_drinks"]}
+					],
+					[
+						{"when": {"floor": 7, "flag": "bram_kill"}, "text": "Bram deja la lanza apoyada en el arco y sube solo a por Garrick. Rufo ocupa su puesto.", "chance": 0.8, "flags": ["absent_gate_guard_a", "sub_gate_guard_a"]},
+						{"when": {"floor": 7, "flag": "bram_mercenary"}, "text": "Bram pide la baja y se marcha sin decir adónde. Rufo ocupa su puesto.", "flags": ["absent_gate_guard_a", "sub_gate_guard_a"]},
+						{"when": {"floor": 7}, "text": "Bram limpia una insignia vieja hasta sacarle brillo.", "clear": ["bram_drinks"]}
+					],
+					[
+						{"when": {"floor": 10, "flag": "absent_gate_guard_a", "not": ["garrick_killed"]}, "text": "Bram vuelve por la puerta sin lanza y sin explicaciones. Rufo le devuelve el puesto.", "clear": ["absent_gate_guard_a", "sub_gate_guard_a"], "flags": ["bram_returned"]},
+						{"when": {"floor": 10, "flag": "absent_gate_guard_a"}, "text": "Traen el yelmo de Bram. Rufo no se atreve a ponérselo.", "flags": ["bram_dead"]},
+						{"when": {"floor": 10, "flag": "garrick_named"}, "text": "Bram clava su insignia en la puerta, debajo de doce nombres.", "flags": ["bram_at_peace"]},
+						{"when": {"floor": 10}, "text": "Bram pide, por primera vez, un día libre."}
+					]
+				]
+			},
+			"voice": "pregunta",
+			"views": {
+				"spared_captain": [-6, -1, 0],
+				"protected_culprit": [-7, -2, 0],
+				"allied_veyra": [-4, 0, 0],
+				"opened_bridge": [-7, -1, 0],
+				"delivered_captain": [3, 1, 0],
+				"accused_culprit": [2, 1, 0],
+				"closed_bridge": [3, 1, 0],
+				"hushed_culprit": [-3, -1, 0]
+			}
+		},
+		"ilaria": {
+			"name": "Ilaria Venn, la Lectora",
+			"short": "Ilaria",
+			"traits": ["orgulloso", "curioso"],
+			"bonds": ["merchant", "seer"],
+			"rumor": [
+				["Los recuerdos ajenos cuentan maravillas, número siete. Uno insiste en que {gist}.", "Alguien te admira en voz baja. No diré quién, solo que sabe que {gist}."],
+				["Qué perfume tan intenso deja un rumor... huele a que {gist}.", "No lo he leído en ningún relicario; me lo ha dicho {from}: {gist}. Delicioso."]
+			],
+			"lines": [
+				[{}, "Número siete. Sigues de una pieza; qué perseverancia."],
+				[{}, "No leo mentes; leo relicarios, que mienten menos."],
+				[{}, "En el Tablero yo soy el seis, por si se te había olvidado, que yo no."],
+				[{}, "Habla deprisa: estoy recordando algo ajeno y se enfría."],
+				[{"first": true}, "Ilaria Venn, la Lectora; tú vienes justo detrás, lo siento."],
+				[{"floor": 5}, "El muro del cinco lo pasé sin despeinarme; bueno, con un mechón."],
+				[{"floor": 6}, "Ese relicario que arde se oye desde aquí; a ti te zumba en la mochila."],
+				[{"floor": 7}, "En la niebla de la Vigía leer es como leer mojado."],
+				[{"floor": 8}, "Los desertores traen recuerdos a puñados y los venden barato."],
+				[{"floor": 10}, "Arriba se elige qué se recuerda; yo ya tengo mi lista, ¿y tú?"],
+				[{"hurt": true}, "Sangras sobre mi alfombra, y la alfombra es de otro mundo."],
+				[{"gear": "bare"}, "Atrevido atuendo; en mi mundo a eso se le llama pijama."],
+				[{"gear": "fine"}, "Eso tiene historia encima; si algún día te aburre, yo la leo."],
+				[{"class": "mage"}, "Lanzas como quien deletrea; ya cogerás soltura."],
+				[{"class": "warrior"}, "Tanto hierro para decir lo que yo digo con dos dedos."],
+				[{"class": "rogue"}, "Te he contado los anillos antes de que te acercaras."],
+				[{"class": "archer"}, "Disparar desde lejos: por fin alguien prudente."],
+				[{"night": true}, "De noche los recuerdos hablan más alto, así que no te ofendas si no te oigo."],
+				[{"away": 3}, "Por un momento creí que subía de puesto sin competencia."],
+				[{"flag": "ilaria_promise", "not": ["relic_sold", "relic_returned"]}, "El relicario ardiendo, siete: me lo prometiste y yo apunto las promesas."],
+				[{"flag": "ilaria_refused"}, "Al bosque, claro; los árboles son muy de agradecer."],
+				[{"flag": "ilaria_friend"}, "He recordado el nombre de mi hermana: Nerea. Lo digo en voz alta para comprobarlo."],
+				[{"flag": "ilaria_hurt"}, "No me mires las manos; el relicario estaba roto y yo tenía prisa."],
+				[{"flag": "secret_ilaria"}, "La baliza del norte es mía; la segunda llama, la azul, es para ti."],
+				[{"mem": "returned_relic"}, "Devolviste una fortuna a una piedra con musgo; te admiro y te detesto."],
+				[{"mem": "sold_relic"}, "Trato cumplido; rara virtud en un número siete."],
+				[{"mem": "fought_both"}, "Contra Rask y Veyra a la vez: imprudente, vistoso, casi de mi estilo."],
+				[{"mem": "allied_veyra"}, "Veyra lee peor que yo; cuando te canses, ya sabes."],
+				[{"aff": 4}, "Siéntate; con poca gente comparto silla y con menos, silencio."],
+				[{"aff_max": -3}, "Sigue andando, siete."]
+			],
+			"prompts": [
+				{
+					"id": "ilaria_buy",
+					"when": {"floor": 4},
+					"line": "Cuando encuentres el relicario que arde, véndemelo: un arma a cambio, ¿hay trato?",
+					"options": [
+						{"text": "Trato hecho", "reply": "Sabía que eras razonable; casi me caes bien.", "flags": ["ilaria_promise"], "feel": [2, 0, 0]},
+						{"text": "Es del bosque", "reply": "Qué noble; la nobleza no afila nada.", "flags": ["ilaria_refused"], "feel": [-2, 1, 0]},
+						{"text": "Me lo pensaré", "reply": "Piensa rápido; yo no envejezco bien esperando.", "flags": ["ilaria_maybe"]}
+					]
+				}
+			],
+			"desire": {
+				"text": "Recuperar su propio pasado, aunque sea con recuerdos ajenos.",
+				"steps": [
+					[{"when": {"floor": 4}, "text": "Ilaria Venn pone mesa en la plaza y un cartel: «Se compran relicarios».", "flags": ["ilaria_in_town"]}],
+					[
+						{"when": {"floor": 6, "flag": "relic_sold"}, "text": "Ilaria lee el relicario y recuerda el nombre de su hermana. No habla en todo el día.", "flags": ["ilaria_friend"]},
+						{"when": {"floor": 6, "flag": "relic_returned"}, "text": "Ilaria recoge su mesa furiosa y sube a buscar otro relicario por su cuenta.", "flags": ["absent_ilaria"]},
+						{"when": {"floor": 7}, "text": "Ilaria compra un relicario roto a un desertor.", "chance": 0.5, "flags": ["ilaria_hurt"]},
+						{"when": {"floor": 7}, "text": "Ilaria descifra media memoria ajena y se queda con las ganas."}
+					],
+					[
+						{"when": {"floor": 9, "flag": "ilaria_friend"}, "text": "Ilaria enciende una baliza por ti sin que nadie se lo pida.", "flags": ["secret_ilaria"]},
+						{"when": {"floor": 9, "flag": "absent_ilaria"}, "text": "Ilaria vuelve con las manos vendadas: leyó un relicario partido.", "clear": ["absent_ilaria"], "flags": ["ilaria_hurt"]},
+						{"when": {"floor": 9}, "text": "Ilaria pregunta a Ysolde por su pasado y paga por adelantado."}
+					]
+				]
+			},
+			"arrives": "ilaria_in_town",
+			"voice": "insinua",
+			"views": {"returned_relic": [-6, 1, 0], "smoked_hives": [-1, 0, 0], "lit_beacons": [-1, 0, 0], "sold_relic": [5, 1, 0]}
+		},
+		"merchant": {
+			"name": "Orla, la mercader",
+			"short": "Orla",
+			"traits": ["rencoroso", "pragmatico"],
+			"bonds": ["tavern", "bank", "tailor"],
+			"lines": [
+				[{}, "Mira sin tocar, o toca pagando."],
+				[{}, "Todo es de segunda mano; la primera no sobrevivió."],
+				[{"floor": 2}, "Ha cruzado la primera caravana: hay género, huele a río."],
+				[{"flag": "price_up_merchant"}, "Para ti el precio ha subido; mi primo aún cuenta las monedas que le faltan."],
+				[{"mem": "robbed_merchant"}, "El del camino era mi primo. El mundo es pequeño y mi libreta, grande."],
+				[{"mem": "paid_merchant"}, "Mi primo dice que pagaste sin regatear; creí que deliraba."],
+				[{"gear": "fine"}, "Si un día te cansas de eso, yo me canso contigo y te lo compro."],
+				[{"night": true}, "De noche solo vendo velas, y caras."]
+			],
+			"desire": {
+				"text": "Que sus caravanas lleguen enteras.",
+				"steps": [
+					[{"when": {"floor": 2, "mem": "robbed_merchant"}, "text": "A Orla le llega lo de su primo: desde hoy, a ti te cobra de más.", "flags": ["price_up_merchant"]}, {"when": {"floor": 2}, "text": "La primera caravana cruza el Vado y Orla llena el puesto."}],
+					[
+						{"when": {"floor": 4, "mem": "robbed_merchant"}, "text": "Orla pinta tu cara en la trastienda, con un precio al lado.", "flags": ["price_up_merchant"]},
+						{"when": {"floor": 5, "flag": "informer_loose"}, "text": "Una carreta de Orla no llega.", "flags": ["price_up_merchant"]},
+						{"when": {"floor": 5}, "text": "Orla compra una segunda carreta."}
+					]
+				]
+			},
+			"voice": "exagera",
+			"views": {"smoked_hives": [-2, 0, 0], "burned_hives": [2, 0, 0], "returned_relic": [-2, 0, 0]}
+		},
+		"guild": {
+			"name": "Dara, capitana del gremio",
+			"short": "Dara",
+			"traits": ["severo", "curioso"],
+			"bonds": ["gate_guard_a", "lookout"],
+			"lines": [
+				[{}, "El tablón no muerde; los encargos, a veces."],
+				[{}, "Firma aquí, y aquí por si no vuelves."],
+				[{"floor": 2}, "Ya hay encargos colgados; quien llega primero elige el menos tonto."],
+				[{"floor": 5}, "Has pasado el muro: el gremio te sube de clavo en la pared."],
+				[{"mem": "fought_both"}, "Dos tenientes a la vez no estaba en ningún encargo; lo he añadido."],
+				[{"mem": "lit_beacons"}, "Anoche se vio cada baliza; hacía años que el gremio no salía junto."],
+				[{"gear": "bare"}, "Con ese equipo no te doy ni el encargo de las ratas."],
+				[{"class": "warrior"}, "Otro mandoble; guárdalo, que tengo lámparas bajas."]
+			],
+			"voice": "pregunta",
+			"views": {"allied_veyra": [-3, -1, 0], "allied_rask": [-3, -1, 0], "burned_hives": [1, 2, 0]}
+		},
+		"bank": {
+			"name": "Tessin, el banquero",
+			"short": "Tessin",
+			"traits": ["pragmatico", "orgulloso"],
+			"bonds": ["merchant", "carpenter"],
+			"lines": [
+				[{}, "La cámara sigue en obras; la paciencia no rinde interés."],
+				[{}, "Cuento dos veces y me fío cero."],
+				[{"floor": 3}, "Con gente nueva llegan monedas raras; las muerdo una a una."],
+				[{"floor": 8}, "Han venido a sacar sus ahorros para huir; les he dicho que vuelvan el martes."],
+				[{"gear": "fine"}, "Si eso es empeñable, hablemos."],
+				[{"night": true}, "La cámara duerme y yo encima."],
+				[{"away": 3}, "Tu cuenta estaba a punto de pasar a mi nombre."]
+			],
+			"voice": "insinua",
+			"views": {"paid_merchant": [-1, 0, 0], "opened_bridge": [-3, 0, 0], "sold_relic": [2, 1, 0], "closed_bridge": [2, 0, 0]}
+		},
+		"gate_guard_b": {
+			"name": "Hilda, guardia de la Torre",
+			"short": "Hilda",
+			"traits": ["compasivo"],
+			"bonds": ["gate_guard_a"],
+			"lines": [
+				[{}, "Las zonas rojas del suelo son ataques: fuera de ellas."],
+				[{}, "Si ves una hoguera, siéntate; no es de cobardes."],
+				[{"floor": 2}, "En el Vado, dentro de la aldea no te toca ningún bandido."],
+				[{"floor": 5}, "Cuantos más pisos pasas, más se agradece una hoguera."],
+				[{"hurt": true}, "Te han dado bien; antes de volver, come algo."],
+				[{"night": true}, "Los de día dicen que no pasa nada; los de noche sabemos mejor."],
+				[{"flag": "sub_gate_guard_a"}, "Rufo ocupa el sitio de Bram y todavía coge la lanza por el lado que pincha."]
+			],
+			"voice": "pregunta"
+		},
+		"bard": {
+			"name": "Fenn, el bardo",
+			"short": "Fenn",
+			"traits": ["curioso"],
+			"bonds": ["tavern"],
+			"lines": [
+				[{}, "Cien puertas, cien pisos, cien canciones, y voy por la primera."],
+				[{}, "Si me das una moneda, la canción acaba bien."],
+				[{"floor": 1}, "Ya tienes media estrofa; la otra media depende de que vuelvas."],
+				[{"floor": 5}, "Lo del muro lo canto con tambor."],
+				[{"floor": 10}, "Tengo dos versiones para la plaza, la alegre y la otra."],
+				[{"mem": "burned_hives"}, "Compuse «Humo sobre el Vado»; no la piden para bodas."],
+				[{"night": true}, "De noche las canciones se acuerdan de quien las escribió."]
+			],
+			"voice": "exagera"
+		},
+		"old_man": {
+			"name": "Perrin, el abuelo",
+			"short": "Perrin",
+			"traits": ["compasivo"],
+			"bonds": ["tavern", "child"],
+			"lines": [
+				[{}, "De joven, el bosque tenía nombre y cantaba; ahora solo grita."],
+				[{}, "Las bestias son animales, no monstruos; dejan buen cuero."],
+				[{"floor": 3}, "Si ves un cuervo en lo alto, no lo ignores."],
+				[{"floor": 6}, "Lo que arde en ese camino no es leña: son recuerdos."],
+				[{"mem": "returned_relic"}, "Esta mañana lo he oído cantar, flojito, como antes."],
+				[{"mem": "sold_relic"}, "Ya no espero oírlo cantar; me sentaré igual."],
+				[{"night": true}, "De noche pienso más claro y duermo menos."],
+				[{"mem": "returned_relic", "flag": "hives_smoked", "not": ["hint_forest_voice"]}, "Ahumaste donde otros queman y devolviste lo ajeno... el bosque enseñaba su canto a gente así.", ["hint_forest_voice"]],
+				[{"flag": "hint_forest_voice"}, "Lo del canto no se aprende en un taller; busca donde el bosque calla."]
+			],
+			"voice": "calla"
+		},
+		"fruit_seller": {
+			"name": "Maren, la frutera",
+			"short": "Maren",
+			"traits": ["agradecido"],
+			"bonds": ["merchant", "alchemist"],
+			"lines": [
+				[{}, "Manzanas del bosque, con gusano de cortesía."],
+				[{}, "Recoge hierbas en los pisos, que Mira las paga en pociones."],
+				[{"floor": 1}, "Mis carros ya no vuelven vacíos."],
+				[{"floor": 2}, "Con el Vado abierto vuelven las ciruelas."],
+				[{"mem": "burned_hives"}, "Sin abejas no habrá manzanas el año que viene; piensa en eso."],
+				[{"mem": "smoked_hives"}, "Mis manzanos tienen abejas y yo tengo sidra."],
+				[{"away": 3}, "Te guardé una pera; ahora es casi vinagre."]
+			],
+			"voice": "insinua"
+		},
+		"hunter": {
+			"name": "Jorik, el cazador",
+			"short": "Jorik",
+			"traits": ["severo"],
+			"bonds": ["old_man"],
+			"lines": [
+				[{}, "Arañas, escarabajos, abejas gigantes: todo deja algo que aprovechar."],
+				[{}, "No sigas huellas que van en círculo."],
+				[{"floor": 2}, "Cerca del Vado los animales ya no beben de noche."],
+				[{"floor": 7}, "En la niebla se caza de oído."],
+				[{"mem": "burned_hives"}, "Vi el humo; las reinas que escapen vendrán enfadadas."],
+				[{"mem": "left_prisoner"}, "A un animal en el cepo no se le deja; a uno de los tuyos, menos."],
+				[{"night": true}, "De noche los animales no huyen: observan."]
+			],
+			"voice": "calla",
+			"views": {"spared_captain": [-2, 0, 0], "burned_hives": [-3, 0, 0], "smoked_hives": [2, 1, 0]}
+		},
+		"wounded": {
+			"name": "Sorel, aventurero",
+			"short": "Sorel",
+			"traits": ["miedoso"],
+			"bonds": ["gate_guard_b", "alchemist"],
+			"lines": [
+				[{}, "Me faltó un bloqueo; con uno a tiempo se para casi todo."],
+				[{}, "Pociones a mano y no pelees sin vida: lo aprendí tarde."],
+				[{"floor": 4}, "La botica de Marta, en la Hondonada, me salvó con una cataplasma."],
+				[{"floor": 6}, "Ya muevo tres dedos; para el viernes, el cuarto."],
+				[{"hurt": true}, "Ven, que entre dos hacemos una persona entera."],
+				[{"mem": "left_prisoner"}, "Dejaste a uno dentro... a mí también me dejaron una vez."],
+				[{"mem": "freed_prisoner"}, "Que alguien se pare a abrir una jaula; no sabes lo que es eso."]
+			],
+			"voice": "exagera"
+		},
+		"seer": {
+			"name": "Ysolde, la vidente",
+			"short": "Ysolde",
+			"traits": ["curioso"],
+			"bonds": ["old_man"],
+			"lines": [
+				[{}, "Veo caminos que se bifurcan: uno sube, otro vuelve."],
+				[{}, "Hay quien oye a la Torre respirar de noche; no hagas la prueba."],
+				[{"floor": 5}, "Tu sombra es más larga que hace unos pisos."],
+				[{"floor": 7}, "En la Vigía los rastros brillan para quien sabe mirar."],
+				[{"floor": 9}, "Veo una antorcha apagada que no debería estarlo; elige bien a quién la das."],
+				[{"mem": "prayed"}, "La piedra te escuchó; contestar es otra cosa."],
+				[{"mem": "returned_relic"}, "El cuenco humea verde: algo se ha cerrado bien."],
+				[{"gear": "bare", "floor": 5, "night": true, "not": ["hint_bare_path"]}, "Cinco pisos y sin hierro encima: hubo quien subía así, con el cuerpo por única arma.", ["hint_bare_path"]],
+				[{"flag": "hint_bare_path"}, "Las manos vacías también abren puertas; la Torre recuerda cuál."]
+			],
+			"voice": "insinua"
+		},
+		"lookout": {
+			"name": "Kael, el vigía",
+			"short": "Kael",
+			"traits": ["leal"],
+			"bonds": ["guild", "gate_guard_b"],
+			"lines": [
+				[{}, "Ahí está el patio de entrenamiento; los muñecos no devuelven los golpes, casi."],
+				[{}, "Desde aquí veo humo en tres sitios y ninguno es cocina."],
+				[{"floor": 5}, "El puesto avanzado ya no enciende luces."],
+				[{"floor": 7}, "Mi padre fue vigía arriba; si ves su silbato, déjalo donde está."],
+				[{"mem": "told_lookouts_truth"}, "Ahora sé lo de su capitán; prefiero saberlo."],
+				[{"mem": "helped_scout"}, "El explorador llegó con tu venda puesta."],
+				[{"mem": "ignored_scout"}, "Un explorador no llegó; guardo su manta."],
+				[{"flag": "vigia_table"}, "Los jueves bajo a la mesa larga de Ottis."]
+			],
+			"desire": {
+				"text": "Saber qué pasó en la Vigía.",
+				"steps": [
+					[
+						{"when": {"floor": 7, "mem": "told_lookouts_truth"}, "text": "Kael y los viejos vigías juran defender la muralla de Albor.", "flags": ["lookouts_know"]},
+						{"when": {"floor": 7, "flag": "lookouts_told"}, "text": "Los vigías ya saben la verdad y piden sitio en la muralla.", "flags": ["lookouts_know"]},
+						{"when": {"floor": 8}, "text": "Kael sigue mirando al norte, esperando un silbato."}
+					]
+				]
+			},
+			"voice": "calla"
+		},
+		"kaito": {
+			"name": "Kaito, arquero de las mareas",
+			"short": "Kaito",
+			"traits": ["curioso"],
+			"bonds": ["sunna"],
+			"lines": [
+				[{}, "Vengo de un mundo de islas; aquí no hay mar, pero el bosque huele casi igual."],
+				[{"not": ["hero_kaito_found"]}, "Dejé mi macuto en el piso 2, bajo la tienda del campamento más cercano al camino."],
+				[{"flag": "hero_kaito_found"}, "¡Encontraste mi macuto! Quédate con lo que lleve."],
+				[{"floor": 1}, "Los del Cuervo tienen mala puntería y buena memoria."],
+				[{"floor": 3}, "Las aldeas me recuerdan a mi puerto: dentro nadie pelea."],
+				[{"class": "archer"}, "Suelta la cuerda al exhalar; en el mar no hay otra manera."],
+				[{"night": true}, "De noche busco estrellas que conozca."]
+			],
+			"voice": "pregunta"
+		},
+		"lysa": {
+			"name": "Lysa, cirujana de campo",
+			"short": "Lysa",
+			"traits": ["compasivo"],
+			"bonds": ["alchemist", "wounded"],
+			"lines": [
+				[{}, "Me trajeron por mis manos, no por mi espada."],
+				[{"not": ["hero_lysa_found"]}, "Escondí mi botiquín en el piso 3, al fondo, lo más lejos de la entrada."],
+				[{"flag": "hero_lysa_found"}, "Mi botiquín... hoy me hace más falta que a ti."],
+				[{"floor": 2}, "A un dormido se llega callando o no se llega."],
+				[{"floor": 4}, "Preguntar también es medicina: se aprende dónde duele."],
+				[{"hurt": true}, "No te muevas, que esto escuece antes de curar."],
+				[{"flag": "mira_hurt"}, "La mano de Mira curará, si deja de usarla."]
+			],
+			"voice": "pregunta"
+		},
+		"tob": {
+			"name": "Tob, cartógrafo de un mundo sin norte",
+			"short": "Tob",
+			"traits": ["curioso"],
+			"bonds": ["grix"],
+			"lines": [
+				[{}, "En mi mundo los mapas duran un día; la Torre al menos repite sus trampas."],
+				[{"not": ["hero_tob_found"]}, "Enterré mi cuaderno en el piso 4, junto a las trampas del sendero."],
+				[{"flag": "hero_tob_found"}, "¡Mi cuaderno! Trazos de mundos que ya no existen."],
+				[{"floor": 2}, "Las aldeas son los únicos sitios seguros del mapa; las marco en verde."],
+				[{"floor": 4}, "En la Hondonada vieron pasar al Cuervo; pregunta con calma."],
+				[{"floor": 7}, "Con esa niebla, dibujo con los ojos cerrados y sale mejor."],
+				[{"night": true}, "De noche Albor se mueve medio palmo al este; no me crees, lo sé."]
+			],
+			"voice": "exagera"
+		},
+		"sunna": {
+			"name": "Sunna, domadora de tormentas",
+			"short": "Sunna",
+			"traits": ["orgulloso"],
+			"bonds": ["kaito"],
+			"lines": [
+				[{}, "Sé cantar a los vientos, pero aquí el cielo es un techo de piedra."],
+				[{"not": ["hero_sunna_found"]}, "Dejé un fardo en el piso 5, junto a las cajas de un campamento."],
+				[{"flag": "hero_sunna_found"}, "Mi pandero de tormenta... ya no tengo viento que llamar."],
+				[{"floor": 4}, "Los tenientes del puesto se odian: úsalo."],
+				[{"floor": 5}, "Aquella tormenta no era mía, y lo digo por si preguntan."],
+				[{"class": "mage"}, "Lo tuyo es trueno sin nube; qué raro y qué bonito."],
+				[{"night": true}, "De noche casi oigo una ráfaga."]
+			],
+			"voice": "insinua"
+		},
+		"grix": {
+			"name": "Grix, ingeniero de las galerías",
+			"short": "Grix",
+			"traits": ["pragmatico"],
+			"bonds": ["tob", "carpenter"],
+			"lines": [
+				[{}, "Yo construía túneles; una torre es un túnel al revés."],
+				[{"not": ["hero_grix_found"]}, "Escondí mi caja de herramientas en el piso 6, al fondo, lejos de la entrada."],
+				[{"flag": "hero_grix_found"}, "¡Mi caja! Hay más ingenio ahí que en toda Albor."],
+				[{"floor": 2}, "No pises donde brilla el fuego."],
+				[{"floor": 6}, "Los charcos verdes son veneno de verdad: rodéalos."],
+				[{"mem": "opened_bridge"}, "Con gente nueva hacen falta desagües; nadie piensa en los desagües."],
+				[{"night": true}, "De noche engraso bisagras ajenas."]
+			],
+			"voice": "calla"
+		},
+		"nadir": {
+			"name": "Nadir, ladrona de espejos",
+			"short": "Nadir",
+			"traits": ["miedoso"],
+			"bonds": ["lysa"],
+			"lines": [
+				[{}, "Robaba espejos en un mundo que se miraba demasiado; aquí me miro poco."],
+				[{"not": ["hero_nadir_found"]}, "Escondí mi botín en el piso 8, junto a las pozas verdes del pantano."],
+				[{"flag": "hero_nadir_found"}, "¡Mi botín! Tan bien escondido que ni yo."],
+				[{"floor": 5}, "Las pistas de la Vigía las dejó alguien que quería que las encontraran."],
+				[{"floor": 8}, "El agua de allí no refleja: por eso la elegí."],
+				[{"gear": "fine"}, "Bonito brillo; no te preocupes, estoy retirada, casi."],
+				[{"night": true}, "De noche no hay reflejos y se descansa."],
+				[{"mem": "robbed_merchant", "flag": "relic_returned", "not": ["hint_mirror_thief"]}, "Robas y devuelves lo que más vale: en mi ciudad eso era un oficio, y tenía espejos por maestros.", ["hint_mirror_thief"]],
+				[{"flag": "hint_mirror_thief"}, "Lo del espejo no lo repito; mírate en el agua del piso ocho."]
+			],
+			"voice": "insinua"
+		},
+		"veyd": {
+			"name": "Veyd, caballero de un reino sin nombre",
+			"short": "Veyd",
+			"traits": ["leal", "severo"],
+			"bonds": ["gate_guard_a"],
+			"lines": [
+				[{}, "Serví a un rey que ya no existe; aquí sirvo a la Torre, que sigue en pie."],
+				[{"not": ["hero_veyd_found"]}, "Dejé mi escudo en el piso 9, bajo la tienda más lejana de un campamento."],
+				[{"flag": "hero_veyd_found"}, "Mi escudo, viejo amigo; llévalo con honor, o lo que quede de él."],
+				[{"floor": 5}, "Los capitanes del Cuervo no pelean: interrogan."],
+				[{"floor": 9}, "Cuando se enciende una baliza, se jura algo; no la enciendas en vano."],
+				[{"class": "warrior"}, "Un mandoble bien llevado es media corte."],
+				[{"night": true}, "De noche repito el nombre del rey para no perderlo, y pierdo una letra."]
+			],
+			"voice": "calla"
+		}
+	}
+}

@@ -2,18 +2,6 @@ extends RefCounted
 ## Servidor de la ciudad: mueve al héroe en el plano de Layouts.city(), decide con quién puede hablar
 ## y qué le responde. El cliente solo manda entradas (Dictionary) y recibe estado (Dictionary).
 
-## Frases de los talleres, que todavía no abren nada.
-const WORKSHOP_LINES := {
-	"blacksmith": "El yunque aún está frío. Pronto podrás encargarme armas y armaduras.",
-	"alchemist": "Mis alambiques siguen en cajas. Vuelve pronto por tus pociones.",
-	"carpenter": "Estoy cortando vigas. Todavía no acepto encargos.",
-	"tailor": "Aún no he abierto el taller, pero ya te estoy tomando las medidas.",
-	"guild": "El gremio tendrá encargos para ti en cuanto ordene el tablón.",
-	"merchant": "La mercancía viene de camino. Paciencia.",
-	"bank": "La cámara todavía no está lista para guardar nada.",
-	"tavern": "La cerveza llega mañana. Hoy solo hay conversación.",
-}
-
 ## Segundos que un paseante se para en cada extremo antes de volver.
 const WANDER_REST := 2.5
 ## Segundos que tarda un paseante en arrancar o frenar.
@@ -23,15 +11,24 @@ const CHAT_RANGE := 72.0
 const CHAT_COOLDOWN := 30.0
 
 var world: CombatWorld
+## Progreso en la torre; lleva dentro lo que el pueblo sabe y opina (tower.town). Ver set_tower().
+var tower := TowerState.new()
 var layout: FloorLayout
+var inventory: InventoryApi
+var craft: CraftApi
+## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
+var save_path := ""
 
 var _folk: Array = []
 var _strolls := {}  # id -> {t: su reloj de paseo, gain, chat, cool, to: con quién charla}
 var _day := true
 var _interact_prev := false
-var _visits := {}
 var _events: Array = []
-var _obstacle_by_resident := {}  # id -> obstáculo, para quitarlo cuando no está
+var _obstacle_by_resident := {}  # id de habitante (sin prefijo) -> obstáculo, para quitarlo cuando no está
+var _town := {}  # lo que se ve del pueblo (TownMind.view); se rehace al hablar o al cambiar la torre
+var _asking := {}  # la decisión en pantalla: {id, prompt, at}
+## Quien te sigue en un encargo: {who, id (del plano), at, trail: por dónde has pasado, told: ya ha hablado al llegar}.
+var _follower := {}
 
 
 func _init(seed_value := 1) -> void:
@@ -44,11 +41,56 @@ func _init(seed_value := 1) -> void:
 		if npc.has("wander"):
 			_folk.append(npc)
 			_strolls[npc["id"]] = {"t": 0.0, "gain": 1.0, "chat": 0.0, "cool": 0.0, "to": ""}
-		elif String(npc["id"]).begins_with("res_"):
+		else:
 			for obstacle: Dictionary in world.obstacles:
 				if (obstacle["position"] as Vector2).is_equal_approx(npc["position"]):
-					_obstacle_by_resident[String(npc["id"]).trim_prefix("res_")] = obstacle
-	_apply_hours(GameClock.is_day())
+					_obstacle_by_resident[mind_id(npc["id"])] = obstacle
+	inventory = InventoryApi.new(world.player)
+	craft = CraftApi.new(world.player)
+	_day = GameClock.is_day()
+	set_tower(tower)
+
+
+## Pone la partida del jugador: el pueblo se entera de lo que haya pasado desde la última visita.
+func set_tower(p_tower: TowerState) -> void:
+	tower = p_tower
+	craft.tower = tower
+	tower.town.hero_class = world.player.class_id
+	tower.town.sync(tower)
+	tower.town.pass_day(tower, today())
+	_refresh_town()
+
+
+## Número del día del juego. El pueblo no mira el reloj: se lo dice el servidor.
+static func today() -> int:
+	return int(GameClock.now() / GameClock.cycle_seconds())
+
+
+## "npc_tailor" o "res_child" -> "tailor", "child": el nombre con el que lo conoce TownMind.
+static func mind_id(npc_id: String) -> String:
+	return npc_id.trim_prefix("npc_").trim_prefix("res_")
+
+
+func _refresh_town() -> void:
+	_town = tower.town.view(tower)
+	_start_following()
+	_apply_hours(_day)
+
+
+## Carga el progreso de `path` y a partir de ahí lo guarda ahí.
+func open_save(path: String) -> void:
+	save_path = path
+	ProgressStore.load_into(world.player, path)
+	world.player.reset(layout.player_spawn)
+	inventory.take_events()
+	set_tower(ProgressStore.load_tower(path))
+	save()  # un personaje nuevo se queda con sus piezas de inicio aunque salga sin hacer nada
+
+
+func save() -> void:
+	if not save_path.is_empty():
+		ProgressStore.save_from(world.player, save_path)
+		ProgressStore.save_tower(tower, save_path)
 
 
 ## Si un residente con ese horario está en la calle.
@@ -60,17 +102,31 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var message: InputMessage = InputMessage.from_dict(input)
 	message.move_dir = message.move_dir.limit_length(1.0)
 	var interact := bool(message.actions.get("interact", false))
+	if inventory.apply(message.actions.get("inventory")):
+		save()
+	if craft.apply(message.actions.get("craft")):
+		save()
+	var choice: Variant = message.actions.get("choose")
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
 	world.step(delta)
 	_stroll(delta)
+	_follow(delta)
 	var day := GameClock.is_day()
 	if day != _day:
-		_apply_hours(day)
+		tower.town.pass_day(tower, today())  # anochece o amanece: puede haber empezado otro día
+		_day = day
+		_refresh_town()
 	var near := _nearest_portal()
+	if not _asking.is_empty() and world.player.position.distance_to(_asking["at"]) > 40.0:
+		_asking = {}
+	if choice != null:
+		_choose(int(choice))
 	if interact and not _interact_prev and not near.is_empty():
 		_use(near)
 	_interact_prev = interact
+	_events.append_array(inventory.take_events())
+	_events.append_array(craft.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -90,12 +146,19 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 			walk[3] = toward.y
 			walk.append(1)
 		folk[npc["id"]] = walk
+	if not _follower.is_empty():
+		var at: Vector2 = _follower["at"]
+		var dir: Vector2 = _follower["dir"]
+		folk[_follower["id"]] = [at.x, at.y, dir.x, dir.y, _follower["speed"]]
 	return {
 		"player": {"position": [player.position.x, player.position.y], "z": player.z,
 			"velocity": [player.velocity.x, player.velocity.y]},
 		"day": _day,
 		"folk": folk,
 		"near": near,
+		"town": _town,
+		"inventory": inventory.snapshot(),
+		"craft": craft.snapshot(),
 		"events": _events.duplicate(),
 	}
 
@@ -159,8 +222,14 @@ func _apply_hours(day: bool) -> void:
 	for id: String in _obstacle_by_resident:
 		var obstacle: Dictionary = _obstacle_by_resident[id]
 		world.obstacles.erase(obstacle)
-		if present(Residents.hours(Residents.find(id)), day):
+		if _here(id):
 			world.obstacles.append(obstacle)
+
+
+## Si se le puede encontrar ahora: en su horario y sin haber faltado del pueblo.
+func _here(id: String) -> bool:
+	return present(Residents.hours(Residents.find(id)), _day) and not id in _town.get("absent", []) \
+			and _follower.get("who", "") != id
 
 
 func _nearest_portal() -> Dictionary:
@@ -168,31 +237,129 @@ func _nearest_portal() -> Dictionary:
 	var best_distance := INF
 	for portal: Dictionary in layout.portals:
 		var action := String(portal["action"])
-		if action.begins_with("talk:") and not present(Residents.hours(Residents.find(action.trim_prefix("talk:"))), _day):
+		if action.begins_with("talk:") and not _here(action.trim_prefix("talk:")):
 			continue
 		var distance := world.player.position.distance_to(portal["position"])
 		if distance <= float(portal["radius"]) and distance < best_distance:
 			best_distance = distance
-			best = {"id": String(portal["id"]), "label": String(portal["label"]), "action": action}
+			best = {"id": String(portal["id"]), "label": _label(portal), "action": action}
+	var spot: Dictionary = _town.get("spot", {})
+	if not spot.is_empty() and world.player.position.distance_to(_cell(spot["at"])) <= minf(best_distance, 56.0):
+		best = {"id": "event", "label": "Mirar lo que pasa", "action": "event:"}
 	return best
+
+
+static func _cell(cell: Array) -> Vector2:
+	return Vector2(float(cell[0]) + 0.5, float(cell[1]) + 0.5) * 32.0
+
+
+## Si hay un encargo de acompañar, quien lo pidió sale de su sitio y va detrás de ti.
+func _start_following() -> void:
+	var wanted: Dictionary = _town.get("follow", {})
+	if wanted.is_empty():
+		_follower = {}
+		return
+	if _follower.get("who", "") == wanted["who"]:
+		return
+	for npc: Dictionary in layout.npcs:
+		if not npc.has("wander") and mind_id(npc["id"]) == wanted["who"]:
+			_follower = {"who": wanted["who"], "id": npc["id"], "at": npc["position"], "trail": [], "dir": Vector2.DOWN, "speed": 0.0, "told": false}
+
+
+## Sigue tus pasos a un par de metros (así no atraviesa casas) y al llegar al sitio te dice lo suyo.
+func _follow(delta: float) -> void:
+	if _follower.is_empty():
+		return
+	var me := world.player.position
+	var trail: Array = _follower["trail"]
+	if trail.is_empty() or (trail.back() as Vector2).distance_to(me) > 12.0:
+		trail.append(me)
+	var at: Vector2 = _follower["at"]
+	var left := 240.0 * delta if at.distance_to(me) > 56.0 else 0.0
+	_follower["speed"] = left / delta
+	while left > 0.0 and not trail.is_empty():
+		var next: Vector2 = trail[0]
+		var step := minf(left, at.distance_to(next))
+		if step > 0.0:
+			_follower["dir"] = (next - at).normalized()
+		at = at.move_toward(next, step)
+		left -= step
+		if at.is_equal_approx(next):
+			trail.pop_front()
+	_follower["at"] = at
+	var wanted: Dictionary = _town["follow"]
+	var near := at.distance_to(_cell(wanted["to"]))
+	if near > 150.0:
+		_follower["told"] = false
+	elif near <= 90.0 and not _follower["told"]:
+		_follower["told"] = true
+		_ask(wanted["who"], tower.town.name_of(wanted["who"], tower), wanted["id"], wanted["line"], wanted["options"])
+
+
+func _ask(id: String, who: String, prompt: String, line: String, options: Array) -> void:
+	_asking = {"id": id, "prompt": prompt, "at": world.player.position}
+	_events.append({"t": "talk", "name": who, "line": line, "options": options.map(func(o: Dictionary) -> String: return o["text"])})
+
+
+## El rótulo del portal, al día: puerta cerrada o quien ocupa ahora el sitio.
+func _label(portal: Dictionary) -> String:
+	var action := String(portal["action"])
+	var id := action.get_slice(":", 1)
+	if not TownMind.people().has(id):
+		return String(portal["label"])
+	if id in _town["absent"]:
+		return "Puerta cerrada"
+	return "Hablar con " + String(_town["names"][id])
+
+
+## Lo que un habitante puede ver del héroe.
+func _sight() -> Dictionary:
+	var worn: Dictionary = world.player.equipment
+	var fine := worn.values().any(func(piece: Dictionary) -> bool: return String(piece.get("rarity", "common")) != "common")
+	return {"gear": "fine" if fine else ("" if worn.has("chest") else "bare"), "night": not _day}
+
+
+func _talk(id: String) -> void:
+	tower.town.hero_class = world.player.class_id
+	var said := tower.town.talk(id, tower, _sight())
+	_asking = {} if String(said["prompt"]).is_empty() else {"id": id, "prompt": said["prompt"], "at": world.player.position}
+	_events.append({"t": "talk", "name": said["name"], "line": said["line"], "options": said["options"]})
+	_refresh_town()
+	save()  # lo hablado deja huella
+
+
+func _choose(index: int) -> void:
+	if _asking.is_empty():
+		return
+	var id: String = _asking["id"]
+	var reply := tower.town.choose(id, _asking["prompt"], index, tower)
+	if reply.is_empty():
+		return
+	var title := String(_asking.get("title", ""))
+	_asking = {}
+	_events.append({"t": "talk", "name": title if id.is_empty() else tower.town.name_of(id, tower), "line": reply, "options": []})
+	_refresh_town()
+	save()  # lo hablado deja huella
 
 
 func _use(portal: Dictionary) -> void:
 	var action: String = portal["action"]
-	var visit: int = _visits.get(action, 0)
-	_visits[action] = visit + 1
-	if action.begins_with("talk:"):
-		var entry := Residents.find(action.trim_prefix("talk:"))
-		_events.append({"t": "talk", "name": String(entry["name"]),
-			"line": Residents.line_for(entry, 0, visit, {}, not _day)})
-	elif action.begins_with("building:"):
-		var id := action.trim_prefix("building:")
-		var npc: Dictionary = Layouts.NPCS.get(id, {})
-		_events.append({"t": "talk", "name": String(npc.get("name", portal["label"])),
-			"line": String(WORKSHOP_LINES.get(id, "Pronto."))})
+	var id := action.get_slice(":", 1)
+	if action.begins_with("event:"):
+		var spot: Dictionary = _town["spot"]
+		_ask("", spot["title"], spot["id"], spot["line"], spot["options"])
+		_asking["title"] = spot["title"]
+	elif (action.begins_with("talk:") or action.begins_with("building:")) and TownMind.people().has(id):
+		if id in _town["absent"]:
+			_events.append({"t": "talk", "name": "Puerta cerrada", "options": [],
+				"line": TownMind.closed_line(id)})
+		else:
+			_talk(id)
 	elif action == "to_training":
 		_events.append({"t": "goto", "scene": "res://client/arena.tscn"})
+	elif action == "tower":
+		_events.append({"t": "goto", "scene": "res://client/floor.tscn"})
 	elif action == "to_arena":
 		_events.append({"t": "goto", "scene": "res://client/menu.tscn"})
 	else:
-		_events.append({"t": "talk", "name": String(portal["label"]), "line": "Pronto."})
+		_events.append({"t": "talk", "name": String(portal["label"]), "line": "Pronto.", "options": []})

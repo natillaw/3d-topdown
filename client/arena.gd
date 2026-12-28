@@ -2,6 +2,7 @@ extends Node3D
 ## Cliente de la arena: lee el teclado y el ratón, manda la entrada al servidor y dibuja lo que devuelve.
 ## No toca la simulación: solo usa los diccionarios de LocalServer.tick().
 
+const GearLook := preload("res://client/gear_look.gd")
 const PX := 1.0 / 40.0  # 1 m = 40 px de simulación
 ## Cámara isométrica única y fija: en PvP todos ven lo mismo.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -32,11 +33,14 @@ var _was_charged := false
 var _aim_point := Vector2(480, 300)
 var _foe_state := -1
 var _bandit_wear: Array[Node3D] = []
+var _foes := {}  # bandido -> su personaje en escena
 var _fury_ring: MeshInstance3D
 var _fury_next := 0.0    # segundos hasta renovarla
 var _foe_dash := false
 var _feint_time := 0.0   # segundos de aviso de la finta vistos en el cuadro anterior
-var _hero_gear: Array = []
+var _wardrobe: Dictionary = {}  # equipo guardado por clase: {clase: {ranura: {id, rarity}}}
+## Archivo del progreso. Vacío = el del jugador, salvo con entrada automática (capturas y pruebas), que no lo lee.
+var save_path := ""
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
 var scripted_input: Callable
 
@@ -44,11 +48,15 @@ var scripted_input: Callable
 func _ready() -> void:
 	_build_arena()
 	var saved := CharacterSave.load_character()
-	_hero_gear = (saved["gear"] as Array).duplicate()
-	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], saved["gear"])
+	if save_path.is_empty() and not scripted_input.is_valid():
+		save_path = ProgressStore.client_path()
+	_wardrobe = InventoryApi.saved_equipment(save_path)
+	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], [])
+	saved["gear"] = []
 	CharacterSave.apply(hero, saved)
+	GearLook.dress(hero, _wardrobe.get("warrior", {}))
 	foe = _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"])
-	_dress_bandit()
+	_dress_bandit("bandit_swordsman")
 	add_child(dummy)
 	dummy.visible = false
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -253,6 +261,8 @@ func _physics_process(delta: float) -> void:
 	for event: Dictionary in state["events"]:
 		_on_event(event)
 	var enemy: Dictionary = state["enemies"][0]
+	if enemy["kind"] in BanditLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
+		_dress_bandit(enemy["kind"])
 	_tick_class(hero, state["player"], enemy, delta)
 	world_fx.apply(state, {0: _class_fx.get(hero)})
 	_track_foe(enemy, delta)
@@ -334,8 +344,8 @@ func _sync_class(fighter: Fighter, view: Dictionary) -> void:
 	var id := String(view.get("class", "warrior"))
 	if id == fighter.class_id:
 		return
+	fighter.set_class(id)  # primero: al cambiar de clase se quita todo lo que cuelga de los huesos
 	_dress(fighter, id)
-	fighter.set_class(id)
 	var old: ClassFx = _class_fx.get(fighter)
 	if old != null:
 		old.queue_free()
@@ -353,54 +363,23 @@ func _tick_class(fighter: Fighter, view: Dictionary, rival: Dictionary, delta: f
 
 ## Ropa de cada clase: `gear` = piezas puestas, `dye` un tinte sobre todas o `paint` un color por material. Sin ello, el guerrero: la del personaje.
 ## El bandido: cuero pardo y granate, pañuelo en la cabeza y faja. Se le reconoce de lejos frente a las cuatro clases.
-func _dress_bandit() -> void:
-	foe.repaint({"tela": "#a42a40", "acero": "#8a5c44", "acero_osc": "#543a30", "cuero": "#764c38", "oro": "#b98a4a",
-			"rojo": "#a42a40", "legs.tela": "#6c544a"})
-	var cloth := ArtKit.material("accent", Color(0.7, 0.9, 1.5), true)
-	var cap := SphereMesh.new()
-	cap.is_hemisphere = true
-	cap.radius = 0.134
-	cap.height = 0.14
-	_wear(["Head", "head"], cap, Vector3(0, 1.755, -0.005), cloth)
-	var band := CylinderMesh.new()
-	band.top_radius = 0.137
-	band.bottom_radius = 0.135
-	band.height = 0.045
-	band.cap_top = false
-	band.cap_bottom = false
-	_wear(["Head", "head"], band, Vector3(0, 1.762, -0.005), cloth)
-	var tail := BoxMesh.new()
-	tail.size = Vector3(0.05, 0.2, 0.025)
-	for side: float in [-1.0, 1.0]:
-		_wear(["Head", "head"], tail, Vector3(side * 0.04, 1.66, -0.15), cloth, Vector3(0.45, 0, side * 0.3))
-	var sash := CylinderMesh.new()
-	sash.top_radius = 0.205
-	sash.bottom_radius = 0.215
-	sash.height = 0.13
-	sash.cap_top = false
-	sash.cap_bottom = false
-	var waist := _wear(["spine_01"], sash, Vector3(0, 1.055, 0.0), cloth)
-	waist.scale.z *= 0.84
-	var end := BoxMesh.new()
-	end.size = Vector3(0.09, 0.3, 0.03)
-	_wear(["pelvis"], end, Vector3(0.11, 0.87, 0.19), cloth, Vector3(-0.08, 0, 0.12))
-
-
-## Cuelga una prenda suelta de un hueso, colocada en coordenadas del personaje en reposo.
-func _wear(bones: Array, mesh: Mesh, at: Vector3, material: Material, turn := Vector3.ZERO) -> MeshInstance3D:
-	var bone := -1
-	for id: String in bones:
-		bone = foe.skeleton.find_bone(id) if bone < 0 else bone
-	var holder := BoneAttachment3D.new()
-	holder.bone_name = foe.skeleton.get_bone_name(bone)
-	foe.skeleton.add_child(holder)
-	var piece := MeshInstance3D.new()
-	piece.mesh = mesh
-	piece.material_override = material
-	piece.transform = foe.skeleton.get_bone_global_rest(bone).affine_inverse() * Transform3D(Basis.from_euler(turn), at)
-	holder.add_child(piece)
-	_bandit_wear.append(holder)
-	return piece
+## El rival se viste según quién sea. Cada uno tiene su personaje (las armas y la talla son suyas); los demás se ocultan.
+func _dress_bandit(kind: String) -> void:
+	if foe.get_meta("kind", "") != "":
+		_foes[foe.get_meta("kind")] = foe
+		var at := foe.position
+		foe.visible = false
+		if _fury_ring != null:
+			_fury_ring.visible = false
+			_fury_ring.reparent(self)
+		foe = _foes.get(kind) if _foes.has(kind) else _fighter("male", "duro", "calvo", "corta", [])
+		foe.position = at
+		foe.visible = true
+		if _fury_ring != null:
+			_fury_ring.reparent(foe, false)
+	if foe.get_meta("kind", "") == "":
+		foe.set_meta("kind", kind)
+		_bandit_wear = BanditLook.dress(foe, kind)
 
 
 ## La furia se lee sin tapar las piernas: aro rojo fino a los pies y llamas bajas.
@@ -434,7 +413,11 @@ func _dress(fighter: Fighter, id: String) -> void:
 			if is_instance_valid(piece):
 				piece.visible = false
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
-	var gear: Array = look.get("gear", _hero_gear if fighter == hero else ["chest", "hands", "legs", "boots"])
+	# El héroe enseña su equipo guardado; sin él, el guerrero va en ropa interior y las demás con su atuendo.
+	if fighter == hero and (_wardrobe.has(id) or not look.has("gear")):
+		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage")  # el mago ya lleva su sombrero
+		return
+	var gear: Array = look.get("gear", ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
 		fighter.equip(slot, "knight" if slot in gear else "")
 	fighter.repaint(look.get("paint", {}))
@@ -606,11 +589,10 @@ func _on_foe_phase(enemy: Dictionary) -> void:
 		var attack: Dictionary = enemy["attack"]
 		# El salto cae al final del vuelo; los demás, al acabar el aviso.
 		var flight: float = attack["active"] if attack["leap"] else 0.0
-		foe.telegraph(attack["clip"], attack["windup"] + flight)
 		var at := _at(attack["at"] if attack["leap"] else enemy["position"], 0.0)
-		_warning = fx.warn(attack, at, attack["windup"] + flight)
-	elif phase == EnemySim.State.ACTIVE and not enemy["attack"]["leap"]:
-		fx.trail(foe, "hurt", 0.14)
+		_warning = BanditLook.telegraph(foe, fx, attack, at, attack["windup"] + flight)
+	elif phase == EnemySim.State.ACTIVE:
+		BanditLook.strike(foe, fx, enemy["attack"])
 	elif _foe_state == EnemySim.State.TELEGRAPH and phase != EnemySim.State.ACTIVE:
 		fx.stop(_warning)
 		foe.cancel_move()

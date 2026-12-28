@@ -6,6 +6,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	OS.set_environment("PIXELCOMBAT_PROGRESS", "user://test_flow_progress.json")
+	OS.set_environment("PIXELCOMBAT_CHARACTER", "user://test_flow_character.json")  # nunca la partida real
 	var failures := 0
 	for path: String in ["res://client/menu.tscn", "res://client/creator.tscn", "res://client/city.tscn", "res://client/arena.tscn"]:
 		change_scene_to_file(path)
