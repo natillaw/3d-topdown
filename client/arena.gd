@@ -268,6 +268,10 @@ func _track_foe(enemy: Dictionary, delta: float) -> void:
 		elif step.length() > 0.12 and enemy.get("state", -1) != EnemySim.State.ACTIVE:
 			_foe_slide -= step
 			step = Vector3.ZERO
+		# Lo que lo arrastran no es andar: las piernas solo siguen lo que anda por su pie.
+		var drag: Array = enemy.get("drag", [])
+		if not drag.is_empty() and step != Vector3.ZERO:
+			step -= Vector3(drag[0], 0, drag[1]) * (float(drag[3]) * PX * delta)
 		_foe_velocity = _foe_velocity.lerp(step / delta, 0.35)
 	_foe_spot = spot
 
@@ -370,10 +374,11 @@ func _on_event(event: Dictionary) -> void:
 			foe.hitstop(0.035)
 			fx.block(hero.position, _at(event["from"], 0.0))
 		"evaded":
-			hud.say("Fuera de alcance", 0.4)
+			if not custom:
+				hud.say("Fuera de alcance", 0.4)
 		"denied":
 			var lacking := "Falta " + ClassCatalog.resource_display(hero.class_id)
-			hud.say({"cooldown": "Aún no está lista", "cost": lacking, "resource": lacking}.get(event["reason"], "No disponible"), 0.6)
+			hud.say({"cooldown": "Aún no está lista", "cost": lacking, "resource": lacking, "target": "Sin blanco"}.get(event["reason"], "No disponible"), 0.6)
 		"enemy_died":
 			hud.say("Enemigo abatido", 1.5)
 			foe.die(_at(event["from"], 0.0))
@@ -403,7 +408,7 @@ func _process(delta: float) -> void:
 		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
 			facing = enemy["attack"]["dir"]
 		foe.face_to(Vector2(facing[0], facing[1]))
-		foe.pose(delta, _foe_velocity, enemy["z"] > 1.0, false, enemy["alive"], enemy["reaction"])
+		foe.pose(delta, _foe_velocity, enemy["z"] > 1.0, false, enemy["alive"], enemy["reaction"], enemy.get("drag", []))
 	fx.opened(target, enemy["opened"] if enemy["alive"] else 0.0)
 
 	_update_camera()
@@ -424,7 +429,7 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]))
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
 		fighter.face_to(velocity)
-	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"])
+	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"], data.get("drag", []))
 	if fighter == hero:
 		_guard_area.visible = data["blocking"]
 		_guard_area.position = fighter.position + Vector3.UP * 0.04

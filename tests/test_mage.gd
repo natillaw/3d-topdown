@@ -228,10 +228,28 @@ func _initialize() -> void:
 	stage(5.0)
 	point = foe.position + Vector2.RIGHT * 1.6 * M
 	var gap: float = foe.position.distance_to(point)
-	run(0.9, {"s2": true})
+	var mark: Array = []
+	var toward: Vector2 = foe.position.direction_to(point)
+	for i in 54:
+		run(TICK, {"s2": true} if i < 3 else {}, TICK)
+		if mark.is_empty():
+			mark = foe.drag.view()
 	check(foe.position.distance_to(point) < gap - 20.0, "atrae al que está dentro")
+	check(mark.size() == 4 and Vector2(mark[0], mark[1]).dot(toward) > 0.99 and mark[2] > 0.5 and mark[3] > 50.0 and not foe.drag.view().is_empty(),
+			"mientras tira o lo retiene, lleva la marca de arrastrado hacia el centro")
 	run(0.8)
 	check(hits("arcane_vortex").size() == 1 and (foe.opening.left > 0.0 or foe.opening.immune > 0.0), "al cerrarse abre a quien sigue dentro")
+	check(foe.drag.view().is_empty(), "al acabar, la marca caduca sola")
+	var outcome: Array = []
+	for erase: bool in [false, true]:
+		stage(5.0)
+		point = foe.position + Vector2.RIGHT * 1.6 * M
+		for i in 100:
+			run(TICK, {"s2": true} if i < 3 else {}, TICK)
+			if erase:
+				foe.drag.clear()
+		outcome.append([foe.position, foe.health])
+	check(outcome[0] == outcome[1], "la marca no cambia ni el daño ni dónde acaba")
 	for escape: String in ["andando", "dodge"]:
 		duel(5.0)
 		point = foe.position
@@ -243,6 +261,7 @@ func _initialize() -> void:
 			foe.dodge_time = 0.0
 		run(1.2)
 		check(hits("arcane_vortex").is_empty(), "se escapa con " + ("la movilidad" if escape == "dodge" else "salir a tiempo"))
+		check(foe.drag.view().is_empty(), "a quien escapó no se le marca")
 	duel(5.0)
 	point = foe.position
 	run(1.8, {"s2": true})

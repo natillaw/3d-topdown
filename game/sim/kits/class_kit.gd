@@ -95,6 +95,21 @@ func aimable() -> bool:
 	return true
 
 
+## Motivo para no poder usar la habilidad equipada en ese hueco ("" = se puede).
+func deny(_slot: String) -> String:
+	return ""
+
+
+## true = ahora mismo los golpes le atraviesan.
+func untouchable() -> bool:
+	return false
+
+
+## true = ahora no ocupa sitio: se le atraviesa.
+func bodiless() -> bool:
+	return false
+
+
 ## Añade a la vista que viaja al cliente lo que su HUD y sus efectos necesiten (normalmente en `view["kit"]`).
 func view(_view: Dictionary) -> void:
 	pass

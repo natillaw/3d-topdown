@@ -100,6 +100,7 @@ var _spawned: Array = []
 
 ## Estados alterados activos (stun, slow, veneno).
 var statuses: StatusSet = StatusSet.new()
+var drag := DragMark.new()
 var opening := Opening.new()
 
 ## Altura (px) y salto del enemigo por encima de un muro.
@@ -237,6 +238,7 @@ func _step_spawner(delta: float) -> void:
 
 
 func step(_tick_number: int, delta: float, warrior: Object) -> void:
+	drag.step(delta)
 	if alive:
 		_step_spawner(delta)
 	if not alive:
@@ -809,6 +811,7 @@ func take_damage(amount: float) -> float:
 
 
 func revive() -> void:
+	drag.clear()
 	phase = 0
 	statuses.clear()
 	opening.clear()
@@ -851,6 +854,7 @@ func snapshot() -> Dictionary:
 		"statuses": statuses.snapshot(),
 		"opened": opening.left,
 		"reaction": "opened" if opening.helpless > 0.0 else ("stagger" if state == State.STUN else ""),
+		"drag": drag.view(),
 	}
 
 

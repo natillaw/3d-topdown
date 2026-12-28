@@ -204,8 +204,8 @@ static func validate(entry: Dictionary) -> Array[String]:
 	for field: String in NUMBER_FIELDS:
 		if not _is_number(entry.get(field)) or float(entry[field]) < 0.0:
 			problems.append("'%s' debe ser un numero >= 0" % field)
-	if _is_number(entry.get("damage_mult")) and float(entry["damage_mult"]) <= 0.0 and not entry.has("buff"):
-		problems.append("'damage_mult' debe ser > 0 (salvo en una mejora con 'buff')")
+	if _is_number(entry.get("damage_mult")) and float(entry["damage_mult"]) <= 0.0 and not entry.has("buff") and not (entry.get("shape") == "self" and entry.has("clips")):
+		problems.append("'damage_mult' debe ser > 0 (salvo en una mejora con 'buff' o una habilidad con clips sobre uno mismo)")
 	if entry.has("on_hit"):
 		problems.append_array(StatusCatalog.validate_on_hit(entry["on_hit"]))
 	if entry.has("damage_type") and not DAMAGE_TYPES.has(entry["damage_type"]):
