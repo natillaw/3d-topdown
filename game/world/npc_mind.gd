@@ -7,6 +7,7 @@ extends RefCounted
 const AFFECTION := 0
 const RESPECT := 1
 const FEAR := 2
+const LIMIT := 20
 ## Pasos del mundo que aguanta un recuerdo según su importancia (3 o más no se olvida).
 const LASTS := {1: 2, 2: 4}
 
@@ -15,6 +16,8 @@ var opinion: Array = [0, 0, 0]
 var memories: Array = []
 ## Paso de su deseo en el que está.
 var desire := 0
+## Paso en el aprendizaje del héroe (solo lo usa su maestro).
+var craft := 0
 ## id de frase -> veces dicha.
 var said: Dictionary = {}
 ## Última frase y paso del mundo en que hablasteis (-1: nunca).
@@ -22,10 +25,10 @@ var last_line := ""
 var last_talk := -1
 
 
-## Suma [cariño, respeto, miedo] y lo deja en sus límites (-10..10; el miedo no baja de 0).
+## Suma [cariño, respeto, miedo] y lo deja en sus límites (-20..20; el miedo no baja de 0).
 func feel(delta: Array) -> void:
 	for i in 3:
-		opinion[i] = clampi(int(opinion[i]) + int(delta[i]), 0 if i == FEAR else -10, 10)
+		opinion[i] = clampi(int(opinion[i]) + int(delta[i]), 0 if i == FEAR else -LIMIT, LIMIT)
 
 
 func remembers(deed: String) -> Dictionary:
@@ -42,7 +45,7 @@ func forget(step: int, keeps: Array, signs: Callable) -> void:
 
 
 func to_dict() -> Dictionary:
-	return {"opinion": opinion.duplicate(), "memories": memories.duplicate(true), "desire": desire,
+	return {"opinion": opinion.duplicate(), "memories": memories.duplicate(true), "desire": desire, "craft": craft,
 		"said": said.duplicate(), "last_line": last_line, "last_talk": last_talk}
 
 
@@ -61,6 +64,7 @@ static func from_dict(data: Variant) -> NpcMind:
 				mind.memories.append({"deed": entry["deed"], "floor": _num(entry.get("floor")), "step": _num(entry.get("step")),
 					"imp": _num(entry.get("imp")), "from": str(entry.get("from", "")), "slant": _num(entry.get("slant"))})
 	mind.desire = maxi(_num(d.get("desire")), 0)
+	mind.craft = maxi(_num(d.get("craft")), 0)
 	if d.get("said") is Dictionary:
 		for key: Variant in d["said"]:
 			mind.said[str(key)] = _num(d["said"][key])

@@ -27,6 +27,7 @@
 			"main": {"pose": "polish", "prop": "mug", "time": [4, 6]},
 			"gestures": [{"pose": "drink", "prop": "mug", "time": [2.6, 3.4]}, {"pose": "sweep", "prop": "broom", "time": [4, 6]}, {"pose": "beckon", "time": [1.8, 2.4]}]},
 
+		"res_ilaria": {"scan": 0.3, "greet": 0.2, "main": {"pose": "read", "prop": "map", "time": [5, 8]}, "gestures": [{"clip": "ual2/Idle_FoldArms", "time": [3, 4]}, {"clip": "ual2/Idle_No", "time": [2, 2.5]}]},
 		"res_gate_guard_a": {"scan": 0.55, "greet": 0.2,
 			"main": {"pose": "spear", "prop": "spear", "time": [6, 10]},
 			"gestures": [{"pose": "lookout", "prop": "spear", "time": [2.5, 3.5]}, {"clip": "ual2/Idle_No", "pose": "spear", "prop": "spear", "time": [2, 2.5]}]},

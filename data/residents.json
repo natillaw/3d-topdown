@@ -577,6 +577,23 @@
 				"label": "Escudo de Veyd",
 				"note": "Un escudo abollado y una nota: 'Un reino se pierde, una promesa no. -Veyd'"
 			}
+		},
+		{
+			"id": "ilaria",
+			"name": "Ilaria Venn, la Lectora",
+			"cell": [
+				38,
+				30
+			],
+			"outfit": "seer",
+			"seed": 401,
+			"face": "right",
+			"bubble": true,
+			"lines": {
+				"0": [
+					"Compro relicarios. Pago bien y pregunto poco."
+				]
+			}
 		}
 	]
 }
