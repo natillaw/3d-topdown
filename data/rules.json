@@ -39,7 +39,8 @@
 		}
 	},
 	"combat": {
-		"_doc": "Numeros de combate del jugador y del mundo (antes constantes en player_sim.gd y combat_world.gd). Los lee CombatTuning.",
+		"_doc": "Numeros de combate del jugador y del mundo (antes constantes en player_sim.gd y combat_world.gd). Los lee CombatTuning. pace: ritmo del combate en las partidas (1 = sin frenar); ralentiza todo el reloj por igual.",
+		"pace": 0.85,
 		"player": {
 			"move_speed": 200.0,
 			"base_health": 100.0,

@@ -48,26 +48,70 @@ static func headwear_of(item_id: String) -> String:
 	return ""
 
 
-## `head` = false deja la cabeza sin tocar (el mago de la arena ya lleva su sombrero).
-static func dress(character: LowpolyCharacter, equipment: Dictionary, head := true) -> void:
+## Las placas son las piezas 3D de armadura; tela, cuero y malla tienen forma propia (client/garments.gd).
+## `head` = false deja la cabeza sin tocar (el mago de la arena ya lleva su sombrero). `class_id` distingue el cuero del
+## pícaro del del arquero y la malla del guerrero; si no llega, se deduce del equipo.
+static func dress(character: LowpolyCharacter, equipment: Dictionary, head := true, class_id := "") -> void:
 	var worn := pieces(equipment)
 	var hat: Dictionary = equipment.get("head", {})
 	var kind := headwear_of(String(hat.get("id", "")))
 	if not kind.is_empty() or not head:
 		worn.erase("head")
+	var plate := {}
+	var soft := {}
+	for slot: String in worn:
+		if _is_plate(equipment, slot, String(worn[slot][0])):
+			plate[slot] = worn[slot][0]
+		else:
+			soft[slot] = worn[slot][0]
 	Wearables.clear(character, Wearables.HEAD)
+	Garments.clear(character)
 	for slot: String in LowpolyCharacter.SLOTS:
-		character.equip(slot, String(data()["set"]) if worn.has(slot) else "")
-		if not worn.has(slot):
+		character.equip(slot, String(data()["set"]) if plate.has(slot) else "")
+		if not plate.has(slot):
 			continue
 		for mi: MeshInstance3D in character._armor[slot]:
 			for i in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(i, _material(mi.mesh.surface_get_material(i), worn[slot][0]))
+				mi.set_surface_override_material(i, _material(mi.mesh.surface_get_material(i), plate[slot]))
+	if not soft.is_empty():
+		var paints := {}
+		for material: String in soft.values():
+			paints[material] = data()["materials"][material]["paint"]
+		Garments.dress(character, _style(equipment, soft, class_id), soft, paints)
+	var back := material_of(String((equipment.get("back", {}) as Dictionary).get("id", "")))
+	if not back.is_empty():
+		var spec: Dictionary = data()["materials"][back]["paint"]
+		Garments.cape(character, Color(String(spec["rojo"])), soft.has("chest") and String(data()["materials"][soft["chest"]]["finish"]) == "cloth")
 	if head and not kind.is_empty():
 		var paint: Dictionary = data()["materials"][material_of(String(hat["id"]))]["paint"]
 		var rarity := String(hat.get("rarity", "common"))
 		Wearables.headwear(character, kind, Color(String(paint["acero" if kind in ["cap", "feather", "hat"] else "tela"])),
 				Color(String(paint["acero_osc"])), null if rarity == "common" else ItemCatalog.rarity_color(rarity))
+
+
+## Placas: lo de metal, salvo la cota y las calzas de malla.
+static func _is_plate(equipment: Dictionary, slot: String, material: String) -> bool:
+	if String(data()["materials"][material]["finish"]) != "metal":
+		return false
+	var slots: Dictionary = data()["slots"]
+	for worn_slot: String in equipment:
+		if slots.get(worn_slot, "") == slot:
+			return not String((equipment[worn_slot] as Dictionary).get("id", "")) in data()["mail"]
+	return true
+
+
+static func _style(equipment: Dictionary, soft: Dictionary, class_id: String) -> String:
+	var finish := String(data()["materials"][soft.get("chest", soft.values()[0])]["finish"])
+	if finish == "cloth":
+		return "robe"
+	if finish == "metal":
+		return "mail"
+	var wearer := class_id
+	if wearer.is_empty():
+		var weapon := String((equipment.get("weapon", {}) as Dictionary).get("id", ""))
+		var shape := String((ItemCatalog.item(weapon).get("look", {}) as Dictionary).get("piece", "")) if not weapon.is_empty() else ""
+		wearer = "rogue" if shape.begins_with("weapon_dagger") else ("archer" if shape in ["weapon_bow", "weapon_crossbow"] else "warrior")
+	return "archer" if wearer == "archer" else ("rogue" if wearer in ["rogue", "mage"] else "mail")
 
 
 ## El color del material de la malla según de qué está hecho el objeto; null = el de fábrica (ojos del yelmo).

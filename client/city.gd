@@ -431,7 +431,7 @@ func _show_inventory() -> void:
 		return
 	_dressed = equipment.duplicate(true)
 	hero.set_meta("dressed", true)
-	GearLook.dress(hero, equipment)
+	GearLook.dress(hero, equipment, true, view["class"])
 	Wearables.carry(hero, equipment)
 
 

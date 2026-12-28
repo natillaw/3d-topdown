@@ -141,7 +141,7 @@ func refresh(delta: float, me: Dictionary, foe: Dictionary, threat: String) -> v
 		parts["name"].text = String(data["name"]).capitalize()
 		parts["wait"].size.y = 62.0 * clampf(cooldown / maxf(float(data.get("wait", 1.0)), 0.01), 0.0, 1.0)
 		if cooldown > 0.05:
-			parts["note"].text = "%.1f s" % cooldown
+			parts["note"].text = "%.1f s" % (cooldown / float(me.get("pace", 1.0)))  # en segundos de verdad
 		elif slot == "defence":
 			parts["note"].text = String(data["note"]) if not short else "Falta " + _resource
 		elif slot == "M2" and me["charge"] > 0.0:
