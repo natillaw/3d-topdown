@@ -21,3 +21,9 @@ Pisos 2 en adelante (solo su guion), evoluciones, orbes, clases ocultas, más ju
 
 ## Orden si falta tiempo
 Primero que se pueda completar; luego que no tenga errores; luego que se vea bien.
+
+## Estado (28 dic, tarde)
+- En `main`: piso 1 completo, ritmo a 0,85, ropa con forma propia, economía, capitán ajustado.
+- Fallo conocido: los bots de arquero y mago no vencen a Ivo en el piso (`tests/test_floor.gd -- archer` y `-- mage`). Se arregla en `piso1` y `mago`.
+- Faltan: talentos de los niveles 2 y 4, gorros de inicio, limo y araña, y la partida entera de prueba (`habitantes`).
+- Empaquetar: `bash tools/alpha.sh CARPETA`.
