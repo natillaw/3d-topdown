@@ -393,7 +393,9 @@ func _chain(skill: Dictionary) -> void:
 		if current.opening.left > 0.0:
 			jumps += int(spec["extra_jumps"])
 		var from: Vector2 = current.position
-		_hit(current, skill.duplicate(), me._attack_damage_mult)
+		# A un rival jugador le cae con menos fuerza: es instantánea y contra él no hay aviso que leer.
+		var soft := float(spec.get("rival_mult", 1.0)) if current is PlayerSim else 1.0
+		_hit(current, skill.duplicate(), me._attack_damage_mult * soft)
 		current = null
 		if jumps <= 0:
 			break
