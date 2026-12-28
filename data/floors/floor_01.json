@@ -3,6 +3,7 @@
 	"size": [160, 120],
 	"_doc": "Mapa en floor_01.txt (tools/make_floor_01.py). Textos en floor_01_story.json. Pasos que el motor ya juega (net/floor_acts.gd): talk, collect (con guard) y reach; defend, boss y choice están descritos y aún no. pending = sitio para limos y arañas.",
 	"level": 2,
+	"captain_mercy": {"per_defeat": 0.12, "min": 0.5},
 	"theme": {"day": 1.0, "vivid": 1.0, "tint": "ffffff"},
 	"enemy_health": 1.0,
 	"enemy_damage": 1.0,
@@ -13,14 +14,15 @@
 		{"at": [75, 57], "name": "Hoguera del puente"},
 		{"at": [117, 47], "name": "Hoguera de la subida"},
 		{"at": [58, 31], "name": "Hoguera del camino norte"},
-		{"at": [72, 84], "name": "Hoguera del camino sur"}
+		{"at": [72, 84], "name": "Hoguera del camino sur"},
+		{"at": [121, 37], "name": "Hoguera del claro"}
 	],
 	"bridges": [{"rect": [84, 55, 11, 3], "broken": true}],
 	"waterfalls": [{"at": [101, 6], "width": 4}],
 	"camps": [
 		{"at": [57, 20], "sick": [56, 13], "tents": [[49, 23], [64, 14]], "fire": [51, 19], "banner": [64, 22], "crates": [[50, 21], [51, 24]]},
 		{"at": [68, 98], "tents": [[63, 103], [73, 103]], "fire": [68, 105], "banner": [75, 95], "crates": [[61, 95], [61, 99]]},
-		{"at": [136, 29], "tents": [[129, 23], [141, 34]], "fire": [142, 23], "banner": [137, 20], "crates": [[128, 31]]}
+		{"at": [136, 29], "tents": [[125, 19], [148, 39]], "fire": [148, 21], "banner": [137, 14], "crates": [[123, 24]]}
 	],
 	"groups": [
 		{"id": "rodada", "at": [34, 93], "kinds": ["bandit_thug", "bandit_archer"]},

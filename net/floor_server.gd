@@ -32,6 +32,9 @@ var _interact_prev := false
 var save_path := ""
 var deed := ""          # lo que se decidió sobre el capitán en esta sesión
 var choosing := false   # la pregunta sobre el capitán está en pantalla
+var captain_defeats := 0 # veces que Ivo ha vencido: cada una le quita vida para el siguiente intento
+var _captain_health := 0.0
+var _dueling := false  # se estaba peleando con él (mientras el héroe vivía)
 var _wave := -1         # oleada del puente en curso (-1: sin empezar)
 var _wave_foes: Array = []
 
@@ -62,6 +65,9 @@ func _init(seed_value := 1, options := {}) -> void:
 	_kits[0] = kit
 	player.reset(layout.player_spawn)
 	_placed = world.enemies.size()
+	for enemy: EnemySim in world.enemies:
+		if enemy.def_id == &"crow_captain":
+			_captain_health = enemy.max_health
 	_watch_enemies(0)
 	player.material_gained.connect(_on_material)
 	inventory = InventoryApi.new(player)
@@ -91,7 +97,7 @@ func advance() -> Dictionary:
 	for object: Dictionary in _objects:
 		if _is_done(object):
 			used.append(object["id"])
-	var out := {"floor": floor_number, "checkpoint": checkpoint, "dead": dead, "used": used, "time": time}
+	var out := {"floor": floor_number, "captain_defeats": captain_defeats, "checkpoint": checkpoint, "dead": dead, "used": used, "time": time}
 	out.merge(acts.to_dict())
 	var boss := _boss_object()
 	if not boss.is_empty():
@@ -129,6 +135,8 @@ func restore(saved: Dictionary) -> void:
 			use.done = true
 		elif use is ResourceNode and not again:
 			use.depleted = true
+	captain_defeats = 0 if again else int(saved.get("captain_defeats", 0))
+	_ease_captain()
 	checkpoint = 0 if again else int(saved.get("checkpoint", 0))
 	time = float(saved.get("time", 0.0))
 	world.player.reset(_fire_spot(checkpoint))
@@ -249,6 +257,8 @@ func _step(id: String) -> Dictionary:
 func _captain_talks() -> void:
 	if finished():
 		return
+	if world.player.alive:
+		_dueling = world.enemies.any(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain" and e.alive and e.state != EnemySim.State.IDLE)
 	for enemy: EnemySim in world.enemies:
 		if enemy.def_id != &"crow_captain" or not enemy.alive:
 			continue
@@ -492,6 +502,9 @@ func _respawn(delta: float) -> void:
 	_dead_for = 0.0
 	var lost := lose_materials()
 	choosing = false
+	if _dueling:
+		captain_defeats += 1
+		_ease_captain()
 	_wave = -1  # las oleadas del puente empiezan de nuevo
 	for enemy: EnemySim in _wave_foes:
 		enemy.alive = false
@@ -668,6 +681,16 @@ func _boss(step: Dictionary) -> void:
 	_finish(step)
 	for other: Dictionary in acts.active():
 		_say(String(other.get("dialog", "")))
+
+
+## Red de seguridad: tras cada derrota, el capitán vuelve con menos vida (hasta la mitad como mucho).
+func _ease_captain() -> void:
+	var spec: Dictionary = data.get("captain_mercy", {})
+	var share := maxf(float(spec.get("min", 1.0)), 1.0 - float(spec.get("per_defeat", 0.0)) * captain_defeats)
+	for enemy: EnemySim in world.enemies:
+		if enemy.def_id == &"crow_captain" and enemy.alive:
+			enemy.max_health = _captain_health * share
+			enemy.health = enemy.max_health
 
 
 func _boss_object() -> Dictionary:
