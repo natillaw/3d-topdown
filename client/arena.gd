@@ -31,7 +31,8 @@ var _warning := 0  # aviso en el suelo del ataque del rival
 var _was_charged := false
 var _aim_point := Vector2(480, 300)
 var _foe_state := -1
-var _fury_aura := 0      # aura del rival enfurecido
+var _bandit_wear: Array[Node3D] = []
+var _fury_ring: MeshInstance3D
 var _fury_next := 0.0    # segundos hasta renovarla
 var _foe_dash := false
 var _feint_time := 0.0   # segundos de aviso de la finta vistos en el cuadro anterior
@@ -46,8 +47,8 @@ func _ready() -> void:
 	_hero_gear = (saved["gear"] as Array).duplicate()
 	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], saved["gear"])
 	CharacterSave.apply(hero, saved)
-	foe = _fighter("male", "duro", "peinado", "corta", ["chest", "hands", "legs", "boots"])
-	foe.dye(Color(0.55, 0.3, 0.22))
+	foe = _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"])
+	_dress_bandit()
 	add_child(dummy)
 	dummy.visible = false
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -351,7 +352,87 @@ func _tick_class(fighter: Fighter, view: Dictionary, rival: Dictionary, delta: f
 
 
 ## Ropa de cada clase: `gear` = piezas puestas, `dye` un tinte sobre todas o `paint` un color por material. Sin ello, el guerrero: la del personaje.
+## El bandido: cuero pardo y granate, pañuelo en la cabeza y faja. Se le reconoce de lejos frente a las cuatro clases.
+func _dress_bandit() -> void:
+	foe.repaint({"tela": "#a42a40", "acero": "#8a5c44", "acero_osc": "#543a30", "cuero": "#764c38", "oro": "#b98a4a",
+			"rojo": "#a42a40", "legs.tela": "#6c544a"})
+	var cloth := ArtKit.material("accent", Color(0.7, 0.9, 1.5), true)
+	var cap := SphereMesh.new()
+	cap.is_hemisphere = true
+	cap.radius = 0.134
+	cap.height = 0.14
+	_wear(["Head", "head"], cap, Vector3(0, 1.755, -0.005), cloth)
+	var band := CylinderMesh.new()
+	band.top_radius = 0.137
+	band.bottom_radius = 0.135
+	band.height = 0.045
+	band.cap_top = false
+	band.cap_bottom = false
+	_wear(["Head", "head"], band, Vector3(0, 1.762, -0.005), cloth)
+	var tail := BoxMesh.new()
+	tail.size = Vector3(0.05, 0.2, 0.025)
+	for side: float in [-1.0, 1.0]:
+		_wear(["Head", "head"], tail, Vector3(side * 0.04, 1.66, -0.15), cloth, Vector3(0.45, 0, side * 0.3))
+	var sash := CylinderMesh.new()
+	sash.top_radius = 0.205
+	sash.bottom_radius = 0.215
+	sash.height = 0.13
+	sash.cap_top = false
+	sash.cap_bottom = false
+	var waist := _wear(["spine_01"], sash, Vector3(0, 1.055, 0.0), cloth)
+	waist.scale.z *= 0.84
+	var end := BoxMesh.new()
+	end.size = Vector3(0.09, 0.3, 0.03)
+	_wear(["pelvis"], end, Vector3(0.11, 0.87, 0.19), cloth, Vector3(-0.08, 0, 0.12))
+
+
+## Cuelga una prenda suelta de un hueso, colocada en coordenadas del personaje en reposo.
+func _wear(bones: Array, mesh: Mesh, at: Vector3, material: Material, turn := Vector3.ZERO) -> MeshInstance3D:
+	var bone := -1
+	for id: String in bones:
+		bone = foe.skeleton.find_bone(id) if bone < 0 else bone
+	var holder := BoneAttachment3D.new()
+	holder.bone_name = foe.skeleton.get_bone_name(bone)
+	foe.skeleton.add_child(holder)
+	var piece := MeshInstance3D.new()
+	piece.mesh = mesh
+	piece.material_override = material
+	piece.transform = foe.skeleton.get_bone_global_rest(bone).affine_inverse() * Transform3D(Basis.from_euler(turn), at)
+	holder.add_child(piece)
+	_bandit_wear.append(holder)
+	return piece
+
+
+## La furia se lee sin tapar las piernas: aro rojo fino a los pies y llamas bajas.
+func _tick_fury(furious: bool) -> void:
+	if _fury_ring == null:
+		var torus := TorusMesh.new()
+		torus.inner_radius = 0.66
+		torus.outer_radius = 0.72
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.albedo_color = ArtKit.PALETTE["accent"]
+		_fury_ring = MeshInstance3D.new()
+		_fury_ring.mesh = torus
+		_fury_ring.material_override = paint
+		_fury_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_fury_ring.position.y = 0.04
+		_fury_ring.scale.y = 0.3
+		foe.add_child(_fury_ring)
+	_fury_ring.visible = furious
+	_fury_next -= get_physics_process_delta_time()
+	if furious and _fury_next <= 0.0:
+		var side := Vector3.FORWARD.rotated(Vector3.UP, Time.get_ticks_msec() * 0.0043) * 0.55
+		fx.art.dust(foe.position + side - Vector3.UP * 0.08, 0.34, "fire", 1)
+		fx.art.dust(foe.position - side - Vector3.UP * 0.08, 0.34, "hurt", 1)
+		_fury_next = 0.14
+
+
 func _dress(fighter: Fighter, id: String) -> void:
+	if fighter == foe:
+		for piece: Variant in _bandit_wear:
+			if is_instance_valid(piece):
+				piece.visible = false
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	var gear: Array = look.get("gear", _hero_gear if fighter == hero else ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
@@ -509,15 +590,7 @@ func _tick_foe(enemy: Dictionary) -> void:
 	if enemy.get("dash", false) and not _foe_dash:
 		fx.landed(foe.position)  # polvo del paso de lado
 	_foe_dash = enemy.get("dash", false)
-	var furious: bool = enemy.get("enraged", false) and enemy["alive"]
-	_fury_next -= get_physics_process_delta_time()
-	if furious and _fury_next <= 0.0:
-		_fury_aura = fx.art.aura(foe, "berserker", 2.0, 0.85)
-		_fury_next = 1.9
-	elif not furious and _fury_aura != 0:
-		fx.stop(_fury_aura)
-		_fury_aura = 0
-		_fury_next = 0.0
+	_tick_fury(enemy.get("enraged", false) and enemy["alive"])
 
 
 ## Cambio de fase del enemigo, tick a tick: aviso, golpe o corte.
