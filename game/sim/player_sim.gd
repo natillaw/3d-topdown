@@ -123,6 +123,7 @@ const MELEE_REACH_Z := 36.0
 var velocity: Vector2 = Vector2.ZERO
 ## Evolución de la clase ("" = base): transforma habilidades y defensa por datos (SkillForm, `evolutions` de la clase).
 var evolution: String = ""
+var drag := DragMark.new()
 var opening := Opening.new()
 ## Cómo se libró del último golpe recibido: "", "block", "parry", "stance" o "evade".
 var last_guard: String = ""
@@ -1285,6 +1286,7 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	_refill_charges()
 	ultimate_charge = 0.0
 	opening.clear()
+	drag.clear()
 	class_kit.reset()
 	last_guard = ""
 	_pending = []
@@ -1308,6 +1310,7 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 	if streak_left <= 0.0:
 		kill_streak = 0
 	opening.step(delta)
+	drag.step(delta)
 	_update_statuses(delta)
 	_update_dodge(delta)
 	if airborne():
@@ -3475,4 +3478,5 @@ func snapshot() -> Dictionary:
 		"charges": charges.duplicate(),
 		"hold": hold_time,
 		"alive": alive,
+		"drag": drag.view(),
 	}

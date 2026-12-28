@@ -17,6 +17,15 @@ func _ready() -> void:
 		"nova_lejos": {"dist": 92.0, "press": {4: "s1"}, "shots": [10, 3, 15]},
 		"muro": {"dist": 230.0, "kit": KB, "cursor": 0.55, "press": {4: "s1"}, "shots": [6, 9, 20]},
 		"vortice": {"dist": 170.0, "side": 60.0, "press": {4: "s2"}, "shots": [6, 5, 20]},
+		# El ATRAPADO en el centro del cuadro. cursor > 1: el tirón le llega por la espalda; < 1: por delante.
+		"vortice_cuerpo": {"dist": 150.0, "cursor": 1.0, "side": 75.0, "press": {4: "s2"}, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
+		"vortice_delante": {"dist": 200.0, "cursor": 0.6, "press": {4: "s2"}, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
+		"vortice_detras": {"dist": 120.0, "cursor": 1.65, "press": {4: "s2"}, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
+		"vortice_mujer": {"dist": 150.0, "cursor": 1.0, "side": 75.0, "press": {4: "s2"}, "foe": "female", "frame": "foe", "shots": [18, 5, 25]},
+		# El bandido intenta llegar al mago mientras el remolino se lo lleva.
+		"vortice_andando": {"dist": 190.0, "cursor": 1.0, "side": 90.0, "press": {4: "s2"}, "chase": true, "enemy": true, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
+		"gancho_cuerpo": {"dist": 230.0, "hero": "archer", "kit": {"S1": "arc_grapple"}, "press": {4: "s1"}, "foe": "male", "frame": "foe", "shots": [6, 2, 25]},
+		"gancho_mujer": {"dist": 230.0, "hero": "archer", "kit": {"S1": "arc_grapple"}, "press": {4: "s1"}, "foe": "female", "frame": "foe", "shots": [6, 2, 25]},
 		"escudo": {"dist": 52.0, "kit": KB, "enemy": true, "press": {4: "s2"}, "shots": [8, 11, 25]},
 		"meteoro": {"dist": 180.0, "press": {4: "s3"}, "shots": [8, 5, 25]},
 		"cadena": {"dist": 180.0, "kit": KB, "press": {4: "s3"}, "shots": [4, 3, 15]},
@@ -54,6 +63,8 @@ func _drive(message: InputMessage) -> void:
 	if not setup.has("kit"):
 		setup["kit"] = KA
 	message.kit = setup["kit"]
+	KitPanel.hero_class = String(setup.get("hero", "mage"))
+	message.hero = KitPanel.hero_class
 	var player: PlayerSim = arena.server.world.player
 	var enemy: Object = _rival()
 	var aim: Vector2 = (enemy.position - player.position)
@@ -61,6 +72,17 @@ func _drive(message: InputMessage) -> void:
 	message.target_pos = point
 	if not setup.has("move"):
 		message.aim_dir = (point - player.position).normalized()
+	if tick == 1 and setup.has("foe") and arena.foe.sex != setup["foe"]:
+		var old: Fighter = arena.foe
+		arena.foe = arena._fighter(setup["foe"], "duro" if setup["foe"] == "male" else "fino", "peinado", "corta" if setup["foe"] == "male" else "sin", ["chest", "hands", "legs", "boots"])
+		arena.foe.dye(Color(0.55, 0.3, 0.22))
+		old.queue_free()
+	if setup.get("chase", false) and enemy is EnemySim:
+		# Anda hacia el mago sin atacar (la escena base lo devolvería a su sitio).
+		enemy._pause = 0.0
+		enemy._attack_cooldowns = {"slash": 9.0, "lunge": 9.0, "leap": 9.0}
+		if tick == 1:
+			enemy._aggro()
 	if tick == 2:
 		player.cooldowns.clear()
 		player.cooldown_dodge = 0.0
@@ -84,6 +106,8 @@ func _shot() -> void:
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
 	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[play].has("move") else 0.5) + Vector3.UP * 1.0
+	if plays[play].get("frame", "") == "foe":
+		middle = arena._target().position + Vector3.UP * 0.9
 	var size := Vector2(SHOT) * (image.get_height() / 720.0)
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
 	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
