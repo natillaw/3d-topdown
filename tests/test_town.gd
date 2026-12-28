@@ -55,6 +55,35 @@ func _initialize() -> void:
 	_test_memory()
 	_test_workshops()
 	_test_city()
+	_test_panel.call_deferred()
+
+
+## Las respuestas se eligen con las teclas 1-3 y con el ratón, y solo una vez.
+func _test_panel() -> void:
+	var panel: PanelContainer = load("res://client/dialog_panel.gd").new()
+	root.add_child(panel)
+	var picked: Array = []
+	panel.chosen.connect(func(index: int) -> void: picked.append(index))
+	await process_frame
+	panel.show_talk("Brann", "¿Sí o no?", ["Sí", "No"])
+	for i in 2:
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_2
+		key.pressed = true
+		root.push_input(key)
+	check(picked == [1], "la tecla 2 elige la segunda respuesta, una sola vez: %s" % [picked])
+	panel.show_talk("Brann", "¿Otra?", ["Sí", "No"])
+	await process_frame
+	await process_frame
+	var button: Button = panel.find_children("*", "Button", true, false)[0]
+	var at := button.get_global_rect().get_center()
+	for pressed: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at
+		root.push_input(click, true)
+	check(picked == [1, 0], "y con un clic: %s" % [picked])
 	quit(1 if failures else 0)
 
 

@@ -290,6 +290,7 @@ func _build_npc(npc: Dictionary) -> void:
 	node.add_child(npc["label"])
 	if not data.has("wander"):
 		npc["mood"] = _label3d("", 2.45, 72)
+		(npc["mood"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su signo, no
 		node.add_child(npc["mood"])
 	var life := NpcLife.new()
 	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
