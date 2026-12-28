@@ -148,8 +148,9 @@ static func gist(deed: String, slant: int) -> String:
 func sync(tower: TowerState) -> void:
 	if tower.is_completed(1):
 		tower.set_flag(RESCUE_FLAG)  # rescatarlos es el objetivo del piso: completarlo basta
-	if tower.has_flag(RESCUE_FLAG) and not tower.memory.has("rescued_artisans"):
-		tower.memory.record("rescued_artisans", 1, data()["deeds"]["rescued_artisans"]["tags"])
+	if tower.has_flag(RESCUE_FLAG) and not seen.has("rescued_artisans"):
+		seen["rescued_artisans"] = 1  # sin apuntarlo en la memoria de la torre: basta con que el pueblo lo sepa
+		witness(tower, "rescued_artisans", 1)
 	var top := done
 	for key: Variant in tower.floors:
 		if tower.is_completed(int(key)):

@@ -65,7 +65,7 @@ func _pick(index: int) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not visible or not event.is_pressed() or event.is_echo():
+	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo():
 		return
 	var index := (event as InputEventKey).physical_keycode - KEY_1
 	if index >= 0 and index < _answers.get_child_count() and not (_answers.get_child(index) as Button).disabled:

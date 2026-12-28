@@ -15,7 +15,7 @@ Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAU
 `bash tools/nube.sh` instala Godot para Linux e importa el proyecto (probado el 28 dic: las 9 pruebas pasan). Después, todo con
 `bash tools/godot.sh SEGUNDOS ...`. Para capturas hace falta pantalla virtual, por ejemplo
 `xvfb-run bash tools/godot.sh 60 --rendering-method gl_compatibility ...`; sin GPU los FPS no sirven como medida y el aspecto puede variar.
-Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
+Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
 
 ## Lo que pidió en su última prueba (27 dic)
 1. HECHO en `main`: mantener clic carga de una vez, sin golpe previo (`_read_input`, `_show_raise` en `player_sim.gd`; toque < 0,18 s = básico).
@@ -32,6 +32,10 @@ Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anim
 En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de los golpes) y remates grandes sobre un abierto en guerrero y pícaro.
 Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
 Segunda y tercera vuelta en `main`: combos encadenados, revés del guerrero en barrido, pies que no patinan, codos del arquero, grito con llamas bajas. Falta: el reposo del pícaro mirando abajo a la izquierda. Las evoluciones del guerrero tienen clips, pero `evolutions` está vacío en `warrior.json`: aún no se eligen.
+
+## Progreso, inventario y equipo: HECHO en `main` (28 dic)
+Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
+En marcha en `progreso`: elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios (`docs/OFICIOS.md`).
 
 ## Bandido espadachín: HECHO en `main` (28 dic)
 Persigue, desvía, finta, castiga el machaque y se enfurece. Números y medidas en `docs/kits/BANDIDO.md`. Solo clic pierde con las cuatro clases.

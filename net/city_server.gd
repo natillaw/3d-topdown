@@ -10,13 +10,13 @@ const WANDER_RAMP := 0.45
 const CHAT_RANGE := 72.0
 const CHAT_COOLDOWN := 30.0
 
-## La torre cambió por una conversación: quien guarde la partida, que la escriba.
-signal tower_changed
-
 var world: CombatWorld
 ## Progreso en la torre; lleva dentro lo que el pueblo sabe y opina (tower.town). Ver set_tower().
 var tower := TowerState.new()
 var layout: FloorLayout
+var inventory: InventoryApi
+## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
+var save_path := ""
 
 var _folk: Array = []
 var _strolls := {}  # id -> {t: su reloj de paseo, gain, chat, cool, to: con quién charla}
@@ -42,6 +42,7 @@ func _init(seed_value := 1) -> void:
 			for obstacle: Dictionary in world.obstacles:
 				if (obstacle["position"] as Vector2).is_equal_approx(npc["position"]):
 					_obstacle_by_resident[mind_id(npc["id"])] = obstacle
+	inventory = InventoryApi.new(world.player)
 	_day = GameClock.is_day()
 	set_tower(tower)
 
@@ -64,6 +65,22 @@ func _refresh_town() -> void:
 	_apply_hours(_day)
 
 
+## Carga el progreso de `path` y a partir de ahí lo guarda ahí.
+func open_save(path: String) -> void:
+	save_path = path
+	ProgressStore.load_into(world.player, path)
+	world.player.reset(layout.player_spawn)
+	inventory.take_events()
+	set_tower(ProgressStore.load_tower(path))
+	save()  # un personaje nuevo se queda con sus piezas de inicio aunque salga sin hacer nada
+
+
+func save() -> void:
+	if not save_path.is_empty():
+		ProgressStore.save_from(world.player, save_path)
+		ProgressStore.save_tower(tower, save_path)
+
+
 ## Si un residente con ese horario está en la calle.
 static func present(hours: String, day: bool) -> bool:
 	return hours == "always" or (hours == "day") == day
@@ -73,6 +90,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var message: InputMessage = InputMessage.from_dict(input)
 	message.move_dir = message.move_dir.limit_length(1.0)
 	var interact := bool(message.actions.get("interact", false))
+	if inventory.apply(message.actions.get("inventory")):
+		save()
 	var choice: Variant = message.actions.get("choose")
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
@@ -89,6 +108,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	if interact and not _interact_prev and not near.is_empty():
 		_use(near)
 	_interact_prev = interact
+	_events.append_array(inventory.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -115,6 +135,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"folk": folk,
 		"near": near,
 		"town": _town,
+		"inventory": inventory.snapshot(),
 		"events": _events.duplicate(),
 	}
 
@@ -225,7 +246,7 @@ func _talk(id: String) -> void:
 	_asking = {} if String(said["prompt"]).is_empty() else {"id": id, "prompt": said["prompt"], "at": world.player.position}
 	_events.append({"t": "talk", "name": said["name"], "line": said["line"], "options": said["options"]})
 	_refresh_town()
-	tower_changed.emit()
+	save()  # lo hablado deja huella
 
 
 func _choose(index: int) -> void:
@@ -238,7 +259,7 @@ func _choose(index: int) -> void:
 	_asking = {}
 	_events.append({"t": "talk", "name": tower.town.name_of(id, tower), "line": reply, "options": []})
 	_refresh_town()
-	tower_changed.emit()
+	save()  # lo hablado deja huella
 
 
 func _use(portal: Dictionary) -> void:

@@ -84,6 +84,18 @@ func _test_panel() -> void:
 		click.position = at
 		root.push_input(click, true)
 	check(picked == [1, 0], "y con un clic: %s" % [picked])
+	panel.free()
+	# Dentro de la ciudad de verdad, el cuadro tiene que caber en la pantalla.
+	var city: Node = (load("res://client/city.tscn") as PackedScene).instantiate()
+	city.scripted_input = func() -> Dictionary: return {}
+	root.add_child(city)
+	await process_frame
+	city._dialog.show_talk("Brann", "Una pregunta larga, de las que ocupan lo suyo en el cuadro.", ["Uno", "Dos", "Tres"])
+	await process_frame
+	await process_frame
+	var area: Rect2 = city._dialog.get_global_rect()
+	var screen: Rect2 = city.get_viewport().get_visible_rect()
+	check(screen.encloses(area) and area.position.y > screen.size.y * 0.4, "el diálogo sale abajo y entero: %s en %s" % [area, screen.size])
 	quit(1 if failures else 0)
 
 
@@ -244,14 +256,20 @@ func _test_city() -> void:
 	tower.set_flag("artisans_rescued")
 	server.set_tower(tower)
 	check(server.snapshot()["town"]["closed"] == ["merchant"], "al volver del piso 1 solo falta el género de Orla")
-	var saves := [0]
-	server.tower_changed.connect(func() -> void: saves[0] += 1)
+	var path := "user://test_town_progress.json"
+	DirAccess.remove_absolute(path)
+	server.save_path = path
 	events = use.call("door_blacksmith")
 	check((events[0]["options"] as Array).size() == 3, "tu maestro te ofrece el arma con tres respuestas: %s" % [events])
 	var message := InputMessage.new()
 	message.actions = {"choose": 0}
 	events = server.tick(message.to_dict())["events"]
-	check(events.size() == 1 and tower.has_flag("gift_kept") and saves[0] == 2, "la respuesta deja huella y pide guardar")
+	check(events.size() == 1 and tower.has_flag("gift_kept"), "la respuesta deja huella")
+	var reopened := CityServer.new()
+	reopened.open_save(path)
+	check(reopened.tower.has_flag("gift_kept") and reopened.tower.town.mind("blacksmith").opinion[0] > 0,
+		"y al volver a abrir la partida el pueblo lo recuerda")
+	DirAccess.remove_absolute(path)
 	check(server.tick(message.to_dict())["events"].is_empty(), "no se responde dos veces")
 	events = use.call("door_blacksmith")
 	server.world.player.position += Vector2(200, 0)
