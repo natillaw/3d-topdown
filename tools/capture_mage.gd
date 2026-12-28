@@ -25,6 +25,9 @@ func _ready() -> void:
 		"muro_encima": {"dist": 190.0, "kit": KB, "cursor": 1.0, "press": {4: "s1"}, "shots": [6, 3, 15]},
 		"vortice_meteoro": {"dist": 180.0, "press": {4: "s2", 44: "s3"}, "shots": [44, 5, 25]},
 		"vm_golpe": {"dist": 180.0, "press": {4: "s2", 44: "s3"}, "shots": [116, 1, 15]},
+		# A cuadro seguido: el arranque de la cadena sobre un abierto y el destello del Meteoro.
+		"cadena_seguida": {"dist": 180.0, "kit": KB, "press": {4: "s3"}, "open": true, "shots": [14, 1, 15]},
+		"meteoro_seguido": {"dist": 180.0, "press": {4: "s3"}, "shots": [78, 1, 15]},
 		"vortice": {"dist": 170.0, "side": 60.0, "press": {4: "s2"}, "shots": [6, 5, 20]},
 		# El ATRAPADO en el centro del cuadro. cursor > 1: el tirón le llega por la espalda; < 1: por delante.
 		"vortice_cuerpo": {"dist": 150.0, "cursor": 1.0, "side": 75.0, "press": {4: "s2"}, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
