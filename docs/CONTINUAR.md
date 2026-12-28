@@ -41,6 +41,7 @@ Los pisos apuntan actos con `tower.memory.record(acto, piso, etiquetas)` y `towe
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
 
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
+En marcha en `progreso`: clase `Lore` que falta (sin ella `tower_generator.gd` no compila), economía, tienda y niveles 1-10.
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
 Hecho en `progreso` (sin unir): elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios
 (`docs/OFICIOS.md`): talleres por clase con F junto a su puerta, encargos, confianza del maestro y cola (`net/craft_api.gd`).
