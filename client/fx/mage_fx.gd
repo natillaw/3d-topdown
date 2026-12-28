@@ -251,7 +251,7 @@ func make_projectile(data: Dictionary) -> Node3D:
 	node.add_child(body)
 	var glow: Array = []  # [cuadrado de cara a la cámara, tamaño]
 	if weak:  # flojo: una mota gris, sin cola ni esquirlas
-		glow = [[_quad(3.0, FADED, 0.8), 0.24]]
+		glow = [[_quad(3.0, FADED, 0.85), 0.34]]
 	elif step == 1:
 		glow = [[_quad(3.0, ARCANE, 1.0), 0.46]]
 		_part(body, "tail", "tail", Color(0.3, 0.68, 1.0, 0.55), Vector3(1.2, 1.2, 0.75))
@@ -347,14 +347,33 @@ func _draw_orbs(count: int, delta: float) -> void:
 			_trail[i] = []
 			_flash(target, 0.7, 0.25)
 		orb.position = target if orb.position.distance_to(target) > 1.5 else orb.position.lerp(target, minf(delta * 22.0, 1.0))
-		var past: Array = _trail[i]
-		past.push_front(orb.position)
-		past.resize(mini(past.size(), 10))
 		# Nace grande y se asienta.
 		var pop := 1.0 + 1.1 * maxf(0.0, 1.0 - float(_born[i]) / 0.28)
 		var size := 0.34 * pop * (1.0 + sin(_time * 5.0 + i * 2.1) * 0.08 + (0.14 if count == 3 else 0.0))
+		orb.position = _clear_of_head(orb.position, size * 0.5)
+		var past: Array = _trail[i]
+		past.push_front(orb.position)
+		past.resize(mini(past.size(), 10))
 		for j in 4:
 			_face(orb.get_child(j), past[mini(j * 3, past.size() - 1)], Vector2.ONE * size * (1.0 - 0.2 * j))
+
+
+## Aparta un orbe de la cabeza y del sombrero: el ala llega a 31 cm del eje de la cabeza y la copa sube hasta 61 cm.
+func _clear_of_head(at: Vector3, radius: float) -> Vector3:
+	var skeleton: Skeleton3D = fighter.skeleton
+	var head := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Head"))
+	var axis := head.basis.y.normalized()
+	var rel := at - head.origin
+	var height := rel.dot(axis)
+	if height < -0.08 - radius or height > 0.63 + radius:
+		return at
+	var out := rel - axis * height
+	var room := (0.32 if height < 0.27 + radius * 0.5 else 0.18) + radius
+	if out.length() >= room:
+		return at
+	if out.length_squared() < 0.0001:
+		out = head.basis.x
+	return head.origin + axis * height + out.normalized() * room
 
 
 ## Cargando el rayo: una luz que crece en la punta y motas que entran en espiral; más orbes, más luz.
