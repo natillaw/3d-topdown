@@ -1,48 +1,97 @@
 {
 	"floor": 1,
-	"size": [84, 58],
+	"size": [160, 120],
+	"_doc": "Mapa en floor_01.txt (tools/make_floor_01.py). Textos en floor_01_story.json. Pasos que el motor ya juega (net/floor_acts.gd): talk, collect (con guard) y reach; defend, boss y choice están descritos y aún no. pending = sitio para limos y arañas.",
 	"level": 2,
 	"theme": {"day": 1.0, "vivid": 1.0, "tint": "ffffff"},
 	"enemy_health": 1.0,
 	"enemy_damage": 1.0,
 	"death": {"material_loss": 0.5},
 	"bonfires": [
-		{"at": [11, 45], "name": "Hoguera de la linde", "lit": true},
-		{"at": [44, 30], "name": "Hoguera del puente"},
-		{"at": [62, 17], "name": "Hoguera del claro alto"}
+		{"at": [18, 101], "name": "Hoguera de la linde", "lit": true},
+		{"at": [51, 59], "name": "Hoguera del alto"},
+		{"at": [75, 57], "name": "Hoguera del puente"},
+		{"at": [117, 47], "name": "Hoguera de la subida"},
+		{"at": [58, 31], "name": "Hoguera del camino norte"},
+		{"at": [72, 84], "name": "Hoguera del camino sur"}
 	],
-	"bridges": [[36, 35, 4, 2]],
-	"waterfalls": [{"at": [35, 4], "width": 4}],
+	"bridges": [{"rect": [84, 55, 11, 3], "broken": true}],
+	"waterfalls": [{"at": [101, 6], "width": 4}],
 	"camps": [
-		{"at": [26, 36], "tents": [[25, 34]], "fire": [27, 36], "banner": [24, 36], "crates": [[28, 34]]},
-		{"at": [30, 19], "tents": [[29, 17], [32, 22]], "fire": [31, 19], "banner": [29, 21], "crates": [[32, 17]]},
-		{"at": [66, 28], "tents": [[68, 28]], "fire": [64, 28], "banner": [66, 27], "crates": []},
-		{"at": [60, 46], "tents": [[59, 49], [62, 44]], "fire": [60, 46], "banner": [58, 45], "crates": [[63, 47]]}
+		{"at": [57, 20], "sick": [56, 13], "tents": [[49, 23], [64, 14]], "fire": [51, 19], "banner": [64, 22], "crates": [[50, 21], [51, 24]]},
+		{"at": [68, 98], "tents": [[63, 103], [73, 103]], "fire": [68, 105], "banner": [75, 95], "crates": [[61, 95], [61, 99]]},
+		{"at": [136, 29], "tents": [[129, 23], [141, 34]], "fire": [142, 23], "banner": [137, 20], "crates": [[128, 31]]}
 	],
 	"groups": [
-		{"id": "linde", "at": [26, 37], "kinds": ["bandit_thug", "bandit_archer"]},
-		{"id": "ribera", "at": [30, 20], "kinds": ["crow_captain", "bandit_thug", "bandit_archer"]},
-		{"id": "claro_norte", "at": [50, 12], "kinds": ["bandit_swordsman", "bandit_thug"]},
-		{"id": "este", "at": [65, 29], "kinds": ["bandit_thug", "bandit_archer", "bandit_swordsman"]},
-		{"id": "sur", "at": [60, 47], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_thug", "bandit_archer"]},
-		{"id": "vereda", "at": [18, 29], "kinds": ["bandit_thug", "bandit_thug"]},
-		{"id": "orilla", "at": [44, 43], "kinds": ["bandit_swordsman", "bandit_archer"]},
-		{"id": "senda", "at": [56, 37], "kinds": ["bandit_thug", "bandit_archer"]},
-		{"id": "alto", "at": [72, 20], "kinds": ["bandit_thug", "bandit_swordsman"]}
+		{"id": "rodada", "at": [34, 93], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "jiron", "at": [22, 74], "kinds": ["bandit_thug", "bandit_thug"]},
+		{"id": "brasas", "at": [47, 71], "kinds": ["bandit_archer", "bandit_thug"]},
+		{"id": "emboscada", "at": [57, 52], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "norte_a", "at": [55, 22], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_archer"]},
+		{"id": "norte_b", "at": [60, 17], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "cuesta_norte", "at": [48, 40], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "sur_a", "at": [65, 96], "kinds": ["bandit_swordsman", "bandit_thug"]},
+		{"id": "sur_b", "at": [71, 100], "kinds": ["bandit_thug", "bandit_thug", "bandit_archer"]},
+		{"id": "cuesta_sur", "at": [64, 78], "kinds": ["bandit_swordsman", "bandit_archer"]},
+		{"id": "boca_puente", "at": [79, 60], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "cueva", "at": [92, 10], "kinds": ["bandit_thug"]},
+		{"id": "orilla_este", "at": [112, 59], "kinds": ["bandit_thug", "bandit_thug"]},
+		{"id": "subida", "at": [118, 35], "kinds": ["bandit_swordsman", "bandit_archer"]},
+		{"id": "capitan", "at": [137, 27], "kinds": ["crow_captain"]},
+		{"id": "santuario", "at": [148, 101], "kinds": ["bandit_thug", "bandit_archer"]}
 	],
 	"chests": [
-		{"at": [27, 45], "materials": {"wood_t1": 4, "hide_t1": 3}},
-		{"at": [65, 13], "materials": {"ore_t1": 5, "herb_t1": 3}},
-		{"at": [70, 40], "materials": {"ore_t1": 4, "hide_t1": 4, "insignia_t1": 1}}
+		{"at": [37, 96], "materials": {"wood_t1": 4, "hide_t1": 2}},
+		{"at": [61, 13], "materials": {"ore_t1": 3, "herb_t1": 3}},
+		{"at": [74, 101], "materials": {"ore_t1": 5, "hide_t1": 3}, "gear": "rare"},
+		{"at": [89, 6], "materials": {"insignia_t1": 3, "ore_t1": 4}, "gear": "rare", "secret": true},
+		{"at": [9, 13], "materials": {"herb_t1": 6}, "gear": "rare", "secret": true},
+		{"at": [152, 102], "materials": {"insignia_t1": 2, "wood_t1": 6}, "gear": "epic", "secret": true}
 	],
 	"nodes": [
-		{"at": [10, 42], "kind": "herb"}, {"at": [23, 47], "kind": "wood"}, {"at": [16, 40], "kind": "ore"},
-		{"at": [33, 24], "kind": "herb"}, {"at": [28, 18], "kind": "ore"}, {"at": [47, 12], "kind": "wood"},
-		{"at": [50, 27], "kind": "herb"}, {"at": [69, 41], "kind": "ore"}, {"at": [56, 40], "kind": "ore"},
-		{"at": [74, 34], "kind": "herb"}, {"at": [24, 49], "kind": "wood"}
+		{"at": [12, 99], "kind": "herb"},
+		{"at": [22, 108], "kind": "wood"},
+		{"at": [31, 99], "kind": "herb"},
+		{"at": [49, 96], "kind": "wood"},
+		{"at": [26, 78], "kind": "ore"},
+		{"at": [19, 71], "kind": "herb"},
+		{"at": [36, 63], "kind": "wood"},
+		{"at": [52, 71], "kind": "ore"},
+		{"at": [60, 54], "kind": "herb"},
+		{"at": [44, 44], "kind": "wood"},
+		{"at": [50, 37], "kind": "herb"},
+		{"at": [66, 27], "kind": "ore"},
+		{"at": [49, 17], "kind": "wood"},
+		{"at": [30, 30], "kind": "herb"},
+		{"at": [28, 52], "kind": "wood"},
+		{"at": [62, 65], "kind": "herb"},
+		{"at": [66, 80], "kind": "wood"},
+		{"at": [78, 86], "kind": "ore"},
+		{"at": [77, 46], "kind": "herb"},
+		{"at": [108, 58], "kind": "wood"},
+		{"at": [118, 56], "kind": "ore"},
+		{"at": [112, 39], "kind": "herb"},
+		{"at": [133, 85], "kind": "ore"},
+		{"at": [145, 97], "kind": "herb"},
+		{"at": [70, 13], "kind": "ore"},
+		{"at": [13, 18], "kind": "herb"}
 	],
 	"notes": [
-		{"at": [20, 43], "title": "Diario del vigía", "text": "Tres noches y nadie ha vuelto del bosque. El Cuervo cobra peaje en cada camino. Yo ya pagué con las botas."},
-		{"at": [58, 18], "title": "Nota clavada en un árbol", "text": "Si lees esto, eres un Despierto como yo. Consejo gratis: al del mazo se le ve venir. Al del arco, no."}
+		{"at": [59, 58], "note": "watch_diary"},
+		{"at": [46, 40], "note": "tree_note"},
+		{"at": [12, 17], "note": "garrick_1", "flag": "garrick_name_1"},
+		{"at": [95, 9], "note": "cave"}
+	],
+	"pending": [
+		{"at": [38, 66], "what": "slime"},
+		{"at": [29, 46], "what": "spider"},
+		{"at": [104, 56], "what": "slime"},
+		{"at": [122, 76], "what": "spider"}
+	],
+	"acts": [
+		{"id": "a1", "steps": [{"id": "guide", "type": "talk", "objective": "a1_guide", "who": "guide", "at": [20, 103], "dialog": "guide_intro", "again": "guide_again"}, {"id": "tracks", "type": "collect", "objective": "a1_tracks", "items": [{"at": [33, 96], "clue": "track_cart", "look": "cart"}, {"at": [20, 76], "clue": "track_cloth", "look": "cloth"}, {"at": [49, 73], "clue": "track_fire", "look": "embers"}]}, {"id": "overlook", "type": "reach", "objective": "a1_overlook", "at": [55, 56], "radius": 6, "dialog": "overlook"}]},
+		{"id": "a2", "parallel": true, "objective": "a2_choose", "steps": [{"id": "prisoners", "type": "collect", "objective": "a2_prisoners", "guard": ["norte_a", "norte_b"], "dialog": "prisoners_free", "alerted": {"after": "tools", "dialog": "prisoners_alerted"}, "items": [{"at": [53, 18], "look": "cage"}, {"at": [55, 17], "look": "cage"}, {"at": [59, 19], "look": "cage"}, {"at": [61, 21], "look": "cage"}]}, {"id": "tools", "type": "collect", "objective": "a2_tools", "guard": ["sur_a", "sur_b"], "dialog": "tools_found", "items": [{"at": [63, 99], "look": "tools"}, {"at": [66, 101], "look": "tools"}, {"at": [71, 97], "look": "tools"}, {"at": [73, 98], "look": "tools"}]}]},
+		{"id": "a3", "steps": [{"id": "planks", "type": "collect", "objective": "a3_planks", "dialog": "bridge_start", "items": [{"at": [72, 54], "look": "planks"}, {"at": [80, 66], "look": "planks"}, {"at": [66, 62], "look": "planks"}]}, {"id": "defend", "type": "defend", "objective": "a3_defend", "at": [83, 56], "waves": [["bandit_thug", "bandit_thug"], ["bandit_thug", "bandit_archer", "bandit_archer"], ["bandit_swordsman", "bandit_thug", "bandit_archer"]], "spawn": [[73, 55], [72, 57], [77, 61]], "dialog": "bridge_done"}]},
+		{"id": "a4", "steps": [{"id": "duel", "type": "boss", "objective": "a4_captain", "group": "capitan", "dialog": "captain_intro"}, {"id": "decide", "type": "choice", "objective": "a4_decide", "choice": "captain", "dialog": "captain_beaten", "outcomes": {"spare": {"deed": "spared_captain", "tags": ["mercy"]}, "deliver": {"deed": "delivered_captain", "tags": ["justice"]}}}, {"id": "leave", "type": "reach", "objective": "a4_exit", "at": [151, 11], "radius": 3, "dialog": "exit_open", "complete": true}]}
 	]
 }

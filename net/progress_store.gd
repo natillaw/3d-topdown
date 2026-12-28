@@ -71,6 +71,16 @@ static func save_tower(tower: TowerState, path := PATH) -> void:
 	_put("tower", tower.to_dict(), path)
 
 
+## El avance a medias de un piso hecho a mano (hoguera, acto, cofres y enemigos caídos), o {}.
+static func load_floor(number: int, path := PATH) -> Dictionary:
+	var saved: Variant = _open(path).get("floor_%d" % number)
+	return saved if saved is Dictionary else {}
+
+
+static func save_floor(number: int, data: Dictionary, path := PATH) -> void:
+	_put("floor_%d" % number, data, path)
+
+
 ## El estado del jugador ya saneado, o {} si no hay o no vale. No escribe nada.
 static func read(path := PATH) -> Dictionary:
 	return _state_of(_parse(path))

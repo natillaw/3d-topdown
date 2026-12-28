@@ -4,6 +4,7 @@ extends Control
 const Duel := preload("res://client/duel.gd")
 const Quality := preload("res://client/art/quality.gd")
 const Loading := preload("res://client/art/loading.gd")
+const Pace := preload("res://client/pace.gd")
 
 var _address := LineEdit.new()
 var _lag := SpinBox.new()
@@ -46,6 +47,12 @@ func _ready() -> void:
 	quality.selected = Quality.LEVELS.keys().find(Quality.level())
 	quality.item_selected.connect(func(i: int) -> void: Quality.set_level(Quality.LEVELS.keys()[i], get_viewport()))
 	box.add_child(quality)
+	var pace := OptionButton.new()
+	for value: float in Pace.CHOICES:
+		pace.add_item("Ritmo del combate: %s" % str(snappedf(value, 0.01)).replace(".", ","))
+	pace.selected = Pace.CHOICES.find(Pace.chosen())
+	pace.item_selected.connect(func(i: int) -> void: Pace.choose(Pace.CHOICES[i]))
+	box.add_child(pace)
 	if not _args_used:
 		_args_used = true
 		_from_args.call_deferred()

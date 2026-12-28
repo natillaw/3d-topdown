@@ -20,6 +20,12 @@ static func _load() -> void:
 			_data = combat as Dictionary
 
 
+## Ritmo del combate en una partida (`combat.pace`). Los servidores arrancan a 1: quien juega lo aplica.
+static func pace() -> float:
+	_load()
+	return clampf(float(_data.get("pace", 1.0)), 0.5, 1.0)
+
+
 ## Valor numerico de `group` (player | world) / `key`.
 static func value(group: String, key: String) -> float:
 	_load()

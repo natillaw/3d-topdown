@@ -243,7 +243,7 @@ func after_hit(target: Object, skill: Dictionary, _dealt: float, _critical: bool
 		entry["left"] = STACK_TIME
 		stacks[key] = entry
 		if target.has_method("apply_status"):
-			target.apply_status("poison", STACK_TIME, VENOM_DPS * int(entry["count"]) * me.pvp_tuning("damage"), me.position)
+			target.apply_status("poison", STACK_TIME, VENOM_DPS * int(entry["count"]) * me.pvp_tuning("damage") * (me.versus_mult(target) if target is PlayerSim else 1.0), me.position)
 		if int(entry["count"]) >= VENOM_HITS:
 			me._open_target(target)
 			stacks.erase(key)
