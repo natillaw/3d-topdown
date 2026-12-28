@@ -20,7 +20,7 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 | 5 | **Objetos y crafteo**: grados con efectos; herrería primero, luego sastre, alquimia y carpintero | Con lo del piso 1 forjas algo mejor y lo ves puesto | ⬜ |
 | 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | ⬜ |
 | 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | ⬜ |
-| 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | ⬜ |
+| 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | 🔨 humanos en `bandido` |
 | 9 | **Niveles 1-10 y evoluciones** de las cuatro clases | Al 10 eliges y tu forma de jugar cambia | ⬜ |
 | 10 | **Talentos**: grafo de unos 45 nodos por clase, con efectos visibles | Dos personajes iguales juegan distinto | ⬜ |
 | 11 | **Skills raras**, orbes y definitiva (Espacio) | Caen de jefes y secretos, y cambian un combo | ⬜ |
