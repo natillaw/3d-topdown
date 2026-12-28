@@ -1,83 +1,47 @@
 {
 	"floor": 1,
-	"size": [
-		84,
-		58
+	"size": [84, 58],
+	"level": 10,
+	"enemy_health": 2.0,
+	"enemy_damage": 1.3,
+	"death": {"material_loss": 0.5},
+	"bonfires": [
+		{"at": [11, 45], "name": "Hoguera de la linde", "lit": true},
+		{"at": [44, 30], "name": "Hoguera del puente"},
+		{"at": [62, 17], "name": "Hoguera del claro alto"}
 	],
-	"anchors": {
-		"camp": [
-			[
-				26,
-				36
-			],
-			[
-				50,
-				12
-			],
-			[
-				66,
-				28
-			],
-			[
-				30,
-				19
-			],
-			[
-				60,
-				46
-			]
-		],
-		"pack": [
-			[
-				18,
-				29
-			],
-			[
-				56,
-				37
-			],
-			[
-				72,
-				20
-			],
-			[
-				43,
-				43
-			]
-		],
-		"chest_wood": [
-			[
-				27,
-				45
-			],
-			[
-				65,
-				14
-			],
-			[
-				70,
-				40
-			]
-		],
-		"note": [
-			[
-				20,
-				44
-			],
-			[
-				58,
-				19
-			]
-		]
-	},
-	"props": [
-		{
-			"kind": "camp_banner",
-			"at": [
-				14,
-				46
-			],
-			"variant": 0
-		}
+	"bridges": [[36, 35, 4, 2]],
+	"waterfalls": [{"at": [37, 3], "width": 3}],
+	"camps": [
+		{"at": [26, 36], "tents": [[25, 34]], "fire": [27, 36], "banner": [24, 36], "crates": [[28, 34]]},
+		{"at": [30, 19], "tents": [[29, 17], [32, 22]], "fire": [31, 19], "banner": [29, 21], "crates": [[32, 17]]},
+		{"at": [66, 28], "tents": [[68, 28]], "fire": [64, 28], "banner": [66, 27], "crates": []},
+		{"at": [60, 46], "tents": [[59, 49], [62, 44]], "fire": [60, 46], "banner": [58, 45], "crates": [[63, 47]]}
+	],
+	"groups": [
+		{"id": "linde", "at": [26, 37], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "ribera", "at": [30, 20], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_archer"]},
+		{"id": "claro_norte", "at": [50, 12], "kinds": ["bandit_swordsman", "bandit_thug"]},
+		{"id": "este", "at": [65, 29], "kinds": ["bandit_thug", "bandit_archer", "bandit_swordsman"]},
+		{"id": "sur", "at": [60, 47], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_thug", "bandit_archer"]},
+		{"id": "vereda", "at": [18, 29], "kinds": ["bandit_thug", "bandit_thug"]},
+		{"id": "orilla", "at": [44, 43], "kinds": ["bandit_swordsman", "bandit_archer"]},
+		{"id": "senda", "at": [56, 37], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "alto", "at": [72, 20], "kinds": ["bandit_thug", "bandit_swordsman"]}
+	],
+	"chests": [
+		{"at": [27, 45], "materials": {"wood_t1": 4, "hide_t1": 3}},
+		{"at": [65, 13], "materials": {"ore_t1": 5, "herb_t1": 3}},
+		{"at": [70, 40], "materials": {"ore_t1": 4, "hide_t1": 4, "insignia_t1": 1}}
+	],
+	"nodes": [
+		{"at": [10, 42], "kind": "herb"}, {"at": [23, 47], "kind": "wood"}, {"at": [16, 40], "kind": "ore"},
+		{"at": [33, 24], "kind": "herb"}, {"at": [28, 18], "kind": "ore"}, {"at": [47, 12], "kind": "wood"},
+		{"at": [50, 27], "kind": "herb"}, {"at": [69, 41], "kind": "ore"}, {"at": [56, 40], "kind": "ore"},
+		{"at": [74, 34], "kind": "herb"}, {"at": [24, 49], "kind": "wood"}
+	],
+	"notes": [
+		{"at": [20, 43], "title": "Diario del vigía", "text": "Tres noches y nadie ha vuelto del bosque. El Cuervo cobra peaje en cada camino. Yo ya pagué con las botas."},
+		{"at": [58, 18], "title": "Nota clavada en un árbol", "text": "Si lees esto, eres un Despierto como yo. Consejo gratis: al del mazo se le ve venir. Al del arco, no."}
 	]
 }
