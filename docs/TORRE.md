@@ -48,12 +48,12 @@ Diez regiones de diez pisos, cada una con su paisaje, enemigos y materiales.
 
 - Dificultad: sube por enemigos más listos, grupos mejor pensados y reglas nuevas; los números acompañan, no mandan.
 - El equipo de un piso se nota en el siguiente. Sin forjar, el muro de X5 casi no se pasa.
-- Se hacen de diez en diez, y bien. Los pisos 1 a 20 ya tienen historia escrita heredada.
+- **Decidido (28 dic):** se hacen de diez en diez, cada tanda con su tema, ambiente e historia. La primera: [REGION_1.md](REGION_1.md).
 
 ## Un mundo que recuerda
 - **Actos** (`game/world/world_memory.gd`): liberar, robar, perdonar o mentir queda apuntado con su piso.
 - **Ecos** (`data/echoes.json`): vuelven pisos después. Quien salvaste te abre una puerta; a quien robaste te tiende una emboscada.
-- **Habitantes**: cambian saludo, precio y encargos según tus actos, y hablan de tu último piso y de lo que llevas puesto.
+- **Habitantes** (ver [HABITANTES.md](HABITANTES.md)): cambian saludo, precio y encargos según tus actos, y hablan de tu último piso y de lo que llevas puesto.
 - **Rivales**: otros Despiertos suben a su ritmo; te adelantan, te piden ayuda o te retan.
 
 ## El pueblo cambia
@@ -61,7 +61,7 @@ El pueblo empieza medio cerrado y **se abre con lo que haces en la torre**:
 
 | Al completar | En el pueblo |
 |---|---|
-| Piso 1 (rescatar a la herrera) | Se enciende la herrería |
+| Piso 1 (rescatar al herrero) | Se enciende la herrería |
 | Piso 2 | El mercader trae género; aparece el tablón de encargos |
 | Piso 3 (prisioneros) | Llegan vecinos nuevos y abre la sastrería |
 | Piso 5 | Muralla y guardia; abre el coliseo |
@@ -82,7 +82,7 @@ Compartidos y con hora del servidor cuando haya varios jugadores.
 - Todo lo que te pones **se ve**.
 
 ## Piso 1 · Bosque del Cuervo
-Enseña el juego sin parecer un tutorial. Objetivo principal: **encontrar a la herrera que se llevaron los Cuervos**.
+Enseña el juego sin parecer un tutorial. Objetivo principal: **encontrar a Brann, el herrero que se llevaron los Cuervos**.
 
 1. **La linde.** Un guía herido junto a una hoguera cuenta que asaltaron la caravana. Huellas y tres pistas llevan río arriba.
 2. **Dos caminos.** El campamento del norte tiene a los prisioneros; el del sur, el cargamento con sus herramientas. El primero que ataques pone en
@@ -91,4 +91,4 @@ Enseña el juego sin parecer un tutorial. Objetivo principal: **encontrar a la h
 4. **El capitán del Cuervo.** Duelo en el claro alto. Al vencerlo eliges: perdonarlo o entregarlo. La torre lo recuerda.
 
 Opcionales: primeros materiales, la bolsa de Orla, una cueva con cofre tras la cascada, dos notas.
-Al volver, la herrera enciende la fragua: ahí empieza el crafteo.
+Al volver, Brann enciende la fragua: ahí empieza el crafteo.

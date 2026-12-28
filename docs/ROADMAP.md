@@ -16,7 +16,7 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 | 1 | **Combate cerrado**: bandido nuevo, cuatro clases equilibradas contra él y entre ellas | Jugar bien gana el 75-95 % y duelos 40-60 % | 🔨 |
 | 2 | **Progreso, inventario y equipo**: guardar, nivel y XP, mochila, ponerse piezas y verlas | Cierras el juego y al volver sigues igual | 🔨 rama `progreso` |
 | 3 | **Torre, piso 1** (Bosque del Cuervo) en cuatro actos, según [TORRE.md](TORRE.md) | Dura unos 30 minutos y no es solo matar | 🔨 rama `piso1` |
-| 4 | **Muerte y botín**: volver a la ciudad perdiendo parte de lo recogido | Morir duele, pero nunca quita equipo | ⬜ con el 3 |
+| 4 | **Habitantes vivos**: deseos, memoria, opinión y rumores, según [HABITANTES.md](HABITANTES.md) | Vuelves de un piso y alguien te lo comenta, para bien o para mal | 🔨 rama `habitantes` |
 | 5 | **Objetos y crafteo**: grados con efectos; herrería primero, luego sastre, alquimia y carpintero | Con lo del piso 1 forjas algo mejor y lo ves puesto | ⬜ |
 | 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | ⬜ |
 | 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | ⬜ |
@@ -24,7 +24,7 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 | 9 | **Niveles 1-10 y evoluciones** de las cuatro clases | Al 10 eliges y tu forma de jugar cambia | ⬜ |
 | 10 | **Talentos**: grafo de unos 45 nodos por clase, con efectos visibles | Dos personajes iguales juegan distinto | ⬜ |
 | 11 | **Skills raras**, orbes y definitiva (Espacio) | Caen de jefes y secretos, y cambian un combo | ⬜ |
-| 12 | **Pisos 2 a 10**: objetivos distintos en cada uno, aldeas, rivales y primer guardián | Cinco horas de juego sin repetir objetivo principal seguido | ⬜ |
+| 12 | **Pisos 2 a 10**, según [REGION_1.md](REGION_1.md). Se van haciendo desde que el 1 convenza, a la par que 5-11 | Cinco horas seguidas con una historia cerrada | ⬜ |
 | 13 | **Eventos de mundo, clases y misiones ocultas, objetos que crecen** | El mundo se mueve sin ti | ⬜ |
 | 14 | **Mundo compartido**: ciudad y pisos con más jugadores, coliseo | Dos personas suben juntas | ⬜ |
 
