@@ -127,10 +127,14 @@ func _leveled_up(level: int, _unlocked: Array) -> void:
 func _talent_view() -> Dictionary:
 	var entry := func(id: String) -> Dictionary:
 		var node := TalentCatalog.node(player.class_id, id)
+		if not TalentCatalog.trait_of(id).is_empty():
+			var data := TalentCatalog.trait_of(id)
+			return {"id": id, "name": data["name"], "branch": "Combate", "lines": [data["text"]], "icon": data["icon"]}
 		var lines: Array = []
 		for key: String in node.get("effects", {}):
 			lines.append(TalentCatalog.effect_text(key, node["effects"][key]))
-		return {"id": id, "name": String(node.get("name", id)), "branch": TalentCatalog.branch_name(player.class_id, id), "lines": lines}
+		return {"id": id, "name": String(node.get("name", id)), "branch": TalentCatalog.branch_name(player.class_id, id), "lines": lines,
+				"icon": String(node.get("icon", "star"))}
 	var next := TalentCatalog.pick_levels().filter(func(v: int) -> bool: return v > player.level)
 	return {"free": player.talent_points_free(), "offer": player.talent_offer().map(entry),
 		"taken": player.talents.keys().map(entry), "next": 0 if next.is_empty() else next[0]}

@@ -210,6 +210,7 @@ func _watch(player: PlayerSim, who: int) -> void:
 	player.attack_parried.connect(func(source: Vector2) -> void: log_event.call({"t": "parry", "from": [source.x, source.y]}))
 	player.attack_countered.connect(func(source: Vector2) -> void: log_event.call({"t": "counter", "from": [source.x, source.y]}))
 	player.was_opened.connect(func(seconds: float) -> void: log_event.call({"t": "opened", "seconds": seconds}))
+	player.trait_fired.connect(func(data: Dictionary) -> void: log_event.call(data.merged({"t": "trait"})))
 	player.attack_evaded.connect(func(_source: Vector2) -> void: log_event.call({"t": "evaded"}))
 	player.skill_denied.connect(func(_slot: String, reason: String) -> void:
 		log_event.call({"t": "denied", "reason": reason}))

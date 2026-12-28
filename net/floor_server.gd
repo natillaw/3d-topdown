@@ -7,7 +7,7 @@ extends LocalServer
 const VIEW_RANGE := 800.0
 const RESPAWN_DELAY := 2.6
 const Acts := preload("res://net/floor_acts.gd")
-## Distancia (px) a la que E usa un objeto.
+## Distancia (px) a la que F usa un objeto.
 const USE_RANGE := 56.0
 const PICKUP_RANGE := 30.0
 ## Círculos de colisión de lo que hay en los campamentos (px).
@@ -29,6 +29,7 @@ var _focus: Dictionary = {}
 var _known := 0  # bandidos ya vigilados
 var _placed := 0  # bandidos del mapa; los que llegan después los ha llamado un jefe
 var _interact_prev := false
+var _drank := false  # en este tick se ha bebido o comido algo
 var save_path := ""
 var deed := ""          # lo que se decidió sobre el capitán en esta sesión
 var choosing := false   # la pregunta sobre el capitán está en pantalla
@@ -71,6 +72,9 @@ func _init(seed_value := 1, options := {}) -> void:
 	_watch_enemies(0)
 	player.material_gained.connect(_on_material)
 	inventory = InventoryApi.new(player)
+	player.flask_used.connect(func() -> void: _drank = true)
+	player.consumable_used.connect(func(_id: String) -> void: _drank = true)
+	player.consumable_failed.connect(_on_quick_failed)
 	if not save_path.is_empty():
 		restore(ProgressStore.load_floor(floor_number, save_path))
 	world.interacted.connect(_on_used)
@@ -201,7 +205,7 @@ func _build_layout() -> FloorLayout:
 				use["step"] = step["id"]
 				use["look"] = item["look"]
 				use["name"] = acts.text("who", String(step["who"])) if step["type"] == "talk" else String(acts.entry("clues", String(item.get("clue", ""))).get("name", ""))
-				out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.2 if step["type"] == "talk" else 0.8, "label": use["name"]})
+				out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.05 if step["type"] == "talk" else 0.8, "label": use["name"]})
 	for act: Dictionary in data.get("acts", []):
 		for step: Dictionary in act["steps"]:
 			if step["type"] != "choice":
@@ -334,15 +338,17 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var interact := bool(message.actions.get("interact", false))
 	message.actions.erase("pickup")
 	_focus = _nearest_object()
-	if not _focus.is_empty():
-		message.actions.erase("s2")  # la tecla E usa lo que se tiene delante
 	world.pending_input = message
 	_set_kit(0, message.kit)
 	_use(interact)
 	var chosen: Variant = message.actions.get("choose")
 	if choosing and (chosen is int or chosen is float) and int(chosen) in [0, 1]:
 		_decide(int(chosen))
+	var health := world.player.health
 	world.step(delta * world.pace)
+	if _drank:
+		_drank = false
+		_events.append({"t": "drank", "healed": maxf(0.0, world.player.health - health)})
 	time += delta
 	_watch_enemies(_known)
 	_captain_talks()
@@ -388,7 +394,29 @@ func _nearest_object() -> Dictionary:
 	return best
 
 
-## E se mantiene: empieza a usar lo que hay delante y soltar lo corta.
+## Lo que hay en las teclas rápidas: {health|resource|food: {count, wait, total}}. La vida suma el frasco.
+func _quick_view() -> Dictionary:
+	var player := world.player
+	var out := {}
+	for quick: String in ["health", "resource", "food"]:
+		var count := 0
+		for id: String in ConsumableCatalog.quick_ids(quick, player.class_id):
+			count += player.consumable_count(id)
+		var group := quick
+		if quick == "health" and player.flask_charges > 0:
+			count += player.flask_charges
+			group = "flask"
+		out[quick] = {"count": count, "wait": float(player.potion_cooldowns.get(group, 0.0)), "total": maxf(ConsumableCatalog.cooldown(group), 0.01)}
+	return out
+
+
+func _on_quick_failed(reason: String) -> void:
+	var why: String = {"full": "No te hace falta ahora", "cooldown": "Aún no: espera un momento", "none": "No llevas nada de eso"}.get(reason.get_slice(":", 1), "")
+	if not why.is_empty():
+		_events.append({"t": "notice", "text": why})
+
+
+## F se mantiene: empieza a usar lo que hay delante y soltar lo corta.
 func _use(interact: bool) -> void:
 	if not interact:
 		world.gather_node = null
@@ -564,7 +592,7 @@ func snapshot() -> Dictionary:
 		left += int(enemy.alive)
 	return {"tick": world.tick, "player": _view(player), "enemies": foes, "projectiles": _projectile_views(), "zones": _zone_views(),
 		"objects": objects, "drops": drops, "focus": focus, "materials": materials, "bandits": left, "time": time,
-		"objective": _objective(), "inventory": inventory.snapshot(), "at_fire": at_fire(),
+		"objective": _objective(), "inventory": inventory.snapshot(), "at_fire": at_fire(), "quick": _quick_view(),
 		"events": _events.duplicate()}
 
 
@@ -732,7 +760,7 @@ func _complete_floor() -> void:
 	_events.append({"t": "completed"})
 
 
-## Pasar junto a una hoguera basta para volver a ella al caer (E además descansa y rellena el frasco).
+## Pasar junto a una hoguera basta para volver a ella al caer (F además descansa y rellena el frasco).
 func _touch_fires() -> void:
 	if not world.player.alive:
 		return

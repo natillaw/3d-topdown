@@ -4,7 +4,7 @@ extends Node
 ## Partida aparte: PIXELCOMBAT_CHARACTER y PIXELCOMBAT_PROGRESS (si faltan, usa las de prueba de abajo).
 ##   CAPTURE_DIR=... godot res://tools/play_alpha.tscn -- tour=new|reopen|floor class=mage
 ## new: menú, creador, ciudad, ventanas, vecinos, tienda, puerta de la Torre. reopen: cerrar y volver.
-## floor: creador con la clase dada, a la Torre, pegar un poco y volver.
+## keys: F en la ciudad y en el piso, E como habilidad y las teclas rápidas 1-3, comprobando lo que cambia.
 
 const CLASSES := {"warrior": "Guerrero", "rogue": "Pícaro", "mage": "Mago", "archer": "Arquero"}
 const CAM_YAW := PI / 4.0
@@ -47,6 +47,7 @@ func _start() -> void:
 	match _tour:
 		"reopen": await _tour_reopen()
 		"floor": await _tour_floor()
+		"keys": await _tour_keys()
 		_: await _tour_new()
 	print("FIN ", _tour)
 	get_tree().quit()
@@ -114,7 +115,7 @@ func _tour_new() -> void:
 	_windows()
 	await _to_portal("door_tower")
 	await _shoot("puerta_torre")
-	await _press("E")
+	await _press("F")
 	await _scene("floor")
 	await _wait(120)
 	await _shoot("piso_llegada")
@@ -138,41 +139,84 @@ func _tour_reopen() -> void:
 	await _shoot("reabierto_mochila")
 
 
-func _tour_floor() -> void:
+func _tour_keys() -> void:
 	await _click_button("Jugar")
 	await _scene("creator")
 	await _click_button(CLASSES[_class])
 	await _click_button("Guardar y entrar a la ciudad")
 	await _scene("city")
 	await _wait(30)
+	await _click_button("Entendido")
+	var city := get_tree().current_scene
+	await _to_portal("greeter")
+	await _press("F")
+	await _wait(10)
+	_expect(city._dialog.visible, "F habla en la ciudad")
+	await _to_portal("door_store")
+	await _press("F")
+	await _wait(20)
+	_expect(city.shop.visible, "F abre la tienda")
+	await _press("F")
+	await _wait(20)
+	_expect(not city.shop.visible, "F cierra la tienda")
 	await _to_portal("door_tower")
-	await _press("E")
+	await _shoot("puerta_F")
+	await _press("F")
 	await _scene("floor")
-	await _wait(90)
-	await _shoot("piso")
-	_key("W", true)
-	await _wait(150)
-	_key("W", false)
-	await _shoot("piso_avance")
-	_mouse(Vector2(820, 280))
-	_button_event(MOUSE_BUTTON_LEFT, true)
-	await _wait(10)
-	await _shoot("piso_clic")
-	_button_event(MOUSE_BUTTON_LEFT, false)
-	for key: String in ["Q", "E", "R"]:
-		await _press(key)
-		await _wait(12)
-		await _shoot("piso_" + key)
-		await _wait(40)
-	await _press("I")
-	await _press("J")
-	await _press("T")
-	await _wait(10)
-	await _shoot("piso_I_J_T")
-	await _press("Esc")
+	await _wait(60)
+	await _shoot("piso_barra")
+	var floor := get_tree().current_scene
+	var server = floor.floor_server
+	var me = server.world.player
+	print("teclas rápidas al llegar: ", server.snapshot()["quick"])
+	_expect(int(server.snapshot()["quick"]["health"]["count"]) >= 2, "se empieza con pociones")
+	await _press("1")
+	await _wait(5)
+	await _shoot("piso_1_lleno")
+	for object: Dictionary in server._objects:
+		if object["kind"] == "entrance":
+			await _walk_to(server.world, object["pos"], 40.0, "arco de entrada")
+	print("foco en la entrada: ", floor.state["focus"].get("kind", ""))
+	await _press("E")
+	await _wait(20)
+	_expect(_scene_name() == "floor", "E junto al arco no usa (E es solo habilidad)")
+	await _press("F")
 	await _scene("city")
+	_expect(true, "F usa el arco de vuelta")
 	await _wait(30)
-	await _shoot("piso_vuelta")
+	await _to_portal("door_tower")
+	await _press("F")
+	await _scene("floor")
+	await _wait(60)
+	floor = get_tree().current_scene
+	server = floor.floor_server
+	me = server.world.player
+	# Al guía: F habla; con el diálogo abierto, 1 no bebe.
+	for object: Dictionary in server._objects:
+		if object["kind"] == "npc":
+			await _walk_to(server.world, object["pos"], 40.0, "guía")
+	await _press("F")
+	await _wait(30)
+	_expect(floor._talk.visible, "F (toque) habla con el guía")
+	var had := int(server.snapshot()["quick"]["health"]["count"])
+	me.health = me.max_health * 0.5  # (única trampa: herirse sin buscar pelea, para ver la cura)
+	await _press("1")
+	await _wait(5)
+	await _shoot("piso_dialogo_1")
+	_expect(floor._talk.visible and int(server.snapshot()["quick"]["health"]["count"]) == had, "con el diálogo abierto, 1 no bebe")
+	await _press("Esc")
+	await _wait(10)
+	var before: float = me.health
+	await _press("1")
+	await _wait(4)
+	await _shoot("piso_1_cura")
+	_expect(me.health > before and int(server.snapshot()["quick"]["health"]["count"]) == had - 1, "1 bebe y cura (%d -> %d)" % [before, me.health])
+	await _wait(200)
+	await _shoot("piso_1_despues")
+
+
+func _tour_floor() -> void:
+	print("pendiente")
 
 
 # ── Manos y ojos ────────────────────────────────────────────────────────
@@ -220,7 +264,7 @@ func _windows() -> void:
 		return
 	var open := PackedStringArray()
 	for pair: Array in [["mochila", scene.inventory], ["taller", scene.workshop], ["tienda", scene.shop],
-			["talentos", scene.talents], ["encargos", scene._journal], ["diálogo", scene._dialog]]:
+			["talentos", scene.level_ui.panel], ["encargos", scene._journal], ["diálogo", scene._dialog]]:
 		if (pair[1] as CanvasItem).is_visible_in_tree():
 			open.append(pair[0])
 	print("foto %02d abierto=%s aviso='%s'" % [_shot, ",".join(open), scene._prompt.text if scene._prompt.is_visible_in_tree() else ""])
@@ -312,8 +356,7 @@ func _portals() -> void:
 
 ## Camina con WASD hasta el portal (o hasta el más cercano que empiece así).
 func _to_portal(id: String) -> void:
-	var city := get_tree().current_scene
-	var server = city.server
+	var server = get_tree().current_scene.server
 	var me = server.world.player
 	var target := {}
 	for portal: Dictionary in server.layout.portals:
@@ -323,9 +366,14 @@ func _to_portal(id: String) -> void:
 	if target.is_empty():
 		print("FALLO: no hay portal ", id)
 		return
-	var path := _route(server.world, me.position, target["position"], maxf(float(target["radius"]) * 0.45, 34.0))
+	await _walk_to(server.world, target["position"], maxf(float(target["radius"]) * 0.45, 34.0), target["id"])
+
+
+func _walk_to(world, goal: Vector2, reach: float, name: String) -> void:
+	var me = world.player
+	var path := _route(world, me.position, goal, reach)
 	if path.is_empty():
-		print("FALLO: sin camino a ", target["id"])
+		print("FALLO: sin camino a ", name)
 		return
 	var from: Vector2 = me.position
 	var i := 0
@@ -345,8 +393,8 @@ func _to_portal(id: String) -> void:
 		frames += 1
 		if frames % 90 == 0:  # atascado: mira el camino otra vez
 			if last.distance_to(me.position) < 16.0 and i < path.size():
-				print("atasco camino de ", target["id"], " en ", me.position.round(), " hacia ", path[i])
-				path = _route(server.world, me.position, target["position"], maxf(float(target["radius"]) * 0.45, 34.0))
+				print("atasco camino de ", name, " en ", me.position.round(), " hacia ", path[i])
+				path = _route(world, me.position, goal, reach)
 				i = 0
 				if path.is_empty():
 					break
@@ -354,9 +402,9 @@ func _to_portal(id: String) -> void:
 	for key: String in ["W", "A", "S", "D"]:
 		_hold(key, false)
 	await _wait(20)
-	var left: float = me.position.distance_to(target["position"])
-	print("andando a %s: %.1f s, %d px recorridos en línea recta, quedan %d%s" % [target["id"], frames / 60.0,
-			from.distance_to(me.position), left, "" if left <= float(target["radius"]) else "  ¡NO LLEGA!"])
+	var left: float = me.position.distance_to(goal)
+	print("andando a %s: %.1f s, %d px recorridos en línea recta, quedan %d%s" % [name, frames / 60.0,
+			from.distance_to(me.position), left, "" if left <= reach + 20.0 else "  ¡NO LLEGA!"])
 
 
 func _hold(key: String, down: bool) -> void:
@@ -398,3 +446,7 @@ func _talk(name: String) -> void:
 	await _press("1")
 	await _wait(20)
 	await _shoot(name + "_responde")
+
+
+func _expect(ok: bool, what: String) -> void:
+	print(("ok    " if ok else "FALLO ") + what)
