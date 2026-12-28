@@ -74,3 +74,9 @@ y algo lento: contra este bandido, acortar sus peleas sube las victorias, y alar
 | B | 52/100 | 40-60 % |
 
 Falta jugarlo a mano.
+
+## Piso 1 (nivel 2, piezas de inicio)
+No necesita ningún ajuste propio: su problema contra el capitán (24/40, 111 s, 91 % de vida perdida) era llevar solo la Q.
+Con Q y E desde el nivel 1 y la R en el 2 (`PlayerSim.SLOT_UNLOCK`), y sin tocar sus números ni su equipo, `tests/sim_enemies.gd`
+da 109/120 contra el capitán, 70 s de mediana y 63 % de vida perdida.
+
