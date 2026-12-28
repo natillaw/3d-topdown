@@ -1,0 +1,360 @@
+{
+	"_doc": {
+		"que_es": "Textos del piso. Los actos (quién, dónde y cuándo) están en docs/pisos/PISO_02.md; aquí solo se escribe.",
+		"quien": "who: id -> nombre en pantalla. En los diálogos, cada línea es [id de who, frase].",
+		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con E. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
+		"objetivos": "objectives.<clave>: lo que se ve arriba, 60 letras como mucho. {n} y {total} se sustituyen por el recuento; no los quites donde ya están.",
+		"avisos": "notices.<clave>: una línea que aparece unos segundos, 90 letras como mucho.",
+		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla E, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
+		"decision": "choices.<id> = {prompt, <salida>: {label (30 letras), reply}}; las salidas son las de `outcomes` del paso.",
+		"claves": {
+			"dialogs": "ferry_intro, ferry_again, ford_found, runners_down, cart_found, ride_start, scout_drifting, landed, queen_tree, smoke_done, burn_done, exit_open",
+			"choices": "merchant (pay, take), scout (help, leave), hives (smoke, burn)"
+		},
+		"variantes": "Claves nuevas: dialogs.<clave>_spared / <clave>_delivered y notices.<clave>_spared / _delivered sustituyen a <clave> si la torre tiene la marca captain_spared / captain_delivered.",
+		"vuelta": "return (lo lee el pueblo, FloorStory): notice.<habitante>.<acto|done> = frase al volver (done = basta con completar el piso); props = [{kind, at:[columna, fila], deed?}] cosas que aparecen en la ciudad (kinds de client/town_props.gd)."
+	},
+	"who": {
+		"ferryman": "Baltasar, el barquero",
+		"nela": "Nela Salas",
+		"orla": "Orla",
+		"scout": "Olmo, de la Vigía",
+		"tomas": "Tomás",
+		"mira": "Mira",
+		"brann": "Brann",
+		"lena": "Lena",
+		"hero": "Tú"
+	},
+	"acts": {
+		"a1": "El vado no se deja",
+		"a2": "Dos orillas",
+		"a3": "La crecida",
+		"a4": "El árbol de la reina"
+	},
+	"objectives": {
+		"a1_ferryman": "Habla con quien cuida la barcaza",
+		"a1_signs": "Lee las señales del río ({n}/{total})",
+		"a1_ford": "Sondea el paso, piedra a piedra",
+		"a2_choose": "Dos orillas: elige por dónde",
+		"a2_runners": "Que no lleguen al cuerno ({n}/{total})",
+		"a2_pole": "Consigue una pértiga",
+		"a3_ride": "Lleva la barcaza y esquiva los troncos",
+		"a3_drift": "Algo flota junto a la barcaza",
+		"a3_land": "Atraca en la orilla este",
+		"a4_decide": "Humo o fuego: decide",
+		"a4_smoke": "Mantén los braseros ({n}/{total})",
+		"a4_queen": "Vence a la reina",
+		"a4_exit": "Cruza el arco"
+	},
+	"dialogs": {
+		"ferry_intro": [
+			[
+				"ferryman",
+				"La aldea se muere de este lado: el pan, los campos y el médico están enfrente."
+			],
+			[
+				"ferryman",
+				"El río cambia de fondo cada noche. Y arriba zumba lo que ya sabéis."
+			],
+			[
+				"ferryman",
+				"Leed el agua. Quien adivina, se moja."
+			]
+		],
+		"ferry_intro_spared": [
+			[
+				"ferryman",
+				"Ya sé quién eres. Soltaste a Salas. Mi primo conducía carros."
+			],
+			[
+				"ferryman",
+				"Pasaje: cuarenta de oro. O cruzas a pie, que mojarse es gratis."
+			],
+			[
+				"nela",
+				"Ivo me manda. Las piedras con hilo rojo aguantan. Las otras, no."
+			]
+		],
+		"ferry_intro_delivered": [
+			[
+				"ferryman",
+				"Entregaste a Salas. Bien. Toma la pértiga de repuesto, sin cobrar."
+			],
+			[
+				"ferryman",
+				"Ojo a los leñadores nuevos: no saben coger un hacha."
+			]
+		],
+		"ferry_again": [
+			[
+				"ferryman",
+				"Hilo de agua liso, fondo hondo. Espuma, piedra debajo."
+			]
+		],
+		"ford_found": [
+			[
+				"ferryman",
+				"Ese es el paso. Lo apunto, que mañana ya será otro."
+			],
+			[
+				"hero",
+				"Desde aquí se ve humo de leñadores. No hay ni un tronco cortado."
+			]
+		],
+		"runners_down": [
+			[
+				"ferryman",
+				"No eran leñadores. Llevaban un cuerno para avisar río arriba."
+			]
+		],
+		"runners_down_delivered": [
+			[
+				"ferryman",
+				"Eran los de Salas. Flacos como juncos. Nadie les da órdenes ni pan."
+			]
+		],
+		"cart_found": [
+			[
+				"orla",
+				"Mi carro. Rueda rota, género mojado y yo en lo alto de un saco."
+			],
+			[
+				"orla",
+				"La pértiga es mía y la vendo. Hasta aquí, hasta empapada."
+			]
+		],
+		"ride_start": {
+			"warrior": [
+				[
+					"brann",
+					"Lo dije en la fragua y lo digo aquí: planta los pies y no sueltes."
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"Lena dice siempre: mira el agua lejos, no la que ya pasó."
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"Como enseñó Tomás: la pértiga por el lado de la corriente."
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"Mira lo apuntó: el tronco que gira, pasa. El que no, golpea."
+				]
+			]
+		},
+		"scout_drifting": [
+			[
+				"scout",
+				"¡Eh! La pierna... no llego. Traigo aviso de la Vigía."
+			],
+			[
+				"ferryman",
+				"Si paramos, perdemos la corriente y vienen las avispas."
+			]
+		],
+		"landed": [
+			[
+				"ferryman",
+				"Toda la aldea en tierra. Ahora el árbol: sin colmena madre no hay paso seguro."
+			]
+		],
+		"queen_tree": [
+			[
+				"ferryman",
+				"Con humo se duermen y queda miel. Tarda, y pican mientras."
+			],
+			[
+				"ferryman",
+				"Con fuego se acaba hoy. Ni miel, ni cera, ni abejas en los frutales."
+			]
+		],
+		"smoke_done": [
+			[
+				"ferryman",
+				"Duermen. El primer tarro es para vuestra boticaria."
+			]
+		],
+		"burn_done": [
+			[
+				"ferryman",
+				"Ya está. Huele a cera quemada. Cruzaremos sin mirar arriba."
+			]
+		],
+		"exit_open": {
+			"warrior": [
+				[
+					"brann",
+					"A casa. Ese golpe tuyo ya no tiembla en mojado."
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"A casa. Seca las hojas antes que las botas."
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"A casa. Cambia la cuerda: la humedad no perdona."
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"A casa. Trae agua del río si aún te queda un frasco."
+				]
+			]
+		}
+	},
+	"clues": {
+		"sign_stones": {
+			"name": "Mirar las piedras",
+			"text": "Las que pisa el ganado están limpias. Las otras, con verdín."
+		},
+		"sign_rope": {
+			"name": "Coger la cuerda",
+			"text": "Atada de orilla a orilla y cortada a cuchillo, hace poco."
+		},
+		"sign_wax": {
+			"name": "Oler la cera",
+			"text": "Panal aplastado y huellas de bota. Alguien azuza las colmenas."
+		}
+	},
+	"notes": {
+		"toll_board": {
+			"title": "Tabla del peaje",
+			"text": "«Cruzar: una moneda. Volver: dos. Protestar: tres.» Con un cuervo pintado."
+		},
+		"scout_bag": {
+			"title": "Zurrón del explorador",
+			"text": "«Los de la colina guardan gente, no grano. Avisad a Albor.»"
+		},
+		"garrick_2": {
+			"title": "Grabado en el árbol",
+			"text": "«Matilde. Cruzaba la primera para que viéramos el fondo. —G.»",
+			"knows": {
+				"flag": "heard_twelve",
+				"from": "gate_guard_a",
+				"text": "Otro de los doce de Bram. Alguien volvió aquí a escribirlo."
+			}
+		},
+		"spring_stone": {
+			"title": "Piedra del manantial",
+			"text": "«Quien beba recordará.» El agua brilla por dentro."
+		}
+	},
+	"choices": {
+		"merchant": {
+			"prompt": "La pértiga está en el carro de Orla.",
+			"pay": {
+				"label": "Pagar lo que pide",
+				"reply": "Trato hecho. Te debo una cara seca cuando abra puesto."
+			},
+			"take": {
+				"label": "Cogerla sin preguntar",
+				"reply": "¡Eh! Muy bien. Me quedo con tu cara, que también se apunta."
+			}
+		},
+		"scout": {
+			"prompt": "Olmo se hunde a un lado de la barcaza.",
+			"help": {
+				"label": "Sacarle del agua",
+				"reply": "Creí que me veía el fondo. Kael sabrá quién me sacó."
+			},
+			"leave": {
+				"label": "No soltar la pértiga",
+				"reply": "Se oye un grito, luego solo el río."
+			}
+		},
+		"hives": {
+			"prompt": "La colmena madre está encima.",
+			"smoke": {
+				"label": "Ahumar con ramas verdes",
+				"reply": "Ramas verdes a los tres braseros. Que no se apaguen."
+			},
+			"burn": {
+				"label": "Prender el árbol",
+				"reply": "La tea prende. Arriba, el zumbido se vuelve rugido."
+			}
+		}
+	},
+	"notices": {
+		"act_done": "El río cambia de voz.",
+		"horn": "Suena un cuerno río arriba: vienen más.",
+		"soaked": "La piedra cede: vuelta a la orilla.",
+		"wave": "¡Tronco! Aparta la barcaza.",
+		"brazier": "Un brasero se apaga.",
+		"ambush": "¡Avispas!",
+		"checkpoint": "Avance guardado.",
+		"spring": "Llenas un frasco con agua del Vado.",
+		"secret_found": "Un rincón que no sale en ningún mapa."
+	},
+	"return": {
+		"notice": {
+			"merchant": {
+				"done": "El tablón ya está puesto y mi género, casi seco. Pasa antes de que se lo lleven.",
+				"paid_merchant": "A quien paga en mitad de un río le guardo lo mejor.",
+				"robbed_merchant": "Mi pértiga, ¿qué tal? Aquí todo sube un poco, para ti."
+			},
+			"carpenter": {
+				"done": "Ya bajan troncos por el Vado. Hay madera para un año."
+			},
+			"alchemist": {
+				"smoked_hives": "Ha llegado un tarro del Vado. Esta noche cuece jarabe.",
+				"burned_hives": "Sin miel. Tengo cuatro camas y corteza hervida."
+			},
+			"fruit_seller": {
+				"smoked_hives": "Probad la miel antes de que Mira se la quede toda.",
+				"burned_hives": "Este puesto olía a flores. Ahora huele a ceniza de tu río."
+			},
+			"old_man": {
+				"smoked_hives": "Zumban. Entonces el bosque aún respira.",
+				"burned_hives": "Esta mañana no he oído ni una abeja. Ni una."
+			},
+			"lookout": {
+				"helped_scout": "Olmo llegó tiritando y hablando de ti.",
+				"ignored_scout": "Olmo no ha llegado. Dejo su plato puesto."
+			}
+		},
+		"props": [
+			{
+				"kind": "notice",
+				"at": [
+					47,
+					34
+				]
+			},
+			{
+				"kind": "goods",
+				"at": [
+					48,
+					30
+				]
+			},
+			{
+				"kind": "honey",
+				"at": [
+					36,
+					33
+				],
+				"deed": "smoked_hives"
+			},
+			{
+				"kind": "burnt_hive",
+				"at": [
+					36,
+					33
+				],
+				"deed": "burned_hives"
+			}
+		]
+	}
+}
