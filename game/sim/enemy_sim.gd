@@ -40,6 +40,9 @@ const MAX_SUMMONS := 6
 const HIDDEN_NOTICE := 45.0
 ## Distancia a la que un enemigo avisa a su campamento.
 const GROUP_ALERT_RANGE := 300.0
+## Pandilla (`ai.pack`): se cuentan entre sí los que están a esta distancia, y entre un aviso y el siguiente pasa un rato.
+const PACK_RANGE := 420.0
+const PACK_GAP := 0.35
 
 ## Pausa (rugido, invulnerable) al entrar en una fase nueva: dato en data/tower.json > enemy_rules.
 static func phase_pause() -> float:
@@ -114,6 +117,9 @@ signal deflected(at: Vector2, from: Vector2)
 var _quiet: float = 0.0  # segundos sin que el jugador le pegue
 var _hits_taken: int = 0  # golpes seguidos sin contestar (`ai.retaliate`)
 var current_attack: Dictionary = {}
+var _flee_left: float = 0.0
+var _flee_wait: float = 0.0
+var _flee_dir: Vector2 = Vector2.ZERO
 var attack_direction: Vector2 = Vector2.RIGHT
 var _attack_cooldowns: Dictionary = {}
 var _dash_origin: Vector2 = Vector2.ZERO
@@ -127,6 +133,7 @@ func _init(p_world: Object, p_def_id: StringName, p_position: Vector2, rng_seed:
 	assert(not data.is_empty(), "enemigo desconocido: %s" % p_def_id)
 	position = p_position
 	spawn_position = p_position
+	_apply_floor()
 	statuses.resist = (data.get("resist", {}) as Dictionary).duplicate()
 	if bool(data.get("boss", false)):
 		# Los jefes (y el elite errante) no se dejan controlar: inmunes a aturdir, silenciar, empujar, atraer y desarmar; frenan la mitad.
@@ -140,6 +147,19 @@ func _init(p_world: Object, p_def_id: StringName, p_position: Vector2, rng_seed:
 	_rng.seed = rng_seed
 	if bool(data["ai"].get("duelist", false)):
 		duel = Duelist.new()
+
+
+## Números propios de un piso hecho a mano (`floors` en sus datos, por número de piso): multiplican vida y daño y cambian la
+## velocidad. Así el mismo enemigo sirve para la arena y para el piso sin duplicarlo.
+func _apply_floor() -> void:
+	var layout: FloorLayout = world.layout if world != null else null
+	if layout == null or layout.kind != FloorLayout.KIND_FLOOR:
+		return
+	var own: Dictionary = (data.get("floors", {}) as Dictionary).get(str(layout.floor_number), {})
+	var stats: Dictionary = data["stats"]
+	stats["health"] = float(stats["health"]) * float(own.get("health", 1.0))
+	stats["damage"] = float(stats["damage"]) * float(own.get("damage", 1.0))
+	stats["speed"] = float(own.get("speed", stats["speed"]))
 
 
 ## Escala al enemigo segun el piso: vida x scale, dano x (1 + (scale - 1) / 2) y
@@ -391,7 +411,13 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	if duel != null:
 		duel.step(self, delta, warrior, distance)
 		return
+	var speed := float(data["stats"]["speed"]) * _speed_mult() * statuses.speed_mult() * speed_boost
+	if _step_flee(delta, distance, speed):
+		return
 	var sees_target: bool = world == null or world.line_of_sight(position, warrior.position)
+	if sees_target and pack_waits(warrior):
+		_step_waiting(delta, warrior, distance, speed)
+		return
 	var attack := _pick_attack(distance) if sees_target else {}
 	var circling := false
 	if not attack.is_empty() and _melee_slots_full(attack):
@@ -401,7 +427,6 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 		_start_telegraph(attack)
 		return
 
-	var speed := float(data["stats"]["speed"]) * _speed_mult() * statuses.speed_mult() * speed_boost
 	var keep := float(data["ai"].get("keep_distance", 0.0))
 	if keep > 0.0:
 		# Tirador: retrocede si lo alcanzan y se queda quieto a su distancia.
@@ -464,6 +489,14 @@ func _landing(aim: Vector2) -> Vector2:
 func _maybe_chain(warrior: Object) -> void:
 	if not current_attack.has("chain") or warrior == null or not warrior.alive:
 		return
+	# `combo`: la serie sigue siempre, apuntando de nuevo antes de cada aviso (el Picado del capitán).
+	if current_attack.has("combo"):
+		var next := _attack(String(current_attack["chain"]))
+		facing = (warrior.position - position).normalized()
+		if next.has("leap"):
+			leap_target = _landing(warrior.position)
+		_start_telegraph(next)
+		return
 	# El duelista encadena cuando ha elegido el doble tajo; los demás, a suerte.
 	var wanted: bool = duel.plan == "double" if duel != null else _rng.randf() <= float(current_attack.get("chain_chance", 0.0))
 	if not wanted or position.distance_to(warrior.position) > 90.0:
@@ -493,6 +526,75 @@ func reel(duration: float) -> void:
 		state = State.STUN
 		state_time = 0.0
 		current_attack = {}
+
+
+## Los de la pandilla (`ai.pack`) que están peleando cerca, en orden fijo (incluido este).
+func _pack() -> Array:
+	var out: Array = []
+	for mate: EnemySim in world.enemies:
+		if mate.alive and mate.state != State.IDLE and bool(mate.data["ai"].get("pack", false)) and mate.position.distance_to(position) <= PACK_RANGE:
+			out.append(mate)
+	return out
+
+
+## Si ahora no le toca atacar: ya hay dos avisando o pegando, uno acaba de empezar, o el jugador está aturdido (nada de
+## encadenarle golpes que no puede responder).
+func pack_waits(warrior: Object) -> bool:
+	if world == null or not bool(data["ai"].get("pack", false)):
+		return false
+	var busy := 0
+	for mate: EnemySim in _pack():
+		if mate == self or mate.state not in [State.TELEGRAPH, State.ACTIVE] or mate.current_attack.is_empty() \
+				or String(mate.current_attack["shape"]) == "buff":
+			continue
+		busy += 1
+		if mate.state == State.TELEGRAPH and mate.state_time < PACK_GAP:
+			return true
+	if busy >= max_melee_attackers():
+		return true
+	return busy > 0 and warrior is PlayerSim and warrior.statuses.is_stunned()
+
+
+## Mientras espera turno: rodea al jugador buscando su hueco del corro, sin amontonarse con los demás.
+func _step_waiting(delta: float, warrior: Object, distance: float, speed: float) -> void:
+	var mates := _pack()
+	var slot: int = maxi(mates.find(self), 0)
+	var wanted := float(data["ai"].get("keep_distance", data["ai"].get("wait_distance", 95.0)))
+	var spot: Vector2 = warrior.position + Vector2.from_angle(TAU * slot / maxi(mates.size(), 1) + 0.6) * wanted
+	var heading := (spot - position).limit_length(30.0) / 30.0
+	if distance < wanted - 20.0:
+		heading -= facing * 1.2                 # no cruza por encima del jugador
+	for mate: EnemySim in mates:
+		var apart := position - mate.position
+		if mate != self and apart.length() < 52.0 and apart.length_squared() > 0.001:
+			heading += apart.normalized()
+	if heading.length() > 0.15:
+		position = world.resolve_position(position + heading.limit_length(1.0) * speed * 0.7 * delta, radius, self)
+
+
+## Tirador que huye (`ai.flee`): si se le echan encima corre un momento hacia donde haya sitio; luego tarda en poder repetir.
+func _step_flee(delta: float, distance: float, speed: float) -> bool:
+	var cfg: Dictionary = data["ai"].get("flee", {})
+	if cfg.is_empty() or world == null:
+		return false
+	_flee_wait = maxf(0.0, _flee_wait - delta)
+	if _flee_left <= 0.0:
+		if _flee_wait > 0.0 or distance > float(cfg["at"]):
+			return false
+		_flee_left = float(cfg["seconds"])
+		_flee_wait = float(cfg["cooldown"])
+		var away := -facing
+		var best := -INF
+		for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1]:
+			var option := away.rotated(turn)
+			var reach := world.resolve_position(position + option * 90.0, radius, self).distance_to(position) - absf(turn) * 12.0
+			if reach > best:
+				best = reach
+				_flee_dir = option
+	_flee_left -= delta
+	facing = _flee_dir
+	position = world.resolve_position(position + _flee_dir * speed * float(cfg.get("speed", 1.3)) * delta, radius, self)
+	return true
 
 
 ## Un ataque cuerpo a cuerpo no puede empezar si ya hay max_melee_attackers() compañeros de su campamento atacando.
@@ -785,6 +887,8 @@ func revive() -> void:
 	if duel != null:
 		duel.reset()
 	_quiet = 0.0
+	_flee_left = 0.0
+	_flee_wait = 0.0
 	state = State.IDLE
 	state_time = 0.0
 	current_attack = {}
@@ -821,6 +925,7 @@ func snapshot() -> Dictionary:
 		"guard": duel != null and duel.guard_left > 0.0 and state == State.CHASE,
 		"enraged": duel != null and duel.enraged,
 		"dash": duel != null and duel.stepping(),
+		"fleeing": _flee_left > 0.0,
 		"drag": drag.view(),
 	}
 
@@ -854,6 +959,8 @@ func _enter_phase(index: int) -> void:
 	state_time = 0.0
 	current_attack = {}
 	_attack_cooldowns = {}
+	if duel != null:
+		duel.interrupt()
 	phase_changed.emit(index, String(spec["name"]))
 	if world == null:
 		return
