@@ -106,7 +106,7 @@ func untouchable() -> bool:
 
 
 ## true = ahora no ocupa sitio: se le atraviesa.
-func ghost() -> bool:
+func bodiless() -> bool:
 	return false
 
 

@@ -184,7 +184,7 @@ func untouchable() -> bool:
 
 
 ## Sin cuerpo para los demás: se atraviesa.
-func ghost() -> bool:
+func bodiless() -> bool:
 	return me.dodging or not _dash.is_empty() or untouchable()
 
 

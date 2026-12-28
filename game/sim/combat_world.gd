@@ -563,7 +563,7 @@ func _separate_players() -> void:
 			var b: PlayerSim = fighters[j]
 			var apart := b.position - a.position
 			var overlap := a.radius + b.radius + BODY_GAP - apart.length()
-			if a.class_kit.ghost() or b.class_kit.ghost():
+			if a.class_kit.bodiless() or b.class_kit.bodiless():
 				continue
 			if not a.alive or not b.alive or overlap <= 0.0 or absf(a.z - b.z) > PlayerSim.MELEE_REACH_Z:
 				continue
@@ -576,7 +576,7 @@ func _separate_players() -> void:
 func _keep_off_player(enemy: EnemySim) -> void:
 	var apart := enemy.position - player.position
 	var near := enemy.radius + player.radius + BODY_GAP
-	if enemy.alive and player.alive and not player.class_kit.ghost() and apart.length() < near and absf(enemy.z - player.z) <= PlayerSim.MELEE_REACH_Z \
+	if enemy.alive and player.alive and not player.class_kit.bodiless() and apart.length() < near and absf(enemy.z - player.z) <= PlayerSim.MELEE_REACH_Z \
 			and not bool(enemy.data.get("stationary", false)):
 		var side := apart.normalized() if apart.length_squared() > 0.0001 else -enemy.facing
 		enemy.position = resolve_position(player.position + side * near, enemy.radius, enemy)

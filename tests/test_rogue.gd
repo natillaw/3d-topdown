@@ -149,7 +149,7 @@ func _back() -> void:
 	stage(1.3, A, false, Vector2.UP)  # el muñeco mira hacia el otro lado: estamos a su espalda
 	me.resource.consume(50.0)
 	var energy := me.resource.get_current()
-	run(0.12, {"basic": true})
+	run(0.2, {"basic": true})  # el clic sale al soltar (0,05 s) porque el Cruce está listo
 	check(hits().size() == 1 and bool(hits()[0]["critical"]), "por la espalda es crítico")
 	check(me.resource.get_current() > energy + 6.0, "y devuelve energía")
 	check((me.class_kit as Object).is_rear(foe), "is_rear por detrás")
