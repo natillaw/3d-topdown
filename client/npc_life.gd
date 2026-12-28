@@ -83,7 +83,7 @@ static func routines() -> Dictionary:
 
 
 static func routine_of(id: String) -> Dictionary:
-	return routines()["npcs"].get(id, routines()["default"])
+	return routines()["npcs"].get(id, routines().get("extras", {}).get(id, routines()["default"]))
 
 
 ## Se llama una vez al cargar la ciudad: crea los trastos, fija las manías y deja puesto el primer acto.

@@ -2848,6 +2848,7 @@ func _valid_craft_entry(raw: Variant) -> Dictionary:
 		"skill_up": bool(entry.get("skill_up", false)), "difficulty": String(entry.get("difficulty", "orange")), "product": clean_product}
 	if bool(entry.get("commission", false)):
 		clean["commission"] = true
+		clean["town_price"] = clampf(float(entry.get("town_price", 1.0)), 0.85, 1.5)
 	return clean
 
 

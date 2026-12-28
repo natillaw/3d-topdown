@@ -20,6 +20,7 @@ func _init() -> void:
 	_check(_long.is_empty(), "ninguna frase pasa de dos líneas: %s" % str(_long))
 	_check_knows(story)
 	_check_return()
+	_check_commission()
 	print("test_story: %d fallos" % _fails)
 	quit(1 if _fails > 0 else 0)
 
@@ -104,3 +105,19 @@ func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_fails += 1
 		print("FALLO: " + what)
+
+
+## El precio del pueblo llega a los encargos: quien te quiere cobra menos; con rencor, más; al cancelar se devuelve
+## lo que se pagó.
+func _check_commission() -> void:
+	var recipe := RecipeCatalog.recipe("forge_bone_dagger")
+	var list := Crafting.commission_price(recipe, 1)
+	var tower := TowerState.new()
+	tower.town.mind("tailor").feel([10, 0, 0])
+	var view := TownMind.master_opinion(tower, "rogue")
+	var cheap := Crafting.commission_price(recipe, 1, float(view["price"]))
+	_check(cheap < list and cheap >= roundi(list * 0.85), "quien te quiere cobra menos (%d de %d)" % [cheap, list])
+	tower.set_flag("price_up_tailor")
+	var dear := Crafting.commission_price(recipe, 1, float(TownMind.master_opinion(tower, "rogue")["price"]))
+	_check(dear > list, "con rencor, más (%d de %d)" % [dear, list])
+	_check(CraftApi.master_trust("tailor", tower) == 3, "la confianza sale de la opinión del maestro")
