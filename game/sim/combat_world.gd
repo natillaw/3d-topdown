@@ -386,8 +386,24 @@ func _apply_on_death(enemy: EnemySim) -> void:
 	if spec.has("burst"):
 		var burst: Dictionary = spec["burst"]
 		explode(enemy.position, float(burst["radius"]), float(burst["damage"]))
+	if spec.has("split"):
+		_split(enemy, spec["split"])
 	if spec.has("zone"):
 		spawn_zone(GroundZone.new(spec["zone"], enemy.position, 1.0))
+
+
+## El limo se parte: las crías salen a los lados, ya despiertas, sin botín y sin volver a partirse.
+func _split(enemy: EnemySim, spec: Dictionary) -> void:
+	var count := int(spec["count"])
+	var across := (enemy.position - player.position).normalized().orthogonal()
+	for i: int in count:
+		var side := across * (float(i) - (count - 1) * 0.5) * float(spec.get("apart", 44.0))
+		var young := add_enemy(StringName(String(spec["id"])), resolve_position(enemy.position + side, 8.0), enemy.level_scale)
+		young.summoned = true
+		young.required = false
+		young.respawns = false
+		young.group = enemy.group
+		young.state = EnemySim.State.CHASE
 
 
 ## Explosion del mundo: dana al jugador y a los enemigos dentro del radio (los barriles vecinos encadenan).

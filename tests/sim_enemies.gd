@@ -18,6 +18,9 @@ const GROUPS := {
 	"pareja": ["bandit_swordsman", "bandit_archer"],
 	"solo": ["bandit_swordsman"],
 	"capitan": ["crow_captain"],
+	"limos": ["slime", "slime"],
+	"aranas": ["spider", "spider", "spider"],
+	"bosque": ["slime", "spider", "spider"],
 }
 const CLASSES := {"guerrero": "warrior", "arquero": "archer", "mago": "mage", "picaro": "rogue"}
 

@@ -263,7 +263,7 @@ func _physics_process(delta: float) -> void:
 	for event: Dictionary in state["events"]:
 		_on_event(event)
 	var enemy: Dictionary = state["enemies"][0]
-	if enemy["kind"] in BanditLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
+	if enemy["kind"] in BanditLook.KINDS + CreatureLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
 		_dress_bandit(enemy["kind"])
 	_tick_class(hero, state["player"], enemy, delta)
 	world_fx.apply(state, {0: _class_fx.get(hero)})
