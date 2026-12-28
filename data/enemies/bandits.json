@@ -531,6 +531,7 @@
 					"clip": "bow",
 					"range": 330,
 					"width": 14,
+					"arc": 0,
 					"projectile": {
 						"speed": 380,
 						"range": 330,
@@ -555,6 +556,7 @@
 					"clip": "bow",
 					"range": 300,
 					"width": 90,
+					"arc": 34,
 					"projectile": {
 						"speed": 300,
 						"range": 300,

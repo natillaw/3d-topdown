@@ -972,6 +972,7 @@ func _enter_phase(index: int) -> void:
 			var spawn_at: Vector2 = world.resolve_position(position + Vector2.from_angle(angle) * (radius + 70.0), 12.0)
 			var minion: EnemySim = world.add_enemy(StringName(String(summon["id"])), spawn_at, level_scale)
 			minion.summoned = true
+			minion.group = group
 			minion.required = false
 			minion.data["respawn_seconds"] = 0.0
 			minion.state = State.CHASE
