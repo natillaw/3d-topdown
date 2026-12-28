@@ -143,7 +143,7 @@
 				]
 			},
 			"hours": "day",
-			"sleeping": "El nino duerme acurrucado junto a la pared. Mejor no despertarlo."
+			"sleeping": "El niño duerme acurrucado junto a la pared. Mejor no despertarlo."
 		},
 		{
 			"id": "fruit_seller",
@@ -167,7 +167,7 @@
 				]
 			},
 			"hours": "day",
-			"sleeping": "El puesto de fruta esta cubierto con una lona. Su duena vuelve al amanecer."
+			"sleeping": "El puesto de fruta está cubierto con una lona. Su dueña vuelve al amanecer."
 		},
 		{
 			"id": "hunter",
@@ -254,11 +254,11 @@
 				]
 			},
 			"hours": "night",
-			"sleeping": "Nadie. Solo un cuenco con ceniza fria. La vidente sale cuando el cielo se oscurece."
+			"sleeping": "Nadie. Solo un cuenco con ceniza fría. La vidente sale cuando el cielo se oscurece."
 		},
 		{
 			"id": "lookout",
-			"name": "Kael, el vigia",
+			"name": "Kael, el vigía",
 			"cell": [
 				75,
 				34
@@ -369,13 +369,13 @@
 				"¡Mi botiquin! Gracias por traerlo de vuelta... o por guardarlo. Hoy me hace mas falta que a ti."
 			],
 			"cache": {
-				"label": "Botiquin de Lysa",
+				"label": "Botiquín de Lysa",
 				"note": "Vendas, un frasco medio vacio y una nota: 'Cura primero a quien sube, luego al que baja. -Lysa'"
 			}
 		},
 		{
 			"id": "tob",
-			"name": "Tob, cartografo de un mundo sin norte",
+			"name": "Tob, cartógrafo de un mundo sin norte",
 			"cell": [
 				45,
 				32
@@ -457,7 +457,7 @@
 		},
 		{
 			"id": "grix",
-			"name": "Grix, ingeniero de las galerias",
+			"name": "Grix, ingeniero de las galerías",
 			"cell": [
 				48,
 				44
@@ -533,7 +533,7 @@
 				"¡Mi botin! Lo escondi tan bien que ni yo lo encontre. Quedate con el, ya me hizo bastante."
 			],
 			"cache": {
-				"label": "Botin de Nadir",
+				"label": "Botín de Nadir",
 				"note": "Un espejo agrietado y una nota: 'Quien se ve en el espejo, sube con ganas. -Nadir'"
 			}
 		},

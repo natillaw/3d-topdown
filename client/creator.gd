@@ -156,6 +156,7 @@ func _build_panel(data: Dictionary) -> void:
 
 	_name.text = data["name"]
 	_name.max_length = 18
+	_name.select_all_on_focus = true  # escribir encima de «Aventurero», sin borrarlo a mano
 	_name.placeholder_text = "Nombre"
 	list.add_child(_name)
 	_gender = _choice(list, "Género", ["Hombre", "Mujer"], "Mujer" if data["sex"] == "female" else "Hombre",
