@@ -16,6 +16,7 @@ var tower := TowerState.new()
 var layout: FloorLayout
 var inventory: InventoryApi
 var craft: CraftApi
+var shop: ShopApi
 ## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
 var save_path := ""
 
@@ -45,6 +46,7 @@ func _init(seed_value := 1) -> void:
 					_obstacle_by_resident[mind_id(npc["id"])] = obstacle
 	inventory = InventoryApi.new(world.player)
 	craft = CraftApi.new(world.player)
+	shop = ShopApi.new(world.player)
 	_day = GameClock.is_day()
 	set_tower(tower)
 
@@ -53,6 +55,7 @@ func _init(seed_value := 1) -> void:
 func set_tower(p_tower: TowerState) -> void:
 	tower = p_tower
 	craft.tower = tower
+	shop.tower = tower
 	tower.town.hero_class = world.player.class_id
 	tower.town.sync(tower)
 	_refresh_town()
@@ -97,6 +100,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 		save()
 	if craft.apply(message.actions.get("craft")):
 		save()
+	if shop.apply(message.actions.get("shop")):
+		save()
 	var choice: Variant = message.actions.get("choose")
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
@@ -115,6 +120,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	_interact_prev = interact
 	_events.append_array(inventory.take_events())
 	_events.append_array(craft.take_events())
+	_events.append_array(shop.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -143,6 +149,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"town": _town,
 		"inventory": inventory.snapshot(),
 		"craft": craft.snapshot(),
+		"shop": shop.snapshot(),
 		"events": _events.duplicate(),
 	}
 
@@ -278,6 +285,8 @@ func _use(portal: Dictionary) -> void:
 				"line": TownMind.closed_line(id)})
 		else:
 			_talk(id)
+	elif id == "store":
+		_events.append({"t": "talk", "name": String(portal["label"]), "line": "Pulsa F para comprar y vender.", "options": []})
 	elif action == "to_training":
 		_events.append({"t": "goto", "scene": "res://client/arena.tscn"})
 	elif action == "to_arena":

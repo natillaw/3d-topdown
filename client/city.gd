@@ -7,6 +7,7 @@ const NpcLife := preload("res://client/npc_life.gd")
 const GearLook := preload("res://client/gear_look.gd")
 const InventoryPanel := preload("res://client/inventory_panel.gd")
 const CraftPanel := preload("res://client/craft_panel.gd")
+const ShopPanel := preload("res://client/shop_panel.gd")
 const XpBar := preload("res://client/xp_bar.gd")
 const LevelUpToast := preload("res://client/level_up_toast.gd")
 const DialogPanel := preload("res://client/dialog_panel.gd")
@@ -21,7 +22,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · F taller · I mochila · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · F taller o tienda · I mochila · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -46,7 +47,9 @@ var look: Dictionary = {}
 
 var inventory := InventoryPanel.new()
 var workshop := CraftPanel.new()
+var shop := ShopPanel.new()
 var _craft_orders: Array = []  # órdenes del taller pendientes de mandar
+var _shop_orders: Array = []  # y las de la tienda
 var toast := LevelUpToast.new()
 var _xp := XpBar.new()
 var _hud := Control.new()  # todo lo que se esconde con la mochila abierta
@@ -249,14 +252,16 @@ func _interface() -> void:
 	inventory.order.connect(func(command: Dictionary) -> void: _orders.append(command))
 	layer.add_child(workshop)
 	workshop.order.connect(func(command: Dictionary) -> void: _craft_orders.append(command))
+	layer.add_child(shop)
+	shop.order.connect(func(command: Dictionary) -> void: _shop_orders.append(command))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and workshop.visible):
+	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and (workshop.visible or shop.visible)):
 		toggle_workshop()
-	elif workshop.visible:
+	elif workshop.visible or shop.visible:
 		return
 	elif event.physical_keycode == KEY_I:
 		inventory.visible = not inventory.visible
@@ -270,7 +275,7 @@ func _read_input() -> Dictionary:
 	if scripted_input.is_valid():
 		return scripted_input.call()
 	var message := InputMessage.new()
-	if inventory.visible or workshop.visible:
+	if inventory.visible or workshop.visible or shop.visible:
 		return message.to_dict()  # con la mochila abierta, el personaje se queda quieto
 	message.move_dir = Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -289,6 +294,9 @@ func _physics_process(delta: float) -> void:
 	if not _craft_orders.is_empty():
 		input["actions"] = (input["actions"] as Dictionary).duplicate()
 		input["actions"]["craft"] = _craft_orders.pop_front()
+	if not _shop_orders.is_empty():
+		input["actions"] = (input["actions"] as Dictionary).duplicate()
+		input["actions"]["shop"] = _shop_orders.pop_front()
 	if _choice >= 0:
 		input["actions"] = (input["actions"] as Dictionary).duplicate()
 		input["actions"]["choose"] = _choice
@@ -306,6 +314,10 @@ func _physics_process(delta: float) -> void:
 				inventory.deny(String(event["reason"]))
 			"craft_denied":
 				workshop.deny(String(event["reason"]))
+			"shop_denied":
+				shop.deny(String(event["reason"]))
+			"bought", "sold":
+				shop.done(event)
 			"crafted":
 				workshop.made(event)
 			"goto":
@@ -315,7 +327,8 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_show_inventory()
 	workshop.show_state(state["craft"])
-	_hud.visible = not (inventory.visible or workshop.visible)
+	shop.show_state(state["shop"])
+	_hud.visible = not (inventory.visible or workshop.visible or shop.visible)
 	_place_hero(delta)
 	_update_npcs(delta)
 	_daylight()
@@ -325,7 +338,11 @@ func _process(delta: float) -> void:
 	var near: Dictionary = state["near"]
 	_prompt.visible = not near.is_empty() and not _dialog.visible
 	if _prompt.visible:
-		_prompt.text = "E · " + String(near["label"]) + ("   F · Taller" if not _near_workshop().is_empty() else "")
+		_prompt.text = "E · " + String(near["label"])
+		if not _near_workshop().is_empty():
+			_prompt.text += "   F · Taller"
+		elif _near_shop():
+			_prompt.text += "   F · Comprar y vender"
 	_clock.text = "Es de día" if state["day"] else "Es de noche"
 
 
@@ -336,10 +353,22 @@ func _near_workshop() -> String:
 	return id if CraftApi.workshops().has(id) and not id in state["town"]["closed"] else ""
 
 
-## F: abre el taller de al lado o cierra el que está abierto.
+## La Tienda abre siempre; el puesto de la mercader, cuando llegan sus caravanas.
+func _near_shop() -> bool:
+	var id := String((state["near"] as Dictionary).get("action", "")).get_slice(":", 1)
+	return id == "store" or (id == "merchant" and not id in state["town"]["closed"])
+
+
+## F: abre el taller o la tienda de al lado, o cierra lo que esté abierto.
 func toggle_workshop() -> void:
 	if not (state["craft"] as Dictionary).is_empty():
 		_craft_orders.append({"op": "close"})
+	elif not (state["shop"] as Dictionary).is_empty():
+		_shop_orders.append({"op": "close"})
+	elif _near_shop():
+		inventory.visible = false
+		_dialog.visible = false
+		_shop_orders.append({"op": "open"})
 	elif not _near_workshop().is_empty():
 		inventory.visible = false
 		_dialog.visible = false

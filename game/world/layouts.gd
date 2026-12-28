@@ -195,7 +195,7 @@ static func city() -> FloorLayout:
 		[8, 58, "town_house", "town_house", "Casa"], [15, 58, "bakery", "bakery", "Panadería"], [22, 58, "bank", "noble_house", "Banco"],
 		[62, 58, "guard", "guard_house", "Guardia"], [69, 58, "hall", "town_hall", "Ayuntamiento"], [76, 58, "wizard", "wizard_hut", "Mago"],
 	]
-	var functional := ["blacksmith", "tailor", "carpenter", "alchemist", "tavern", "guild", "merchant", "bank"]
+	var functional := ["store", "blacksmith", "tailor", "carpenter", "alchemist", "tavern", "guild", "merchant", "bank"]
 	for slot: Array in slots:
 		var id := String(slot[2])
 		var has_door := functional.has(id)
