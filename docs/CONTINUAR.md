@@ -5,6 +5,8 @@ Repositorio: `natillaw/3d-topdown` (público).
 Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAUDE.md`, `docs/ROADMAP.md`, `docs/CLASES_KITS.md`,
 `docs/MOVIMIENTO.md` y `docs/ESTILO.md`.
 
+**Prioridad actual: la alpha jugable, [ALPHA.md](ALPHA.md). No se añade nada fuera de ella.**
+
 ## Cómo trabaja el dueño
 - Habla español: responderle siempre en español, corto y claro. Quiere que se le avise al terminar cada cosa, con clip o imagen.
 - El hilo principal orquesta (Opus): escribe buenos encargos para subagentes Sonnet, revisa, une a `main`, prueba y enseña.
