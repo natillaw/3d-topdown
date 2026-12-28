@@ -250,7 +250,7 @@ func _place_combo(delta: float) -> void:
 	if is_instance_valid(keep_clear) and keep_clear != _combo_target:
 		var away := keep_clear.position - base
 		var up := away.dot(_view.y)  # cuánto queda su pie por encima del rótulo, en pantalla
-		var wide := 1.9 if _combo_lift > 0.01 else 1.6  # con margen, para que no entre y salga
+		var wide := 2.5 if _combo_lift > 0.01 else 2.2  # el rótulo mide 3 m de ancho; con margen para que no entre y salga
 		if absf(away.dot(_view.x)) < wide and up > -2.0 and up < 0.5:
 			lift = (up + 2.15) / _view.y.y
 	_combo_lift = move_toward(_combo_lift, lift, delta * 9.0)
