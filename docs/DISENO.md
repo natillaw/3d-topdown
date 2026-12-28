@@ -8,7 +8,7 @@ Action RPG con cámara isométrica, low poly, en un mundo compartido pequeño. E
 dominando un combate difícil. Referencias: Battlerite (skillshots), WoW, Souls, Albion.
 Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 
-- Cada piso es una zona de unos 30 minutos dentro de un mundo persistente, no una "partida".
+- 100 pisos; cada uno es una zona de unos 30 minutos dentro de un mundo persistente, con objetivos variados. Ver [TORRE.md](TORRE.md).
 - Tono: aventura heroica con toques de fantasía oscura y humor, al estilo WoW.
 - PC Windows y Linux. Objetivo: 60 FPS en el equipo actual del dueño (GPU integrada).
 

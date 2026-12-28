@@ -33,6 +33,12 @@ instance uniform vec4 core : source_color = vec4(1.0);
 instance uniform vec4 mid : source_color = vec4(1.0);
 instance uniform vec4 edge : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 instance uniform vec4 data = vec4(0.0); // x forma, y opacidad, z largo/ancho del rayo, w semilla
+instance uniform float melt = 0.0; // metros sobre el suelo en los que se funde; 0: sin fundido
+varying float height;
+
+void vertex() {
+	height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+}
 
 void fragment() {
 	int shape = int(data.x + 0.5);
@@ -70,7 +76,7 @@ void fragment() {
 	}
 	vec3 color = mix(edge.rgb, mid.rgb, smoothstep(0.08, 0.3, heat));
 	ALBEDO = mix(color, core.rgb, smoothstep(0.55, 0.75, heat));
-	ALPHA = alpha * data.y * edge.a;
+	ALPHA = alpha * data.y * edge.a * (melt > 0.0 ? smoothstep(0.02, melt, height) : 1.0);
 }
 """
 ## Roca del meteoro: oscura, pintada a caras y con grietas al rojo.
@@ -621,7 +627,7 @@ func _land_meteor(node: Node3D, at: Vector3, radius: float) -> void:
 	shadow.set_instance_shader_parameter("core", Color(0.5, 0.13, 0.03))
 	shadow.set_instance_shader_parameter("mid", Color(0.26, 0.07, 0.03))
 	shadow.set_instance_shader_parameter("edge", Color(0.12, 0.05, 0.04))
-	_flash(at + Vector3.UP * 0.5, radius * 2.2, 0.16, [Color("fff6d0"), Color("ffb02e"), Color("c9321a")])
+	_flash(at + Vector3.UP * 0.5, radius * 2.2, 0.16, [Color("fff6d0"), Color("ffb02e"), Color("c9321a")], 0.9)
 	fx.art.cracks(at, radius * 0.85, "fire", 0.9)
 	fx.art.shockwave(at, radius * 1.15, "fire", 0.45)
 	fx.art.dust(at, 2.2, "dust", 8)
@@ -823,8 +829,9 @@ func _shaft(a: Vector3, b: Vector3, width: float, seconds: float, colors := ARCA
 
 
 ## Fogonazo redondo que se apaga.
-func _flash(at: Vector3, size: float, seconds: float, colors := ARCANE) -> void:
+func _flash(at: Vector3, size: float, seconds: float, colors := ARCANE, melt := 0.0) -> void:
 	var node := _quad(3.0, colors, 1.0)
+	node.set_instance_shader_parameter("melt", melt)  # grande y bajo: sin esto el suelo lo corta en recto
 	add_child(node)
 	_face(node, at + fx.art.view_basis.z * 0.3, Vector2.ONE * size)
 	var fade := node.create_tween().set_parallel()
@@ -941,7 +948,7 @@ func _bolt(a: Vector3, b: Vector3, width: float, seconds: float, salt: int) -> v
 		var path := _jagged(a, b, 0.42, 0.34, salt * 7 + flick * 31)
 		var holder := Node3D.new()
 		add_child(holder)
-		_layers(holder, path, width, seconds * (0.55 if flick == 0 else 0.8), 0.6)
+		_layers(holder, path, width, seconds * (0.55 if flick == 0 else 0.8), 0.6, true)
 		var along := (b - a).normalized()
 		var side := along.cross(fx.art.view_basis.z).normalized()
 		for i in range(1, path.size() - 1, 2):
@@ -961,8 +968,9 @@ func _bolt(a: Vector3, b: Vector3, width: float, seconds: float, salt: int) -> v
 		turn.tween_callback(holder.queue_free)
 
 
-## Las tres capas de un rayo sobre el mismo camino. `end` es el grosor de la punta respecto al del arranque.
-func _layers(into: Node3D, path: PackedVector3Array, width: float, seconds: float, end: float) -> void:
+## Las tres capas de un rayo sobre el mismo camino. `end` es el grosor de la punta respecto al del arranque; `pointed`
+## lo hace nacer en punta y engordar en los primeros quiebros (si no, el arranque es un corte ancho).
+func _layers(into: Node3D, path: PackedVector3Array, width: float, seconds: float, end: float, pointed := false) -> void:
 	var toward := fx.art.view_basis.z
 	for layer: Array in BOLT_LAYERS:
 		var mesh := ImmediateMesh.new()
@@ -971,6 +979,9 @@ func _layers(into: Node3D, path: PackedVector3Array, width: float, seconds: floa
 			var t := float(i) / (path.size() - 1)
 			var side := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).cross(toward).normalized()
 			var half := width * float(layer[0]) * 0.5 * lerpf(1.0, end, t)
+			if pointed and i < 2:
+				# El borde oscuro tarda más en abrirse: ancho desde el principio parecía una caja.
+				half *= 0.0 if i == 0 else (0.35 if int(layer[3]) == 1 else 0.6)
 			var point := path[i] + toward * float(layer[2])
 			mesh.surface_add_vertex(point + side * half)
 			mesh.surface_add_vertex(point - side * half)

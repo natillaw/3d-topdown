@@ -7,6 +7,10 @@ extends "res://tools/anim/pose_solver.gd"
 ## sigue saliendo de `bl` y `br`.
 
 
+func _init() -> void:
+	elbow_step = deg_to_rad(16.0)
+
+
 func channels(clip: Dictionary, t: float) -> Dictionary:
 	var out := super.channels(clip, t)
 	var tracks: Dictionary = clip["tracks"]
@@ -18,6 +22,7 @@ func channels(clip: Dictionary, t: float) -> Dictionary:
 
 func solve(c: Dictionary, t := 0.0) -> void:
 	var before := _roll.duplicate()
+	var poles := _poles.duplicate()
 	var frozen := _frozen
 	super.solve(c, t)
 	var pinned := false
@@ -32,6 +37,10 @@ func solve(c: Dictionary, t := 0.0) -> void:
 			_roll[side] = before[side]
 		else:
 			_roll.erase(side)
+		if poles.has(side):
+			_poles[side] = poles[side]
+		else:
+			_poles.erase(side)
 		_frozen = frozen
 		var blade := aim(yaw, c[entry[4]][0], c[entry[4]][1])
 		_held = blade
