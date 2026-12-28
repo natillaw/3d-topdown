@@ -1,5 +1,5 @@
 extends SceneTree
-## godot --headless --path . -s res://tests/sim_archer.gd -- [duelos] [pve,mash,warrior,pvp] [semilla]
+## godot --headless --path . -s res://tests/sim_archer.gd -- [duelos] [pve,mash,flee,warrior,pvp] [semilla] [habilidades, p. ej. arc_blast,arc_rain]
 ## Balance del arquero con bots. El arquero guarda 5-7 m, se mueve de lado, adelanta el tiro y suelta el tensado
 ## con un error de ±0,08 s (una persona no acierta siempre el punto). El guerrero es el bot de tests/sim_combat.gd,
 ## que además ve venir las flechas como cualquier otro aviso.
@@ -8,11 +8,17 @@ const Warrior := preload("res://tests/sim_combat.gd")
 const LIMIT := 90.0
 const DT := 1.0 / 60.0
 
+var swaps := PackedStringArray()  # variantes que sustituyen a las de gancho, marca y perforante
+
 
 class Archer:
 	var rng := RandomNumberGenerator.new()
 	var mash := false
+	var flee := false    # además de aporrear, rodea la arena sin parar y salta si le alcanzan
 	var clicks := 0
+	var waited := 0.0
+	var resting := false  # recuperando el aliento: sin flechas rápidas
+	var focus_log: Array = []
 	var seen := 0.0
 	var hold := 0.0      # segundos que aún se mantiene el tensado
 	var side := 1.0
@@ -35,6 +41,21 @@ class Archer:
 		message.aim_dir = (lead - me.position).normalized()
 		message.target_pos = lead
 		var actions := {}
+		if flee:
+			var out: Vector2 = -to.normalized()
+			var around: Vector2 = to.orthogonal().normalized() * side
+			var run: Vector2 = around + out * (1.2 if distance < 230.0 else -0.4 if distance > 270.0 else 0.0)
+			var room: Rect2 = me.world.bounds.grow(-140.0)
+			if not room.has_point(me.position):
+				var home: Vector2 = (me.world.bounds.get_center() - me.position).normalized()
+				if around.dot(home) < -0.2:
+					side = -side
+				run += home * 1.6
+			message.move_dir = run.normalized()
+			actions["basic"] = clicks % 8 < 4
+			actions["dodge"] = distance < 80.0 and me.cooldown_dodge <= 0.0 and clicks % 2 == 0
+			message.actions = actions
+			return message.to_dict()
 		if mash:
 			actions["basic"] = clicks % 8 < 4
 			if distance > 270.0:
@@ -57,15 +78,25 @@ class Archer:
 			var home: Vector2 = (me.world.bounds.get_center() - me.position).normalized()
 			move = (move + home * 1.4).normalized()
 		message.move_dir = move
-		if threatened and seen >= Warrior.REACTION and left <= 0.3 and distance < 170.0:
-			if me.cooldown_dodge <= 0.0:
-				actions["dodge"] = clicks % 2 == 0
-				message.move_dir = (away + to.orthogonal().normalized() * side).normalized() if distance > 45.0 else away
+		if threatened and seen >= Warrior.REACTION and left <= 0.3 and distance < 170.0 and me.cooldown_dodge <= 0.0:
+			actions["dodge"] = clicks % 2 == 0
+			message.move_dir = (away + to.orthogonal().normalized() * side).normalized() if distance > 45.0 else away
 		var pulse := clicks % 2 == 0
 		var focus := me.resource.get_current()
+		focus_log.append(focus)
+		if focus < 25.0:
+			resting = true
+		elif focus > 55.0:
+			resting = false
 		var opened: float = foe["opened"]
+		var winded: bool = me.class_kit.get("winded") == true
 		if hold > 0.0:
-			hold -= DT
+			# El tensado solo cuenta desde que la cuerda está cogida; si no llega a cogerla, lo deja.
+			waited += DT
+			if me.state == PlayerSim.AttackState.WINDUP and me.current_skill.get("id", "") == "arc_draw":
+				hold -= DT
+			if waited > 2.0:
+				hold = 0.0
 			actions["basic"] = hold > 0.0
 		elif distance < 85.0 and _ready(me, "S1"):
 			actions["s1"] = pulse
@@ -80,10 +111,11 @@ class Archer:
 			actions["s2"] = pulse
 			if me.loadout["S2"]["id"] == "arc_snare":
 				message.target_pos = me.position.lerp(pos, 0.5)
-		elif _ready(me, "M2") and distance > 110.0 and distance < 320.0 and not threatened:
+		elif _ready(me, "M2") and not winded and (not resting or focus >= 40.0) and distance > 110.0 and distance < 320.0 and not threatened:
 			hold = 0.62 + rng.randfn(0.0, 0.08)
+			waited = 0.0
 			actions["basic"] = true
-		elif distance < 270.0:
+		elif distance < 270.0 and not resting:
 			actions["basic"] = clicks % 22 < 4
 		message.actions = actions
 		return message.to_dict()
@@ -92,11 +124,14 @@ class Archer:
 		return me.attack_cooldown_left(slot) <= 0.0 and me._afford_reason(slot).is_empty()
 
 
-func _archer(seed_value: int, mash := false) -> Archer:
+func _archer(seed_value: int, mash := false, flee := false) -> Archer:
 	var bot := Archer.new()
 	bot.rng.seed = seed_value + 17
 	bot.mash = mash
+	bot.flee = flee
 	bot.kit = {"S1": "arc_grapple", "S2": "arc_mark", "S3": "arc_pierce"}
+	for id: String in swaps:
+		bot.kit[{"arc_blast": "S1", "arc_snare": "S2", "arc_rain": "S3"}[id]] = id
 	return bot
 
 
@@ -155,12 +190,23 @@ func _count(stats: Dictionary, events: Array, who: int) -> void:
 				stats[event["t"]] = stats.get(event["t"], 0) + 1
 
 
-## Contra el espadachín. `hero`: "archer", "mash" o "warrior".
+## Por dónde anda la concentración del arquero.
+func _pulse(stats: Dictionary, me: PlayerSim) -> void:
+	if me.class_id != "archer":
+		return
+	var left := me.resource.get_current()
+	stats["ticks"] = stats.get("ticks", 0) + 1
+	stats["low"] = stats.get("low", 0) + (1 if left < 30.0 else 0)
+	stats["high"] = stats.get("high", 0) + (1 if left > 80.0 else 0)
+	stats["winded"] = stats.get("winded", 0) + (1 if me.class_kit.get("winded") == true else 0)
+
+
+## Contra el espadachín. `hero`: "archer", "mash", "flee" o "warrior".
 func _fight(seed_value: int, hero: String, stats: Dictionary) -> Dictionary:
 	var server := LocalServer.new(seed_value)
 	var me := server.world.player
 	var enemy: EnemySim = server.world.enemies[0]
-	var bot: Object = _warrior(seed_value) if hero == "warrior" else _archer(seed_value, hero == "mash")
+	var bot: Object = _warrior(seed_value) if hero == "warrior" else _archer(seed_value, hero == "mash", hero == "flee")
 	enemy.position += Vector2.from_angle(bot.rng.randf() * TAU) * bot.rng.randf_range(0.0, 90.0)
 	var taken := 0.0
 	var last := me.health
@@ -175,6 +221,7 @@ func _fight(seed_value: int, hero: String, stats: Dictionary) -> Dictionary:
 		var apart := me.position.distance_to(enemy.position)
 		far += 1 if apart >= 200.0 else 0
 		_count(stats, state["events"], 0)
+		_pulse(stats, me)
 		if not enemy.alive or not me.alive:
 			return {"win": me.alive, "time": tick / 60.0, "taken": taken / me.max_health, "over": true, "far": float(far) / (tick + 1), "health": me.max_health}
 	return {"win": false, "time": LIMIT, "taken": taken / me.max_health, "over": false, "far": float(far) / (LIMIT * 60.0), "health": me.max_health}
@@ -200,6 +247,7 @@ func _duel(seed_value: int, stats: Dictionary, swap: bool) -> Dictionary:
 	for tick in int(LIMIT * 60.0):
 		var state := server.tick_duel([archer.act(a, _rival_view(b, a)), warrior.act(b, _rival_view(a, b), DT)])
 		_count(stats, state["events"], 0)
+		_pulse(stats, a)
 		far += 1 if a.position.distance_to(b.position) >= 200.0 else 0
 		if not a.alive or not b.alive:
 			return {"win": a.alive and not b.alive, "draw": not a.alive and not b.alive, "time": tick / 60.0,
@@ -226,6 +274,11 @@ func _report(title: String, results: Array, stats: Dictionary) -> void:
 			times[-1] if times else -1.0, int(100.0 * taken / results.size()), int(100.0 * far / results.size()), int(results[0]["health"])])
 	var line := PackedStringArray()
 	var damage := 0.0
+	if stats.has("ticks"):
+		var ticks := float(stats["ticks"])
+		print("   concentración: bajo 30 %d %% · sobre 80 %d %% · sin pulso %d %%" % [int(100.0 * stats["low"] / ticks), int(100.0 * stats["high"] / ticks), int(100.0 * stats["winded"] / ticks)])
+	for key: String in ["ticks", "low", "high", "winded"]:
+		stats.erase(key)
 	var keys := stats.keys()
 	keys.sort()
 	for key: String in keys:
@@ -234,7 +287,9 @@ func _report(title: String, results: Array, stats: Dictionary) -> void:
 			line.append("%s %.1f/s" % [key.trim_prefix("dmg "), stats[key] / total])
 		else:
 			line.append("%s=%d" % [key, stats[key]])
-	print("   DPS %.1f · %s" % [damage / total, " · ".join(line)])
+	print("   DPS %.1f · básicos %d %% · %s" % [damage / total, roundi(100.0 * stats.get("dmg arc_quick", 0.0) / maxf(damage, 1.0)), " · ".join(line)])
+
+
 
 
 func _initialize() -> void:
@@ -242,11 +297,14 @@ func _initialize() -> void:
 	var count := int(args[0]) if args else 30
 	var modes: PackedStringArray = (args[1] if args.size() > 1 else "pve,mash,warrior,pvp").split(",")
 	var base := int(args[2]) if args.size() > 2 else 100
+	if args.size() > 3:
+		swaps = args[3].split(",")
 	for mode: String in modes:
 		var stats := {}
 		var results: Array = []
 		for i in count:
 			results.append(_duel(base + i / 2, stats, i % 2 == 1) if mode == "pvp" else _fight(base + i, "archer" if mode == "pve" else mode, stats))
 		_report({"pve": "Arquero contra el espadachín", "mash": "Arquero que solo aporrea el clic",
-				"warrior": "Guerrero contra el espadachín", "pvp": "Arquero contra guerrero"}[mode], results, stats)
+				"warrior": "Guerrero contra el espadachín", "flee": "Arquero que huye y solo hace clic",
+				"pvp": "Arquero contra guerrero"}[mode], results, stats)
 	quit()

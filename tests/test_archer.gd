@@ -99,11 +99,15 @@ func shoot(seconds: float, after := 0.8) -> String:
 	return me.class_kit.grade
 
 
+
+
 func _initialize() -> void:
 	_setup()
 	_quick()
 	_draw_window()
 	_focus()
+	_breath()
+	_rhythm()
 	_leap()
 	_grapple()
 	_blast()
@@ -141,6 +145,22 @@ func _quick() -> void:
 	check(hits().size() == 4, "tres clics: la tercera son dos flechas (%d aciertos)" % hits().size())
 	var last: int = hits()[-1]["tick"] - hits()[0]["tick"]
 	check(absf(last * TICK - 1.32) < 0.12, "de la primera a la tercera, 1,3 s (%.2f)" % (last * TICK))
+	# Ni machacando el botón ni andando a la vez salen más deprisa que su ritmo.
+	for move: Vector2 in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN]:
+		for beat in [2, 5, 9]:
+			stage(5.0)
+			var shots: Array = []
+			var note := func(_skill: Dictionary, _aim: Vector2) -> void: shots.append(me.tick)
+			me.projectiles_launched.connect(note)
+			for i in 300:
+				aim = me.position.direction_to(foe.position)
+				run(TICK, {"basic": true} if i % beat < (beat + 1) / 2 else {}, TICK, move if i % 60 < 30 else -move)
+			me.projectiles_launched.disconnect(note)
+			var gaps: Array = []
+			for i in range(1, shots.size()):
+				gaps.append((shots[i] - shots[i - 1]) * TICK)
+			var turn: float = (shots[3] - shots[0]) * TICK if shots.size() > 3 else 0.0
+			check(gaps.size() >= 6 and float(gaps.min()) > 0.63 and turn > 2.02, "a clics cada %d ticks: %.2f s entre flechas, %.2f s la vuelta" % [beat, gaps.min(), turn])
 	stage(1.3)
 	run(0.6, {"basic": true}, 0.08)
 	check(hits().size() == 1 and mult(hits()[0]) < 0.53, "a menos de 2 m pega un 25 %% menos (%.2f)" % mult(hits()[0]))
@@ -173,22 +193,79 @@ func _draw_window() -> void:
 	check(speed > 0.28 and speed < 0.42, "tensando se anda al 35 %% (%.2f)" % speed)
 
 
+func focus() -> float:
+	return me.resource.get_current()
+
+
 func _focus() -> void:
 	stage(5.0)
 	me.reset(AT)
-	check(me.resource.get_current() == 40.0, "empieza con 40")
-	run(3.0)
-	check(me.resource.get_current() == 40.0, "no sube sola")
-	run(0.6, {"basic": true}, 0.08)
-	check(me.resource.get_current() == 48.0, "acertar de lejos: +8 (%.0f)" % me.resource.get_current())
-	shoot(0.6)
-	check(me.resource.get_current() == 68.0, "perfecto: +20 (%.0f)" % me.resource.get_current())
+	check(focus() == 100.0, "empieza llena")
+	run(0.45, {"basic": true}, 0.07)
+	check(focus() == 90.0, "un disparo rápido cuesta 10 (%.0f)" % focus())
+	me.resource.current_amount = 50.0
+	shoot(1.0, 0.1)
+	check(focus() == 40.0, "tensar cuesta 10 (%.0f)" % focus())
+	run(1.0)
+	me.cooldowns.clear()
+	me.resource.current_amount = 50.0
+	shoot(0.6, 0.1)
+	check(focus() == 70.0 and me.class_kit.refunds == 1, "el perfecto devuelve 30: sale ganando (%.0f)" % focus())
 	me.take_damage(5.0, foe.position)
-	check(me.resource.get_current() == 53.0, "recibir un golpe: -15")
-	stage(2.0)
+	check(focus() == 60.0, "recibir un golpe: -10 (%.0f)" % focus())
+
+
+func _breath() -> void:
+	stage(5.0)
 	me.resource.current_amount = 40.0
-	run(0.6, {"basic": true}, 0.08)
-	check(me.resource.get_current() == 40.0, "de cerca no da concentración")
+	run(0.5)
+	check(focus() == 40.0, "antes de 0,6 s no vuelve")
+	run(1.1, {}, 0.0, Vector2.RIGHT)
+	check(absf(focus() - 65.0) < 2.0, "respirando vuelve a 25/s, también andando (%.0f)" % focus())
+	me.resource.current_amount = 40.0
+	run(1.4, {"basic": true}, 1.4)
+	check(focus() == 40.0, "tensando no se respira (%.0f)" % focus())
+	# Machacar el clic la vacía en unos 6 s.
+	stage(5.0)
+	var empty := -1.0
+	for i in 600:
+		server.tick(input({"basic": true} if i % 8 < 4 else {}))
+		if me.class_kit.winded:
+			empty = i * TICK
+			break
+	check(empty > 4.5 and empty < 7.0, "machacando se queda sin pulso en unos 6 s (%.1f)" % empty)
+	run(0.3)
+	check(me.statuses.speed_mult() < 0.7, "sin pulso se anda ahogado (%.2f)" % me.statuses.speed_mult())
+	foe.health = foe.max_health
+	events = []
+	me.cooldowns.clear()
+	run(0.8, {"basic": true}, 0.08)
+	check(hits().size() >= 1 and mult(hits()[0]) < 0.4, "sin pulso la flecha sale floja (%.2f)" % (mult(hits()[0]) if hits() else 0.0))
+	me.resource.current_amount = 5.0
+	me.cooldowns.clear()
+	check(shoot(0.6, 0.1) == "normal", "sin pulso no hay perfecto")
+	run(2.0)
+	check(not me.class_kit.winded and focus() >= 20.0, "respirando recupera el pulso (%.0f)" % focus())
+	me.cooldowns.clear()
+	check(shoot(0.6, 0.1) == "perfect", "con pulso vuelve el perfecto")
+
+
+## Ni machacando ni andando para cortar la recuperación sale una flecha antes de su tiempo.
+func _rhythm() -> void:
+	for moving: bool in [false, true]:
+		stage(5.0)
+		var shots: Array = []
+		for i in 360:
+			me.resource.current_amount = 100.0
+			var move := Vector2.RIGHT * (1.0 if i % 120 < 60 else -1.0) if moving and i % 3 != 0 else Vector2.ZERO
+			for event: Dictionary in server.tick(input({"basic": true} if i % 6 < 3 else {}, move))["events"]:
+				if event["t"] == "strike" and event["id"] == "arc_quick":
+					shots.append(server.world.tick)
+		var tight := 999.0
+		for i in range(1, shots.size()):
+			tight = minf(tight, (shots[i] - shots[i - 1]) * TICK)
+		check(shots.size() >= 8 and shots.size() <= 11 and tight >= 0.45,
+				"%s: %d flechas en 6 s, la más seguida a %.2f s" % ["andando" if moving else "quieto", shots.size(), tight])
 
 
 func _leap() -> void:

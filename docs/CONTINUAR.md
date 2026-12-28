@@ -28,20 +28,25 @@ Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anim
 6. PENDIENTE: que tirar habilidades compense siempre más que solo básicos, en todas las clases. Medir qué parte del daño sale de los
    básicos jugando bien (objetivo: menos del 40 %) y que machacar solo el clic pierda contra el bandido. El arquero era "muy OP".
 
+## Pulido de movimiento (28 dic)
+En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de los golpes) y remates grandes sobre un abierto en guerrero y pícaro.
+Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
+En marcha: rama `pulido` (combos encadenados de guerrero y pícaro) y rama `bandido` (rival que se acerca, desvía, finta y se enfurece).
+
 ## Pícaro: HECHO en `main` (28 dic)
 Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
 se solapa con el enemigo y corriendo de espaldas se distingue poco. Duelo contra el guerrero: 38 % (juego A) y 62 % (juego B), justo en el borde.
+
+## Arquero: HECHO en `main` (28 dic)
+Concentración 10 por disparo, castigo al quedarse sin ella, animaciones nuevas, cepo, lluvia y perfecto legibles. Números en `docs/kits/ARQUERO.md`.
+En marcha en la rama `arquero`: color que no se confunda con el bandido, pies que patinan al disparar andando y girarse entre flechas al retroceder.
 
 ## Ramas a medias (sin revisar ni probar; se cortaron por el límite de uso)
 | Rama | Qué es | Qué falta |
 |---|---|---|
 | `worktree-agent-a8665b078d8da7254` | Pulido del mago: meteoro, dardos desde la mano, rayo, orbes, muñecas | Terminar, capturas, medir equilibrio con bots que rodeen columnas |
-| `worktree-agent-acf3e6879a5e63b09` | Arquero: Concentración que se gasta, efectos | Terminar la unión con `main`, cepo y lluvia más legibles |
-| `worktree-agent-abda308ea5a0f3ea5` | Arquero: animaciones nuevas de todo el cuerpo | Terminar, unir antes que la rama anterior |
 | `worktree-agent-aeda77197152888b2` | Interfaz pintada, en pausa | Más adelante |
 
-Al unir las dos del arquero habrá choques en la cadencia. **Mandan los tiempos de `main`** (0,65 / 0,65 / 0,76 entre flechas; las ramas traen
-0,55 / 0,55 / 0,75), pero con los clips nuevos y el contacto que ellos traigan. Coste de Concentración: 10 por disparo.
 El resto de ramas `worktree-agent-*` ya están unidas a `main`.
 
 ## Después

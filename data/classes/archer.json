@@ -9,7 +9,7 @@
 		"name": "Focus",
 		"kind": "focus",
 		"max": 100,
-		"start": 40,
+		"start": 100,
 		"regen_per_second": 0,
 		"display_name": "Concentración"
 	},
@@ -20,8 +20,8 @@
 		"intellect": 5,
 		"armor": 20,
 		"crit_chance": 0.1,
-		"weapon_min": 17,
-		"weapon_max": 23,
+		"weapon_min": 19,
+		"weapon_max": 25,
 		"weapon_speed": 2.4
 	},
 	"passive": "",
@@ -216,10 +216,15 @@
 			"mult": 0.75
 		},
 		"focus": {
-			"far": 8,
-			"far_distance": 160,
-			"perfect": 20,
-			"lost": 15
+			"quick": 10,
+			"draw": 10,
+			"perfect": 30,
+			"lost": 10,
+			"calm": 0.6,
+			"regen": 25,
+			"recover": 20,
+			"weak_mult": 0.15,
+			"winded_slow": 0.35
 		},
 		"mark": {
 			"step": 0.1,
