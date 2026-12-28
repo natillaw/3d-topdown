@@ -15,24 +15,26 @@ Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAU
 `bash tools/nube.sh` instala Godot para Linux e importa el proyecto (probado el 28 dic: las 9 pruebas pasan). Después, todo con
 `bash tools/godot.sh SEGUNDOS ...`. Para capturas hace falta pantalla virtual, por ejemplo
 `xvfb-run bash tools/godot.sh 60 --rendering-method gl_compatibility ...`; sin GPU los FPS no sirven como medida y el aspecto puede variar.
-Pruebas: mage, archer, kit, arena, pvp, flow, city, creator, warrior_anims. Tras unir ramas, `--import` primero.
+Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims. Tras unir ramas, `--import` primero.
 
 ## Lo que pidió en su última prueba (27 dic)
 1. HECHO en `main`: mantener clic carga de una vez, sin golpe previo (`_read_input`, `_show_raise` en `player_sim.gd`; toque < 0,18 s = básico).
    Si el pesado está enfriándose o falta recurso, mantener da básicos. Falta verlo en pantalla. El pícaro lo hereda al unir `main`.
 2. HECHO en `main`: destello de 3,8 a 5 m. Flechas rápidas de 1,08 a 2,06 s el combo, con más daño por flecha (0,6 / 0,6 / 0,5 x 2).
-3. PENDIENTE, el **vórtice**: el personaje atrapado se ve "muy, muy feo", se desliza en guardia como una estatua. Darle una pose propia de
-   arrastrado (cuerpo inclinado contra el tirón, pies que patinan, brazos buscando equilibrio, giro leve hacia el centro) y una
-   entrada y salida suaves. Que sirva también para el gancho y otros tirones, en los dos sexos.
+3. HECHO en `main`: el atrapado por el **vórtice** o el gancho tiene pose de arrastrado (marca `DragMark` en el servidor, capa `_dragged` en
+   `client/fighter.gd`). Por mejorar: se ve algo quieto cuando ya está en el centro, y en el gancho manda la reacción al golpe.
 4. PENDIENTE: pulir mucho andar, atacar y moverse en TODAS las clases, y las transiciones entre ellos.
 5. PENDIENTE: pulir los combos de todas. El del mago (Vórtice y luego Meteoro) le gustó mucho: es el ejemplo a seguir.
 6. PENDIENTE: que tirar habilidades compense siempre más que solo básicos, en todas las clases. Medir qué parte del daño sale de los
    básicos jugando bien (objetivo: menos del 40 %) y que machacar solo el clic pierda contra el bandido. El arquero era "muy OP".
 
+## Pícaro: HECHO en `main` (28 dic)
+Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
+se solapa con el enemigo y corriendo de espaldas se distingue poco. Duelo contra el guerrero: 38 % (juego A) y 62 % (juego B), justo en el borde.
+
 ## Ramas a medias (sin revisar ni probar; se cortaron por el límite de uso)
 | Rama | Qué es | Qué falta |
 |---|---|---|
-| `worktree-agent-aed06db6d3053e882` | Pícaro, última clase por llegar | Unir `main`, acabar equilibrio, revisar en imagen, unir a `main` |
 | `worktree-agent-a8665b078d8da7254` | Pulido del mago: meteoro, dardos desde la mano, rayo, orbes, muñecas | Terminar, capturas, medir equilibrio con bots que rodeen columnas |
 | `worktree-agent-acf3e6879a5e63b09` | Arquero: Concentración que se gasta, efectos | Terminar la unión con `main`, cepo y lluvia más legibles |
 | `worktree-agent-abda308ea5a0f3ea5` | Arquero: animaciones nuevas de todo el cuerpo | Terminar, unir antes que la rama anterior |

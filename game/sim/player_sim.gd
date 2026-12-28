@@ -123,6 +123,7 @@ const MELEE_REACH_Z := 36.0
 var velocity: Vector2 = Vector2.ZERO
 ## Evolución de la clase ("" = base): transforma habilidades y defensa por datos (SkillForm, `evolutions` de la clase).
 var evolution: String = ""
+var drag := DragMark.new()
 var opening := Opening.new()
 ## Cómo se libró del último golpe recibido: "", "block", "parry", "stance" o "evade".
 var last_guard: String = ""
@@ -1285,6 +1286,7 @@ func reset(spawn: Vector2 = Vector2(480, 380)) -> void:
 	_refill_charges()
 	ultimate_charge = 0.0
 	opening.clear()
+	drag.clear()
 	class_kit.reset()
 	last_guard = ""
 	_pending = []
@@ -1308,6 +1310,7 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 	if streak_left <= 0.0:
 		kill_streak = 0
 	opening.step(delta)
+	drag.step(delta)
 	_update_statuses(delta)
 	_update_dodge(delta)
 	if airborne():
@@ -1320,6 +1323,11 @@ func step(tick_number: int, delta: float, input: Object) -> void:
 	_update_resource(delta)
 	_update_regen(delta)
 	_update_still(delta)
+
+
+## false = no se le puede apuntar (humo).
+func aimable() -> bool:
+	return class_kit.aimable()
 
 
 ## Aturdido, tambaleado o abierto: no puede hacer nada.
@@ -1929,6 +1937,9 @@ func _afford_reason(slot: String) -> String:
 	if not loadout.has(slot):
 		return "slot"
 	var skill: Dictionary = loadout[slot]
+	var why := class_kit.deny(slot)
+	if not why.is_empty():
+		return why
 	if statuses.has("silence") and slot != "M1" and slot != "M2":
 		return "silenced"
 	if resource.get_current() < float(skill.get("cost", 0.0)) and not skill.has("spark_mult"):
@@ -2407,7 +2418,7 @@ func _room_ahead() -> float:
 		for target: Object in world.get_living_targets(self):
 			var to: Vector2 = target.position - position
 			if absf(attack_aim.angle_to(to)) < deg_to_rad(40.0) and _same_height(target):
-				room = minf(room, maxf(0.0, to.length() - STRIKE_GAP))
+				room = minf(room, maxf(0.0, to.length() - float(class_def.get("strike_gap", STRIKE_GAP))))
 	return room
 
 
@@ -2561,7 +2572,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 	if not alive or amount <= 0.0:
 		return 0.0
 	last_guard = ""
-	if is_invulnerable() and not is_dot:
+	if (is_invulnerable() or class_kit.untouchable()) and not is_dot:
 		last_guard = "evade"
 		class_kit.evaded(source_position)
 		attack_evaded.emit(source_position)
@@ -3475,4 +3486,5 @@ func snapshot() -> Dictionary:
 		"charges": charges.duplicate(),
 		"hold": hold_time,
 		"alive": alive,
+		"drag": drag.view(),
 	}

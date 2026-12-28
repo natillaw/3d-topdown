@@ -23,6 +23,10 @@ const LIMB_CHAINS := {"l": ["upperarm_l", "lowerarm_l", "hand_l"], "r": ["uppera
 ## Segundo de cada clip en que el arma está más atrás: ahí espera un enemigo mientras avisa.
 const TELLS := {"basic_1": 0.05, "basic_2": 0.05, "thrust": 0.07}
 const TELL_RAISE := 0.22  # segundos que tarda en llegar a esa pose
+## Arrastrado (vórtice, gancho...): lo que tarda la capa en entrar y en salir, y los brazos que llevan arma.
+const DRAG_IN := 0.12
+const DRAG_OUT := 0.2
+const ARMED := {"warrior": ["r", "l"], "rogue": ["r", "l"], "mage": ["r"], "archer": ["l"]}
 
 var sword: Node3D
 var _blade_tip := Vector3.ZERO
@@ -100,6 +104,15 @@ var _past: Array[Quaternion] = []       # y la del anterior
 var _past_pelvis := Vector3.ZERO
 var _rest_rotations: Array[Quaternion] = []
 var _rest_positions: Array[Vector3] = []
+var _frame := Basis.IDENTITY     # del espacio del personaje al del esqueleto
+var _pulled := false             # en este cuadro tiran de él
+var _drag_dir := Vector2.ZERO    # hacia dónde (mundo)
+var _drag_force := 0.0
+var _drag_velocity := Vector3.ZERO  # m/s que mueve el tirón
+var _drag_weight := 0.0          # cuánto manda la capa de arrastrado
+var _drag_angle := 0.0           # de dónde tiran respecto al frente (+ = izquierda), suavizado
+var _drag_look := 0.0            # hacia dónde se vuelve a mirar, sin saltos al cruzar la espalda
+var _drag_time := 0.0
 
 
 func build() -> void:
@@ -121,7 +134,8 @@ func build() -> void:
 	while node != self:
 		relative = node.transform.basis * relative
 		node = node.get_parent() as Node3D
-	_up = relative.get_rotation_quaternion().inverse() * Vector3.UP
+	_frame = Basis(relative.get_rotation_quaternion().inverse())
+	_up = _frame * Vector3.UP
 	_past = _rotations.duplicate()
 	_past_pelvis = _positions[_pelvis]
 	_off.resize(_bones.size())
@@ -289,8 +303,15 @@ func is_dead() -> bool:
 	return _dead
 
 
-## Estado de este cuadro; `velocity` en m/s del mundo, `reaction`: "", "stagger" u "opened".
-func pose(_delta: float, velocity: Vector3, airborne: bool, blocking: bool, alive: bool, reaction := "") -> void:
+## Estado de este cuadro; `velocity` en m/s del mundo (lo que anda por su pie), `reaction`: "", "stagger" u "opened",
+## `drag`: [x, y, fuerza, px/s] mientras tiran de él (ver DragMark).
+func pose(_delta: float, velocity: Vector3, airborne: bool, blocking: bool, alive: bool, reaction := "", drag := []) -> void:
+	_pulled = not drag.is_empty()
+	_drag_velocity = Vector3.ZERO
+	if _pulled:
+		_drag_dir = Vector2(drag[0], drag[1])
+		_drag_force = drag[2]
+		_drag_velocity = Vector3(drag[0], 0, drag[1]) * (float(drag[3]) / 40.0)
 	if not alive:
 		die()
 		return
@@ -355,6 +376,7 @@ func _advance(delta: float, extra := 0.0) -> void:
 	_rise = (position.y - _height) / maxf(delta, 0.001)
 	_height = position.y
 	_guard_weight = 1.0 if _guarding else 0.0  # el paso de una pose a otra lo suaviza la inercia
+	_advance_drag(delta)
 	_advance_legs(delta)
 	_advance_clip(delta + extra)
 	var speed := _velocity.length()
@@ -363,6 +385,26 @@ func _advance(delta: float, extra := 0.0) -> void:
 	var leaving := speed > 0.4 and _clip_time > _contact_end()
 	var full: bool = (not _airborne or bool(_info.get("air", false))) and (_clip.is_empty() or speed < 0.4 or lunge or (not _info["upper"] and not leaving))
 	_legs_weight = move_toward(_legs_weight, 1.0 if full else 0.0, delta * 9.0)
+
+
+## La capa de arrastrado entra y sale poco a poco; atacar, defenderse o quedar abierto mandan sobre ella.
+func _advance_drag(delta: float) -> void:
+	var goal := 0.0
+	if _pulled and not _dead and not _airborne and _reaction.is_empty():
+		goal = 0.25 if not _clip.is_empty() else (0.3 if _guarding else 1.0)
+	if _pulled and _drag_dir != Vector2.ZERO:
+		var local := global_basis.inverse() * Vector3(_drag_dir.x, 0, _drag_dir.y)
+		var angle := atan2(local.x, local.z)
+		_drag_angle = angle if _drag_weight <= 0.0 else lerp_angle(_drag_angle, angle, 1.0 - exp(-delta / 0.08))
+	_drag_weight = move_toward(_drag_weight, goal, delta / (DRAG_IN if goal > _drag_weight else DRAG_OUT))
+	if _drag_weight <= 0.0:
+		_drag_look = 0.0
+		return
+	_drag_time += delta
+	var look := clampf(_drag_angle, -1.35, 1.35)
+	if absf(_drag_angle) > 2.6 and _drag_look != 0.0:
+		look = 1.35 * signf(_drag_look)  # justo detrás: sigue mirando por el mismo hombro
+	_drag_look = move_toward(_drag_look, look, delta * 7.0)
 
 
 ## Piernas: quieto, carrera hacia donde mira o pasos en guardia en cualquier dirección, con el ritmo de la velocidad real.
@@ -576,6 +618,108 @@ func _target(shift: float, rotations: Array, positions: Array) -> void:
 		var turned := base.inverse() * Quaternion(_up, turn) * base * pelvis
 		rotations[_pelvis] = turned
 		rotations[_spine] = (base * turned).inverse() * torso
+	if _drag_weight > 0.0 and not _dead:
+		_dragged(shift, rotations, positions)
+
+
+## Arrastrado: el cuerpo se echa en contra del tirón con las rodillas dobladas, un pie por delante frenando, los
+## brazos buscan equilibrio y la cabeza mira a donde lo llevan. Se suma a lo que ya hubiera, en la proporción del peso.
+func _dragged(shift: float, rotations: Array, positions: Array) -> void:
+	var weight := smoothstep(0.0, 1.0, _drag_weight)
+	var own := smoothstep(0.3, 1.5, _velocity.length())  # si además anda, las piernas son suyas
+	var legs := weight * (1.0 - 0.85 * own)
+	var torso := weight * (1.0 - 0.1 * own)
+	var time := _drag_time + shift
+	var live := 0.55 + 0.65 * _drag_force
+	var wobble := (sin(time * TAU * 1.7) + 0.6 * sin(time * TAU * 3.1 + 1.3)) / 1.6 * live
+	var sway := (sin(time * TAU * 1.15 + 0.7) + 0.6 * sin(time * TAU * 2.6)) / 1.6 * live
+	var pull := _frame * Vector3(sin(_drag_angle), 0, cos(_drag_angle))
+	var ahead := _frame * Vector3.BACK   # +Z: el frente del personaje
+	var left := _frame * Vector3.RIGHT   # +X: su izquierda
+	# Pies donde estaban antes de echar el cuerpo atrás.
+	var feet := {}
+	for side: String in ["l", "r"]:
+		feet[side] = _place_of(_legs[side][2], rotations, positions)
+	var held := _place_of(_parents[_pelvis], rotations, positions).basis.inverse()
+	positions[_pelvis] += held * ((-pull * 0.13 - _up * 0.02) * legs)
+	var away := _up.cross(-pull).normalized()
+	var lean := deg_to_rad(23.0 + 8.0 * _drag_force + 5.0 * wobble) * torso
+	var roll := Quaternion(pull, deg_to_rad(8.0) * sway * torso)
+	_turn(_pelvis, Quaternion(away, lean * 0.45), rotations, positions)
+	_turn(_spine, roll * Quaternion(away, lean * 0.55), rotations, positions)
+	_turn(skeleton.find_bone("spine_02"), Quaternion(_up, _drag_look * 0.28 * torso), rotations, positions)
+	# La cabeza mira hacia donde tiran y no se va atrás con la espalda.
+	var gaze := Quaternion(away, -lean * 0.35)
+	_turn(skeleton.find_bone("neck_01"), Quaternion(_up, _drag_look * 0.25 * torso) * gaze, rotations, positions)
+	_turn(skeleton.find_bone("Head"), Quaternion(_up, _drag_look * 0.3 * torso), rotations, positions)
+	# Retenido y sin moverse: patalea un poco para no quedarse clavado.
+	var still := 1.0 - smoothstep(0.1, 0.8, _drag_velocity.length())
+	var lead_left := smoothstep(-0.45, 0.45, sin(_drag_angle) + 0.15)
+	for side: String in ["l", "r"]:
+		var bones: PackedInt32Array = _legs[side]
+		var ankle: Transform3D = feet[side]
+		var out := left if side == "l" else -left
+		var lead := lead_left if side == "l" else 1.0 - lead_left
+		var spot := ankle.origin + (out * 0.05 - pull * 0.06).lerp(pull * 0.24 + out * 0.04, lead) * legs
+		var tap := pow(maxf(0.0, sin(time * TAU * 1.4 + (0.0 if side == "l" else PI))), 4.0)
+		spot += _up * (0.07 * tap * still * legs)
+		_swing_to(bones.slice(0, 3), spot, ankle.basis, rotations, positions)
+	for side: String in ["l", "r"]:
+		_balance(side, torso, pull, left if side == "l" else -left, ahead, wobble, sway, rotations, positions)
+
+
+## Un brazo buscando el equilibrio. A dos manos solo se mueve la derecha (la izquierda la sigue con `_grip`):
+## codos abiertos y la hoja caída y cabeceando. El resto se abre hacia fuera y aletea.
+func _balance(side: String, amount: float, pull: Vector3, out: Vector3, ahead: Vector3, wobble: float, sway: float,
+		rotations: Array, positions: Array) -> void:
+	var armed: bool = side in ARMED[class_id]
+	var two := class_id == "warrior"
+	var chain: PackedInt32Array = _chains[side]
+	var shoulder := _place_of(chain[0], rotations, positions).origin
+	var hand := _place_of(chain[2], rotations, positions)
+	var wrist := hand.origin
+	var spot := wrist
+	var facing := hand.basis
+	var flap := wobble if side == "l" else sway
+	if two:
+		_turn(chain[0], Quaternion(ahead, deg_to_rad(22.0 if side == "l" else -22.0) * amount), rotations, positions)
+		if side == "l":
+			return
+		shoulder = _place_of(chain[0], rotations, positions).origin
+		spot += (out * 0.20 + pull * 0.18 - _up * (0.24 + 0.11 * wobble)) * amount
+		var left := _frame * Vector3.RIGHT
+		facing = Basis(left, deg_to_rad(34.0 + 20.0 * wobble) * amount) * Basis(_up, deg_to_rad(-22.0 * sway) * amount) * facing
+	else:
+		var along := pull - out * minf(0.0, pull.dot(out))  # sin cruzar el brazo por delante del cuerpo
+		var toward := (out * 0.85 + along * 0.45 + ahead * 0.2 + _up * (-0.15 + 0.45 * flap)).normalized()
+		var goal := shoulder + toward * 0.47
+		if armed:
+			goal = goal.lerp(wrist + out * 0.14 + _up * (0.08 * flap), 0.55)
+		spot = wrist.lerp(goal, amount)
+		var turn := Quaternion((wrist - shoulder).normalized(), (spot - shoulder).normalized())
+		# El arma acompaña menos que la mano: el bastón y el arco siguen de pie.
+		facing = Basis(Quaternion.IDENTITY.slerp(turn, 0.35 if armed else 1.0)) * facing
+	_swing_to(chain, spot, facing, rotations, positions)
+
+
+## Como `_reach`, pero girando antes el miembro entero hacia el sitio: el codo o la rodilla no cambian de lado de golpe.
+## Sin llegar a estirarlo del todo, que ahí un centímetro son muchos grados.
+func _swing_to(chain: PackedInt32Array, spot: Vector3, facing: Basis, rotations: Array, positions: Array) -> void:
+	var root := _place_of(chain[0], rotations, positions).origin
+	var middle := _place_of(chain[1], rotations, positions).origin
+	var end := _place_of(chain[2], rotations, positions).origin
+	var length := root.distance_to(middle) + middle.distance_to(end)
+	var line := spot - root
+	if line.length() > length * 0.96:
+		spot = root + line.normalized() * maxf(length * 0.96, minf(end.distance_to(root), line.length()))
+	_turn(chain[0], Quaternion((end - root).normalized(), (spot - root).normalized()), rotations, positions)
+	_reach(chain, spot, facing, rotations, positions)
+
+
+## Gira un hueso en el espacio del esqueleto, sin saber cómo están orientados sus padres.
+func _turn(bone: int, by: Quaternion, rotations: Array, positions: Array) -> void:
+	var parent := _place_of(_parents[bone], rotations, positions).basis.get_rotation_quaternion()
+	rotations[bone] = (parent.inverse() * by * parent * (rotations[bone] as Quaternion)).normalized()
 
 
 ## Zancada en la dirección `_way`: los cuatro pasos en guardia y la carrera comparten ciclo, así que se mezclan sin tropezar.
@@ -763,6 +907,12 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 		return
 	var world := skeleton.global_transform
 	var limit := 0.17 if _velocity.length() > 2.0 else 0.24
+	# Arrastrado sin andar por su pie: la suela patina y los pasos son cortos, adelantados hacia donde lo llevan.
+	var dragged := _drag_weight > 0.3 and _velocity.length() < 0.6
+	var drift := _drag_velocity if dragged else Vector3.ZERO
+	var lead := drift.limit_length(3.0) * 0.06
+	if dragged:
+		limit = 0.18
 	for side: String in ["l", "r"]:
 		var bones: PackedInt32Array = _legs[side]
 		var sole: Dictionary = _soles[side]
@@ -776,6 +926,11 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 		var twist := wrapf(sole["yaw"] - yaw, -PI, PI)
 		var lift := 0.0
 		if sole["on"]:
+			sole["at"] += drift * (0.35 * delta)
+			off += drift * (0.35 * delta)
+			if dragged:
+				off = off.limit_length(0.34)
+				sole["at"] = Vector3(spot.x + off.x, sole["at"].y, spot.z + off.z)
 			var other: Dictionary = _soles["r" if side == "l" else "l"]
 			sole["off"] = off
 			sole["twist"] = twist
@@ -783,7 +938,7 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 			sole["wait"] = sole["wait"] + delta if _velocity.length() < 0.3 and (off.length() > 0.06 or absf(twist) > 0.25) else 0.0
 			if not down:
 				sole["on"] = false
-			elif off.length() > limit or absf(twist) > 0.6 or sole["wait"] > 0.2:
+			elif _left_behind(off, drift, limit) or absf(twist) > 0.6 or sole["wait"] > 0.2:
 				if other["step"] < 0.0 or off.length() > limit * 1.5 or absf(twist) > 0.9:
 					sole["twist"] = clampf(twist, -0.8, 0.8)
 					sole["on"] = false
@@ -792,15 +947,16 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 		if not sole["on"]:
 			if sole["step"] >= 0.0:
 				var from: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
-				sole["step"] += delta / STEP_TIME
+				sole["step"] += delta / (STEP_TIME * (0.85 if dragged else 1.0))
 				var to: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
-				sole["off"] *= to / maxf(from, 0.001)
+				sole["off"] = lead + ((sole["off"] as Vector3) - lead) * (to / maxf(from, 0.001))
 				sole["twist"] *= to / maxf(from, 0.001)
 				lift = 0.07 * sin(PI * minf(sole["step"], 1.0))
 				if sole["step"] >= 1.0:
 					sole["step"] = -1.0
 			else:
-				sole["off"] *= exp(-delta / 0.04)
+				if not dragged:
+					sole["off"] *= exp(-delta / 0.04)
 				sole["twist"] *= exp(-delta / 0.04)
 			if down and sole["step"] < 0.0:
 				sole["on"] = true
@@ -811,4 +967,14 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 			continue
 		var turned := Basis(_up, sole["twist"]) * ankle.basis
 		var target := ball + moved - Basis(_up, sole["twist"]) * toes
-		_reach(bones.slice(0, 3), target, turned, rotations, positions)
+		if _drag_weight > 0.0:
+			_swing_to(bones.slice(0, 3), target, turned, rotations, positions)
+		else:
+			_reach(bones.slice(0, 3), target, turned, rotations, positions)
+
+
+## Si el pie apoyado se ha quedado fuera de sitio. Arrastrado, cuenta lo que se ha quedado atrás.
+static func _left_behind(off: Vector3, drift: Vector3, limit: float) -> bool:
+	if drift.length() < 0.2:
+		return off.length() > limit
+	return off.dot(drift.normalized()) < -limit or off.length() > 0.33

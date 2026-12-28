@@ -304,11 +304,21 @@ func _step_vortices(delta: float) -> void:
 				blow["opens"] = true
 				_hit(target, blow, vortex["mult"])
 			elif distance > 4.0:
-				var next: Vector2 = target.position.move_toward(centre, float(vortex["pull"]) * delta)
-				target.position = me.world.swept_position(target.position, next, float(target.radius))
+				var from: Vector2 = target.position
+				var next: Vector2 = from.move_toward(centre, float(vortex["pull"]) * delta)
+				target.position = me.world.swept_position(from, next, float(target.radius))
+				if not from.is_equal_approx(target.position):
+					target.drag.pull(target.position - from, delta, _pull_force(distance, vortex), centre - from)
+			else:  # retenido en el centro
+				target.drag.pull(Vector2.ZERO, delta, 1.0)
 		if closing:
 			_effect("implosion", centre, {"radius": vortex["radius"]})
 			vortices.erase(vortex)
+
+
+## Para la pose: más fuerte cuanto más cerca del centro.
+func _pull_force(distance: float, vortex: Dictionary) -> float:
+	return lerpf(1.0, 0.65, clampf(distance / float(vortex["radius"]), 0.0, 1.0))
 
 
 # --- Meteoro -------------------------------------------------------------------

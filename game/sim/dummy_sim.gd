@@ -41,6 +41,7 @@ var radius: float = RADIUS
 var attack_direction: Vector2 = Vector2.LEFT
 ## Muñeco de práctica: recibe el daño entero, pero su vida no baja.
 var undying: bool = false
+var drag := DragMark.new()
 var opening := Opening.new()
 
 
@@ -52,6 +53,7 @@ func _init(p_world: Object = null, p_position: Vector2 = Vector2.ZERO, p_auto_at
 
 
 func step(tick_number: int, delta: float, warrior: Object) -> void:
+	drag.step(delta)
 	if not alive:
 		state_time += delta
 		if state_time >= RESPAWN_SECONDS:
@@ -62,7 +64,7 @@ func step(tick_number: int, delta: float, warrior: Object) -> void:
 	if hit_flash_ticks > 0:
 		hit_flash_ticks -= 1
 
-	if warrior != null and warrior.alive:
+	if warrior != null and warrior.alive and not undying:  # el de práctica no se gira: se le puede buscar la espalda
 		facing = (warrior.position - position).normalized()
 
 	cooldown = maxf(0.0, cooldown - delta)
@@ -140,6 +142,7 @@ func open(seconds: float, immunity: float, force := false) -> bool:
 
 
 func revive() -> void:
+	drag.clear()
 	alive = true
 	health = max_health
 	state = State.IDLE
@@ -170,4 +173,5 @@ func snapshot() -> Dictionary:
 		"telegraph": telegraph_progress(),
 		"opened": opening.left,
 		"reaction": "",
+		"drag": drag.view(),
 	}

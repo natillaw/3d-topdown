@@ -299,8 +299,14 @@ func _grapple() -> void:
 	check(gap < 2.6, "sobre el muñeco (no se mueve): llega hasta él (%.1f m)" % gap)
 	stage(4.0, kit, true)
 	var there: Vector2 = foe.position
-	run(0.9, {"s1": true})
+	var mark: Array = []
+	for i in 54:
+		run(TICK, {"s1": true} if i < 3 else {}, TICK)
+		if mark.is_empty():
+			mark = foe.drag.view()
 	check(foe.position.distance_to(there) > 30.0 and me.position.distance_to(AT) > 30.0, "sobre un enemigo: tira de los dos")
+	check(mark.size() == 4 and mark[1] > 0.99 and mark[3] > 50.0 and foe.drag.view().is_empty(),
+			"el gancho marca al arrastrado y la marca caduca")
 	# Seguridad: desde muchos sitios y en muchas direcciones nunca acaba dentro de nada ni fuera de la arena.
 	stage(9.0, kit)
 	var bad: Array = []

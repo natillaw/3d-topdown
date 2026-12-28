@@ -1,6 +1,9 @@
 extends SceneTree
 ## Hornea tools/anim/warrior_clips.gd en una AnimationLibrary por sexo y escribe los metadatos que comparten reglas y dibujo.
 ## Uso: tools/build_warrior_anims.sh   (con -- check no escribe nada, solo el diagnóstico)
+## Con `-- <clase>` hornea tools/anim/<clase>_clips.gd en los archivos de esa clase. Un clip puede pedir además
+## `reverse_l` (arma izquierda en agarre inverso: `bl` es hacia donde apunta la hoja) y el canal `flip` [grados] que
+## voltea el cuerpo entero alrededor de su centro (voltereta, caída).
 
 const Solver := preload("res://tools/anim/pose_solver.gd")
 const FPS := 60.0
@@ -13,9 +16,9 @@ var _ends := {}  # clip -> giros de antebrazo donde enlaza el siguiente
 
 func _init() -> void:
 	var dry := "check" in OS.get_cmdline_user_args()
-	var kind := "warrior"  # class=mage hornea tools/anim/mage_clips.gd
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("class="):
+	var kind := "warrior"  # "rogue" o "class=mage" hornean tools/anim/<clase>_clips.gd
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.trim_prefix("class=") in WarriorAnims.CLASSES:
 			kind = arg.trim_prefix("class=")
 	var clips: Dictionary = load("res://tools/anim/%s_clips.gd" % kind).all()
 	var meta := {}
@@ -45,6 +48,25 @@ func _init() -> void:
 	quit()
 
 
+func _channels(solver: RefCounted, clip: Dictionary, t: float) -> Dictionary:
+	var c: Dictionary = solver.channels(clip, t)
+	if clip.get("reverse_l", false):  # el pulgar va al revés que la hoja
+		c["bl"] = [c["bl"][0] + 180.0, -c["bl"][1]]
+	return c
+
+
+## Voltea la cadera (y con ella todo el cuerpo) `degrees` hacia delante alrededor de un punto a media altura.
+func _flip(solver: RefCounted, degrees: float) -> void:
+	var i: int = solver.skeleton.find_bone("pelvis")
+	var turn := Basis(Vector3.RIGHT, deg_to_rad(degrees))
+	var old: Transform3D = solver.global[i]
+	var center := Vector3(old.origin.x, old.origin.y * 0.9, old.origin.z)
+	var moved := Transform3D(turn * old.basis, center + turn * (old.origin - center))
+	solver.global[i] = moved
+	var parent: int = solver.skeleton.get_bone_parent(i)
+	solver.pose[i] = (solver.global[parent].basis.inverse() * moved.basis).get_rotation_quaternion()
+
+
 func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -> Animation:
 	var length: float = clip["length"]
 	var frames := roundi(length * FPS)
@@ -61,16 +83,18 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 	var reach := 0.0
 	var last_tip := Vector3.ZERO
 	var last_elbow := {}
-	solver.tip = Solver.SHORT_TIP if id.get_slice("_", 0) in ["ber", "muro", "cab"] else Solver.LONG_TIP
+	solver.tip = float(clip.get("tip", Solver.SHORT_TIP if id.get_slice("_", 0) in ["ber", "muro", "cab"] else Solver.LONG_TIP))
 	var grip: Array = []
 	solver.restart(_ends.get(clip.get("after", ""), {}))
 	if clip.get("loop", false):  # unas vueltas en vacío para que el final enlace con el principio
 		for f in frames * 4:
-			solver.solve(solver.channels(clip, (f % frames) / FPS))
+			solver.solve(_channels(solver, clip, (f % frames) / FPS))
 	for f in frames + 1:
 		var t := minf(f / FPS, length)
-		var c: Dictionary = solver.channels(clip, t)
+		var c := _channels(solver, clip, t)
 		solver.solve(c, t)
+		if clip["tracks"].has("flip"):
+			_flip(solver, Solver.sample(clip["tracks"]["flip"], t, clip.get("loop", false))[0])
 		values.append((solver.pose as Array).duplicate())
 		hips.append(solver.pelvis_position())
 		if absf(t - float(clip.get("chain", length))) < 0.5 / FPS:

@@ -404,7 +404,10 @@ func step(delta: float) -> void:
 		pull["left"] = float(pull["left"]) - delta
 		var target: Object = pull["target"]
 		if target.alive:
+			var from: Vector2 = target.position
 			target.push_from(player.position, -float(pull["step"]))
+			if not from.is_equal_approx(target.position):
+				target.drag.pull(target.position - from, delta, 1.0)
 	pulls = pulls.filter(func(p: Dictionary) -> bool: return float(p["left"]) > 0.001)
 
 

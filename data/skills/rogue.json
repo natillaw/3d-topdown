@@ -1,6 +1,371 @@
 {
-	"_doc": "Skills ejecutables del Rogue. Esquema en combat/skill_catalog.gd. Numeros provisionales.",
+	"_doc": "Habilidades del pícaro. Las del kit (prefijo rog_, con `clips`) llevan sus tiempos a 0: salen de data/anims/rogue.json. Distancias en px (40 px = 1 m). Las demás están retiradas.",
 	"skills": [
+		{
+			"id": "rog_m1",
+			"name": "Cuatro colmillos",
+			"slot": "M1",
+			"kind": "basic",
+			"class": "rogue",
+			"display_name": "Cuatro colmillos",
+			"hud_label": "ROG_M1",
+			"hud_label_es": "COLMILLOS",
+			"anim": "slash",
+			"role": "Daño / presión",
+			"description": "Cuatro cortes alternando manos sin dejar de andar. El cuarto pega doble.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 0,
+			"cost": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 0.25,
+			"shape": "cone",
+			"move": {
+				"windup": 0.8,
+				"active": 0.8,
+				"recovery": 0.8
+			},
+			"range": 60,
+			"arc": 110,
+			"clips": {
+				"strike": "rog_basic_1"
+			},
+			"combo": {
+				"reset": 0.8,
+				"steps": [
+					{
+						"clip": "rog_basic_1"
+					},
+					{
+						"clip": "rog_basic_2"
+					},
+					{
+						"clip": "rog_basic_3"
+					},
+					{
+						"clip": "rog_basic_4",
+						"damage_mult": 0.5,
+						"range": 62,
+						"arc": 100
+					}
+				]
+			}
+		},
+		{
+			"id": "rog_m2",
+			"name": "Cruce",
+			"slot": "M2",
+			"kind": "basic",
+			"class": "rogue",
+			"display_name": "Cruce",
+			"hud_label": "ROG_M2",
+			"hud_label_es": "CRUCE",
+			"anim": "slash",
+			"role": "Entrar",
+			"description": "Mantén el clic: atraviesa al enemigo cortando en cruz y acabas a su espalda.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 3,
+			"cost": 20,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 1.65,
+			"shape": "line",
+			"move": {
+				"windup": 0.4,
+				"active": 0,
+				"recovery": 0
+			},
+			"range": 128,
+			"width": 36,
+			"clips": {
+				"ready": "rog_cross_ready",
+				"hold": "rog_cross_hold",
+				"strike": "rog_cross_strike"
+			},
+			"hold": {
+				"max": 0.5,
+				"damage_bonus": 0.6,
+				"range_bonus": 0.0
+			}
+		},
+		{
+			"id": "rog_shadow_step",
+			"name": "Paso sombrío",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Paso sombrío",
+			"hud_label": "ROG_SHADOW_STEP",
+			"hud_label_es": "SOMBRA",
+			"anim": "slash",
+			"role": "Colocarse",
+			"description": "Apareces a la espalda del enemigo al que apuntas. No pega: regala la posición.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 8,
+			"cost": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 0,
+			"shape": "self",
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0
+			},
+			"range": 220,
+			"clips": {
+				"strike": "rog_step"
+			}
+		},
+		{
+			"id": "rog_anchor",
+			"name": "Daga ancla",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Daga ancla",
+			"hud_label": "ROG_ANCHOR",
+			"hud_label_es": "ANCLA",
+			"anim": "slash",
+			"role": "Elegir salida",
+			"description": "Lanza una daga que se clava. Q otra vez: vuelas hasta ella cortando lo que cruces.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 8,
+			"cost": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 0.4,
+			"shape": "projectile",
+			"move": {
+				"windup": 0.8,
+				"active": 0.8,
+				"recovery": 0.8
+			},
+			"clips": {
+				"strike": "rog_anchor_throw"
+			},
+			"projectile": {
+				"speed": 1000,
+				"range": 280,
+				"radius": 9,
+				"pierce": 0,
+				"count": 1,
+				"spread": 0,
+				"visual": "rog_dagger"
+			}
+		},
+		{
+			"id": "rog_anchor_dash",
+			"name": "Vuelo a la daga",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Vuelo a la daga",
+			"hud_label": "ROG_ANCHOR_DASH",
+			"hud_label_es": "VOLAR",
+			"anim": "slash",
+			"role": "Salida",
+			"description": "Vuelas hasta la daga clavada cortando lo que cruces.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 0,
+			"cost": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 1.3,
+			"shape": "line",
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0
+			},
+			"range": 40,
+			"width": 36,
+			"clips": {
+				"strike": "rog_anchor_dash"
+			}
+		},
+		{
+			"id": "rog_venom",
+			"name": "Filo envenenado",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Filo envenenado",
+			"hud_label": "ROG_VENOM",
+			"hud_label_es": "VENENO",
+			"anim": "slash",
+			"role": "Preparar",
+			"description": "Los 4 golpes siguientes envenenan. Con 4 cargas el enemigo queda abierto.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 12,
+			"cost": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 0,
+			"shape": "self",
+			"move": {
+				"windup": 0.8,
+				"active": 0.8,
+				"recovery": 0.8
+			},
+			"clips": {
+				"strike": "rog_venom"
+			}
+		},
+		{
+			"id": "rog_smoke",
+			"name": "Bomba de humo",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Bomba de humo",
+			"hud_label": "ROG_SMOKE",
+			"hud_label_es": "HUMO",
+			"anim": "slash",
+			"role": "Esconderse",
+			"description": "Nube en la que no te pueden apuntar. El primer golpe al salir abre.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 13,
+			"cost": 0,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 0,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 0,
+			"shape": "self",
+			"move": {
+				"windup": 0.5,
+				"active": 0.5,
+				"recovery": 0.8
+			},
+			"range": 88,
+			"clips": {
+				"strike": "rog_smoke"
+			}
+		},
+		{
+			"id": "rog_throat",
+			"name": "Garganta",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Garganta",
+			"hud_label": "ROG_THROAT",
+			"hud_label_es": "GARGANTA",
+			"anim": "slash",
+			"role": "Rematar",
+			"description": "Un tajo brutal: a un abierto +70 %, por la espalda +30 %. Si mata, vuelve al instante.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 6,
+			"cost": 15,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 1,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 1.5,
+			"shape": "cone",
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0
+			},
+			"range": 58,
+			"arc": 80,
+			"clips": {
+				"strike": "rog_throat"
+			},
+			"finisher": {
+				"damage_bonus": 0.7
+			}
+		},
+		{
+			"id": "rog_dance",
+			"name": "Danza de filos",
+			"slot": "S",
+			"kind": "skill",
+			"class": "rogue",
+			"display_name": "Danza de filos",
+			"hud_label": "ROG_DANCE",
+			"hud_label_es": "DANZA",
+			"anim": "slash",
+			"role": "Rematar en grupo",
+			"description": "Saltas entre enemigos cortando. Cada abierto, un salto más. Revienta el veneno.",
+			"windup": 0,
+			"active": 0,
+			"recovery": 0,
+			"cooldown": 9,
+			"cost": 20,
+			"resource_gain": 0,
+			"resource_cap": 0,
+			"max_targets": 1,
+			"implemented": true,
+			"unlock_level": 1,
+			"damage_type": "physical",
+			"damage_mult": 0.7,
+			"shape": "circle",
+			"move": {
+				"windup": 0,
+				"active": 0,
+				"recovery": 0
+			},
+			"range": 58,
+			"clips": {
+				"ready": "rog_dance_in",
+				"loop": "rog_dance_loop",
+				"end": "rog_dance_out"
+			},
+			"spins": {
+				"count": 4
+			},
+			"finisher": {
+				"extra_spins": 1,
+				"max_extra": 3
+			}
+		},
 		{
 			"kind": "basic",
 			"slot": "M1",
@@ -54,7 +419,8 @@
 				]
 			},
 			"display_name": "Colmillo gemelo",
-			"hud_label_es": "COLMILLO"
+			"hud_label_es": "COLMILLO",
+			"retired": true
 		},
 		{
 			"kind": "basic",
@@ -103,7 +469,8 @@
 				]
 			},
 			"display_name": "Corte cruzado",
-			"hud_label_es": "CRUZADO"
+			"hud_label_es": "CRUZADO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -184,7 +551,8 @@
 			"world": true,
 			"source": "book",
 			"display_name": "Rafaga de cuchillas",
-			"hud_label_es": "RAFAGA"
+			"hud_label_es": "RAFAGA",
+			"retired": true
 		},
 		{
 			"kind": "special",
@@ -278,7 +646,8 @@
 				"kill": true
 			},
 			"display_name": "Sentencia de muerte",
-			"hud_label_es": "SENTENCIA"
+			"hud_label_es": "SENTENCIA",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -327,7 +696,8 @@
 				}
 			],
 			"display_name": "Abanico de cuchillos",
-			"hud_label_es": "ABANICO"
+			"hud_label_es": "ABANICO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -363,7 +733,8 @@
 			"source": "book",
 			"grant_venom_hits": 4,
 			"display_name": "Hojas envenenadas",
-			"hud_label_es": "VENENO"
+			"hud_label_es": "VENENO",
+			"retired": true
 		},
 		{
 			"kind": "skill",
@@ -448,7 +819,8 @@
 				}
 			},
 			"display_name": "Paso de sombra",
-			"hud_label_es": "SOMBRA"
+			"hud_label_es": "SOMBRA",
+			"retired": true
 		},
 		{
 			"id": "stealth",
@@ -487,7 +859,8 @@
 			},
 			"stealth_toggle": true,
 			"display_name": "Sigilo",
-			"hud_label_es": "SIGILO"
+			"hud_label_es": "SIGILO",
+			"retired": true
 		},
 		{
 			"id": "smoke_bomb",
@@ -541,7 +914,8 @@
 				]
 			},
 			"display_name": "Bomba de humo",
-			"hud_label_es": "HUMO"
+			"hud_label_es": "HUMO",
+			"retired": true
 		},
 		{
 			"id": "caltrops",
@@ -596,7 +970,8 @@
 				]
 			},
 			"display_name": "Abrojos",
-			"hud_label_es": "ABROJOS"
+			"hud_label_es": "ABROJOS",
+			"retired": true
 		},
 		{
 			"id": "vanish",
@@ -638,7 +1013,8 @@
 			"stealth_toggle": true,
 			"vanish": true,
 			"display_name": "Desvanecerse",
-			"hud_label_es": "DESVANEC"
+			"hud_label_es": "DESVANEC",
+			"retired": true
 		},
 		{
 			"id": "disarm",
@@ -681,7 +1057,8 @@
 				}
 			],
 			"display_name": "Desarmar",
-			"hud_label_es": "DESARMAR"
+			"hud_label_es": "DESARMAR",
+			"retired": true
 		}
 	]
 }

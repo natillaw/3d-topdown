@@ -1,0 +1,741 @@
+{
+	"_doc": "GENERADO por tools/build_warrior_anims.sh; no editar a mano. Formato en docs/GUERRERO_KIT.md.",
+	"library": "res://assets/models/anims/rogue_%s.res",
+	"clips": {
+		"rog_idle": {
+			"length": 1.2,
+			"loop": true,
+			"chain": 1.2,
+			"upper": true,
+			"grip": 0.0
+		},
+		"rog_run": {
+			"length": 0.48,
+			"loop": true,
+			"chain": 0.48,
+			"upper": true,
+			"speed": 5.0,
+			"grip": 0.0
+		},
+		"rog_step_f": {
+			"length": 0.38,
+			"loop": true,
+			"chain": 0.38,
+			"upper": true,
+			"speed": 3.2,
+			"grip": 0.0
+		},
+		"rog_step_b": {
+			"length": 0.38,
+			"loop": true,
+			"chain": 0.38,
+			"upper": true,
+			"speed": 3.2,
+			"grip": 0.0
+		},
+		"rog_step_l": {
+			"length": 0.38,
+			"loop": true,
+			"chain": 0.38,
+			"upper": true,
+			"speed": 3.2,
+			"grip": 0.0
+		},
+		"rog_step_r": {
+			"length": 0.38,
+			"loop": true,
+			"chain": 0.38,
+			"upper": true,
+			"speed": 3.2,
+			"grip": 0.0
+		},
+		"rog_push": {
+			"length": 0.18,
+			"loop": false,
+			"chain": 0.18,
+			"upper": true,
+			"grip": 0.0
+		},
+		"rog_brake": {
+			"length": 0.32,
+			"loop": false,
+			"chain": 0.1,
+			"upper": true,
+			"grip": 0.0
+		},
+		"rog_basic_1": {
+			"length": 0.5,
+			"loop": false,
+			"contact": [
+				0.07,
+				0.11
+			],
+			"reach": 1.21,
+			"chain": 0.21,
+			"upper": true,
+			"grip": 0.0,
+			"travel": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.033,
+					0.006
+				],
+				[
+					0.067,
+					0.043
+				],
+				[
+					0.1,
+					0.106
+				],
+				[
+					0.133,
+					0.12
+				],
+				[
+					0.167,
+					0.12
+				],
+				[
+					0.2,
+					0.12
+				],
+				[
+					0.233,
+					0.12
+				],
+				[
+					0.267,
+					0.12
+				],
+				[
+					0.3,
+					0.12
+				],
+				[
+					0.333,
+					0.12
+				],
+				[
+					0.367,
+					0.12
+				],
+				[
+					0.4,
+					0.12
+				],
+				[
+					0.433,
+					0.12
+				],
+				[
+					0.467,
+					0.12
+				],
+				[
+					0.5,
+					0.12
+				]
+			]
+		},
+		"rog_basic_2": {
+			"length": 0.5,
+			"loop": false,
+			"contact": [
+				0.07,
+				0.11
+			],
+			"reach": 0.87,
+			"chain": 0.21,
+			"upper": true,
+			"grip": 0.0,
+			"travel": [
+				[
+					0.0,
+					0.12
+				],
+				[
+					0.033,
+					0.132
+				],
+				[
+					0.067,
+					0.176
+				],
+				[
+					0.1,
+					0.23
+				],
+				[
+					0.133,
+					0.24
+				],
+				[
+					0.167,
+					0.24
+				],
+				[
+					0.2,
+					0.24
+				],
+				[
+					0.233,
+					0.24
+				],
+				[
+					0.267,
+					0.24
+				],
+				[
+					0.3,
+					0.24
+				],
+				[
+					0.333,
+					0.24
+				],
+				[
+					0.367,
+					0.24
+				],
+				[
+					0.4,
+					0.24
+				],
+				[
+					0.433,
+					0.24
+				],
+				[
+					0.467,
+					0.24
+				],
+				[
+					0.5,
+					0.24
+				]
+			]
+		},
+		"rog_basic_3": {
+			"length": 0.52,
+			"loop": false,
+			"contact": [
+				0.08,
+				0.12
+			],
+			"reach": 1.22,
+			"chain": 0.22,
+			"upper": true,
+			"grip": 0.0,
+			"travel": [
+				[
+					0.0,
+					0.24
+				],
+				[
+					0.033,
+					0.253
+				],
+				[
+					0.067,
+					0.283
+				],
+				[
+					0.1,
+					0.315
+				],
+				[
+					0.133,
+					0.34
+				],
+				[
+					0.167,
+					0.34
+				],
+				[
+					0.2,
+					0.34
+				],
+				[
+					0.233,
+					0.34
+				],
+				[
+					0.267,
+					0.34
+				],
+				[
+					0.3,
+					0.34
+				],
+				[
+					0.333,
+					0.34
+				],
+				[
+					0.367,
+					0.34
+				],
+				[
+					0.4,
+					0.34
+				],
+				[
+					0.433,
+					0.34
+				],
+				[
+					0.467,
+					0.34
+				],
+				[
+					0.5,
+					0.34
+				]
+			]
+		},
+		"rog_basic_4": {
+			"length": 0.66,
+			"loop": false,
+			"contact": [
+				0.09,
+				0.14
+			],
+			"reach": 1.25,
+			"chain": 0.31,
+			"upper": true,
+			"grip": 0.0,
+			"travel": [
+				[
+					0.0,
+					0.34
+				],
+				[
+					0.033,
+					0.382
+				],
+				[
+					0.067,
+					0.454
+				],
+				[
+					0.1,
+					0.537
+				],
+				[
+					0.133,
+					0.615
+				],
+				[
+					0.167,
+					0.62
+				],
+				[
+					0.2,
+					0.62
+				],
+				[
+					0.233,
+					0.62
+				],
+				[
+					0.267,
+					0.62
+				],
+				[
+					0.3,
+					0.62
+				],
+				[
+					0.333,
+					0.62
+				],
+				[
+					0.367,
+					0.62
+				],
+				[
+					0.4,
+					0.62
+				],
+				[
+					0.433,
+					0.62
+				],
+				[
+					0.467,
+					0.62
+				],
+				[
+					0.5,
+					0.62
+				],
+				[
+					0.533,
+					0.62
+				],
+				[
+					0.567,
+					0.62
+				],
+				[
+					0.6,
+					0.62
+				],
+				[
+					0.633,
+					0.62
+				],
+				[
+					0.667,
+					0.62
+				]
+			]
+		},
+		"rog_cross_ready": {
+			"length": 0.12,
+			"loop": false,
+			"chain": 0.12,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_cross_hold": {
+			"length": 0.24,
+			"loop": true,
+			"chain": 0.24,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_cross_strike": {
+			"length": 0.7,
+			"loop": false,
+			"contact": [
+				0.05,
+				0.15
+			],
+			"reach": 1.62,
+			"chain": 0.4,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_step": {
+			"length": 0.62,
+			"loop": false,
+			"contact": [
+				0.15,
+				0.18
+			],
+			"reach": 0.66,
+			"chain": 0.38,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_anchor_throw": {
+			"length": 0.58,
+			"loop": false,
+			"contact": [
+				0.09,
+				0.12
+			],
+			"reach": 1.35,
+			"chain": 0.3,
+			"upper": true,
+			"grip": 0.0,
+			"travel": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.033,
+					0.024
+				],
+				[
+					0.067,
+					0.076
+				],
+				[
+					0.1,
+					0.127
+				],
+				[
+					0.133,
+					0.178
+				],
+				[
+					0.167,
+					0.18
+				],
+				[
+					0.2,
+					0.18
+				],
+				[
+					0.233,
+					0.18
+				],
+				[
+					0.267,
+					0.18
+				],
+				[
+					0.3,
+					0.18
+				],
+				[
+					0.333,
+					0.18
+				],
+				[
+					0.367,
+					0.18
+				],
+				[
+					0.4,
+					0.18
+				],
+				[
+					0.433,
+					0.18
+				],
+				[
+					0.467,
+					0.18
+				],
+				[
+					0.5,
+					0.18
+				],
+				[
+					0.533,
+					0.18
+				],
+				[
+					0.567,
+					0.18
+				]
+			]
+		},
+		"rog_anchor_dash": {
+			"length": 0.72,
+			"loop": false,
+			"contact": [
+				0.05,
+				0.22
+			],
+			"reach": 1.72,
+			"chain": 0.42,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_venom": {
+			"length": 0.56,
+			"loop": false,
+			"contact": [
+				0.16,
+				0.2
+			],
+			"reach": 1.26,
+			"chain": 0.3,
+			"upper": true,
+			"grip": 0.0
+		},
+		"rog_smoke": {
+			"length": 0.66,
+			"loop": false,
+			"contact": [
+				0.16,
+				0.2
+			],
+			"reach": 0.85,
+			"chain": 0.34,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_throat": {
+			"length": 0.82,
+			"loop": false,
+			"contact": [
+				0.12,
+				0.16
+			],
+			"reach": 1.27,
+			"chain": 0.42,
+			"upper": false,
+			"grip": 0.0,
+			"travel": [
+				[
+					0.0,
+					0.0
+				],
+				[
+					0.033,
+					0.031
+				],
+				[
+					0.067,
+					0.107
+				],
+				[
+					0.1,
+					0.198
+				],
+				[
+					0.133,
+					0.282
+				],
+				[
+					0.167,
+					0.34
+				],
+				[
+					0.2,
+					0.34
+				],
+				[
+					0.233,
+					0.34
+				],
+				[
+					0.267,
+					0.34
+				],
+				[
+					0.3,
+					0.34
+				],
+				[
+					0.333,
+					0.34
+				],
+				[
+					0.367,
+					0.34
+				],
+				[
+					0.4,
+					0.34
+				],
+				[
+					0.433,
+					0.34
+				],
+				[
+					0.467,
+					0.34
+				],
+				[
+					0.5,
+					0.34
+				],
+				[
+					0.533,
+					0.34
+				],
+				[
+					0.567,
+					0.34
+				],
+				[
+					0.6,
+					0.34
+				],
+				[
+					0.633,
+					0.34
+				],
+				[
+					0.667,
+					0.34
+				],
+				[
+					0.7,
+					0.34
+				],
+				[
+					0.733,
+					0.34
+				],
+				[
+					0.767,
+					0.34
+				],
+				[
+					0.8,
+					0.34
+				]
+			]
+		},
+		"rog_dance_in": {
+			"length": 0.14,
+			"loop": false,
+			"chain": 0.14,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_dance_loop": {
+			"length": 0.48,
+			"loop": true,
+			"contact": [
+				0.0,
+				0.48
+			],
+			"reach": 1.28,
+			"chain": 0.24,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_dance_out": {
+			"length": 0.6,
+			"loop": false,
+			"chain": 0.28,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_roll": {
+			"length": 0.4,
+			"loop": false,
+			"chain": 0.3,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_flinch_l": {
+			"length": 0.3,
+			"loop": false,
+			"chain": 0.0,
+			"upper": true,
+			"grip": 0.0
+		},
+		"rog_flinch_r": {
+			"length": 0.3,
+			"loop": false,
+			"chain": 0.0,
+			"upper": true,
+			"grip": 0.0
+		},
+		"rog_stagger": {
+			"length": 0.6,
+			"loop": false,
+			"chain": 0.6,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_opened": {
+			"length": 1.0,
+			"loop": true,
+			"chain": 1.0,
+			"upper": false,
+			"grip": 0.0
+		},
+		"rog_death": {
+			"length": 1.3,
+			"loop": false,
+			"chain": 1.3,
+			"upper": false,
+			"grip": 0.0
+		}
+	}
+}
