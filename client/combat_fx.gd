@@ -141,8 +141,15 @@ func _finish(target: Node3D, chest: Vector3, from: Vector3, damage: float) -> vo
 			art.impact(chest + Vector3.UP * 0.2, "fire", 1.2)])
 	_dust(feet, 1.6, 7)
 	shake(0.17)
-	_number(feet + Vector3.UP * 2.0, "%d!" % roundi(damage), GOLD, 1.8)
-	note(feet, "¡Remate!")
+	# Ya no está abierto: su aviso sale al instante, y «¡Remate!» va pegado debajo del número (lejos del rótulo del combo).
+	for entry in _texts:
+		if entry.node.text == "¡Abierto!":
+			entry.life = 0.0
+			entry.node.visible = false
+	var number := _number(feet + Vector3.UP * 1.9, "%d!" % roundi(damage), GOLD, 1.6)
+	var word := _number(number.from, "¡Remate!", GOLD, 0.6)
+	word.from = number.from + Vector3.DOWN * 0.55
+	_place(word)
 
 
 ## Daño recibido por nuestro personaje.
@@ -285,7 +292,7 @@ func _dust(at: Vector3, scale: float, count := 4) -> void:
 	art.dust(at + Vector3.DOWN * 0.12 * scale, scale * 0.7, SOFT_DUST, count)
 
 
-func _number(at: Vector3, text: String, color: Color, size: float) -> void:
+func _number(at: Vector3, text: String, color: Color, size: float) -> Text:
 	var entry: Text
 	if _texts.size() < MAX_LABELS:
 		entry = Text.new()
@@ -304,6 +311,7 @@ func _number(at: Vector3, text: String, color: Color, size: float) -> void:
 	entry.life = 0.9
 	entry.node.visible = true
 	_place(entry)
+	return entry
 
 
 ## Busca un hueco sin otro número: en su sitio, a la derecha o una fila más arriba.

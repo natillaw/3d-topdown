@@ -84,7 +84,7 @@ static func _move(c: Dictionary) -> void:
 	c["rog_run"] = War._gait(0.48, 5.0, 0.30, Vector2(0, 1), 0.26, guard(0, {"hip": [0, -0.20, 0.03], "hipr": [26, 0, 0], "chest": [42, 0, 0],
 			"head": [-8, 0, 0], "fl": [0.09, -0.04, 2, 0, 0], "fr": [-0.09, -0.04, -4, 0, 0],
 			# Brazos abiertos con las dos hojas hacia fuera: se ven las dos dagas también de espaldas.
-			"hr": [-112, -38, 0.82], "br": [-106, -16], "hl": [112, -38, 0.82], "bl": [118, -16], "er": [0], "el": [0]}), {"bob": 0.04, "twist": 16.0})
+			"hr": [-118, -48, 0.76], "br": [-68, -18], "hl": [118, -48, 0.76], "bl": [118, -16], "er": [0], "el": [0]}), {"bob": 0.04, "twist": 16.0})
 	# Pasos en guardia: agazapado y sin cruzar los pies, cortos y rápidos.
 	for way: Array in [["rog_step_f", Vector2(0, 1)], ["rog_step_b", Vector2(0, -1)], ["rog_step_l", Vector2(1, 0)], ["rog_step_r", Vector2(-1, 0)]]:
 		c[way[0]] = War._gait(0.38, 3.2, 0.5, way[1], 0.09, guard(0, {"hip": [0.01 * way[1].x, -0.23, 0.02 * way[1].y],
