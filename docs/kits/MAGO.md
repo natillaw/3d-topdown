@@ -74,3 +74,16 @@ y algo lento: contra este bandido, acortar sus peleas sube las victorias, y alar
 | B | 52/100 | 40-60 % |
 
 Falta jugarlo a mano.
+
+## Piso 1 (nivel 2, piezas de inicio)
+A nivel 2 todas las clases llevan solo la Q: la E llega en el nivel 4 y la R en el 8. El mago se quedaba corto de daño
+contra el capitán (24/40, 111 s, 91 % de vida perdida). Se arregla solo en el equipo de mago (`data/items.json`), que no
+cuenta en la arena: los seis bastones y varitas
+suman +9/+12 de daño de arma (el mago pega por el arma y el Intelecto apenas suma; la armadura no se toca).
+
+| `tests/sim_enemies.gd` | Antes | Ahora | Las otras tres |
+|---|---|---|---|
+| Capitán: gana | 24/40 | 107/120 | 36-40/40 |
+| Capitán: mediana | 111 s | 81 s | 66-85 s |
+| Capitán: vida perdida | 91 % | 70 % | 54-70 % |
+| Trío | 26,4 s | 21,6 s | 16-23 s |

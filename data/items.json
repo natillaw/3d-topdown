@@ -196,8 +196,8 @@
 				"mage"
 			],
 			"stats": {
-				"weapon_min": 2.5,
-				"weapon_max": 4,
+				"weapon_min": 11.5,
+				"weapon_max": 16,
 				"intellect": 2
 			},
 			"value": 20,
@@ -594,8 +594,8 @@
 				"mage"
 			],
 			"stats": {
-				"weapon_min": 2,
-				"weapon_max": 3.5,
+				"weapon_min": 11,
+				"weapon_max": 15.5,
 				"intellect": 3
 			},
 			"value": 22,
@@ -821,8 +821,8 @@
 				"mage"
 			],
 			"stats": {
-				"weapon_min": 3,
-				"weapon_max": 4.5,
+				"weapon_min": 12,
+				"weapon_max": 16.5,
 				"intellect": 4
 			},
 			"value": 60,
@@ -1766,8 +1766,8 @@
 				"mage"
 			],
 			"stats": {
-				"weapon_min": 2.5,
-				"weapon_max": 4.2,
+				"weapon_min": 11.5,
+				"weapon_max": 16.2,
 				"intellect": 3
 			},
 			"value": 24,
@@ -1788,8 +1788,8 @@
 				"mage"
 			],
 			"stats": {
-				"weapon_min": 3,
-				"weapon_max": 5,
+				"weapon_min": 12,
+				"weapon_max": 17,
 				"intellect": 3.5
 			},
 			"value": 34,
@@ -1810,8 +1810,8 @@
 				"mage"
 			],
 			"stats": {
-				"weapon_min": 2.2,
-				"weapon_max": 3.8,
+				"weapon_min": 11.2,
+				"weapon_max": 15.8,
 				"intellect": 3.2
 			},
 			"value": 24,
