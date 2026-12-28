@@ -2,6 +2,7 @@ extends Node
 ## CAPTURE_DIR=... godot --path . --fixed-fps 60 res://tools/capture_fight.tscn -- <trio|capitan|...> [clase] [semilla]
 ## Un combate de grupo de verdad (los grupos y bots de tests/sim_enemies.gd) dibujado con todos los enemigos a la vez, a la
 ## cámara del juego: una hoja de 12 momentos para juzgar si se lee. El héroe no muere. ONLY=1 salta a un momento (depurar).
+## TALENTS=id,id: con esos talentos puestos, y los momentos son justo cuando saltan.
 
 const SIM := "res://tests/sim_enemies.gd"
 const EVERY := 45  # ticks entre cuadros
@@ -21,6 +22,8 @@ var target: EnemySim
 var tick := 0
 var frames: Array[Image] = []
 var taken := 0
+var _picks := OS.get_environment("TALENTS").split(",", false)
+var _shot_at := -1
 
 
 func _ready() -> void:
@@ -39,6 +42,8 @@ func _ready() -> void:
 	arena._reticle.visible = false
 	server = sim.stage(seed_value, sim.GROUPS[group], hero_class)
 	arena.server = server
+	for id: String in _picks:
+		server.world.player.talents[id] = 1
 	bot = sim._bot(hero_class, seed_value, true)
 	if hero_class == "mage":
 		server.world.player.choose_kit(bot.kit)
@@ -88,7 +93,12 @@ func _physics_process(delta: float) -> void:
 		_show(i, state["enemies"][i], delta)
 	arena._update_camera()
 	tick += 1
-	if tick % EVERY == 0:
+	if not _picks.is_empty():
+		if _shot_at < tick and state["events"].any(func(e: Dictionary) -> bool: return e["t"] == "trait"):
+			_shot_at = tick + 7
+		if tick == _shot_at:
+			_shot()
+	elif tick % EVERY == 0:
 		_shot()
 
 
