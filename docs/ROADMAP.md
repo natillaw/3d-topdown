@@ -54,7 +54,7 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 | **1g** | **Optimizar**: sin tirones, ligero a 1080p y calidad gráfica baja, media y alta | 🔨 | 60 FPS a pantalla completa sin tirones ni calentar el PC |
 | 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 funcionan; el aspecto final espera al 0 | Cada habilidad se reconoce por su efecto |
 | 3 | Luz cálida, agua viva y vegetación en la ciudad | ⏸️ espera al 0 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
-| 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | ✅ falta que lo juegues |
+| 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | Se entiende sin leer la ayuda |
 | 5 | Sonido básico: golpes, pasos, ambiente | ⬜ | Cada golpe suena |
 
 ## P1 · El juego de verdad
