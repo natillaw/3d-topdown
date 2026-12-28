@@ -511,11 +511,11 @@ func _camp(camp: Dictionary) -> void:
 		pole.leaf(wing.map(func(v: Vector3) -> Vector3: return v + off), Vector3(1, 0.3, 1), Color("2e141c"), Kit.Kind.PLAIN, false)
 	for p: Array in camp["crates"]:
 		var kit := _fixed(_at(Vector2(p[0], p[1])), 0.4)
-		_crate(kit, Vector3(0, 0.24, 0), 0.48)
-		_crate(kit, Vector3(0.06, 0.64, 0.03), 0.32)
+		_camp_crate(kit, Vector3(0, 0.24, 0), 0.48)
+		_camp_crate(kit, Vector3(0.06, 0.64, 0.03), 0.32)
 
 
-func _crate(kit: Kit, at: Vector3, size: float) -> void:
+func _camp_crate(kit: Kit, at: Vector3, size: float) -> void:
 	kit.box(at, Vector3.ONE * size, WOOD_LIGHT)
 	for y: float in [-0.5, 0.5]:
 		kit.box(at + Vector3(0, y * size, 0), Vector3(size * 1.08, size * 0.12, size * 1.08), WOOD)

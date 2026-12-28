@@ -1,0 +1,360 @@
+extends "res://client/arena.gd"
+## Cliente de un piso de la torre: la arena (héroe, controles, efectos) sobre un bosque y con muchos bandidos.
+## Manda la entrada a net/floor_server.gd y dibuja lo que devuelve. Para usar el código de la arena, que habla de
+## un solo rival (`foe`), antes de cada cosa se "pone delante" al bandido del que se trata.
+
+const FloorServer := preload("res://net/floor_server.gd")
+const Forest := preload("res://client/world/forest_scenery.gd")
+const Loading := preload("res://client/art/loading.gd")
+## Lo que la arena recuerda de su rival y aquí se guarda por bandido.
+const FOE_VARS := ["_foe_kind", "_foe_velocity", "_foe_slide", "_foe_spot", "_warning", "_foe_state", "_feint_time",
+		"_foe_dash", "_fury_ring", "_fury_next", "_bandit_wear"]
+const RARITY_COLORS := {"common": "cfd3da", "uncommon": "6fce5a", "rare": "4aa3ff", "epic": "c06bff", "legendary": "ffb340", "mythic": "ff5a5a"}
+
+## El avance del piso mientras no se cierre el juego.
+static var saved_advance := {}
+
+var floor_server: FloorServer
+var scenery := Forest.new()
+var view: Dictionary = {}
+var foes: Array = []      # por uid: {fighter, y las FOE_VARS}
+var _spare: Fighter       # el `foe` de la arena: no se ve
+var _shown := {}          # uid -> estado de este tick
+var _near := -1           # el bandido que se enseña arriba
+var _leaving := false
+var _drops: Array[MeshInstance3D] = []
+var _drop_meshes := {}
+var _prompt: Label
+var _progress: ProgressBar
+var _bag: Label
+var _note: PanelContainer
+var _note_text: Label
+var _veil: ColorRect
+
+
+func _ready() -> void:
+	floor_server = FloorServer.new(1, {"class": KitPanel.hero_class, "kit": KitPanel.chosen(), "progress": not scripted_input.is_valid()})
+	if not scripted_input.is_valid():
+		floor_server.restore(saved_advance)
+	server = floor_server
+	view = floor_server.floor_view()
+	super()
+	_spare = foe
+	_spare.visible = false
+	_spare.process_mode = Node.PROCESS_MODE_DISABLED
+	for kind: String in view["enemies"]:
+		foes.append(_make_foe(kind))
+	_make_ui()
+
+
+func _build_arena() -> void:
+	add_child(ArtKit.environment(float(view["theme"].get("day", 1.0))))
+	add_child(scenery)
+	scenery.build_floor(view)
+
+
+func _initial_state() -> Dictionary:
+	return floor_server.snapshot()
+
+
+## En un piso no se abre el panel: la clase y el kit se eligen antes de entrar.
+func open_panel() -> void:
+	if _panel == null:
+		_panel = KitPanel.new()
+		hud.add_child(_panel)
+	_panel.visible = false
+
+
+func _make_foe(kind: String) -> Dictionary:
+	var fighter := _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"] if kind == "bandit_swordsman" else ["chest", "legs", "boots"])
+	var record := {"fighter": fighter, "_foe_kind": kind, "_foe_velocity": Vector3.ZERO, "_foe_slide": Vector3.ZERO,
+			"_foe_spot": Vector3.INF, "_warning": 0, "_foe_state": -1, "_feint_time": 0.0, "_foe_dash": false,
+			"_fury_ring": null, "_fury_next": 0.0, "_bandit_wear": [] as Array[Node3D]}
+	if kind == "bandit_archer":
+		fighter.set_class("archer")
+	foe = fighter
+	_bandit_wear = record["_bandit_wear"]
+	_dress_bandit()
+	# Cada oficio de bandido se distingue por color y talla.
+	if kind == "bandit_thug":
+		fighter.scale = Vector3.ONE * 1.12
+		fighter.repaint({"tela": "#6e4a2c", "acero": "#5c5f6b", "acero_osc": "#3b3d48", "cuero": "#4a2f22", "legs.tela": "#3f3a44"})
+	elif kind == "bandit_archer":
+		fighter.repaint({"tela": "#3f6b3a", "acero": "#8a5c44", "acero_osc": "#543a30", "cuero": "#764c38", "legs.tela": "#54483c"})
+	fighter.visible = false
+	fighter.process_mode = Node.PROCESS_MODE_DISABLED
+	return record
+
+
+## Pone delante al bandido `uid`: desde aquí, `foe` y compañía son los suyos.
+func _take(uid: int) -> void:
+	foe = foes[uid]["fighter"]
+	for name: String in FOE_VARS:
+		set(name, foes[uid][name])
+
+
+func _keep(uid: int) -> void:
+	for name: String in FOE_VARS:
+		foes[uid][name] = get(name)
+
+
+func _nearest(point: Vector3) -> int:
+	var best := -1
+	var distance := INF
+	for uid: int in _shown:
+		var at: Array = _shown[uid]["position"]
+		var d := Vector2(at[0] * PX - point.x, at[1] * PX - point.z).length_squared()
+		if d < distance and _shown[uid]["alive"]:
+			distance = d
+			best = uid
+	return best
+
+
+func _fighter_of(who: Dictionary) -> Node3D:
+	if who.has("player"):
+		return hero
+	var uid := int(who.get("enemy", -1))
+	return foes[uid]["fighter"] if uid >= 0 and uid < foes.size() else null
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		if _note.visible:
+			_note.visible = false
+		else:
+			floor_server.save_progress()
+			_go("res://client/city.tscn")
+
+
+func _go(path: String) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	saved_advance = floor_server.advance()
+	Loading.change_scene(get_tree(), path)
+
+
+func _read_input() -> Dictionary:
+	var message := super()
+	if not scripted_input.is_valid():
+		message["actions"]["interact"] = Input.is_physical_key_pressed(KEY_E)
+	return message
+
+
+func _physics_process(delta: float) -> void:
+	if _leaving:
+		return
+	state = floor_server.tick(_read_input(), delta)
+	_sync_class(hero, state["player"])
+	var before := _shown
+	_shown = {}
+	for enemy: Dictionary in state["enemies"]:
+		_shown[int(enemy["uid"])] = enemy
+	for uid: int in before.keys() + _shown.keys():
+		var on := _shown.has(uid)
+		var fighter: Fighter = foes[uid]["fighter"]
+		if fighter.visible != on:
+			fighter.visible = on
+			fighter.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+			foes[uid]["_foe_spot"] = Vector3.INF
+	for event: Dictionary in state["events"]:
+		_on_floor_event(event)
+	for uid: int in _shown:
+		var enemy: Dictionary = _shown[uid]
+		_take(uid)
+		_track_foe(enemy, delta)
+		if enemy["state"] != _foe_state:
+			_on_foe_phase(enemy)
+			_foe_state = enemy["state"]
+		_tick_foe(enemy)
+		_keep(uid)
+	_near = _nearest(hero.position)
+	if _near >= 0:
+		_take(_near)
+	_tick_class(hero, state["player"], _shown.get(_near, {}), delta)
+	world_fx.apply(state, {0: _class_fx.get(hero)})
+	scenery.update_objects(state["objects"])
+
+
+func _on_floor_event(event: Dictionary) -> void:
+	match String(event["t"]):
+		"enemy_died":
+			var uid := int(event["uid"])
+			_take(uid)
+			foe.die(_at(event["from"], 0.0))
+			fx.stop(_warning)
+			_keep(uid)
+		"material":
+			hud.say("+%d %s" % [event["amount"], event["name"]], 1.6)
+		"item":
+			hud.say("Recogido: %s" % event["name"], 2.0)
+		"notice":
+			hud.say(String(event["text"]), 1.6)
+		"bonfire":
+			hud.say("%s encendida. Aquí volverás si caes." % event["name"], 3.0)
+			fx.art.shockwave(_at(event["pos"], 0.0), 1.8, "holy", 0.6, false)
+		"chest":
+			fx.art.shockwave(_at(event["pos"], 0.0), 1.2, "gold", 0.4, false)
+		"gathered":
+			fx.art.dust(_at(event["pos"], 0.3 / PX), 0.6, "gold", 6)
+		"note":
+			_note_text.text = "%s\n\n%s\n\n(Esc para cerrar)" % [event["title"], event["text"]]
+			_note.visible = true
+		"respawn":
+			hud.say("Te levantas junto a la hoguera. Se perdieron %d materiales." % event["lost"], 4.0)
+		"goto":
+			_go(event["scene"])
+		_:
+			# Lo del combate lo entiende la arena: se le pone delante al bandido más cercano a lo que pasó.
+			var point: Array = event.get("pos", event.get("from", [hero.position.x / PX, hero.position.z / PX]))
+			var uid := _nearest(_at(point, 0.0))
+			if uid < 0:
+				if event["t"] != "hit":
+					_on_event(event)
+				return
+			_take(uid)
+			_on_event(event)
+			_keep(uid)
+
+
+## El arquero tensa y suelta; el matón usa los golpes del guerrero. El resto, como en la arena.
+func _on_foe_phase(enemy: Dictionary) -> void:
+	if not enemy.has("attack"):
+		return
+	var attack: Dictionary = enemy["attack"]
+	var phase: int = enemy["state"]
+	if _foe_kind == "bandit_archer":
+		if phase == EnemySim.State.TELEGRAPH:
+			foe.start_clip("arc_draw")
+			_warning = fx.warn(attack, _at(enemy["position"], 0.0), attack["windup"])
+		elif phase == EnemySim.State.ACTIVE:
+			foe.start_clip("arc_release")
+		elif _foe_state == EnemySim.State.TELEGRAPH:
+			fx.stop(_warning)
+			foe.cancel_move()
+		return
+	if String(attack["clip"]).is_empty():
+		attack["clip"] = "thrust" if attack["shape"] == "line" else "heavy"
+	super(enemy)
+
+
+func _process(delta: float) -> void:
+	if _leaving:
+		return
+	var me: Dictionary = state["player"]
+	_pose_player(hero, me, delta)
+	for uid: int in _shown:
+		var enemy: Dictionary = _shown[uid]
+		var record: Dictionary = foes[uid]
+		var fighter: Fighter = record["fighter"]
+		record["_foe_slide"] = (record["_foe_slide"] as Vector3).lerp(Vector3.ZERO, minf(1.0, 14.0 * delta))
+		fighter.position = Vector3(enemy["position"][0] * PX, enemy["z"] * PX, enemy["position"][1] * PX) + record["_foe_slide"]
+		var facing: Array = enemy["facing"]
+		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
+			facing = enemy["attack"]["dir"]
+		fighter.face_to(Vector2(facing[0], facing[1]))
+		# Un caído que ya estaba caído al verlo no repite la muerte: se esconde.
+		if not enemy["alive"] and not fighter.is_dead():
+			fighter.die()
+		fighter.pose(delta, record["_foe_velocity"], enemy["z"] > 1.0, enemy.get("guard", false), enemy["alive"], enemy["reaction"], enemy.get("drag", []))
+		fx.opened(fighter, enemy["opened"] if enemy["alive"] else 0.0)
+	_update_camera()
+	scenery.fade_occluders(hero.position + Vector3.UP, camera.global_transform.basis.z)
+	var seen: Dictionary = _shown.get(_near, {})
+	if not seen.is_empty() and (seen["state"] == EnemySim.State.IDLE or not seen["alive"]):
+		seen = {}
+	var threat := ""
+	if not seen.is_empty():
+		_take(_near)
+		threat = _threat(seen)
+	hud.refresh(delta, me, seen, threat)
+	_refresh_drops()
+	_refresh_ui(me)
+
+
+# ── Botín en el suelo y avisos de pantalla ───────────────────────────────
+
+func _refresh_drops() -> void:
+	var drops: Array = state["drops"]
+	while _drops.size() < drops.size():
+		var node := MeshInstance3D.new()
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+		_drops.append(node)
+	var time := float(state["time"])
+	for i in _drops.size():
+		var node := _drops[i]
+		node.visible = i < drops.size()
+		if node.visible:
+			node.mesh = _drop_mesh(String(drops[i]["rarity"]))
+			node.position = _at(drops[i]["position"], 0.0) + Vector3.UP * (0.02 + 0.04 * sin(time * 4.0 + i))
+
+
+## Bolsa con un haz del color de su rareza.
+func _drop_mesh(rarity: String) -> Mesh:
+	if not _drop_meshes.has(rarity):
+		var color := Color(String(RARITY_COLORS.get(rarity, "cfd3da")))
+		var kit := Forest.Kit.new()
+		kit.ball(Vector3(0, 0.13, 0), Vector3(0.15, 0.13, 0.15), Color("9c6a3c"), 0.1, 1)
+		kit.cyl(Vector3(0, 0.24, 0), 0.06, 0.09, 0.09, color, 8, Forest.Kit.Kind.GLOW)
+		kit.cyl(Vector3(0, 0.34, 0), 0.035, 0.0, 0.8, color, 6, Forest.Kit.Kind.GLOW)
+		var mesh := kit.commit()
+		mesh.surface_set_material(0, ArtKit.scenery_material())
+		_drop_meshes[rarity] = mesh
+	return _drop_meshes[rarity]
+
+
+func _label(size: int, parent: Node) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", ArenaHud.TEXT)
+	label.add_theme_color_override("font_outline_color", ArenaHud.PANEL)
+	label.add_theme_constant_override("outline_size", 6)
+	parent.add_child(label)
+	return label
+
+
+func _make_ui() -> void:
+	_bag = _label(15, hud)
+	_bag.position = Vector2(14, 90)
+	_prompt = _label(17, hud)
+	_progress = ProgressBar.new()
+	_progress.show_percentage = false
+	_progress.size = Vector2(120, 8)
+	_progress.max_value = 1.0
+	hud.add_child(_progress)
+	_note = PanelContainer.new()
+	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_note.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_note.visible = false
+	hud.add_child(_note)
+	_note_text = _label(18, _note)
+	_note_text.custom_minimum_size = Vector2(460, 0)
+	_note_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_veil = ColorRect.new()
+	_veil.color = Color(0.09, 0.08, 0.12, 0.0)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(_veil)
+
+
+func _refresh_ui(me: Dictionary) -> void:
+	var lines := PackedStringArray(["Bosque del Cuervo  ·  quedan %d bandidos" % state["bandits"]])
+	var materials: Dictionary = state["materials"]
+	for name: String in materials:
+		lines.append("%s  %d" % [name, materials[name]])
+	_bag.text = "\n".join(lines)
+	var focus: Dictionary = state["focus"]
+	_prompt.visible = not focus.is_empty()
+	_progress.visible = not focus.is_empty() and float(focus.get("progress", 0.0)) > 0.0
+	if _prompt.visible:
+		var verb: String = {"chest": "Abrir el cofre", "ore": "Picar", "herb": "Recoger", "wood": "Talar", "note": "Leer",
+				"bonfire": "Encender la hoguera", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
+		var name := String(focus["name"])
+		_prompt.text = "[E]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
+		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 1.7)
+		_prompt.position = spot - Vector2(_prompt.size.x * 0.5, 24)
+		_progress.position = spot + Vector2(-60, 4)
+		_progress.value = focus.get("progress", 0.0)
+	_veil.color.a = move_toward(_veil.color.a, 0.0 if me["alive"] else 0.65, 0.02)

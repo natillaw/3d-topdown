@@ -201,7 +201,7 @@ func floor_view() -> Dictionary:
 			"crates": (camp["crates"] as Array).map(func(at: Array) -> Array: return to_array.call(_cell(grid, at)))})
 	var exit := AuthoredFloor.build(floor_number).exit_position()
 	return {"cols": grid.cols, "rows": grid.rows, "cells": cells, "spawn": to_array.call(layout.player_spawn),
-		"exit": to_array.call(exit), "camps": camps, "bridges": data.get("bridges", []), "waterfalls": data.get("waterfalls", []),
+		"exit": to_array.call(exit), "camps": camps, "bridges": data.get("bridges", []), "waterfalls": data.get("waterfalls", []), "theme": data.get("theme", {}),
 		"objects": _objects.map(func(o: Dictionary) -> Dictionary: return {"id": o["id"], "kind": o["kind"], "pos": to_array.call(o["pos"])}),
 		"enemies": world.enemies.map(func(e: EnemySim) -> String: return String(e.def_id))}
 
