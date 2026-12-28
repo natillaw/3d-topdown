@@ -31,6 +31,7 @@ func _initialize() -> void:
 	test_pace()
 	test_floor_xp()
 	test_piece()
+	test_forget()
 	print("FALLOS: %d" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -164,6 +165,33 @@ func test_order() -> void:
 	state = server.tick(InputMessage.new().to_dict())
 	var up: Array = state["events"].filter(func(e: Dictionary) -> bool: return e["t"] == "level_up")
 	check(up.size() == 1 and "Fuerza" in up[0]["gains"], "el aviso de nivel dice lo que sube")
+
+
+## «Olvidar»: solo en la ciudad, con el precio a la vista y apagado sin oro.
+func test_forget() -> void:
+	var piece: Control = load("res://client/level_ui.gd").new()
+	var server := CityServer.new()
+	var player: PlayerSim = server.world.player
+	player.set_level(2)
+	player.pick_talent(player.talent_offer()[0])
+	player.gold = 0
+	piece.show_state(server.tick(InputMessage.new().to_dict()))
+	var cost := player.respec_cost()
+	var button: Button = piece.panel.forget
+	check(cost > 0 and button.visible and button.disabled and str(cost) in button.text, "sin oro, «Olvidar» se ve apagado y con su precio")
+	player.add_gold(cost)
+	piece.show_state(server.tick(InputMessage.new().to_dict()))
+	check(not button.disabled, "con oro, se enciende")
+	button.pressed.emit()
+	var input := InputMessage.new().to_dict()
+	piece.put_order(input)
+	piece.show_state(server.tick(input))
+	check(player.talents.is_empty() and player.gold == 0 and player.talent_offer().size() == 3 and not button.visible, "olvidar cobra y devuelve la elección")
+	player.safe_zone = false
+	player.pick_talent(player.talent_offer()[0])
+	piece.show_state(server.tick(InputMessage.new().to_dict()))
+	check(not button.visible and player.respec_talents() == "busy", "fuera de la ciudad no se puede")
+	piece.free()
 
 
 ## Ritmo: el bosque del piso 1 (22 bandidos, 882 de XP base) repetido en los pisos 1 a 10, con racha ~1,15, los

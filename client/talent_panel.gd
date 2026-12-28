@@ -14,6 +14,7 @@ const STEP := 285.0
 var _state: Dictionary = {}
 var _cards: Array = []  # por carta: {name, text, button}
 var _ids: Array = []
+var forget := Button.new()  # olvidar y volver a elegir, pagando al maestro (solo en la ciudad)
 
 
 func _init() -> void:
@@ -32,6 +33,12 @@ func _init() -> void:
 		button.pressed.connect(func() -> void: choose(i))
 		add_child(button)
 		_cards.append({"name": title, "text": text, "button": button})
+	forget.position = Vector2(820, 582)
+	forget.size = Vector2(240, 34)
+	forget.focus_mode = Control.FOCUS_NONE
+	forget.visible = false
+	forget.pressed.connect(func() -> void: order.emit({"op": "respec"}))
+	add_child(forget)
 	var close := Button.new()
 	close.text = "Cerrar (T)"
 	close.focus_mode = Control.FOCUS_NONE
@@ -67,6 +74,11 @@ func show_state(state: Dictionary) -> void:
 			var entry: Dictionary = state["offer"][i]
 			(card["name"] as Label).text = entry["name"]
 			(card["text"] as Label).text = "\n".join(entry["lines"])
+	var cost: int = state.get("respec_cost", 0)
+	forget.visible = state.get("in_city", false) and cost > 0
+	forget.text = "Olvidar · %d de oro" % cost
+	forget.disabled = int(state.get("gold", 0)) < cost
+	forget.tooltip_text = "Te falta oro para pagar al maestro." if forget.disabled else "Pagas al maestro y vuelves a elegir todos tus talentos."
 	queue_redraw()
 
 

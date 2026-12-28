@@ -43,6 +43,8 @@ const GROUP_ALERT_RANGE := 300.0
 ## Pandilla (`ai.pack`): se cuentan entre sí los que están a esta distancia, y entre un aviso y el siguiente pasa un rato.
 const PACK_RANGE := 420.0
 const PACK_GAP := 0.35
+## Quien dispara aguanta esto sin línea de tiro antes de moverse a buscarla.
+const BLOCKED_PATIENCE := 1.5
 
 ## Pausa (rugido, invulnerable) al entrar en una fase nueva: dato en data/tower.json > enemy_rules.
 static func phase_pause() -> float:
@@ -118,6 +120,9 @@ var _quiet: float = 0.0  # segundos sin que el jugador le pegue
 var _hits_taken: int = 0  # golpes seguidos sin contestar (`ai.retaliate`)
 var current_attack: Dictionary = {}
 var _orbit: float = 0.0  # segundos que lleva rodeando (`ai.skitter`)
+var _blocked: float = 0.0  # segundos sin línea de tiro
+var _spot: Vector2 = Vector2.INF  # sitio desde el que la tendría
+var _detour: float = 0.0  # lado por el que rodea si algo le corta el paso
 var _flee_left: float = 0.0
 var _flee_wait: float = 0.0
 var _flee_dir: Vector2 = Vector2.ZERO
@@ -418,6 +423,10 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	if _step_flee(delta, distance, speed):
 		return
 	var sees_target: bool = world == null or world.line_of_sight(position, warrior.position)
+	var shot := _shot_radius()
+	var clear: bool = shot <= 0.0 or world == null or (sees_target and world.shot_reaches(position, warrior.position, shot))
+	if _step_reposition(delta, warrior, distance, speed, shot, clear):
+		return
 	if sees_target and pack_waits(warrior):
 		_step_waiting(delta, warrior, distance, speed)
 		return
@@ -429,7 +438,7 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 		return
 	if sees_target and _step_skitter(delta, warrior, distance, speed):
 		return
-	var attack := _pick_attack(distance) if sees_target else {}
+	var attack := _pick_attack(distance, clear) if sees_target else {}
 	var circling := false
 	if not attack.is_empty() and _melee_slots_full(attack):
 		attack = {}
@@ -562,13 +571,64 @@ func _step_skitter(delta: float, warrior: Object, distance: float, speed: float)
 		leap_target = _landing(warrior.position)
 		_start_telegraph(_attack("pounce"))
 		return true
-	if _ready_attack("web") and distance >= float(cfg["web_from"]) and distance <= float(_attack("web")["trigger_range"]):
+	if _ready_attack("web") and world.shot_reaches(position, warrior.position, _shot_radius()) and distance >= float(cfg["web_from"]) and distance <= float(_attack("web")["trigger_range"]):
 		_start_telegraph(_attack("web"))
 		return true
 	var side := 1.0 if (world.enemies.find(self) + int(floor(_orbit / 1.6))) % 2 == 0 else -1.0
 	var heading := (facing.orthogonal() * side + facing * clampf((distance - around) / 30.0, -1.0, 1.0)).normalized()
 	position = world.resolve_position(position + heading * speed * delta, radius, self)
 	return true
+
+
+## El radio del proyectil más gordo que dispara (0: no dispara).
+func _shot_radius() -> float:
+	var out := 0.0
+	for attack: Dictionary in data["attacks"]:
+		if String(attack["shape"]) == "projectile":
+			out = maxf(out, float((attack.get("projectile", {}) as Dictionary).get("radius", 5.0)))
+	return out
+
+
+## Quien dispara y tiene algo en medio no se queda mirando: pasado un momento rodea hasta un sitio con línea de tiro.
+func _step_reposition(delta: float, warrior: Object, distance: float, speed: float, shot: float, clear: bool) -> bool:
+	if clear or bool(data.get("stationary", false)):
+		_blocked = 0.0
+		_spot = Vector2.INF
+		return false
+	_blocked += delta
+	if _blocked < BLOCKED_PATIENCE:
+		return false
+	if _spot == Vector2.INF or position.distance_to(_spot) < 4.0 or not world.shot_reaches(_spot, warrior.position, shot + 3.0):
+		_spot = _firing_spot(warrior.position, distance, shot)
+	var heading := Vector2.ZERO
+	if _spot != Vector2.INF:
+		heading = (_spot - position).normalized()
+	else:  # no ve ninguno cerca: va hacia el jugador, por el camino
+		heading = world.path_direction(position) if not world.line_of_sight(position, warrior.position) else facing
+	if _detour != 0.0:
+		heading = (heading.orthogonal() * signf(_detour) + heading * 0.3).normalized()
+		_detour = move_toward(_detour, 0.0, delta)
+	var before := position
+	position = world.resolve_position(position + heading * speed * delta, radius, self)
+	if _detour == 0.0 and position.distance_to(before) < speed * delta * 0.35:  # tropieza: rodea, cambiando de lado
+		_detour = 0.6 if (int(_blocked / 0.6) + world.enemies.find(self)) % 2 == 0 else -0.6
+		_spot = Vector2.INF
+	facing = heading if heading != Vector2.ZERO else facing
+	return true
+
+
+## El sitio más a mano alrededor del jugador desde el que se le puede disparar y al que se llega andando recto.
+func _firing_spot(target: Vector2, distance: float, shot: float) -> Vector2:
+	var reach := float(data["ai"].get("keep_distance", data["ai"].get("wait_distance", 100.0)))
+	var around := (position - target).angle()
+	for turn: float in [0.0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.7, -1.7, 2.3, -2.3]:
+		for far: float in [clampf(distance, 60.0, reach), reach * 0.6]:
+			var spot := target + Vector2.from_angle(around + turn) * far
+			if spot.distance_to(position) > 12.0 and world.resolve_position(spot, radius, self).distance_to(spot) < 2.0 \
+					and world.shot_reaches(spot, target, shot + 3.0) and world.line_of_sight(spot, target) \
+					and world.clear_shot(position, spot, radius * 0.7):
+				return spot
+	return Vector2.INF
 
 
 ## La pandilla no se monta encima: mientras persigue, quien está demasiado junto a otro se aparta.
@@ -658,7 +718,7 @@ func _melee_slots_full(attack: Dictionary) -> bool:
 
 ## Entre los ataques listos y con el jugador a su alcance de disparo, elige uno
 ## segun su peso con el RNG del enemigo (determinista).
-func _pick_attack(distance: float) -> Dictionary:
+func _pick_attack(distance: float, clear: bool = true) -> Dictionary:
 	var ready: Array = []
 	var total := 0.0
 	if statuses.has("disarm"):
@@ -669,7 +729,7 @@ func _pick_attack(distance: float) -> Dictionary:
 			continue
 		if _attack_cooldowns.has(String(attack["id"])) or bool(attack.get("special", false)):
 			continue
-		if distance > float(attack["trigger_range"]):
+		if distance > float(attack["trigger_range"]) or (not clear and String(attack["shape"]) == "projectile"):
 			continue
 		if String(attack["shape"]) == "buff" and statuses.has(String((attack["cast"] as Array)[0]["id"])):
 			continue
