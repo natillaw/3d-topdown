@@ -354,6 +354,8 @@ func _breathe(delta: float) -> void:
 	var player := me
 	var focus: Dictionary = _cfg()["focus"]
 	_check_pulse()  # las habilidades también pueden dejarlo a cero
+	if winded:
+		player.statuses.apply("slow", 0.1, float(focus["winded_slow"]))  # ahogado: huyendo ya no gana gratis
 	if player.state == PlayerSim.AttackState.WINDUP or player.state == PlayerSim.AttackState.ACTIVE:
 		_calm = 0.0
 		return

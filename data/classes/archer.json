@@ -223,7 +223,8 @@
 			"calm": 0.6,
 			"regen": 25,
 			"recover": 20,
-			"weak_mult": 0.5
+			"weak_mult": 0.15,
+			"winded_slow": 0.35
 		},
 		"mark": {
 			"step": 0.1,

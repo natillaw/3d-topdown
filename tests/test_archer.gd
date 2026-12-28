@@ -235,6 +235,7 @@ func _breath() -> void:
 			break
 	check(empty > 4.5 and empty < 7.0, "machacando se queda sin pulso en unos 6 s (%.1f)" % empty)
 	run(0.3)
+	check(me.statuses.speed_mult() < 0.7, "sin pulso se anda ahogado (%.2f)" % me.statuses.speed_mult())
 	foe.health = foe.max_health
 	events = []
 	me.cooldowns.clear()
