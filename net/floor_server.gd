@@ -752,12 +752,30 @@ func _decide(option: int) -> void:
 
 
 func _complete_floor() -> void:
+	var first := true
 	if not save_path.is_empty():
 		var tower := ProgressStore.load_tower(save_path)
+		first = not tower.has_flag("artisans_rescued")
 		tower.complete(floor_number)
 		tower.set_flag("artisans_rescued")
 		ProgressStore.save_tower(tower, save_path)
+	if first:
+		_give_first_piece()
 	_events.append({"t": "completed"})
+
+
+## La primera vez, material para una pieza del oficio de tu clase: se vuelve a Albor pudiendo fabricar algo.
+func _give_first_piece() -> void:
+	var recipe := CraftApi.starter_recipe(world.player.class_id)
+	if recipe.is_empty():
+		return
+	var cost := RecipeCatalog.cost_at(recipe, 1)
+	var parts: Array = []
+	for material: String in cost:
+		world.player.add_material(material, int(cost[material]))
+		parts.append("%d de %s" % [int(cost[material]), MaterialCatalog.display_name(material).to_lower()])
+	save_progress()
+	_events.append({"t": "notice", "text": "Recibes material para una pieza de tu oficio: %s" % ", ".join(parts)})
 
 
 ## Pasar junto a una hoguera basta para volver a ella al caer (F además descansa y rellena el frasco).

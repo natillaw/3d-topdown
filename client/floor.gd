@@ -444,6 +444,7 @@ func _make_ui() -> void:
 	_arrow.text = "➤"
 	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
 	level_ui.hint.position = Vector2(14, 118)
+	level_ui.toast.pick_text = "Talento por elegir: T junto a una hoguera"
 	hud.add_child(_quick)
 	hud.add_child(level_ui)
 	_talk = PanelContainer.new()

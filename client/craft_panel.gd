@@ -277,6 +277,9 @@ func _fill_detail(recipe: Dictionary) -> void:
 		_row(_detail, "Oro del encargo" if recipe["commission"] else "Oro", "%d de %d" % [_state["gold"], recipe["gold"]],
 				UiTheme.BETTER if _state["gold"] >= recipe["gold"] else UiTheme.WORSE)
 	_row(_detail, "Tiempo", RecipeCatalog.format_time(recipe["seconds"]), UiTheme.TEXT)
+	for part: Dictionary in recipe["cost"]:  # de dónde sale lo que falta
+		if part["have"] < part["need"] and not String(part.get("source", "")).is_empty():
+			_line(_detail, "%s: %s" % [part["name"], part["source"]], UiTheme.MUTED, 13)
 	if recipe["locked"]:
 		_line(_actions, "%s aún no confía en ti para enseñarte esta receta." % _state["master"], UiTheme.GOLD, 14)
 		return

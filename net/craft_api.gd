@@ -58,6 +58,43 @@ func _town_price() -> float:
 	return float(_opinion(station, tower).get("price", 1.0))
 
 
+## La pieza básica del oficio de `class_id` que menos material pide, sin oro y de las que se saben de serie ({} si no hay).
+static func starter_recipe(class_id: String) -> Dictionary:
+	var best := {}
+	var best_total := 0
+	for id: String in workshops():
+		if String(RecipeCatalog.station(id)["class"]) != class_id:
+			continue
+		for recipe: Dictionary in RecipeCatalog.recipes_for(id):
+			if not recipe.has("item") or String(recipe.get("learn", "default")) != "default" or int(recipe.get("skill", 1)) > 1 \
+					or RecipeCatalog.gold_at(recipe, 1) > 0 or int(recipe.get("trust", 0)) > DEFAULT_TRUST \
+					or not ItemCatalog.can_equip_base(String(recipe["item"]), class_id):
+				continue
+			var total := 0
+			for amount: Variant in (recipe["cost"] as Dictionary).values():
+				total += int(amount)
+			if best.is_empty() or total < best_total:
+				best = recipe
+				best_total = total
+	return best
+
+
+## De dónde sale un material, para quien no lo tiene: «vetas (Bosque del Cuervo)».
+static func material_source(material: String) -> String:
+	var cut := material.rfind("_t")
+	var spec := MaterialCatalog.kind(material.substr(0, cut))
+	var tier_number := int(material.substr(cut + 2))
+	var place := String(TowerCatalog.tier(tier_number).get("name", ""))
+	match String(spec.get("source", "")):
+		"mine": return "vetas (%s)" % place
+		"herbalism": return "plantas (%s)" % place
+		"woodcutting": return "árboles (%s)" % place
+		"monster": return "lo sueltan los enemigos (%s)" % place
+		"refine": return "se refina en «Para todos»"
+		"reagent": return "sale al desencantar equipo"
+	return ""
+
+
 func is_open(station_id: String) -> bool:
 	return not tower.town.is_closed(station_id, tower)
 
@@ -221,7 +258,7 @@ func _recipe_view(recipe: Dictionary, commission: bool, floor_number: int) -> Di
 	var needed := RecipeCatalog.cost_at(recipe, tier)
 	for material: String in needed:
 		cost.append({"name": MaterialCatalog.display_name(material), "need": int(needed[material]),
-			"have": player.material_count(material)})
+			"have": player.material_count(material), "source": material_source(material)})
 	var reason := Crafting.reason(player, id, tier, max_tier(), false, commission, _town_price())
 	var product := {}
 	if recipe.has("item"):
