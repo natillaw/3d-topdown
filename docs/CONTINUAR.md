@@ -44,9 +44,11 @@ La historia escrita del piso 1 está en `data/floors/floor_01_story.json` (se le
 ## Enemigos humanos del piso 1: HECHO en `main` (28 dic)
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
 
-## Piso 1 jugable, paso 2: en la rama `piso1`
-Mapa de 160x120 (`tools/make_floor_01.py` genera `floor_01.txt`), actos como datos (`floor_01.json` `acts`, textos en `floor_01_story.json`, motor en `net/floor_acts.gd`), avance del piso en disco, aviso de nivel y talentos con T en las hogueras. El acto 1 se juega entero; del 2 y el 3, los pasos de recoger.
-Faltan: defender el puente (hasta entonces no se cruza al este), capitán y decisión (`spared_captain` / `delivered_captain`), `tower.complete(1)`, limos y arañas (`pending`), textos definitivos de `habitantes` y la función de XP de `progreso` (ahora `xp` por acto en el JSON).
+## Piso 1: se juega entero (rama `piso1`)
+Mapa de 160x120 (`tools/make_floor_01.py` genera `floor_01.txt`), cuatro actos como datos (`floor_01.json` `acts`, textos en `floor_01_story.json`, motor en `net/floor_acts.gd` y `net/floor_server.gd`), decisión sobre Ivo, `tower.complete(1)`, vuelta a Albor, guardado en disco, hogueras que se activan al pasar, limos y arañas, y red de seguridad (-12 % de vida de Ivo por derrota, hasta la mitad). Completado, se puede volver a por materiales.
+Prueba: `tests/test_floor.gd -- warrior|rogue|mage|archer` (un proceso por clase, ~2 min en paralelo). Capturas: `tools/capture_floor.tscn`.
+Simplificado: el puente son tres oleadas y queda arreglado; que el otro campamento esté alertado solo cambia el diálogo; no hay escolta.
+Falta: medir la duración con una persona (estimación 20-30 min) y la reacción del pueblo más allá de lo que ya hace `habitantes`.
 
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
