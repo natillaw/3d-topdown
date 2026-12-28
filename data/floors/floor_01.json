@@ -1,7 +1,7 @@
 {
 	"floor": 1,
 	"size": [160, 120],
-	"_doc": "Mapa en floor_01.txt (tools/make_floor_01.py). Textos en floor_01_story.json. Pasos que el motor ya juega (net/floor_acts.gd): talk, collect (con guard) y reach; defend, boss y choice están descritos y aún no. pending = sitio para limos y arañas.",
+	"_doc": "Mapa en floor_01.txt (tools/make_floor_01.py). Textos en floor_01_story.json. Pasos que el motor ya juega (net/floor_acts.gd): talk, collect (con guard) y reach; defend, boss y choice están descritos y aún no.",
 	"level": 2,
 	"captain_mercy": {"per_defeat": 0.12, "min": 0.5},
 	"theme": {"day": 1.0, "vivid": 1.0, "tint": "ffffff"},
@@ -40,7 +40,10 @@
 		{"id": "orilla_este", "at": [112, 59], "kinds": ["bandit_thug", "bandit_thug"]},
 		{"id": "subida", "at": [118, 35], "kinds": ["bandit_swordsman", "bandit_archer"]},
 		{"id": "capitan", "at": [137, 27], "kinds": ["crow_captain"]},
-		{"id": "santuario", "at": [148, 101], "kinds": ["bandit_thug", "bandit_archer"]}
+		{"id": "santuario", "at": [148, 101], "kinds": ["bandit_thug", "bandit_archer"]},
+		{"id": "limos", "at": [28, 100], "kinds": ["slime", "slime"]},
+		{"id": "aranas_cueva", "at": [90, 8], "kinds": ["spider", "spider", "spider"]},
+		{"id": "bichos", "at": [122, 76], "kinds": ["slime", "spider", "spider"]}
 	],
 	"chests": [
 		{"at": [37, 96], "materials": {"wood_t1": 4, "hide_t1": 2}},
@@ -83,12 +86,6 @@
 		{"at": [46, 40], "note": "tree_note"},
 		{"at": [12, 17], "note": "garrick_1", "flag": "garrick_name_1"},
 		{"at": [95, 9], "note": "cave"}
-	],
-	"pending": [
-		{"at": [38, 66], "what": "slime"},
-		{"at": [29, 46], "what": "spider"},
-		{"at": [104, 56], "what": "slime"},
-		{"at": [122, 76], "what": "spider"}
 	],
 	"acts": [
 		{"id": "a1", "steps": [{"id": "guide", "type": "talk", "objective": "a1_guide", "who": "guide", "at": [20, 103], "dialog": "guide_intro", "again": "guide_again"}, {"id": "tracks", "type": "collect", "objective": "a1_tracks", "items": [{"at": [33, 96], "clue": "track_cart", "look": "cart"}, {"at": [20, 76], "clue": "track_cloth", "look": "cloth"}, {"at": [49, 73], "clue": "track_fire", "look": "embers"}]}, {"id": "overlook", "type": "reach", "objective": "a1_overlook", "at": [55, 56], "radius": 6, "dialog": "overlook"}]},

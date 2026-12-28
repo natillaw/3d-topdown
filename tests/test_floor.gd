@@ -61,7 +61,7 @@ func near(seen: Dictionary, point: Vector2, distance: float) -> bool:
 
 func _initialize() -> void:
 	var server := FloorServer.new()
-	check(server.world.enemies.size() == 32, "carga el piso: %d bandidos" % server.world.enemies.size())
+	check(server.world.enemies.size() == 40, "carga el piso: %d enemigos" % server.world.enemies.size())
 	var view: Dictionary = server.floor_view()
 	check(view["cols"] == 160 and view["rows"] == 120 and bytes_to_var(var_to_bytes(view)) is Dictionary, "el mapa viaja como datos")
 	var state: Dictionary = server.tick(input())
@@ -372,7 +372,10 @@ func _test_bot(hero: String, seed_value: int) -> void:
 	var missed := {}
 	var swings := {}
 	var stuck: Array = []
-	var goals: Array = ["guide", "tracks", "g:rodada", "g:jiron", "g:brasas", "g:emboscada", "overlook",
+	var idle := 0
+	var seen_pool := 0.0
+	var jammed := 0  # ticks seguidos andando sin avanzar (rozando algo redondo)
+	var goals: Array = ["guide", "g:limos", "tracks", "g:rodada", "g:jiron", "g:brasas", "g:emboscada", "overlook",
 			"g:norte_a", "g:norte_b", "prisoners", "g:sur_a", "g:sur_b", "tools", "planks",
 			"g:boca_puente", "defend", "g:orilla_este", "g:subida", "duel", "decide", "leave"]
 	var captain_level := 0
@@ -413,7 +416,13 @@ func _test_bot(hero: String, seed_value: int) -> void:
 			if target == null and goal.begins_with("g:") and me.position.distance_to(at) < 220.0:
 				target = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.alive and e.group == goal.substr(2))[0]
 			var data: Dictionary
-			if target != null and _clear(server, me.position, target.position):
+			# Veinte segundos sin hacerle daño a nadie: algo redondo está en medio; se va hasta él.
+			var pool := 0.0
+			for enemy: EnemySim in server.world.enemies:
+				pool += enemy.health if enemy.alive else 0.0
+			idle = 0 if pool < seen_pool - 1.0 else idle + 1
+			seen_pool = pool
+			if target != null and _clear(server, me.position, target.position) and idle % 1500 < 1200:
 				fighting += 1
 				for enemy: EnemySim in server.world.enemies:
 					if enemy.alive and enemy.state == EnemySim.State.TELEGRAPH and enemy.state_time < Sim.DT * 1.5:
@@ -437,6 +446,8 @@ func _test_bot(hero: String, seed_value: int) -> void:
 					field = _field(seen, at)
 				var message := InputMessage.new()
 				message.move_dir = Vector2.ZERO if holding else _walk(field, me.position)
+				if jammed > 40:  # rodeo corto, como haría cualquiera
+					message.move_dir = message.move_dir.orthogonal()
 				message.aim_dir = message.move_dir if message.move_dir != Vector2.ZERO else Vector2.RIGHT
 				message.actions = {"interact": holding}
 				data = message.to_dict()
@@ -449,6 +460,8 @@ func _test_bot(hero: String, seed_value: int) -> void:
 			var state: Dictionary = server.tick(data)
 			ticks += 1
 			walked += minf(before.distance_to(me.position), 20.0)
+			var walking := target == null and not holding
+			jammed = 0 if not walking or jammed > 70 else (jammed + 1 if before.distance_to(me.position) < 0.6 or jammed > 40 else 0)
 			for event: Dictionary in state["events"]:
 				if event["t"] == "respawn":
 					total += 1
