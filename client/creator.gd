@@ -6,8 +6,18 @@ const Scenery := preload("res://client/city_scenery.gd")
 const Loading := preload("res://client/art/loading.gd")
 const CITY := "res://client/city.tscn"
 const MENU := "res://client/menu.tscn"
+const GearLook := preload("res://client/gear_look.gd")
+const CLASSES := ["warrior", "rogue", "mage", "archer"]
+const BUTTONS := {"M1": "Clic", "M2": "Clic der.", "S1": "Q", "S2": "E", "S3": "R"}
+
+## Dónde se guarda el progreso; "" = la ruta del juego.
+var save_path := ""
+var class_id := "warrior"
 
 var _name := LineEdit.new()
+var _class_buttons := {}
+var _phrase := Label.new()
+var _skills := VBoxContainer.new()
 
 
 func _ready() -> void:
@@ -17,6 +27,85 @@ func _ready() -> void:
 	CharacterSave.apply(hero, data)
 	_aim()
 	_build_panel(data)
+	if save_path.is_empty():
+		save_path = ProgressStore.client_path()
+	_build_classes()
+	set_class(ProgressStore.saved_class(save_path))
+
+
+func _set_sex(sex: String) -> void:
+	super(sex)
+	set_class(class_id)
+
+
+## Las cuatro clases, con su frase y sus cinco botones.
+func _build_classes() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(924, 16)
+	panel.custom_minimum_size.x = 340
+	layer.add_child(panel)
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	panel.add_child(list)
+	var title := Label.new()
+	title.text = "Clase"
+	title.add_theme_font_size_override("font_size", 20)
+	list.add_child(title)
+	var row := HBoxContainer.new()
+	list.add_child(row)
+	var group := ButtonGroup.new()
+	for id: String in CLASSES:
+		var button := Button.new()
+		button.text = String(ClassCatalog.class_def(id).get("display_name", id))
+		button.toggle_mode = true
+		button.button_group = group
+		button.custom_minimum_size = Vector2(80, 36)
+		button.pressed.connect(set_class.bind(id))
+		row.add_child(button)
+		_class_buttons[id] = button
+	_phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_phrase.custom_minimum_size = Vector2(332, 70)
+	list.add_child(_phrase)
+	list.add_child(HSeparator.new())
+	list.add_child(_skills)
+
+
+## Muestra una clase: la ropa y el arma con las que empieza, en guardia. La cabeza se deja libre para ver el pelo.
+func set_class(id: String) -> void:
+	class_id = id
+	var spec := ClassCatalog.class_def(id)
+	for other: String in _class_buttons:
+		(_class_buttons[other] as Button).set_pressed_no_signal(other == id)
+		(_class_buttons[other] as Button).modulate = Color(1.0, 0.82, 0.4) if other == id else Color.WHITE
+	_phrase.text = String(spec.get("description", ""))
+	for child in _skills.get_children():
+		_skills.remove_child(child)
+		child.queue_free()
+	for slot: String in BUTTONS:
+		var skill := SkillCatalog.skill(StringName(String(spec["default_loadout"][slot])))
+		var label := Label.new()
+		label.text = "%s  —  %s" % [BUTTONS[slot], skill.get("display_name", skill.get("name", ""))]
+		_skills.add_child(label)
+
+	var starter: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProgressStore.STARTER))
+	var equipment := {}
+	for item_id: String in starter.get(id, []):
+		equipment[String(ItemCatalog.item(item_id)["slot"])] = {"id": item_id}
+	GearLook.dress(hero, equipment, false)
+	for child in hero.skeleton.get_children():
+		if child is BoneAttachment3D and child.has_meta("weapon"):
+			hero.skeleton.remove_child(child)
+			child.queue_free()
+	for held: Array in Fighter.WEAPONS[id]:
+		var weapon := (load(Wearables.MODELS % held[0]) as PackedScene).instantiate() as Node3D
+		var attach := hero.attach_to_hand(weapon, held[1])
+		attach.set_meta("weapon", true)
+		weapon.transform.basis = weapon.transform.basis * Basis(Vector3.BACK, deg_to_rad(held[2]))
+	WarriorAnims.install(hero)
+	var idle := "war/%sidle" % Fighter.PREFIXES.get(id, "")
+	_play(hero, idle if hero.player.has_animation(idle) else "war/idle")
 
 
 ## Escena propia en el estilo del juego (sustituye la del visor): luz cálida y jardín pintado.
@@ -103,10 +192,11 @@ func _button(list: VBoxContainer, text: String, action: Callable) -> void:
 
 
 func save() -> void:
+	ProgressStore.choose_class(class_id, save_path)
 	var called := _name.text.strip_edges()
 	CharacterSave.save_character({
 		"name": called if not called.is_empty() else CharacterSave.DEFAULT["name"],
 		"sex": hero.sex, "face": hero.face, "hair": hero.hair, "beard": hero.beard,
 		"skin": hero.skin.to_html(false), "hair_color": hero.hair_color.to_html(false),
-		"eye_color": hero.eye_color.to_html(false), "gear": hero.gear.keys(),
+		"eye_color": hero.eye_color.to_html(false), "gear": [],  # la ropa sale del equipo del progreso
 	})

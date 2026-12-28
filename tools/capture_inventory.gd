@@ -50,6 +50,13 @@ func _city(sex: String, class_id: String) -> void:
 			npc["label"].visible = false
 	city._npcs = []
 	var name := "%s_%s" % [class_id, sex]
+	# Se quita lo de inicio para enseñar el antes y el después.
+	var pieces: Array = player.equipment.values()
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProgressStore.STARTER))
+	for id: String in table[player.class_id]:
+		player.bag.append(pieces.filter(func(p: Dictionary) -> bool: return p["id"] == id)[0])
+	player.equipment.clear()
+	player._refresh_gear()
 	await _wait(40)
 	await _hero_shot(city)
 	# Personaje nuevo: las piezas de inicio en la mochila, comparando el peto con nada puesto.

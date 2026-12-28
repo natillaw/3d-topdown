@@ -4,7 +4,7 @@
 	"consumables": [
 		{
 			"id": "health_potion",
-			"name": "Pocion de vida",
+			"name": "Poción de vida",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 1,
@@ -20,7 +20,7 @@
 		},
 		{
 			"id": "mana_potion",
-			"name": "Pocion de mana",
+			"name": "Poción de maná",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 1,
@@ -40,7 +40,7 @@
 		},
 		{
 			"id": "resource_potion",
-			"name": "Elixir de energia",
+			"name": "Elixir de energía",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 1,
@@ -125,7 +125,7 @@
 		},
 		{
 			"id": "health_potion_t2",
-			"name": "Pocion de vida II",
+			"name": "Poción de vida II",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 2,
@@ -141,7 +141,7 @@
 		},
 		{
 			"id": "mana_potion_t2",
-			"name": "Pocion de mana II",
+			"name": "Poción de maná II",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 2,
@@ -161,7 +161,7 @@
 		},
 		{
 			"id": "resource_potion_t2",
-			"name": "Elixir de energia II",
+			"name": "Elixir de energía II",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 2,
@@ -246,7 +246,7 @@
 		},
 		{
 			"id": "health_potion_t3",
-			"name": "Pocion de vida III",
+			"name": "Poción de vida III",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 3,
@@ -262,7 +262,7 @@
 		},
 		{
 			"id": "mana_potion_t3",
-			"name": "Pocion de mana III",
+			"name": "Poción de maná III",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 3,
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "resource_potion_t3",
-			"name": "Elixir de energia III",
+			"name": "Elixir de energía III",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 3,
@@ -367,7 +367,7 @@
 		},
 		{
 			"id": "health_potion_t4",
-			"name": "Pocion de vida IV",
+			"name": "Poción de vida IV",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 4,
@@ -383,7 +383,7 @@
 		},
 		{
 			"id": "mana_potion_t4",
-			"name": "Pocion de mana IV",
+			"name": "Poción de maná IV",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 4,
@@ -403,7 +403,7 @@
 		},
 		{
 			"id": "resource_potion_t4",
-			"name": "Elixir de energia IV",
+			"name": "Elixir de energía IV",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 4,
@@ -488,7 +488,7 @@
 		},
 		{
 			"id": "health_potion_t5",
-			"name": "Pocion de vida V",
+			"name": "Poción de vida V",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 5,
@@ -504,7 +504,7 @@
 		},
 		{
 			"id": "mana_potion_t5",
-			"name": "Pocion de mana V",
+			"name": "Poción de maná V",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 5,
@@ -524,7 +524,7 @@
 		},
 		{
 			"id": "resource_potion_t5",
-			"name": "Elixir de energia V",
+			"name": "Elixir de energía V",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 5,
@@ -609,7 +609,7 @@
 		},
 		{
 			"id": "health_potion_t6",
-			"name": "Pocion de vida VI",
+			"name": "Poción de vida VI",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 6,
@@ -625,7 +625,7 @@
 		},
 		{
 			"id": "mana_potion_t6",
-			"name": "Pocion de mana VI",
+			"name": "Poción de maná VI",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 6,
@@ -645,7 +645,7 @@
 		},
 		{
 			"id": "resource_potion_t6",
-			"name": "Elixir de energia VI",
+			"name": "Elixir de energía VI",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 6,
@@ -730,7 +730,7 @@
 		},
 		{
 			"id": "health_potion_t7",
-			"name": "Pocion de vida VII",
+			"name": "Poción de vida VII",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 7,
@@ -746,7 +746,7 @@
 		},
 		{
 			"id": "mana_potion_t7",
-			"name": "Pocion de mana VII",
+			"name": "Poción de maná VII",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 7,
@@ -766,7 +766,7 @@
 		},
 		{
 			"id": "resource_potion_t7",
-			"name": "Elixir de energia VII",
+			"name": "Elixir de energía VII",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 7,
@@ -851,7 +851,7 @@
 		},
 		{
 			"id": "health_potion_t8",
-			"name": "Pocion de vida VIII",
+			"name": "Poción de vida VIII",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 8,
@@ -867,7 +867,7 @@
 		},
 		{
 			"id": "mana_potion_t8",
-			"name": "Pocion de mana VIII",
+			"name": "Poción de maná VIII",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 8,
@@ -887,7 +887,7 @@
 		},
 		{
 			"id": "resource_potion_t8",
-			"name": "Elixir de energia VIII",
+			"name": "Elixir de energía VIII",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 8,
@@ -972,7 +972,7 @@
 		},
 		{
 			"id": "health_potion_t9",
-			"name": "Pocion de vida IX",
+			"name": "Poción de vida IX",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 9,
@@ -988,7 +988,7 @@
 		},
 		{
 			"id": "mana_potion_t9",
-			"name": "Pocion de mana IX",
+			"name": "Poción de maná IX",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 9,
@@ -1008,7 +1008,7 @@
 		},
 		{
 			"id": "resource_potion_t9",
-			"name": "Elixir de energia IX",
+			"name": "Elixir de energía IX",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 9,
@@ -1093,7 +1093,7 @@
 		},
 		{
 			"id": "health_potion_t10",
-			"name": "Pocion de vida X",
+			"name": "Poción de vida X",
 			"kind": "potion",
 			"family": "health_potion",
 			"tier": 10,
@@ -1109,7 +1109,7 @@
 		},
 		{
 			"id": "mana_potion_t10",
-			"name": "Pocion de mana X",
+			"name": "Poción de maná X",
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 10,
@@ -1129,7 +1129,7 @@
 		},
 		{
 			"id": "resource_potion_t10",
-			"name": "Elixir de energia X",
+			"name": "Elixir de energía X",
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 10,
@@ -1539,7 +1539,7 @@
 		},
 		{
 			"id": "book_mana_shield",
-			"name": "Libro: Escudo de mana",
+			"name": "Libro: Escudo de maná",
 			"kind": "book",
 			"description": "Ensena la habilidad Mana Shield del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {

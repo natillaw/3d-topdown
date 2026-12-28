@@ -566,7 +566,7 @@ static func master_opinion(tower: TowerState, class_id: String) -> Dictionary:
 		var trust := "normal"
 		if (tower.has_flag("master_bitter") and class_id == town.hero_class) or int(feelings[NpcMind.AFFECTION]) <= -3:
 			trust = "frio"
-		elif tower.has_flag("secret_" + id) or int(feelings[NpcMind.AFFECTION]) >= 4:
+		elif tower.has_flag("secret_" + id) or int(feelings[NpcMind.AFFECTION]) >= 5:  # el mismo umbral que usan los talleres
 			trust = "confianza"
 		return {"id": id, "name": town.name_of(id, tower), "present": not town.is_absent(id, tower),
 			"affection": int(feelings[0]), "respect": int(feelings[1]), "fear": int(feelings[2]),

@@ -15,7 +15,7 @@ Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAU
 `bash tools/nube.sh` instala Godot para Linux e importa el proyecto (probado el 28 dic: las 9 pruebas pasan). Después, todo con
 `bash tools/godot.sh SEGUNDOS ...`. Para capturas hace falta pantalla virtual, por ejemplo
 `xvfb-run bash tools/godot.sh 60 --rendering-method gl_compatibility ...`; sin GPU los FPS no sirven como medida y el aspecto puede variar.
-Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
+Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town, craft, enemies. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
 
 ## Lo que pidió en su última prueba (27 dic)
 1. HECHO en `main`: mantener clic carga de una vez, sin golpe previo (`_read_input`, `_show_raise` en `player_sim.gd`; toque < 0,18 s = básico).
@@ -42,8 +42,10 @@ Encargos (8, dos a la vez, J para verlos) y sucesos del pueblo (4) en `data/town
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
 
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
+En marcha en `progreso`: clase `Lore` que falta (sin ella `tower_generator.gd` no compila), economía, tienda y niveles 1-10.
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
-En marcha en `progreso`: elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios (`docs/OFICIOS.md`).
+Hecho en `progreso` (sin unir): elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios
+(`docs/OFICIOS.md`): talleres por clase con F junto a su puerta, encargos, confianza del maestro y cola (`net/craft_api.gd`).
 
 ## Bandido espadachín: HECHO en `main` (28 dic)
 Persigue, desvía, finta, castiga el machaque y se enfurece. Números y medidas en `docs/kits/BANDIDO.md`. Solo clic pierde con las cuatro clases.

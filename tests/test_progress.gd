@@ -59,6 +59,19 @@ func server(class_id := "warrior") -> RefCounted:
 	return out
 
 
+## Deja un personaje nuevo con sus piezas de inicio en la mochila, en el orden del dato, y nada puesto.
+func bare(city: RefCounted) -> void:
+	var player: PlayerSim = city.world.player
+	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProgressStore.STARTER))
+	var pieces: Array = player.equipment.values() + player.bag
+	player.bag = []
+	for id: String in table[player.class_id]:
+		player.bag.append(pieces.filter(func(p: Dictionary) -> bool: return p["id"] == id)[0])
+	player.equipment.clear()
+	player._refresh_gear()
+	city.inventory.take_events()
+
+
 func _initialize() -> void:
 	GameClock.test_unix = 3600.0
 	wipe()
@@ -98,6 +111,10 @@ func frames(count := 4) -> void:
 		await process_frame
 
 
+func _shows(character: LowpolyCharacter, mesh: String) -> bool:
+	return character.meshes.any(func(m: MeshInstance3D) -> bool: return String(m.name) == mesh and m.visible)
+
+
 ## La pantalla de verdad en la ciudad: teclas y clics llegan al servidor y el héroe se viste.
 func _test_screen() -> void:
 	wipe()
@@ -107,7 +124,10 @@ func _test_screen() -> void:
 	root.add_child(city)
 	current_scene = city
 	await frames()
-	check(city.hero.gear.is_empty() and not city.inventory.visible, "el héroe nuevo va en ropa interior")
+	check(city.hero.gear.has("chest") and not city.inventory.visible, "el héroe nuevo va vestido")
+	bare(city.server)
+	await frames()
+	check(city.hero.gear.is_empty(), "y sin nada va en ropa interior")
 	key(KEY_I)
 	await frames()
 	check(city.inventory.visible, "I abre la mochila")
@@ -135,13 +155,13 @@ func _test_screen() -> void:
 func _test_new_character() -> void:
 	var city := server()
 	var player: PlayerSim = city.world.player
-	check(player.bag.size() == 6 and player.equipment.is_empty(), "personaje nuevo: piezas de inicio en la mochila y nada puesto")
+	check(player.equipment.size() == 6 and player.bag.is_empty(), "personaje nuevo: con las piezas y el arma de inicio puestas")
 	check(FileAccess.file_exists(PATH) and not FileAccess.file_exists(PATH + ".tmp"), "se guarda al entrar, sin dejar el temporal")
 	for class_id: String in ["warrior", "rogue", "mage", "archer"]:
 		wipe()
 		var other := PlayerSim.new(null, class_id)
 		ProgressStore.load_into(other, PATH)
-		check(not other.bag.is_empty() and other.bag.all(func(p: Dictionary) -> bool: return ItemCatalog.can_equip_base(p["id"], class_id)),
+		check(other.equipment.has("weapon") and other.equipment.values().all(func(p: Dictionary) -> bool: return ItemCatalog.can_equip_base(p["id"], class_id)),
 				"las piezas de inicio de %s le valen" % class_id)
 	check(not CityServer.new().inventory.snapshot().is_empty() and CityServer.new().save_path.is_empty(), "sin abrir partida no se guarda nada")
 
@@ -149,6 +169,7 @@ func _test_new_character() -> void:
 func _test_orders() -> void:
 	wipe()
 	var city := server()
+	bare(city)
 	var player: PlayerSim = city.world.player
 	var armor: float = player.stats.get_stat(&"armor")
 	var state := send(city, {"op": "equip", "index": 2, "id": "leather_vest"})
@@ -199,6 +220,7 @@ func _test_orders() -> void:
 func _test_save() -> void:
 	wipe()
 	var city := server()
+	bare(city)
 	send(city, {"op": "equip", "index": 2, "id": "leather_vest"})
 	city.world.player.add_gold(77)
 	city.world.player.add_material("ore_t1", 4)
@@ -214,6 +236,7 @@ func _test_save() -> void:
 
 	wipe()
 	var mage := server("mage")
+	bare(mage)
 	send(mage, {"op": "equip", "index": 2, "id": "padded_robe"})
 	var back := PlayerSim.new()
 	ProgressStore.load_into(back, PATH)
@@ -234,7 +257,7 @@ func _test_broken() -> void:
 		write(text)
 		var player := PlayerSim.new()
 		ProgressStore.load_into(player, PATH)
-		check(player.level == 1 and player.bag.size() == 6 and FileAccess.get_file_as_string(PATH + ".bak") == text,
+		check(player.level == 1 and player.equipment.size() == 6 and FileAccess.get_file_as_string(PATH + ".bak") == text,
 				"archivo roto (%s): se aparta como .bak y se empieza de cero" % text.left(24))
 	wipe()
 	write("{ roto")
@@ -258,7 +281,7 @@ func _test_tower() -> void:
 	tower.memory = WorldMemory.from_dict({"deeds": [{"id": "freed_prisoner", "floor": 1, "tags": ["mercy"]}]})
 	ProgressStore.save_tower(tower, PATH)
 	var city := server()  # la torre existe antes que el jugador: es un personaje nuevo
-	check(city.world.player.bag.size() == 6, "guardar la torre primero no quita las piezas de inicio")
+	check(city.world.player.equipment.size() == 6, "guardar la torre primero no quita las piezas de inicio")
 	city.world.player.add_gold(5)
 	city.save()
 	var back := ProgressStore.load_tower(PATH)
@@ -321,4 +344,21 @@ func _test_looks() -> void:
 	check(character.gear == {"chest": "knight"}, "el personaje se viste")
 	GearLook.dress(character, {})
 	check(character.gear.is_empty(), "y sin nada va en ropa interior")
-	character.free()
+
+	var heads: Array = []
+	for entry: Dictionary in ItemCatalog.items():
+		if entry["slot"] == "head" and GearLook.headwear_of(entry["id"]).is_empty() and not GearLook.material_of(entry["id"]) in ["iron", "bronze"]:
+			heads.append(entry["id"])
+	check(heads.is_empty(), "solo los de metal son yelmo: %s" % [heads])
+	for sex: String in ["male", "female"]:
+		var bare_head := LowpolyCharacter.new()
+		bare_head.sex = sex
+		bare_head.hair = "largo"
+		root.add_child(bare_head)
+		bare_head.build()
+		for id: String in ["cloth_hood", "leather_cap", "celestial_hat"]:
+			GearLook.dress(bare_head, {"head": {"id": id, "rarity": "rare"}})
+			check(not bare_head.gear.has("head") and _shows(bare_head, "Face_joven"), "%s deja la cara a la vista (%s)" % [id, sex])
+		GearLook.dress(bare_head, {"head": {"id": "iron_barbuta"}})
+		check(bare_head.gear.has("head") and not _shows(bare_head, "Face_joven"), "el yelmo de metal la tapa")
+		bare_head.free()
