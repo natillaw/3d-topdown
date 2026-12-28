@@ -27,6 +27,11 @@ var done := 0
 ## Último día del juego que se ha contado (-1: ninguno) y pasos que han sido solo días: esos no hacen olvidar.
 var day := -1
 var rested := 0
+## Encargos y sucesos (los maneja TownJobs): id -> {at, end, wait}; suceso en curso; id -> cómo acabó; día en que se resolvió el último.
+var jobs: Dictionary = {}
+var event := ""
+var events_done: Dictionary = {}
+var event_day := -1
 ## Actos que solo llegan más tarde: {to, deed, floor, due}.
 var pending: Array = []
 ## id de acto -> veces ya atendidas de la memoria de la torre.
@@ -141,7 +146,7 @@ func _spread(tower: TowerState) -> void:
 			seen[mark] = 1
 			logged += 1
 			var frame: String = GOSSIP[(seen.size() + step) % GOSSIP.size()]
-			_note(frame.format({"a": short(item[2]), "b": short(item[0]), "que": gist(memory["deed"], item[3])}))
+			note(frame.format({"a": short(item[2]), "b": short(item[0]), "que": gist(memory["deed"], item[3])}))
 
 
 static func gist(deed: String, slant: int) -> String:
@@ -166,6 +171,7 @@ func sync(tower: TowerState) -> void:
 		done += 1
 		advance(tower)
 	_hear(tower, 1000)
+	TownJobs.update(self, tower)
 
 
 ## Ha pasado al menos un día del juego (`today` = número de día; lo cuenta quien tiene reloj). Pasa poco y nada
@@ -183,7 +189,8 @@ func pass_day(tower: TowerState, today: int) -> void:
 	_spread(tower)
 	var scenes: Array = data().get("daily", [])
 	if not scenes.is_empty():
-		_note(scenes[posmod(tower.world_seed + today, scenes.size())])
+		note(scenes[posmod(tower.world_seed + today, scenes.size())])
+	TownJobs.update(self, tower)
 
 
 func _deliver(tower: TowerState) -> void:
@@ -289,10 +296,10 @@ func _apply(tower: TowerState, id: String, effect: Dictionary) -> void:
 		_mark(tower, effect["deed"])
 		witness(tower, effect["deed"], floor_number)
 	if effect.has("text"):
-		_note(effect["text"])
+		note(effect["text"])
 
 
-func _note(text: String) -> void:
+func note(text: String) -> void:
 	chronicle.append({"floor": done, "text": text})
 	while chronicle.size() > CHRONICLE_MAX:
 		chronicle.pop_front()
@@ -323,6 +330,7 @@ func matches(when: Dictionary, id: String, tower: TowerState, ctx: Dictionary = 
 			"pupil": ok = (id == master()) == bool(value)
 			"night": ok = bool(ctx.get("night", false)) == bool(value)
 			"hurt": ok = not tower.soul.is_empty()
+			"days": ok = rested >= int(value)
 			"first": ok = head.last_talk < 0
 			"away": ok = head.last_talk >= 0 and step - head.last_talk >= int(value)
 		if not ok:
@@ -335,7 +343,7 @@ func matches(when: Dictionary, id: String, tower: TowerState, ctx: Dictionary = 
 ## Lo que dice ahora: {id, name, line, options: [textos], prompt: id}. Marca la frase como dicha.
 func talk(id: String, tower: TowerState, ctx: Dictionary = {}) -> Dictionary:
 	var head := mind(id)
-	var said := _best_prompt(id, tower, ctx)
+	var said := _pending_prompt(id, tower, ctx)
 	var options: Array = []
 	var prompt := ""
 	var key := ""
@@ -362,6 +370,18 @@ func talk(id: String, tower: TowerState, ctx: Dictionary = {}) -> Dictionary:
 	for flag: String in flags:
 		tower.set_flag(flag)
 	return {"id": id, "name": name_of(id, tower), "line": line, "options": options, "prompt": prompt}
+
+
+## Lo primero que te quiere decir: el paso de un encargo, una decisión suya o algo que pedirte.
+func _pending_prompt(id: String, tower: TowerState, ctx: Dictionary) -> Dictionary:
+	var step_of_job := TownJobs.stage_prompt(self, id, tower)
+	if not step_of_job.is_empty() and mind(id).last_line != "p:" + String(step_of_job["id"]):
+		return step_of_job
+	var own := _best_prompt(id, tower, ctx)
+	if not own.is_empty() or tower.has_flag("sub_" + id):
+		return own
+	var offer := TownJobs.offer_prompt(self, id)
+	return offer if not offer.is_empty() and mind(id).last_line != "p:" + String(offer["id"]) else {}
 
 
 ## La decisión que tiene pendiente, salvo que justo la acabe de preguntar (nunca dos veces seguidas lo mismo).
@@ -403,6 +423,9 @@ func _candidates(id: String, tower: TowerState, ctx: Dictionary) -> Array:
 		if not flags.is_empty():
 			weight = 100.0  # una confidencia va por delante de todo
 		out.append(["%s#%d" % [id, i], lines[i][1], weight, flags])
+	# Cómo acabó lo que hicisteis.
+	for pair: Array in TownJobs.after_lines(self, id):
+		out.append([pair[0], pair[1], 40.0, []])
 	# Lo que le han contado, con sus palabras.
 	for memory: Dictionary in mind(id).memories:
 		if String(memory["from"]).is_empty() or tower.has_flag("sub_" + id):
@@ -423,6 +446,8 @@ static func rumor_line(id: String, memory: Dictionary, times: int = 0) -> String
 
 ## Respuesta elegida en una decisión. Devuelve lo que contesta, o "" si no vale.
 func choose(id: String, prompt_id: String, index: int, tower: TowerState) -> String:
+	if prompt_id.begins_with("job:") or prompt_id.begins_with("event:"):
+		return TownJobs.choose(self, prompt_id, index, tower)
 	if tower.has_flag("asked_" + prompt_id):
 		return ""
 	for prompt: Dictionary in _prompts(id):
@@ -487,7 +512,7 @@ func price(id: String, tower: TowerState) -> float:
 ## El ánimo que se le nota al acercarte: el signo que enseña.
 func mood(id: String, tower: TowerState) -> String:
 	var head := mind(id)
-	if not _best_prompt(id, tower, {}).is_empty():
+	if not _pending_prompt(id, tower, {}).is_empty():
 		return "!"
 	if int(head.opinion[0]) <= -3:
 		return "#"
@@ -516,7 +541,37 @@ func view(tower: TowerState) -> Dictionary:
 	for shop: String in data()["workshops"]:
 		if is_closed(shop, tower):
 			out["closed"].append(shop)
+	out["jobs"] = TownJobs.journal(self, tower)
+	out["props"] = TownJobs.props(self)
+	out["spot"] = TownJobs.event_prompt(self)
+	out["follow"] = TownJobs.following(self)
 	return out
+
+
+# ---------------------------------------------------------------- lo que pueden preguntar otros
+
+## Lo que piensa de ti el maestro de una clase ("warrior", "rogue", "archer" o "mage"): la única consulta que
+## necesitan oficios y clases. No cambia nada. Devuelve:
+##   id, name            quién es
+##   present             si está en Albor (faltan hasta completar el piso 1)
+##   affection, respect  de -20 a 20;  fear de 0 a 20
+##   price               multiplicador de lo que te cobra (0.85 a 1.5)
+##   trust               "frio" (no enseña de más), "normal" o "confianza" (enseña lo bueno)
+static func master_opinion(tower: TowerState, class_id: String) -> Dictionary:
+	var town := tower.town
+	for id: String in people():
+		if who(id).get("teaches_class", "") != class_id:
+			continue
+		var feelings: Array = town.minds[id].opinion if town.minds.has(id) else [0, 0, 0]
+		var trust := "normal"
+		if (tower.has_flag("master_bitter") and class_id == town.hero_class) or int(feelings[NpcMind.AFFECTION]) <= -3:
+			trust = "frio"
+		elif tower.has_flag("secret_" + id) or int(feelings[NpcMind.AFFECTION]) >= 4:
+			trust = "confianza"
+		return {"id": id, "name": town.name_of(id, tower), "present": not town.is_absent(id, tower),
+			"affection": int(feelings[0]), "respect": int(feelings[1]), "fear": int(feelings[2]),
+			"price": town.price(id, tower) if town.minds.has(id) else 1.0, "trust": trust}
+	return {}
 
 
 # ---------------------------------------------------------------- guardado
@@ -525,7 +580,8 @@ func to_dict() -> Dictionary:
 	var heads := {}
 	for id: String in minds:
 		heads[id] = (minds[id] as NpcMind).to_dict()
-	return {"minds": heads, "class": hero_class, "step": step, "done": done, "day": day, "rested": rested, "pending": pending.duplicate(true), "seen": seen.duplicate(),
+	return {"minds": heads, "class": hero_class, "step": step, "done": done, "day": day, "rested": rested, "jobs": jobs.duplicate(true), "event": event,
+		"events_done": events_done.duplicate(), "event_day": event_day, "pending": pending.duplicate(true), "seen": seen.duplicate(),
 		"chronicle": chronicle.duplicate(true)}
 
 
@@ -540,6 +596,27 @@ static func from_dict(saved: Variant) -> TownMind:
 	town.done = NpcMind._num(d.get("done"))
 	town.day = NpcMind._num(d.get("day", -1))
 	town.rested = NpcMind._num(d.get("rested"))
+	town.event_day = NpcMind._num(d.get("event_day", -1))
+	town.event = str(d.get("event", ""))
+	if TownJobs.event(town.event).is_empty():
+		town.event = ""
+	if d.get("events_done") is Dictionary:
+		for id: Variant in d["events_done"]:
+			town.events_done[str(id)] = str(d["events_done"][id])
+	if d.get("jobs") is Dictionary:
+		for id: Variant in d["jobs"]:
+			var saved_job: Variant = d["jobs"][id]
+			var entry := TownJobs.job(str(id))
+			if entry.is_empty() or not saved_job is Dictionary:
+				continue
+			var at := str(saved_job.get("at", ""))
+			if not at in ["", "offer"] and not entry["stages"].has(at):
+				continue
+			town.jobs[str(id)] = {"at": at}
+			if saved_job.has("wait"):
+				town.jobs[str(id)]["wait"] = NpcMind._num(saved_job["wait"])
+			if saved_job.has("end"):
+				town.jobs[str(id)]["end"] = str(saved_job["end"])
 	if d.get("minds") is Dictionary:
 		for id: Variant in d["minds"]:
 			if people().has(str(id)):
@@ -564,7 +641,7 @@ static func from_dict(saved: Variant) -> TownMind:
 static func validate() -> Array[String]:
 	var errors: Array[String] = []
 	var d := data()
-	var whens := ["floor", "before", "flag", "flags", "not", "mem", "aff", "aff_max", "res", "res_max", "fear", "gear", "class", "night", "hurt", "first", "away", "pupil"]
+	var whens := ["floor", "before", "flag", "flags", "not", "mem", "aff", "aff_max", "res", "res_max", "fear", "gear", "class", "night", "hurt", "first", "away", "pupil", "days"]
 	var check_when := func(when: Dictionary, at: String) -> void:
 		for key: String in when:
 			if not whens.has(key):

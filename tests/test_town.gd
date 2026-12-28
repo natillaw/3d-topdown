@@ -40,7 +40,7 @@ func play(style: String, floors := 10) -> Array:
 					continue
 				heard.append_array(said["options"])
 				var key := "gift_back" if prompt.ends_with("_gift_back") else ("gift" if prompt.ends_with("_gift") else prompt)
-				heard.append(town.choose(id, prompt, Sim.ANSWERS[style][key], tower))
+				heard.append(town.choose(id, prompt, int(Sim.ANSWERS[style].get(key, 0)), tower))
 	return [tower, heard, repeats]
 
 
@@ -56,6 +56,9 @@ func _initialize() -> void:
 	_test_workshops()
 	_test_opinions()
 	_test_days()
+	_test_jobs()
+	_test_events()
+	_test_follow()
 	_test_city()
 	_test_panel.call_deferred()
 
@@ -282,6 +285,171 @@ func _test_days() -> void:
 	check(feelings.call().size() >= before.size() and town.day == 500 and town.done == 0, "faltar mucho vale como un día")
 	var back := TownMind.from_dict(JSON.parse_string(JSON.stringify(town.to_dict())))
 	check(back.day == 500 and back.rested == town.rested, "los días se guardan")
+
+
+## Un pueblo con los maestros en casa y, si se pide, pisos hechos.
+func _town_at(floors := 0, flags: Array = []) -> TowerState:
+	var tower := TowerState.new()
+	for n: int in range(1, floors + 1):
+		tower.complete(n)
+	for flag: String in flags:
+		tower.set_flag(flag)
+	tower.town.sync(tower)
+	return tower
+
+
+func _open_jobs(tower: TowerState) -> Array:
+	return tower.town.jobs.keys().filter(func(id: String) -> bool: return TownJobs._open(tower.town, id))
+
+
+## Recorre todos los finales de todos los encargos, pasando por sus pasos.
+func _ends_of(job: Dictionary, tower_flags: Array) -> Dictionary:
+	var found := {}
+	var queue: Array = [[]]  # caminos de respuestas
+	while not queue.is_empty():
+		var path: Array = queue.pop_back()
+		var tower := _town_at(10, tower_flags)
+		var town := tower.town
+		town.jobs = {job["id"]: {"at": "offer"}}
+		var reply := town.choose(job["giver"], "job:" + String(job["id"]), 0, tower)
+		for index: int in path:
+			var at: String = town.jobs[job["id"]]["at"]
+			reply = town.choose(job["giver"], "job:%s:%s" % [job["id"], at], index, tower)
+		var state: Dictionary = town.jobs[job["id"]]
+		if state.has("end"):
+			found[state["end"]] = [reply, tower]
+		elif not reply.is_empty() and path.size() < 8:
+			for index: int in (job["stages"][state["at"]]["options"] as Array).size():
+				queue.append(path + [index])
+	return found
+
+
+func _test_jobs() -> void:
+	var errors := TownJobs.validate()
+	check(errors.is_empty(), "data/town_jobs.json es coherente: %s" % [errors])
+	var jobs: Array = TownJobs.data()["jobs"]
+	check(jobs.size() >= 6 and jobs.size() <= 8, "de 6 a 8 encargos (%d)" % jobs.size())
+	var missing: Array = []
+	for job: Dictionary in jobs:
+		var flags: Array = ["artisans_rescued", "vado_water", "vigia_whistle"]
+		var ends := _ends_of(job, flags)
+		if ends.size() != (job["ends"] as Dictionary).size() or ends.size() < 2:
+			missing.append([job["id"], ends.keys()])
+		for how: String in ends:
+			var tower: TowerState = ends[how][1]
+			var data: Dictionary = job["ends"][how]
+			var told := tower.town.chronicle.any(func(e: Dictionary) -> bool: return e["text"] == data["text"])
+			if not tower.has_flag("job_%s_%s" % [job["id"], how]) or not told or String(ends[how][0]).is_empty():
+				missing.append([job["id"], how, "sin huella"])
+			for id: String in data.get("after", {}):
+				var lines: Array = TownJobs.after_lines(tower.town, id).map(func(l: Array) -> String: return l[1])
+				if not lines.has(data["after"][id]):
+					missing.append([job["id"], how, "sin frase después"])
+	check(missing.is_empty(), "todos los finales se alcanzan y dejan huella: %s" % [missing])
+
+	var tower := _town_at(10, ["artisans_rescued", "vado_water", "vigia_whistle"])
+	check(_open_jobs(tower).size() == 2, "como mucho dos encargos a la vez: %s" % [_open_jobs(tower)])
+	var fresh := _town_at()
+	check(_open_jobs(fresh) == ["pip_stone", "remedy"], "antes del piso 1 ya hay quien pide algo: %s" % [_open_jobs(fresh)])
+	var locked := _town_at(1, ["artisans_rescued"])
+	for id: String in ["pip_stone", "remedy", "bread", "walk", "coins", "bronze"]:
+		locked.town.jobs[id] = {"at": "offer", "end": "x"}
+	TownJobs.update(locked.town, locked)
+	check(_open_jobs(locked).is_empty(), "sin su marca, los de pisos que no existen siguen bloqueados")
+	locked.set_flag("vado_water")
+	TownJobs.update(locked.town, locked)
+	check(_open_jobs(locked) == ["ford_water"], "con la marca, se abren")
+
+	var said := fresh.town.talk("child", fresh)
+	check(said["options"].size() == 2 and fresh.town.view(fresh)["jobs"].size() == 2, "el encargo se ofrece hablando: %s" % [said])
+	fresh.town.choose("child", said["prompt"], 1, fresh)
+	check(not _open_jobs(fresh).has("pip_stone") and fresh.town.jobs["pip_stone"]["at"] == "", "se puede decir que no")
+	fresh.town.step += 2
+	fresh.town.jobs.erase("remedy")
+	TownJobs.update(fresh.town, fresh)
+	check(_open_jobs(fresh).has("pip_stone"), "y lo vuelve a pedir más adelante")
+	var back := TownMind.from_dict(JSON.parse_string(JSON.stringify(fresh.town.to_dict())))
+	check(JSON.stringify(back.to_dict()) == JSON.stringify(fresh.town.to_dict()), "los encargos se guardan")
+	var broken := TownMind.from_dict({"jobs": {"nada": {}, "walk": {"at": "luna"}, "bread": 3}, "event": "nada"})
+	check(broken.jobs.is_empty() and broken.event.is_empty(), "un guardado con encargos rotos se ignora")
+
+	var opinion := TownMind.master_opinion(_town_at(), "mage")
+	check(opinion["id"] == "alchemist" and not opinion["present"] and opinion["trust"] == "normal", "se puede preguntar por el maestro: %s" % [opinion])
+	var warm := _town_at(1, ["artisans_rescued"])
+	warm.town.mind("tailor").feel([6, 2, 0])
+	opinion = TownMind.master_opinion(warm, "rogue")
+	check(opinion["present"] and opinion["trust"] == "confianza" and opinion["price"] < 1.0, "y por su confianza: %s" % [opinion])
+
+
+func _test_events() -> void:
+	var events: Array = TownJobs.data()["events"]
+	check(events.size() == 4, "cuatro sucesos del pueblo")
+	var tower := _town_at()
+	check(tower.town.event.is_empty(), "el primer día, antes del rescate, no pasa nada")
+	tower.town.pass_day(tower, 10)
+	tower.town.pass_day(tower, 11)
+	check(tower.town.event == "robbery", "pasan los días y alguien roba: %s" % tower.town.event)
+	var view := tower.town.view(tower)
+	check(not view["spot"].is_empty() and view["props"].any(func(p: Dictionary) -> bool: return p["kind"] == "crates"),
+		"se ve en la plaza")
+	tower.town.pass_day(tower, 40)
+	check(tower.town.event == "robbery", "no caduca: espera tu decisión")
+	var before: int = tower.town.mind("merchant").opinion[0]
+	check(not tower.town.choose("", "event:robbery", 0, tower).is_empty() and tower.town.mind("merchant").opinion[0] < before,
+		"la decisión sienta mal a alguien")
+	check(tower.town.event.is_empty() and tower.has_flag("job_robbery_child"), "y el mismo día no salta otro")
+	tower.town.pass_day(tower, 41)
+	check(tower.town.event == "fever", "al día siguiente sí: %s" % tower.town.event)
+	check(_town_at(1).town.event == "festival", "al volver los maestros hay fiesta")
+	check(_town_at(3, ["hives_smoked"]).town.event == "festival", "cada cosa a su tiempo")
+	var crowded := _town_at(3)
+	crowded.town.events_done = {"festival": "music"}
+	crowded.town.event = ""
+	crowded.town.day = 1
+	TownJobs.update(crowded.town, crowded)
+	check(crowded.town.event == "refugees", "con la colina hecha llegan refugiados: %s" % crowded.town.event)
+
+
+## Acompañar: quien lo pide te sigue y al llegar habla.
+func _test_follow() -> void:
+	var server := CityServer.new()
+	var tower := server.tower
+	tower.town.jobs = {"walk": {"at": "offer"}}
+	tower.town.choose("wounded", "job:walk", 0, tower)
+	server.set_tower(tower)
+	var start: Array = server.tick({})["folk"].get("res_wounded", [])
+	check(not start.is_empty(), "Sorel sale de su sitio")
+	server.world.player.position = Vector2(start[0], start[1]) + Vector2(0, -80)
+	var heard: Array = []
+	var spot := CityServer._cell([42, 19])
+	for i in 2400:
+		var message := InputMessage.new()
+		message.move_dir = (spot - server.world.player.position).normalized() if server.world.player.position.distance_to(spot) > 30.0 else Vector2.ZERO
+		# Sin chocar con casas: aquí solo importa que te siga.
+		server.world.obstacles.clear()
+		server.world.player.position = server.world.player.position.move_toward(spot, 3.0)
+		for event: Dictionary in server.tick({})["events"]:
+			heard.append(event)
+		if not heard.is_empty():
+			break
+	check(heard.size() == 1 and (heard[0]["options"] as Array).size() == 3, "al llegar a la Torre te habla: %s" % [heard])
+	var message := InputMessage.new()
+	message.actions = {"choose": 0}
+	var events: Array = server.tick(message.to_dict())["events"]
+	check(events.size() == 1 and tower.has_flag("job_walk_rest"), "y su respuesta cierra el encargo")
+	check(not server.tick({})["folk"].has("res_wounded"), "luego vuelve a su sitio")
+	tower.town.event = "robbery"
+	server.set_tower(tower)
+	server.world.player.position = CityServer._cell([44, 36]) + Vector2(0, 30)
+	server.tick({})
+	message = InputMessage.new()
+	message.actions = {"interact": true}
+	events = server.tick(message.to_dict())["events"]
+	check(events.size() == 1 and (events[0]["options"] as Array).size() == 3, "en la plaza se decide el suceso: %s" % [events])
+	message = InputMessage.new()
+	message.actions = {"choose": 1}
+	events = server.tick(message.to_dict())["events"]
+	check(events.size() == 1 and events[0]["name"] == "Robo en el puesto" and tower.town.event.is_empty(), "y queda resuelto: %s" % [events])
 
 
 func _test_city() -> void:

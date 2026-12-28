@@ -10,6 +10,8 @@ const XpBar := preload("res://client/xp_bar.gd")
 const LevelUpToast := preload("res://client/level_up_toast.gd")
 const DialogPanel := preload("res://client/dialog_panel.gd")
 const TownSigns := preload("res://client/town_signs.gd")
+const TownProps := preload("res://client/town_props.gd")
+const JournalPanel := preload("res://client/journal_panel.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -20,7 +22,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · I mochila · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · I mochila · J encargos · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -60,6 +62,8 @@ var _dialog := DialogPanel.new()
 var _choice := -1  # respuesta elegida pendiente de mandar
 var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
+var _props := TownProps.new()
+var _journal := JournalPanel.new()
 var _shut: Array = []  # talleres que se ven apagados
 
 
@@ -76,6 +80,7 @@ func _ready() -> void:
 	_make_blobs()
 	add_child(_signs)
 	_signs.setup(server.layout)
+	add_child(_props)
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
 	if save_path.is_empty() and not scripted_input.is_valid():
@@ -100,6 +105,8 @@ func _lights() -> void:
 ## Puertas, ventanas y humo según quién esté.
 func _show_town() -> void:
 	_signs.apply(state["town"])
+	_props.apply(state["town"])
+	_journal.show_entries(state["town"]["jobs"])
 	if state["town"]["closed"] != _shut:
 		_shut = (state["town"]["closed"] as Array).duplicate()
 		scenery.set_closed(_shut)
@@ -246,6 +253,7 @@ func _interface() -> void:
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 20)
 	_hud.add_child(_prompt)
+	_hud.add_child(_journal)
 	_hud.add_child(_dialog)
 	_dialog.chosen.connect(func(index: int) -> void: _choice = index)
 	_xp.position = Vector2(14, 56)
@@ -259,7 +267,11 @@ func _interface() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if event.physical_keycode == KEY_I:
+	if event.physical_keycode == KEY_J:
+		_journal.visible = not _journal.visible
+	elif event.physical_keycode == KEY_ESCAPE and _journal.visible and not inventory.visible:
+		_journal.visible = false
+	elif event.physical_keycode == KEY_I:
 		inventory.visible = not inventory.visible
 	elif event.physical_keycode == KEY_ESCAPE and inventory.visible:
 		inventory.visible = false
