@@ -103,7 +103,7 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 			art.shockwave(feet, reach, "gold", 0.45, false)
 			if _auras.has(fighter):
 				art.stop(_auras[fighter])
-			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"], 0.8)
+			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"], 0.8, true)
 			shake(0.04)
 
 
