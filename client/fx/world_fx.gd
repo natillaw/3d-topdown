@@ -58,7 +58,29 @@ func _bandit_shot(knife: bool) -> Node3D:
 	return holder
 
 
+## La tela de araña: un ovillo blanco con hebras que lo cruzan.
+func _web() -> Node3D:
+	var holder := Node3D.new()
+	var white := ArtKit.material("eye_white", Color.WHITE, true)
+	var ball := SphereMesh.new()
+	ball.radius = 0.13
+	ball.height = 0.26
+	ball.radial_segments = 8
+	ball.rings = 4
+	var strand := BoxMesh.new()
+	strand.size = Vector3(0.62, 0.025, 0.025)
+	for i in 4:
+		var node := MeshInstance3D.new()
+		node.mesh = ball if i == 0 else strand
+		node.material_override = white
+		node.rotation = Vector3(0, i * 1.05, (i - 2) * 0.6) if i > 0 else Vector3.ZERO
+		holder.add_child(node)
+	return holder
+
+
 func _shot(visual := "") -> Node3D:
+	if visual == "web":
+		return _web()
 	if visual.begins_with("bandit_"):
 		return _bandit_shot(visual == "bandit_dagger")
 	var mesh := CapsuleMesh.new()

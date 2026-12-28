@@ -2,20 +2,25 @@ extends Node
 ## CAPTURE_DIR=... godot --path . res://tools/capture_floor.tscn — recorre el piso, mide y guarda capturas.
 ## ONLY=entrada,puente limita las paradas. WALK=1 graba un paseo en f%04d.png.
 
-## [nombre, casilla, cuadros antes de la foto, pelea]
+## [nombre, casilla, cuadros antes de la foto, qué hace: "", "pelea" o "habla" (mantiene E)]
 const STOPS := [
-	["entrada", Vector2(11.0, 46.0), 60, false], ["camino", Vector2(24.0, 39.0), 60, false],
-	["puente", Vector2(38.0, 36.0), 60, false], ["rio", Vector2(38.0, 42.0), 60, false],
-	["cascada", Vector2(33.0, 7.5), 60, false], ["campamento", Vector2(28.0, 34.0), 90, false],
-	["combate", Vector2(30.0, 23.0), 100, true], ["capitan", Vector2(30.0, 22.0), 190, true], ["claro", Vector2(50.0, 14.0), 60, false],
-	["cofre", Vector2(27.0, 46.0), 60, false], ["salida", Vector2.ZERO, 60, false],
+	["linde", Vector2(18.0, 104.0), 60, ""], ["guia", Vector2(20.0, 104.2), 50, "habla"],
+	["huellas", Vector2(33.0, 97.5), 40, "habla"], ["jiron", Vector2(24.0, 79.0), 80, "pelea"],
+	["brasas", Vector2(46.0, 72.0), 110, "pelea"], ["alto", Vector2(55.0, 57.0), 60, ""],
+	["camino", Vector2(47.0, 46.0), 60, ""], ["norte", Vector2(57.0, 24.0), 100, "pelea"],
+	["enfermos", Vector2(56.0, 19.0), 40, ""],
+	["sur", Vector2(67.0, 95.0), 60, ""], ["puente", Vector2(82.0, 56.0), 60, ""],
+	["cascada", Vector2(93.0, 11.0), 60, ""], ["soto", Vector2(12.0, 17.0), 60, ""],
+	["claro_alto", Vector2(132.0, 33.0), 70, ""], ["salida", Vector2(149.0, 14.0), 60, ""],
 ]
-const ROUTE := [Vector2(11.5, 47), Vector2(20.5, 45), Vector2(26.5, 42.5), Vector2(32.5, 39.5), Vector2(35.5, 37), Vector2(38, 36), Vector2(41, 34), Vector2(44.5, 30), Vector2(50.5, 25.5)]
+const ROUTE := [Vector2(16, 104), Vector2(27, 101), Vector2(35, 93), Vector2(30, 85), Vector2(22, 76), Vector2(27, 66),
+		Vector2(38, 65), Vector2(46, 72), Vector2(56, 68), Vector2(55, 56)]
 
 var floor: Node3D
 var dir := OS.get_environment("CAPTURE_DIR")
 var heading := Vector2.ZERO
 var fighting := false
+var talking := false
 
 
 func _ready() -> void:
@@ -40,6 +45,8 @@ func _drive(message: InputMessage) -> void:
 	message.move_dir = heading
 	if heading != Vector2.ZERO:
 		message.aim_dir = heading
+	if talking:
+		message.actions["interact"] = true
 	if fighting:
 		var world: CombatWorld = floor.floor_server.world
 		var me: Vector2 = world.player.position
@@ -57,19 +64,27 @@ func _tour() -> void:
 	for stop: Array in STOPS:
 		if not only.is_empty() and not String(stop[0]) in only:
 			continue
+		floor._lines = []  # sin el diálogo de la parada anterior
+		floor._next_line()
 		var at: Vector2 = (stop[1] as Vector2) * 32.0
-		if stop[1] == Vector2.ZERO:
-			var exit: Array = floor.view["exit"]
-			at = Vector2(exit[0], exit[1]) + Vector2(-40, 40)
 		world.player.position = world.resolve_position(at, PlayerSim.RADIUS)
 		world.player.health = world.player.max_health
-		fighting = stop[3]
+		fighting = stop[3] == "pelea"
 		RenderingServer.render_loop_enabled = false  # sin GPU: solo se dibuja lo que se guarda (--fixed-fps)
 		for i in stop[2]:
 			RenderingServer.render_loop_enabled = i >= stop[2] - 6
+			talking = stop[3] == "habla" and i < stop[2] / 2
 			await get_tree().process_frame
-			if not stop[3]:
+			if stop[3] != "pelea":
 				world.player.health = world.player.max_health
+		if OS.get_environment("NOFOE") == "1":  # para saber cuánto pesa la gente
+			floor.set_physics_process(false)
+			floor.set_process(false)
+			for record: Variant in floor.foes:
+				if record != null:
+					record["fighter"].visible = false
+			for i in 3:
+				await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		_measure(stop[0])
 		get_viewport().get_texture().get_image().save_png("%s/floor_%s.png" % [dir, stop[0]])

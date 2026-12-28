@@ -39,7 +39,13 @@ func _initial_state() -> Dictionary:
 	return {"player": view, "rival": {}, "score": [0, 0]}
 
 
+## El ritmo de un duelo es el del anfitrión y llega con su estado: aquí no se frena nada por cuenta propia.
+func _set_pace(_value: float) -> void:
+	Engine.time_scale = 1.0
+
+
 func _exit_tree() -> void:
+	super()
 	net.close()
 
 
@@ -48,12 +54,13 @@ func _has_practice() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	for packet: Dictionary in net.step(_read_input(), delta):
+	for packet: Dictionary in net.step(_read_input(), delta / Engine.time_scale):
 		var players: Array = packet["players"]
 		if _me >= players.size():
 			continue  # el anfitrión todavía no ha registrado nuestra entrada
 		state = {"player": players[_me], "rival": players[1 - _me] if players.size() > 1 else {}, "score": packet["score"]}
 		_sync_class(hero, state["player"])
+		Engine.time_scale = float(state["player"].get("pace", 1.0))
 		if not (state["rival"] as Dictionary).is_empty():
 			_sync_class(foe, state["rival"])
 		for event: Dictionary in packet["events"]:

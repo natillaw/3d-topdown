@@ -24,6 +24,7 @@ func host(port := PORT) -> bool:
 		error = "No se pudo abrir el puerto %d (¿ya hay una partida abierta?)" % port
 		return false
 	server = LocalServer.new(randi(), true)
+	server.world.pace = CombatTuning.pace()
 	_peer.peer_connected.connect(func(_id: int) -> void:
 		connected = true
 		_guest_queue.clear()

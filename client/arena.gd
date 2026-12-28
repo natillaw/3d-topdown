@@ -3,6 +3,7 @@ extends Node3D
 ## No toca la simulación: solo usa los diccionarios de LocalServer.tick().
 
 const GearLook := preload("res://client/gear_look.gd")
+const Pace := preload("res://client/pace.gd")
 const PX := 1.0 / 40.0  # 1 m = 40 px de simulación
 ## Cámara isométrica única y fija: en PvP todos ven lo mismo.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -43,9 +44,14 @@ var _wardrobe: Dictionary = {}  # equipo guardado por clase: {clase: {ranura: {i
 var save_path := ""
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
 var scripted_input: Callable
+## Ritmo del combate. 0 = el elegido en el menú; con entrada automática (pruebas y capturas), sin frenar.
+var pace := 0.0
 
 
 func _ready() -> void:
+	if pace <= 0.0:
+		pace = 1.0 if scripted_input.is_valid() else Pace.chosen()
+	_set_pace(pace)
 	_build_arena()
 	var saved := CharacterSave.load_character()
 	if save_path.is_empty() and not scripted_input.is_valid():
@@ -77,6 +83,16 @@ func _ready() -> void:
 	_update_camera()
 	if not scripted_input.is_valid():
 		open_panel()
+
+
+## El mundo y todo lo que se ve (animaciones, efectos, tweens y sombreadores) van con el mismo reloj frenado.
+func _set_pace(value: float) -> void:
+	server.world.pace = value
+	Engine.time_scale = value
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 ## Pantalla para elegir el kit. Mientras está abierta, el personaje no recibe órdenes.
@@ -258,12 +274,12 @@ func _read_input() -> Dictionary:
 
 
 func _physics_process(delta: float) -> void:
-	state = server.tick(_read_input(), delta)
+	state = server.tick(_read_input(), delta / Engine.time_scale)  # el servidor aplica su ritmo
 	_sync_class(hero, state["player"])
 	for event: Dictionary in state["events"]:
 		_on_event(event)
 	var enemy: Dictionary = state["enemies"][0]
-	if enemy["kind"] in BanditLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
+	if enemy["kind"] in BanditLook.KINDS + CreatureLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
 		_dress_bandit(enemy["kind"])
 	_tick_class(hero, state["player"], enemy, delta)
 	world_fx.apply(state, {0: _class_fx.get(hero)})

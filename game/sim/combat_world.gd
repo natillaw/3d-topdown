@@ -82,6 +82,9 @@ var step_delta: float = 1.0 / 60.0
 var grid: TileGrid = null
 var _flow_field: PackedInt32Array = PackedInt32Array()
 var _flow_tick: int = -1000
+## Ritmo del combate (1 = sin frenar). Quien mueve el mundo (net/) da pasos de `delta * pace`.
+var pace := 1.0
+var _tick_debt := 0.0
 const FLOW_MIN_TICKS := 10
 var _flow_cell: Vector2i = Vector2i(-99999, -99999)
 var _flow_version: int = -1
@@ -386,8 +389,24 @@ func _apply_on_death(enemy: EnemySim) -> void:
 	if spec.has("burst"):
 		var burst: Dictionary = spec["burst"]
 		explode(enemy.position, float(burst["radius"]), float(burst["damage"]))
+	if spec.has("split"):
+		_split(enemy, spec["split"])
 	if spec.has("zone"):
 		spawn_zone(GroundZone.new(spec["zone"], enemy.position, 1.0))
+
+
+## El limo se parte: las crías salen a los lados, ya despiertas, sin botín y sin volver a partirse.
+func _split(enemy: EnemySim, spec: Dictionary) -> void:
+	var count := int(spec["count"])
+	var across := (enemy.position - player.position).normalized().orthogonal()
+	for i: int in count:
+		var side := across * (float(i) - (count - 1) * 0.5) * float(spec.get("apart", 44.0))
+		var young := add_enemy(StringName(String(spec["id"])), resolve_position(enemy.position + side, 8.0), enemy.level_scale)
+		young.summoned = true
+		young.required = false
+		young.respawns = false
+		young.group = enemy.group
+		young.state = EnemySim.State.CHASE
 
 
 ## Explosion del mundo: dana al jugador y a los enemigos dentro del radio (los barriles vecinos encadenan).
@@ -526,7 +545,11 @@ func step(delta: float, tick_number: int = -1) -> void:
 	if tick_number >= 0:
 		tick = tick_number
 	else:
-		tick += 1
+		# `tick` son sesentavos de reloj de combate: con el ritmo frenado, algún paso no lo avanza.
+		_tick_debt += pace
+		if _tick_debt >= 1.0 - 0.000001:
+			_tick_debt -= 1.0
+			tick += 1
 
 	player.step(tick, delta, pending_input)
 	for opponent: Object in opponents:

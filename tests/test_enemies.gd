@@ -34,7 +34,7 @@ func _def(id: String) -> Dictionary:
 
 ## Todos los golpes se avisan al menos 0,4 s.
 func _data() -> void:
-	for id: String in BanditLook.KINDS:
+	for id: String in BanditLook.KINDS + CreatureLook.KINDS:
 		for attack: Dictionary in _def(id)["attacks"]:
 			check(float(attack["windup"]) >= 0.4, "%s %s avisa demasiado poco" % [id, attack["id"]])
 
@@ -194,6 +194,43 @@ func _anti_flee() -> void:
 		slowed = slowed or me.statuses.speed_mult() < 1.0
 	check(thrown, "al que huye le lanza cuchillos")
 	check(slowed, "y los cuchillos frenan")
+	_slime()
+	_spider()
+
+
+## El limo se parte en dos crías sin botín, y aporrearlo sin mirar le hace reventar.
+func _slime() -> void:
+	var server := Sim.stage(3, ["slime"])
+	var world := server.world
+	var slime: EnemySim = world.enemies[0]
+	for i in 3:
+		slime.take_damage(2.0)
+	slime.position = world.player.position + Vector2(0, -40.0)
+	server.tick(InputMessage.new().to_dict())
+	check(slime.current_attack.get("id", "") == "pulse", "al tercer golpe seguido revienta, con aviso")
+	slime.take_damage(100000.0)
+	var young := world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"slime_small")
+	check(young.size() == 2 and young.all(func(e: EnemySim) -> bool: return e.alive and e.summoned), "al morir se parte en dos")
+	for child: EnemySim in young:
+		child.take_damage(100000.0)
+	check(world.enemies.size() == 3, "las crías no se vuelven a partir")
+
+
+## La araña escupe tela que frena y salta; cae pronto.
+func _spider() -> void:
+	var server := Sim.stage(4, ["spider"])
+	var spider: EnemySim = server.world.enemies[0]
+	var me := server.world.player
+	spider.position = me.position + Vector2(0, -150.0)
+	var seen := {"web": false, "pounce": false, "slow": false}
+	_run(server, 8.0, func(_tick: int) -> void:
+		var id: String = spider.current_attack.get("id", "")
+		seen["web"] = seen["web"] or id == "web"
+		seen["pounce"] = seen["pounce"] or id == "pounce"
+		seen["slow"] = seen["slow"] or me.statuses.speed_mult() < 1.0)
+	check(seen["web"] and seen["slow"], "escupe tela y frena")
+	check(seen["pounce"], "salta")
+	check(spider.max_health < 80.0 and float(spider.data["stats"]["speed"]) > 100.0, "es frágil y rápida en el piso")
 
 func _determinism() -> void:
 	var traces: Array = []

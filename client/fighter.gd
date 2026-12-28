@@ -1035,7 +1035,7 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 				sole["twist"] *= to / maxf(from, 0.001)
 				# El pie se levanta antes de moverse y baja ya en su sitio: nada de arrastrar la suela. De lado y deprisa, más alto.
 				lift = (0.13 if strafing else 0.09) * smoothstep(0.0, 0.18, sole["step"]) * (1.0 - smoothstep(0.78, 1.0, sole["step"]))
-				if sole["step"] >= 1.0:
+				if sole["step"] >= 1.0 - 0.5 * delta / STEP_TIME:  # al cuadro más cercano: con el ritmo frenado, quedarse en 0,98 lo plantaba tarde
 					sole["step"] = -1.0
 			else:
 				if not dragged:

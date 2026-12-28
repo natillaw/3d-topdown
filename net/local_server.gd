@@ -232,7 +232,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	world.pending_input = InputMessage.from_dict(input)
 	set_practice(world.pending_input.practice)
 	_set_kit(0, world.pending_input.kit, world.pending_input.hero)
-	world.step(delta)
+	world.step(delta * world.pace)
 	var player := world.player
 	if not player.alive:
 		_dead_for += delta
@@ -255,7 +255,7 @@ func tick_duel(inputs: Array, delta := 1.0 / 60.0) -> Dictionary:
 		var other := _message(inputs[1])
 		_set_kit(1, other.kit, other.hero)
 		world.submit_opponent_input(players[1], other)
-	world.step(delta)
+	world.step(delta * world.pace)
 	if players.size() > 1:
 		var dead := players.filter(func(p: PlayerSim) -> bool: return not p.alive)
 		if not dead.is_empty():
@@ -295,6 +295,7 @@ func _view(player: PlayerSim) -> Dictionary:
 	view["defence"] = {"name": String(player.mobility()["name"]), "cooldown": player.cooldown_dodge,
 		"note": String(player.mobility().get("note", "Gasta Furia" if player.mobility().get("hold", true) else "Parry")),
 		"cost": float(player.mobility().get("cost", 0.0)), "wait": float(player.mobility().get("cooldown", 1.0))}
+	view["pace"] = world.pace
 	view["evolution"] = player.evolution
 	view["charge"] = player.charge_fraction()
 	view["attack_dir"] = [player.attack_aim.x, player.attack_aim.y]

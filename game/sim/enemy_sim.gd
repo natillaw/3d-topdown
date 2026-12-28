@@ -117,6 +117,7 @@ signal deflected(at: Vector2, from: Vector2)
 var _quiet: float = 0.0  # segundos sin que el jugador le pegue
 var _hits_taken: int = 0  # golpes seguidos sin contestar (`ai.retaliate`)
 var current_attack: Dictionary = {}
+var _orbit: float = 0.0  # segundos que lleva rodeando (`ai.skitter`)
 var _flee_left: float = 0.0
 var _flee_wait: float = 0.0
 var _flee_dir: Vector2 = Vector2.ZERO
@@ -322,7 +323,8 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 			_step_dash(delta)
 			if current_attack.has("leap"):
 				_step_leap(warrior)
-			if state_time >= float(current_attack["active"]):
+			# El golpe del salto puede cortarse a sí mismo (una parada al caer): entonces ya no hay ataque que cerrar.
+			if state == State.ACTIVE and state_time >= float(current_attack["active"]):
 				state = State.RECOVER
 				state_time = 0.0
 				_maybe_chain(warrior)
@@ -419,12 +421,22 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	if sees_target and pack_waits(warrior):
 		_step_waiting(delta, warrior, distance, speed)
 		return
+	# Aporrearlo sin mirar se paga (`ai.retaliate`): al tercer golpe seguido contesta, con su aviso.
+	var patience := int(data["ai"].get("retaliate", 0))
+	if patience > 0 and _hits_taken >= patience and _ready_attack("pulse") and distance <= float(_attack("pulse")["trigger_range"]):
+		_hits_taken = 0
+		_start_telegraph(_attack("pulse"))
+		return
+	if sees_target and _step_skitter(delta, warrior, distance, speed):
+		return
 	var attack := _pick_attack(distance) if sees_target else {}
 	var circling := false
 	if not attack.is_empty() and _melee_slots_full(attack):
 		attack = {}
 		circling = distance < 150.0
 	if not attack.is_empty():
+		if attack.has("leap"):
+			leap_target = _landing(warrior.position)
 		_start_telegraph(attack)
 		return
 
@@ -536,6 +548,27 @@ func _pack() -> Array:
 		if mate.alive and mate.state != State.IDLE and bool(mate.data["ai"].get("pack", false)) and mate.position.distance_to(position) <= PACK_RANGE:
 			out.append(mate)
 	return out
+
+
+## La araña (`ai.skitter`): rodea deprisa a su distancia, escupe la tela y, cuando ya se ha puesto de lado, salta.
+func _step_skitter(delta: float, warrior: Object, distance: float, speed: float) -> bool:
+	var cfg: Dictionary = data["ai"].get("skitter", {})
+	var around := float(cfg.get("distance", 0.0))
+	if around <= 0.0 or distance > around * 1.7:
+		return false
+	_orbit += delta
+	if _orbit >= float(cfg["before_pounce"]) and _ready_attack("pounce") and distance <= float(_attack("pounce")["trigger_range"]):
+		_orbit = 0.0
+		leap_target = _landing(warrior.position)
+		_start_telegraph(_attack("pounce"))
+		return true
+	if _ready_attack("web") and distance >= float(cfg["web_from"]) and distance <= float(_attack("web")["trigger_range"]):
+		_start_telegraph(_attack("web"))
+		return true
+	var side := 1.0 if (world.enemies.find(self) + int(floor(_orbit / 1.6))) % 2 == 0 else -1.0
+	var heading := (facing.orthogonal() * side + facing * clampf((distance - around) / 30.0, -1.0, 1.0)).normalized()
+	position = world.resolve_position(position + heading * speed * delta, radius, self)
+	return true
 
 
 ## La pandilla no se monta encima: mientras persigue, quien está demasiado junto a otro se aparta.
