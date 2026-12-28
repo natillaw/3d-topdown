@@ -21,9 +21,8 @@ Pruebas: mage, archer, kit, arena, pvp, flow, city, creator, warrior_anims. Tras
 1. HECHO en `main`: mantener clic carga de una vez, sin golpe previo (`_read_input`, `_show_raise` en `player_sim.gd`; toque < 0,18 s = básico).
    Si el pesado está enfriándose o falta recurso, mantener da básicos. Falta verlo en pantalla. El pícaro lo hereda al unir `main`.
 2. HECHO en `main`: destello de 3,8 a 5 m. Flechas rápidas de 1,08 a 2,06 s el combo, con más daño por flecha (0,6 / 0,6 / 0,5 x 2).
-3. PENDIENTE, el **vórtice**: el personaje atrapado se ve "muy, muy feo", se desliza en guardia como una estatua. Darle una pose propia de
-   arrastrado (cuerpo inclinado contra el tirón, pies que patinan, brazos buscando equilibrio, giro leve hacia el centro) y una
-   entrada y salida suaves. Que sirva también para el gancho y otros tirones, en los dos sexos.
+3. HECHO en `main`: el atrapado por el **vórtice** o el gancho tiene pose de arrastrado (marca `DragMark` en el servidor, capa `_dragged` en
+   `client/fighter.gd`). Por mejorar: se ve algo quieto cuando ya está en el centro, y en el gancho manda la reacción al golpe.
 4. PENDIENTE: pulir mucho andar, atacar y moverse en TODAS las clases, y las transiciones entre ellos.
 5. PENDIENTE: pulir los combos de todas. El del mago (Vórtice y luego Meteoro) le gustó mucho: es el ejemplo a seguir.
 6. PENDIENTE: que tirar habilidades compense siempre más que solo básicos, en todas las clases. Medir qué parte del daño sale de los
