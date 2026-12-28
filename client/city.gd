@@ -9,6 +9,8 @@ const GearLook := preload("res://client/gear_look.gd")
 const InventoryPanel := preload("res://client/inventory_panel.gd")
 const XpBar := preload("res://client/xp_bar.gd")
 const LevelUpToast := preload("res://client/level_up_toast.gd")
+const DialogPanel := preload("res://client/dialog_panel.gd")
+const TownSigns := preload("res://client/town_signs.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -55,9 +57,9 @@ var _cloth := {}
 var _art: Node3D
 var _prompt: Label
 var _clock: Label
-var _dialog: PanelContainer
-var _speaker: Label
-var _line: Label
+var _dialog := DialogPanel.new()
+var _choice := -1  # respuesta elegida pendiente de mandar
+var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
 
 
@@ -72,6 +74,8 @@ func _ready() -> void:
 	add_child(camera)
 	camera.make_current()
 	_make_blobs()
+	add_child(_signs)
+	_signs.setup(server.layout)
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
 	if save_path.is_empty() and not scripted_input.is_valid():
@@ -83,6 +87,7 @@ func _ready() -> void:
 	_place_hero(0.0)
 	for npc: Dictionary in _npcs:
 		_build_npc(npc)
+	_signs.apply(state["town"])
 	_update_npcs(0.0)
 
 
@@ -213,6 +218,7 @@ func _interface() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)  # el diálogo se ancla a su borde de abajo
 	layer.add_child(_hud)
 	var help := Label.new()
 	help.text = HINT
@@ -230,26 +236,8 @@ func _interface() -> void:
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 20)
 	_hud.add_child(_prompt)
-	_dialog = PanelContainer.new()
-	_dialog.position = Vector2(290, 560)
-	_dialog.custom_minimum_size = Vector2(700, 110)
-	_dialog.visible = false
 	_hud.add_child(_dialog)
-	var margin := MarginContainer.new()
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 14)
-	_dialog.add_child(margin)
-	var box := VBoxContainer.new()
-	margin.add_child(box)
-	_speaker = Label.new()
-	_speaker.add_theme_color_override("font_color", Color(1.0, 0.82, 0.4))
-	_speaker.add_theme_font_size_override("font_size", 18)
-	box.add_child(_speaker)
-	_line = Label.new()
-	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line.custom_minimum_size.x = 670
-	_line.add_theme_font_size_override("font_size", 16)
-	box.add_child(_line)
+	_dialog.chosen.connect(func(index: int) -> void: _choice = index)
 	_xp.position = Vector2(14, 56)
 	_hud.add_child(_xp)
 	layer.add_child(toast)
@@ -289,13 +277,16 @@ func _physics_process(delta: float) -> void:
 	if not _orders.is_empty():
 		input["actions"] = (input["actions"] as Dictionary).duplicate()
 		input["actions"]["inventory"] = _orders.pop_front()
+	if _choice >= 0:
+		input["actions"] = (input["actions"] as Dictionary).duplicate()
+		input["actions"]["choose"] = _choice
+		_choice = -1
 	state = server.tick(input, delta)
+	_signs.apply(state["town"])
 	for event: Dictionary in state["events"]:
 		match String(event["t"]):
 			"talk":
-				_speaker.text = event["name"]
-				_line.text = event["line"]
-				_dialog.visible = true
+				_dialog.show_talk(event["name"], event["line"], event["options"])
 				_talk_at = Vector2(state["player"]["position"][0], state["player"]["position"][1])
 			"level_up":
 				toast.show_level(int(event["level"]))
@@ -368,9 +359,10 @@ func _build_npc(npc: Dictionary) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	npc["label"] = _label3d(String(data["name"]), 2.15, 40)
 	node.add_child(npc["label"])
-	if bool(data.get("bubble", false)):
-		npc["bubble"] = _label3d("…", 2.45, 72)
-		node.add_child(npc["bubble"])
+	if not data.has("wander"):
+		npc["mood"] = _label3d("", 2.45, 72)
+		(npc["mood"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su signo, no
+		node.add_child(npc["mood"])
 	var life := NpcLife.new()
 	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
 	npc["life"] = life
@@ -394,7 +386,10 @@ func _update_npcs(delta: float) -> void:
 			spot = Vector2(walking[0], walking[1])
 		var life: NpcLife = npc["life"]
 		var at := Vector3(spot.x * PX, 0.0, spot.y * PX) + life.offset
+		var who := CityServer.mind_id(id)
+		var town: Dictionary = state["town"]
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
+				and not who in town["absent"] \
 				and at.distance_to(hero.position) < NPC_RANGE
 		var node: LowpolyCharacter = npc["node"]
 		node.visible = shown
@@ -410,6 +405,7 @@ func _update_npcs(delta: float) -> void:
 		(npc["label"] as Label3D).visible = close
 		var talking := near_action == "talk:" + id.trim_prefix("res_") or near_action == "building:" + id.trim_prefix("npc_")
 		life.update(delta, walking, talking, hero.position)
-		if npc.has("bubble"):
-			(npc["bubble"] as Label3D).visible = not talking
+		if npc.has("mood"):
+			(npc["label"] as Label3D).text = String(town["names"].get(who, data["name"]))
+			TownSigns.show_mood(npc["mood"], String(town["moods"].get(who, "")), at.distance_to(hero.position), talking and _dialog.visible)
 	_blobs.visible_instance_count = blobs

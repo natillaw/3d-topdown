@@ -7,10 +7,10 @@ const STOPS := [
 	["entrada", Vector2(11.0, 46.0), 60, false], ["camino", Vector2(24.0, 39.0), 60, false],
 	["puente", Vector2(38.0, 36.0), 60, false], ["rio", Vector2(38.0, 42.0), 60, false],
 	["cascada", Vector2(33.0, 7.5), 60, false], ["campamento", Vector2(28.0, 34.0), 90, false],
-	["combate", Vector2(30.0, 22.0), 100, true], ["claro", Vector2(50.0, 14.0), 60, false],
+	["combate", Vector2(30.0, 23.0), 100, true], ["capitan", Vector2(30.0, 22.0), 190, true], ["claro", Vector2(50.0, 14.0), 60, false],
 	["cofre", Vector2(27.0, 46.0), 60, false], ["salida", Vector2.ZERO, 60, false],
 ]
-const ROUTE := [Vector2(11, 45), Vector2(20, 41), Vector2(30, 38), Vector2(38, 36), Vector2(44, 31), Vector2(46, 27)]
+const ROUTE := [Vector2(11, 45), Vector2(18, 42), Vector2(23, 39), Vector2(30, 37), Vector2(36, 36), Vector2(41, 36), Vector2(44, 31)]
 
 var floor: Node3D
 var dir := OS.get_environment("CAPTURE_DIR")
@@ -120,8 +120,10 @@ func _walk() -> void:
 				break
 			heading = to.normalized()
 			world.player.health = world.player.max_health
-			await RenderingServer.frame_post_draw
-			if tick % 8 == 0:
+			RenderingServer.render_loop_enabled = tick % 8 >= 6
+			await get_tree().process_frame
+			if tick % 8 == 7:
+				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [dir, frame])
 				frame += 1
 			tick += 1

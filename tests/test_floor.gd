@@ -172,6 +172,10 @@ func _test_death() -> void:
 ## El bot recorre el piso (conoce el mapa) hasta que no queda ningún bandido.
 func _test_bot(hero: String, seed_value: int) -> void:
 	var server := FloorServer.new(seed_value, {"class": hero})
+	# FloorBot solo pega y avanza: con el Capitán del Cuervo (jefe duelista) no basta al nivel de entrada, así que
+	# aquí juega a nivel 10. Lo que se comprueba es que el piso se puede limpiar entero, no su dificultad.
+	server.world.player.set_level(10)
+	server.world.player.reset(server.layout.player_spawn)
 	var bot := FloorBot.new()
 	bot.knows_map = true
 	var deaths := 0

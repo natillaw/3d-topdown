@@ -1,9 +1,9 @@
 {
 	"floor": 1,
 	"size": [84, 58],
-	"level": 1,
+	"level": 2,
 	"theme": {"day": 1.0, "vivid": 1.0, "tint": "ffffff"},
-	"enemy_health": 1.2,
+	"enemy_health": 1.0,
 	"enemy_damage": 1.0,
 	"death": {"material_loss": 0.5},
 	"bonfires": [
@@ -21,7 +21,7 @@
 	],
 	"groups": [
 		{"id": "linde", "at": [26, 37], "kinds": ["bandit_thug", "bandit_archer"]},
-		{"id": "ribera", "at": [30, 20], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_archer"]},
+		{"id": "ribera", "at": [30, 20], "kinds": ["crow_captain", "bandit_thug", "bandit_archer"]},
 		{"id": "claro_norte", "at": [50, 12], "kinds": ["bandit_swordsman", "bandit_thug"]},
 		{"id": "este", "at": [65, 29], "kinds": ["bandit_thug", "bandit_archer", "bandit_swordsman"]},
 		{"id": "sur", "at": [60, 47], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_thug", "bandit_archer"]},

@@ -22,6 +22,8 @@ var since_fire: Dictionary = {}
 
 var _objects: Array = []  # {id, kind, pos, name, use: Interactable|ResourceNode|null, spec, done}
 var _focus: Dictionary = {}
+var _known := 0  # bandidos ya vigilados
+var _placed := 0  # bandidos del mapa; los que llegan después los ha llamado un jefe
 var _interact_prev := false
 var save_path := ""
 
@@ -50,10 +52,8 @@ func _init(seed_value := 1, options := {}) -> void:
 		player.choose_kit(kit)
 	_kits[0] = kit
 	player.reset(layout.player_spawn)
-	for i in world.enemies.size():
-		var enemy: EnemySim = world.enemies[i]
-		enemy.respawns = false
-		enemy.died.connect(_on_enemy_died.bind(i))
+	_placed = world.enemies.size()
+	_watch_enemies(0)
 	player.material_gained.connect(_on_material)
 	world.interacted.connect(_on_used)
 	world.resource_gathered.connect(func(node: ResourceNode, _id: String, _amount: int) -> void:
@@ -71,7 +71,7 @@ func save_progress() -> void:
 ## El avance del piso, para volver a él: hogueras encendidas, enemigos caídos y cosas ya usadas.
 func advance() -> Dictionary:
 	var dead: Array = []
-	for i in world.enemies.size():
+	for i in _placed:
 		if not world.enemies[i].alive:
 			dead.append(i)
 	var used: Array = []
@@ -221,11 +221,21 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	_use(interact)
 	world.step(delta)
 	time += delta
+	_watch_enemies(_known)
 	_pick_up()
 	_respawn(delta)
 	var state := snapshot()
 	_events = []
 	return state
+
+
+## Los bandidos no reaparecen solos, y su caída se cuenta al cliente.
+func _watch_enemies(from: int) -> void:
+	for i in range(from, world.enemies.size()):
+		var enemy: EnemySim = world.enemies[i]
+		enemy.respawns = false
+		enemy.died.connect(_on_enemy_died.bind(i))
+	_known = world.enemies.size()
 
 
 func _nearest_object() -> Dictionary:
@@ -315,7 +325,10 @@ func _respawn(delta: float) -> void:
 	world.projectiles.clear()
 	player.reset(_fire_spot(checkpoint))
 	for enemy: EnemySim in world.enemies:
-		if enemy.alive:
+		if enemy.summoned:  # el jefe volverá a llamarlos
+			enemy.alive = false
+			enemy.state = EnemySim.State.DEAD
+		elif enemy.alive:
 			enemy.revive()  # vuelven a su sitio, enteros; los caídos se quedan caídos
 	save_progress()
 	_events.append({"t": "respawn", "lost": lost})

@@ -8,7 +8,7 @@ const Forest := preload("res://client/world/forest_scenery.gd")
 const Loading := preload("res://client/art/loading.gd")
 ## Lo que la arena recuerda de su rival y aquí se guarda por bandido.
 const FOE_VARS := ["_foe_kind", "_foe_velocity", "_foe_slide", "_foe_spot", "_warning", "_foe_state", "_feint_time",
-		"_foe_dash", "_fury_ring", "_fury_next", "_bandit_wear"]
+		"_foe_dash", "_fury_ring", "_fury_next"]
 const RARITY_COLORS := {"common": "cfd3da", "uncommon": "6fce5a", "rare": "4aa3ff", "epic": "c06bff", "legendary": "ffb340", "mythic": "ff5a5a"}
 
 ## El avance del piso mientras no se cierre el juego.
@@ -68,24 +68,13 @@ func open_panel() -> void:
 
 
 func _make_foe(kind: String) -> Dictionary:
-	var fighter := _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"] if kind == "bandit_swordsman" else ["chest", "legs", "boots"])
-	var record := {"fighter": fighter, "_foe_kind": kind, "_foe_velocity": Vector3.ZERO, "_foe_slide": Vector3.ZERO,
-			"_foe_spot": Vector3.INF, "_warning": 0, "_foe_state": -1, "_feint_time": 0.0, "_foe_dash": false,
-			"_fury_ring": null, "_fury_next": 0.0, "_bandit_wear": [] as Array[Node3D]}
-	if kind == "bandit_archer":
-		fighter.set_class("archer")
-	foe = fighter
-	_bandit_wear = record["_bandit_wear"]
-	_dress_bandit()
-	# Cada oficio de bandido se distingue por color y talla.
-	if kind == "bandit_thug":
-		fighter.scale = Vector3.ONE * 1.12
-		fighter.repaint({"tela": "#6e4a2c", "acero": "#5c5f6b", "acero_osc": "#3b3d48", "cuero": "#4a2f22", "legs.tela": "#3f3a44"})
-	elif kind == "bandit_archer":
-		fighter.repaint({"tela": "#3f6b3a", "acero": "#8a5c44", "acero_osc": "#543a30", "cuero": "#764c38", "legs.tela": "#54483c"})
+	var fighter := _fighter("male", "duro", "calvo", "corta", [])
+	BanditLook.dress(fighter, kind)  # talla, silueta y color de cada oficio de bandido
 	fighter.visible = false
 	fighter.process_mode = Node.PROCESS_MODE_DISABLED
-	return record
+	return {"fighter": fighter, "_foe_kind": kind, "_foe_velocity": Vector3.ZERO, "_foe_slide": Vector3.ZERO,
+			"_foe_spot": Vector3.INF, "_warning": 0, "_foe_state": -1, "_feint_time": 0.0, "_foe_dash": false,
+			"_fury_ring": null, "_fury_next": 0.0}
 
 
 ## Pone delante al bandido `uid`: desde aquí, `foe` y compañía son los suyos.
@@ -153,6 +142,8 @@ func _physics_process(delta: float) -> void:
 	var before := _shown
 	_shown = {}
 	for enemy: Dictionary in state["enemies"]:
+		while foes.size() <= int(enemy["uid"]):  # los que llama un jefe a media pelea
+			foes.append(_make_foe(String(enemy["kind"])))
 		_shown[int(enemy["uid"])] = enemy
 	for uid: int in before.keys() + _shown.keys():
 		var on := _shown.has(uid)
@@ -167,7 +158,7 @@ func _physics_process(delta: float) -> void:
 		var enemy: Dictionary = _shown[uid]
 		_take(uid)
 		_track_foe(enemy, delta)
-		if enemy["state"] != _foe_state:
+		if enemy["state"] != _foe_state and (enemy.has("attack") or enemy["state"] != EnemySim.State.TELEGRAPH):
 			_on_foe_phase(enemy)
 			_foe_state = enemy["state"]
 		_tick_foe(enemy)
@@ -221,27 +212,6 @@ func _on_floor_event(event: Dictionary) -> void:
 			_keep(uid)
 
 
-## El arquero tensa y suelta; el matón usa los golpes del guerrero. El resto, como en la arena.
-func _on_foe_phase(enemy: Dictionary) -> void:
-	if not enemy.has("attack"):
-		return
-	var attack: Dictionary = enemy["attack"]
-	var phase: int = enemy["state"]
-	if _foe_kind == "bandit_archer":
-		if phase == EnemySim.State.TELEGRAPH:
-			foe.start_clip("arc_draw")
-			_warning = fx.warn(attack, _at(enemy["position"], 0.0), attack["windup"])
-		elif phase == EnemySim.State.ACTIVE:
-			foe.start_clip("arc_release")
-		elif _foe_state == EnemySim.State.TELEGRAPH:
-			fx.stop(_warning)
-			foe.cancel_move()
-		return
-	if String(attack["clip"]).is_empty():
-		attack["clip"] = "thrust" if attack["shape"] == "line" else "heavy"
-	super(enemy)
-
-
 func _process(delta: float) -> void:
 	if _leaving:
 		return
@@ -271,7 +241,13 @@ func _process(delta: float) -> void:
 	if not seen.is_empty():
 		_take(_near)
 		threat = _threat(seen)
-	hud.refresh(delta, me, seen, threat)
+	var shown := me.duplicate()
+	var skills: Dictionary = (me["skills"] as Dictionary).duplicate()
+	for slot: Array in ArenaHud.SLOTS:  # a nivel bajo faltan habilidades por desbloquear
+		if slot[0] != "defence" and not skills.has(slot[0]):
+			skills[slot[0]] = {"name": "Bloqueada", "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
+	shown["skills"] = skills
+	hud.refresh(delta, shown, seen, threat)
 	_refresh_drops()
 	_refresh_ui(me)
 

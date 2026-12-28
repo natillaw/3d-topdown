@@ -18,6 +18,8 @@ var flags: Dictionary = {}
 var quests: QuestManager = QuestManager.new(flags, world_seed)
 ## Lo que la Torre recuerda de los actos del jugador y lo que ya cerro (ver WorldMemory y game/echoes.gd).
 var memory: WorldMemory = WorldMemory.new()
+## Lo que sabe, opina y persigue la gente de Albor (ver TownMind y data/npc_minds.json).
+var town: TownMind = TownMind.new()
 ## El mini-jefe elite errante ya fue derrotado (solo aparece una vez por partida).
 var elite_defeated: bool = false
 ## Alma caida al morir en un piso (ver data/death.json): {floor, x, y, xp, gold}; vacio si no hay ninguna por recoger.
@@ -97,7 +99,7 @@ func to_dict() -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in floors:
 		out[str(key)] = (floors[key] as Dictionary).duplicate()
-	return {"world_seed": world_seed, "last_floor": last_floor, "floors": out, "elite_defeated": elite_defeated, "soul": soul.duplicate(), "flags": flags.duplicate(), "quests": quests.to_dict(), "memory": memory.to_dict()}
+	return {"world_seed": world_seed, "last_floor": last_floor, "floors": out, "elite_defeated": elite_defeated, "soul": soul.duplicate(), "flags": flags.duplicate(), "quests": quests.to_dict(), "memory": memory.to_dict(), "town": town.to_dict()}
 
 
 static func from_dict(data: Dictionary) -> TowerState:
@@ -115,6 +117,7 @@ static func from_dict(data: Dictionary) -> TowerState:
 		for flag: Variant in (saved_flags as Dictionary):
 			state.flags[String(flag)] = bool((saved_flags as Dictionary)[flag])
 	state.memory = WorldMemory.from_dict(data.get("memory", {}))
+	state.town = TownMind.from_dict(data.get("town", {}))
 	var saved_quests: Variant = data.get("quests", {})
 	state.quests = QuestManager.from_dict(saved_quests if saved_quests is Dictionary else {}, state.flags, state.world_seed)
 	var saved: Variant = data.get("floors", {})

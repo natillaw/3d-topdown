@@ -197,6 +197,17 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 			return
 	if _read_floor(foe, delta, warrior, speed, held):
 		return
+	# En pandilla espera su turno: rodea y amenaza mientras otros atacan.
+	if foe.pack_waits(warrior):
+		foe._step_waiting(delta, warrior, distance, speed)
+		return
+	# El ataque propio (`ai.signature`), desde la segunda fase.
+	var signature := String(foe.data["ai"].get("signature", ""))
+	if foe.phase >= 1 and not signature.is_empty() and foe._ready_attack(signature) and distance <= _trigger(foe, signature):
+		if foe._attack(signature).has("leap"):
+			foe.leap_target = foe._landing(warrior.position)
+		_attack(foe, signature, signature)
+		return
 	# Aporrearlo sin leerlo se paga: al tercer golpe seguido contesta, esté como esté, con su aviso.
 	var patience := int(foe.data["ai"].get("retaliate", 0))
 	if patience > 0 and foe._hits_taken >= patience and foe._ready_attack("riposte") \
