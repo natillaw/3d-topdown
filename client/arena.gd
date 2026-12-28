@@ -287,6 +287,25 @@ func _target() -> Node3D:
 	return dummy if _foe_kind == "dummy" else foe
 
 
+## El índice del jugador de esta pantalla en el servidor (en un duelo, el segundo es el 1).
+func _local_player() -> int:
+	return 0
+
+
+## El cuerpo que se ve de quien dice el servidor, o null si no se dibuja. El arquero puede ser el rival.
+func _fighter_of(who: Dictionary) -> Node3D:
+	if who.has("player"):
+		return hero if int(who["player"]) == _local_player() else foe
+	if who.has("dummy"):
+		return dummy
+	return foe if int(who.get("enemy", -1)) == 0 else null
+
+
+## Contra quién pega `fighter`: en un duelo, lo que hace el rival cae sobre nuestro personaje.
+func _opponent_of(fighter: Fighter) -> Node3D:
+	return _target() if fighter == hero else hero
+
+
 ## Pausa y sacudida de un golpe en los dos cuerpos.
 func _impact(attacker: Fighter, victim: Node3D, event: Dictionary) -> void:
 	var stop: Array = LIGHT_STOP

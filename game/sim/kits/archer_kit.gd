@@ -573,7 +573,8 @@ func _step_traps(delta: float) -> void:
 		traps.erase(trap)
 		if float(trap["life"]) > 0.0:
 			_ended.append({"id": -int(trap["id"]), "position": [trap["at"].x, trap["at"].y], "z": 0.0,
-					"surface": "trap", "direction": [0.0, 1.0], "visual": "arc_snare", "tick": player.tick})
+					"surface": "trap", "direction": [0.0, 1.0], "visual": "arc_snare", "tick": player.tick,
+					"prey": _who(trap["prey"]) if trap.has("prey") else {}})
 
 
 ## true si alguien lo pisa y queda abierto. A quien no se puede abrir ahora, el cepo lo espera.
@@ -588,8 +589,21 @@ func _spring(trap: Dictionary) -> bool:
 		var before: float = target.opening.left
 		player._open_target(target)
 		if target.opening.left > before:
+			trap["prey"] = target
 			return true
 	return false
+
+
+## Quién es `target`, para que el cliente cierre el cepo sobre ese y no sobre otro.
+func _who(target: Object) -> Dictionary:
+	var world := me.world
+	if target == world.player:
+		return {"player": 0}
+	if world.opponents.has(target):
+		return {"player": 1 + world.opponents.find(target)}
+	if world.enemies.has(target):
+		return {"enemy": world.enemies.find(target)}
+	return {"dummy": world.get_living_dummies().find(target)}
 
 
 func _step_rains(delta: float) -> void:
