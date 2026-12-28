@@ -40,6 +40,9 @@ Los pisos apuntan actos con `tower.memory.record(acto, piso, etiquetas)` y `towe
 ## Enemigos humanos del piso 1: HECHO en `main` (28 dic)
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
 
+## Piso 1 jugable, paso 1 de 5: en la rama `piso1`
+Se entra por la puerta de la Torre: `net/floor_server.gd`, `client/floor.gd`, `client/world/forest_scenery.gd`, `data/floors/floor_01.json`, sobre el mapa viejo (con puente, claro de la cascada, hogueras, cofres, vetas, notas y 22 bandidos). Color y hora por dato (`theme`). Prueba `tests/test_floor.gd`, capturas `tools/capture_floor.tscn`. Faltan: mapa grande, los cuatro actos como datos, avance del piso en disco (ahora dura lo que dure el juego abierto), `tower.complete(1)` y la decisión sobre el capitán.
+
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
 En marcha en `progreso`: elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios (`docs/OFICIOS.md`).
