@@ -11,7 +11,6 @@ const GHOST_WINDOW := 0.15     # el golpe tiene que caer así de justo para que 
 const GHOST_SECONDS := 1.0     # lo que se ve la copia
 const ARRIVE_MARGIN := 0.2     # aparecer junto a alguien deja este margen antes de poder pegar
 const ARRIVE_NEAR := 60.0
-const COMBO_MANA := 6.0
 const RETREAT_DOT := -0.3     # andando más que esto en contra de donde apunta, el dardo sale flojo
 const WALL_TOUCH := 10.0
 const WALL_CRASH_SPEED := 100.0  # px/s hacia el muro para quedar abierto
@@ -115,8 +114,13 @@ func roll_hit(target: Object, skill: Dictionary, hit: Dictionary) -> void:
 
 
 func after_hit(target: Object, skill: Dictionary, _dealt: float, _critical: bool) -> void:
+	# Jugar bien da maná: cada dardo que acierta (sin salir flojo), el combo entero y cada remate sobre un abierto.
+	if bool(skill.get("finished", false)):
+		me._gain_resource(float(skill.get("finisher_mana", 0.0)))
 	match String(skill["id"]):
 		"arcane_darts":
+			if not bool(skill.get("weak", false)):
+				me._gain_resource(float(skill.get("hit_mana", 0.0)))
 			var step := int(skill.get("combo_step", 0))
 			if step == 0:
 				_darts_hit = 1
@@ -125,7 +129,7 @@ func after_hit(target: Object, skill: Dictionary, _dealt: float, _critical: bool
 			elif step == 2 and _darts_hit == 2:
 				_darts_hit = 0
 				_gain_orb()
-				me._gain_resource(COMBO_MANA)  # apuntar bien devuelve algo de maná
+				me._gain_resource(float(skill.get("combo_mana", 0.0)))
 		"rime_nova":
 			var key := target.get_instance_id()
 			if target.alive and target.has_method("apply_status") and me.tick >= int(_chill.get(key, 0)):

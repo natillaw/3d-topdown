@@ -56,7 +56,7 @@ Hecho en `progreso` (sin unir):
 
 ## Bandido espadachín: HECHO en `main` (28 dic)
 Persigue, desvía, finta, castiga el machaque y se enfurece. Números y medidas en `docs/kits/BANDIDO.md`. Solo clic pierde con las cuatro clases.
-Fuera de meta: el mago A gana solo el 51 % (se queda sin maná); se ajusta en `mago`. Después, duelos entre clases.
+El mago ya está ajustado: A 83 %, B 96 % (`docs/kits/MAGO.md`). En marcha en `mago`: duelos entre las cuatro clases.
 
 ## Pícaro: HECHO en `main` (28 dic)
 Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
