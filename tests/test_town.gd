@@ -437,7 +437,21 @@ func _test_follow() -> void:
 	message.actions = {"choose": 0}
 	var events: Array = server.tick(message.to_dict())["events"]
 	check(events.size() == 1 and tower.has_flag("job_walk_rest"), "y su respuesta cierra el encargo")
-	check(not server.tick({})["folk"].has("res_wounded"), "luego vuelve a su sitio")
+	var home := Vector2.ZERO
+	for npc: Dictionary in server.layout.npcs:
+		if npc["id"] == "res_wounded":
+			home = npc["position"]
+	var back: Array = server.tick({})["folk"].get("res_wounded", [])
+	var far := Vector2(back[0], back[1]).distance_to(home) if not back.is_empty() else 0.0
+	check(far > 100.0, "no vuelve de golpe: sigue lejos de su sitio (%d px)" % far)
+	var walked: Array = []
+	var ticks := 0
+	while ticks < 6000 and server.tick({})["folk"].has("res_wounded"):
+		var at: Array = server.tick({})["folk"].get("res_wounded", [])
+		if not at.is_empty():
+			walked.append(Vector2(at[0], at[1]))
+		ticks += 1
+	check(ticks < 6000 and not walked.is_empty() and (walked.back() as Vector2).distance_to(home) < 4.0, "vuelve andando a su sitio y se queda")
 	tower.town.event = "robbery"
 	server.set_tower(tower)
 	server.world.player.position = CityServer._cell([44, 36]) + Vector2(0, 30)

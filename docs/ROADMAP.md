@@ -19,10 +19,10 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 | 4 | **Habitantes vivos**: deseos, memoria, opinión y rumores, según [HABITANTES.md](HABITANTES.md) | Vuelves de un piso y alguien te lo comenta, para bien o para mal | ✅ falta que lo juegues |
 | 5 | **Objetos y oficios**: grados con efectos y un oficio por clase, según [OFICIOS.md](OFICIOS.md) | Con lo del piso 1 fabricas algo mejor de tu clase y lo ves puesto | ✅ falta que lo juegues |
 | 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | 🔨 encargos y sucesos hechos; tienda en `progreso` |
-| 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | ⬜ |
+| 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | 🔨 tela y cuero en `progreso` |
 | 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | 🔨 humanos en `bandido` |
-| 9 | **Niveles 1-10 y evoluciones** de las cuatro clases | Al 10 eliges y tu forma de jugar cambia | ⬜ |
-| 10 | **Talentos**: grafo de unos 45 nodos por clase, con efectos visibles | Dos personajes iguales juegan distinto | ⬜ |
+| 9 | **Niveles 1-10 y evoluciones** de las cuatro clases | Al 10 eliges y tu forma de jugar cambia | 🔨 niveles hechos; faltan evoluciones |
+| 10 | **Talentos**: grafo de unos 45 nodos por clase, con efectos visibles | Dos personajes iguales juegan distinto | 🔨 `progreso` |
 | 11 | **Skills raras**, orbes y definitiva (Espacio) | Caen de jefes y secretos, y cambian un combo | ⬜ |
 | 12 | **Pisos 2 a 10**, según [REGION_1.md](REGION_1.md). Se van haciendo desde que el 1 convenza, a la par que 5-11 | Cinco horas seguidas con una historia cerrada | ⬜ |
 | 13 | **Eventos de mundo, clases y misiones ocultas, objetos que crecen** | El mundo se mueve sin ti | ⬜ |
