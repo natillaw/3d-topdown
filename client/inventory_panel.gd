@@ -303,7 +303,7 @@ func _draw_stats() -> void:
 		["Poder de hechizo" if magic else "Poder de ataque", "%d" % roundi(stats["spell_power" if magic else "attack_power"])],
 		["Daño del arma", "%d-%d" % [roundi(stats["weapon_min"]), roundi(stats["weapon_max"])]],
 		["Armadura", "%d" % roundi(stats["armor"])],
-		["Crítico", "%.1f %%" % (stats["crit_chance"] * 100.0)],
+		["Crítico", _percent(stats["crit_chance"])],
 		["Fuerza", "%d" % roundi(stats["strength"])],
 		["Agilidad", "%d" % roundi(stats["agility"])],
 		["Aguante", "%d" % roundi(stats["stamina"])],
@@ -427,9 +427,13 @@ func _actions(cell: Cell) -> void:
 			_refresh_detail.call_deferred())
 
 
+func _percent(value: float) -> String:
+	return ("%.1f" % (value * 100.0)).trim_suffix(".0").replace(".", ",") + " %"
+
+
 func _amount(stat: String, value: float) -> String:
 	if stat == "crit_chance":
-		return "%+.1f %%" % (value * 100.0)
+		return ("+" if value >= 0.0 else "") + _percent(value)
 	var text := "%+.1f" % value
 	return text.trim_suffix(".0").replace(".", ",")
 

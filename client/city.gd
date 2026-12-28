@@ -44,6 +44,7 @@ var look: Dictionary = {}
 var inventory := InventoryPanel.new()
 var toast := LevelUpToast.new()
 var _xp := XpBar.new()
+var _hud := Control.new()  # todo lo que se esconde con la mochila abierta
 var _orders: Array = []  # órdenes de inventario pendientes de mandar
 var _dressed := {}
 
@@ -210,27 +211,29 @@ func _label3d(text: String, height: float, size := 40) -> Label3D:
 func _interface() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_hud)
 	var help := Label.new()
 	help.text = HINT
 	help.position = Vector2(14, 10)
 	help.add_theme_font_size_override("font_size", 13)
 	help.add_theme_constant_override("outline_size", 4)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)
-	layer.add_child(help)
+	_hud.add_child(help)
 	_clock = help.duplicate()
 	_clock.position = Vector2(14, 30)
-	layer.add_child(_clock)
+	_hud.add_child(_clock)
 	_prompt = help.duplicate()
 	_prompt.position = Vector2(0, 520)
 	_prompt.size = Vector2(1280, 30)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 20)
-	layer.add_child(_prompt)
+	_hud.add_child(_prompt)
 	_dialog = PanelContainer.new()
 	_dialog.position = Vector2(290, 560)
 	_dialog.custom_minimum_size = Vector2(700, 110)
 	_dialog.visible = false
-	layer.add_child(_dialog)
+	_hud.add_child(_dialog)
 	var margin := MarginContainer.new()
 	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
 		margin.add_theme_constant_override(side, 14)
@@ -247,7 +250,7 @@ func _interface() -> void:
 	_line.add_theme_font_size_override("font_size", 16)
 	box.add_child(_line)
 	_xp.position = Vector2(14, 56)
-	layer.add_child(_xp)
+	_hud.add_child(_xp)
 	layer.add_child(toast)
 	layer.add_child(inventory)
 	inventory.setup(look)
@@ -320,7 +323,7 @@ func _process(delta: float) -> void:
 func _show_inventory() -> void:
 	var view: Dictionary = state["inventory"]
 	_xp.show_xp(view["level"], view["xp"], view["xp_next"])
-	_xp.visible = not inventory.visible
+	_hud.visible = not inventory.visible
 	if inventory.visible:
 		inventory.show_state(view)
 	var equipment: Dictionary = view["equipment"]

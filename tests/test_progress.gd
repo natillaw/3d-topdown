@@ -70,6 +70,64 @@ func _initialize() -> void:
 	_test_extra_fields()
 	_test_level()
 	_test_looks()
+	_test_screen.call_deferred()
+
+
+func key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = true
+	root.push_input(event)
+
+
+func click(at: Vector2, button := MOUSE_BUTTON_LEFT, double := false) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = at
+		event.global_position = at
+		event.button_index = button
+		event.double_click = double and pressed
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
+func frames(count := 4) -> void:
+	for i in count:
+		await physics_frame
+		await process_frame
+
+
+## La pantalla de verdad en la ciudad: teclas y clics llegan al servidor y el héroe se viste.
+func _test_screen() -> void:
+	wipe()
+	var city: Node = (load("res://client/city.tscn") as PackedScene).instantiate()
+	city.save_path = PATH
+	root.size = Vector2i(1280, 720)
+	root.add_child(city)
+	current_scene = city
+	await frames()
+	check(city.hero.gear.is_empty() and not city.inventory.visible, "el héroe nuevo va en ropa interior")
+	key(KEY_I)
+	await frames()
+	check(city.inventory.visible, "I abre la mochila")
+	click(city.inventory.cell_at(2).get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await frames()
+	check(city.server.world.player.equipment.has("chest"), "clic derecho equipa")
+	check(city.hero.gear.has("chest"), "y el héroe lo lleva puesto")
+	click(city.inventory.cell_at(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT, true)
+	await frames()
+	check(city.server.world.player.equipment.has("head"), "doble clic equipa")
+	click(city.inventory.slot_cell("chest").get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await frames()
+	check(not city.server.world.player.equipment.has("chest") and not city.hero.gear.has("chest"), "clic derecho en la ranura lo quita")
+	key(KEY_ESCAPE)
+	await frames()
+	check(not city.inventory.visible and current_scene == city, "Esc cierra la mochila sin salir de la ciudad")
+	var again := server()
+	check(again.world.player.equipment.has("head"), "lo hecho en la pantalla queda guardado")
+	city.queue_free()
+	await frames()
 	wipe()
 	quit(1 if failures else 0)
 

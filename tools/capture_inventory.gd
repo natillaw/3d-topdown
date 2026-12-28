@@ -26,7 +26,7 @@ func _look(sex: String) -> Dictionary:
 	return look
 
 
-func _idle() -> Dictionary:
+func _idle(_fighter: Variant = null) -> Dictionary:
 	return InputMessage.new().to_dict()
 
 
@@ -44,6 +44,11 @@ func _city(sex: String, class_id: String) -> void:
 	add_child(city)
 	city.server.world.player.position = Vector2(40.0, 37.0) * 32.0
 	var player: PlayerSim = city.server.world.player
+	for npc: Dictionary in city._npcs:
+		npc["node"].visible = false  # que ningún habitante tape al héroe
+		if npc.has("label"):
+			npc["label"].visible = false
+	city._npcs = []
 	var name := "%s_%s" % [class_id, sex]
 	await _wait(40)
 	await _hero_shot(city)
@@ -68,11 +73,6 @@ func _city(sex: String, class_id: String) -> void:
 			break
 	await _shot(name + "_llena_compara")
 	if sex == "male":
-		# Una pieza peor que la puesta, y otra de otra clase.
-		city.inventory.select(city.inventory.cell_at(1 if class_id == "warrior" else 0))
-		await _shot(name + "_peor")
-		city.inventory.select(city.inventory.cell_at(3))
-		await _shot(name + "_otra_clase")
 		city.inventory.select(city.inventory.slot_cell("chest"))
 		await _shot(name + "_puesto")
 	for slot: String in ["head", "shoulders", "chest", "legs", "feet"]:
@@ -83,6 +83,15 @@ func _city(sex: String, class_id: String) -> void:
 				await _wait(6)
 				break
 	await _shot(name + "_mejor_equipo")
+	if sex == "male":
+		# Una pieza peor que la puesta (rojo) y otra de otra clase.
+		for wish: String in ["leather_vest" if class_id == "warrior" else "padded_robe", ""]:
+			for i in player.bag.size():
+				var id: String = player.bag[i]["id"]
+				if id == wish or (wish.is_empty() and not ItemCatalog.can_equip_base(id, class_id)):
+					city.inventory.select(city.inventory.cell_at(i))
+					break
+			await _shot(name + ("_otra_clase" if wish.is_empty() else "_peor"))
 	city.inventory.visible = false
 	await _wait(20)
 	await _hero_shot(city)
@@ -94,7 +103,7 @@ func _city(sex: String, class_id: String) -> void:
 		city.server.save()
 		player.bag.clear()
 		player.equipment.clear()
-		player.inventory_changed.emit()
+		player._refresh_gear()
 		city.inventory.visible = true
 		await _wait(8)
 		city.inventory.select(city.inventory.cell_at(0))

@@ -148,7 +148,7 @@ func _view(piece: Dictionary) -> Dictionary:
 	var effects: Array = []
 	var lines := ItemCatalog.effect_lines(piece)
 	for i in lines.size():
-		effects.append({"name": String(ItemCatalog.effect(String(fx[i]["id"])).get("name", "")), "text": lines[i]})
+		effects.append({"name": String(ItemCatalog.effect(String(fx[i]["id"])).get("name", "")), "text": lines[i].replace(",0 %", " %")})
 	var passive := UniqueRegistry.passive(String(base.get("passive", "")))
 	if not passive.is_empty():
 		effects.append({"name": String(passive["name"]), "text": String(passive["text"])})
