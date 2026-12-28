@@ -162,11 +162,15 @@ static func objective_possible(objective: Dictionary, floor_info: Dictionary) ->
 			return true
 
 
+## El grupo "beast" (data/bounties.json > groups): la clase Bounties del juego 2D no se portó.
+const BEAST_IDS := ["slime", "acid_slime", "bat", "ember_bat", "spider", "web_spider", "beetle", "stone_beetle", "wisp", "hornet", "carrion_crow"]
+
+
 static func target_matches_enemy(target: String, enemy_id: String) -> bool:
 	if target.ends_with("*"):
 		return enemy_id.begins_with(target.trim_suffix("*"))
 	if target == "beast":
-		return Bounties.BEAST_IDS.has(enemy_id)
+		return BEAST_IDS.has(enemy_id)
 	return target == enemy_id
 
 
