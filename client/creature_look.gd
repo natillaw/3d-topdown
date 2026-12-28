@@ -5,6 +5,7 @@ extends Node3D
 ## reposo, avisa con `wind_up` y golpea con `strike`. Se monta desde `BanditLook.dress`.
 
 const KINDS := ["slime", "slime_small", "spider"]
+const GEL := preload("res://client/creature_gel.gdshader")
 
 var fighter: Fighter
 var kind := "slime"
@@ -102,17 +103,45 @@ func _build() -> void:
 				_legs.append([thigh, shin, Vector3(side * 0.12, 0.33, 0.18 - i * 0.08), foot, (i + int(side > 0.0)) % 2])
 		return
 	var small := kind == "slime_small"
-	var gel := _paint("water_deep", Color(1.5, 1.35, 1.3) if small else Color(0.9, 1.0, 1.05))
-	_part(body, _ball(0.42), gel, Vector3(0, 0.3, 0), Vector3(1.0, 0.8, 1.0))
-	_part(body, _ball(0.3), gel, Vector3(0, 0.5, -0.03), Vector3(1.0, 0.75, 1.0))
+	# El material "water" de ArtKit es la superficie de un lago (espuma según el color de vértice): aquí no vale.
+	var gel := ShaderMaterial.new()
+	gel.shader = GEL
+	gel.render_priority = 1  # por encima del aviso del suelo, para que no le cambie el color
+	gel.set_shader_parameter("tint", Color("4fc3ee") if small else Color("2a8fe0"))
+	gel.set_shader_parameter("deep", Color("1668b0") if small else Color("12489c"))
+	gel.set_shader_parameter("edge", Color("0b2a55"))
+	_part(body, _ball(0.19), _paint("water_deep", Color(0.2, 0.2, 0.55)), Vector3(0, 0.22, -0.05), Vector3(1.0, 0.8, 1.0))
+	_part(body, _dome(), gel)
 	for side: float in [-1.0, 1.0]:
-		_part(body, _ball(0.085, 8), _paint("eye_white", Color.WHITE), Vector3(side * 0.14, 0.45, 0.34))
-		_part(body, _ball(0.048, 6), dark, Vector3(side * 0.14, 0.45, 0.415))
-	_part(body, _ball(0.07, 6), _paint("water", Color.WHITE), Vector3(-0.17, 0.66, 0.12), Vector3(1.0, 0.6, 1.0))
-	if small:
-		scale = Vector3.ONE * 0.62
-	else:
-		scale = Vector3.ONE * 1.12
+		_part(body, _ball(0.08, 8), _paint("eye_white", Color.WHITE), Vector3(side * 0.13, 0.34, 0.36))
+		_part(body, _ball(0.048, 6), dark, Vector3(side * 0.13, 0.34, 0.43))
+	scale = Vector3.ONE * (0.68 if small else 1.15)
+
+
+## Cuerpo del limo: una gota de una sola piel, con la base plana y desparramada en el suelo.
+static func _dome() -> ArrayMesh:
+	var profile := [Vector2(0, 0.66), Vector2(0.13, 0.64), Vector2(0.25, 0.57), Vector2(0.35, 0.46), Vector2(0.42, 0.32),
+			Vector2(0.46, 0.18), Vector2(0.54, 0.07), Vector2(0.56, 0.025), Vector2(0.48, 0.004)]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const AROUND := 18
+	for ring in profile.size():
+		var point: Vector2 = profile[ring]
+		var along: Vector2 = profile[mini(ring + 1, profile.size() - 1)] - profile[maxi(ring - 1, 0)]
+		var normal := Vector2(-along.y, along.x).normalized()
+		for i in AROUND:
+			var turn := Basis(Vector3.UP, TAU * i / AROUND)
+			# El borde del suelo ondula un poco: un charco, no un plato.
+			var wide := point.x * (1.0 + (0.07 * sin(i * TAU / 6.0) if point.y < 0.1 else 0.0))
+			tool.set_normal(turn * (Vector3.UP if ring == 0 else Vector3(normal.x, normal.y, 0)))
+			tool.add_vertex(turn * Vector3(wide, point.y, 0))
+	for ring in profile.size() - 1:
+		for i in AROUND:
+			var a := ring * AROUND + i
+			var b := ring * AROUND + (i + 1) % AROUND
+			for index: int in [a, b, a + AROUND, b, b + AROUND, a + AROUND]:
+				tool.add_index(index)
+	return tool.commit()
 
 
 static func _limb(from: float, to: float) -> CylinderMesh:
