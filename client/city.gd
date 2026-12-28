@@ -12,6 +12,8 @@ const XpBar := preload("res://client/xp_bar.gd")
 const LevelUpToast := preload("res://client/level_up_toast.gd")
 const DialogPanel := preload("res://client/dialog_panel.gd")
 const TownSigns := preload("res://client/town_signs.gd")
+const TownProps := preload("res://client/town_props.gd")
+const JournalPanel := preload("res://client/journal_panel.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -22,7 +24,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · F taller · I mochila · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · F taller · I mochila · J encargos · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -64,6 +66,9 @@ var _dialog := DialogPanel.new()
 var _choice := -1  # respuesta elegida pendiente de mandar
 var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
+var _props := TownProps.new()
+var _journal := JournalPanel.new()
+var _shut: Array = []  # talleres que se ven apagados
 
 
 func _ready() -> void:
@@ -79,6 +84,7 @@ func _ready() -> void:
 	_make_blobs()
 	add_child(_signs)
 	_signs.setup(server.layout)
+	add_child(_props)
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
 	if save_path.is_empty() and not scripted_input.is_valid():
@@ -91,7 +97,7 @@ func _ready() -> void:
 	_place_hero(0.0)
 	for npc: Dictionary in _npcs:
 		_build_npc(npc)
-	_signs.apply(state["town"])
+	_show_town()
 	_update_npcs(0.0)
 
 
@@ -99,6 +105,16 @@ func _lights() -> void:
 	_art = ArtKit.environment(GameClock.light())
 	_art.day_glow = false  # en la ciudad de día casi no se ve y cuesta lo mismo
 	add_child(_art)
+
+
+## Puertas, ventanas y humo según quién esté.
+func _show_town() -> void:
+	_signs.apply(state["town"])
+	_props.apply(state["town"])
+	_journal.show_entries(state["town"]["jobs"])
+	if state["town"]["closed"] != _shut:
+		_shut = (state["town"]["closed"] as Array).duplicate()
+		scenery.set_closed(_shut)
 
 
 ## La hora del mundo solo cambia la luz.
@@ -156,7 +172,7 @@ func _loop(character: LowpolyCharacter, anims: Array) -> void:
 ## Aspecto de un habitante, siempre el mismo para el mismo id.
 func _resident(data: Dictionary) -> LowpolyCharacter:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = String(data["id"]).hash()
+	rng.seed = String(data.get("seed_id", data["id"])).hash()
 	var look: Dictionary = data["look"]
 	var character := LowpolyCharacter.new()
 	character.sex = "female" if String(look.get("body", "male")) == "female" else "male"
@@ -172,6 +188,8 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 		character.scale = Vector3.ONE * 0.68
 		character.beard = "sin"
 		character.refresh()
+	elif data.has("scale"):
+		character.scale = Vector3.ONE * float(data["scale"])
 	var equipment: Dictionary = data["equipment"]
 	var armored: bool = equipment.has("head") and String(equipment["head"][0]).begins_with("helmet")
 	var wear := {"chest": "chest", "legs": "legs", "boots": "feet"}
@@ -240,6 +258,7 @@ func _interface() -> void:
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.add_theme_font_size_override("font_size", 20)
 	_hud.add_child(_prompt)
+	_hud.add_child(_journal)
 	_hud.add_child(_dialog)
 	_dialog.chosen.connect(func(index: int) -> void: _choice = index)
 	_xp.position = Vector2(14, 56)
@@ -259,6 +278,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_workshop()
 	elif workshop.visible:
 		return
+	elif event.physical_keycode == KEY_J:
+		_journal.visible = not _journal.visible
+	elif event.physical_keycode == KEY_ESCAPE and _journal.visible and not inventory.visible:
+		_journal.visible = false
 	elif event.physical_keycode == KEY_I:
 		inventory.visible = not inventory.visible
 	elif event.physical_keycode == KEY_ESCAPE and inventory.visible:
@@ -295,7 +318,7 @@ func _physics_process(delta: float) -> void:
 		input["actions"]["choose"] = _choice
 		_choice = -1
 	state = server.tick(input, delta)
-	_signs.apply(state["town"])
+	_show_town()
 	for event: Dictionary in state["events"]:
 		match String(event["t"]):
 			"talk":
@@ -390,15 +413,18 @@ func _place_hero(delta: float) -> void:
 ## Todos se construyen al cargar: crearlos al acercarse daba tirones al caminar.
 func _build_npc(npc: Dictionary) -> void:
 	var data: Dictionary = npc["data"]
+	if npc.get("sub", false):
+		data = _stand_in(data)
 	var node := _resident(data)
 	npc["node"] = node
 	for mi in node.meshes:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	npc["label"] = _label3d(String(data["name"]), 2.15, 40)
+	(npc["label"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su nombre y su signo, no
 	node.add_child(npc["label"])
 	if not data.has("wander"):
-		npc["mood"] = _label3d("", 2.45, 72)
-		(npc["mood"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su signo, no
+		npc["mood"] = _label3d("", 2.15 + 0.3 / node.scale.x, 72)
+		(npc["mood"] as Label3D).pixel_size /= node.scale.x
 		node.add_child(npc["mood"])
 	var life := NpcLife.new()
 	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
@@ -407,6 +433,18 @@ func _build_npc(npc: Dictionary) -> void:
 	var paint := node.get_node("ArtPaint")
 	paint.update()
 	paint.set_process(false)
+
+
+## Quien ocupa el puesto de otro no es la misma persona: sin yelmo, otra cara, pelirrojo y más menudo.
+func _stand_in(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	out["seed_id"] = "rufo"
+	out["look"]["beard"] = ""
+	out["look"]["hair_color"] = "ginger"
+	out["equipment"].erase("head")
+	out["equipment"]["chest"] = ["armour_leather", "forest"]
+	out["scale"] = 0.9
+	return out
 
 
 ## Muestra y mueve a los habitantes cercanos.
@@ -425,6 +463,12 @@ func _update_npcs(delta: float) -> void:
 		var at := Vector3(spot.x * PX, 0.0, spot.y * PX) + life.offset
 		var who := CityServer.mind_id(id)
 		var town: Dictionary = state["town"]
+		if bool(npc.get("sub", false)) != (who in town["subs"]):
+			npc["sub"] = who in town["subs"]
+			(npc["node"] as Node).queue_free()
+			npc.erase("mood")
+			_build_npc(npc)
+			life = npc["life"]
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
 				and not who in town["absent"] \
 				and at.distance_to(hero.position) < NPC_RANGE

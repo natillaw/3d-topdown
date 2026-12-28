@@ -36,6 +36,7 @@ Segunda y tercera vuelta en `main`: combos encadenados, revés del guerrero en b
 ## Habitantes con memoria: HECHO en `main` (28 dic)
 26 habitantes, rumores, diálogo con respuestas y talleres cerrados hasta `artisans_rescued`. Mentes en `data/npc_minds.json`, reglas en `game/world/npc_mind.gd` y `town_mind.gd`, crónicas con `tools/sim_town.gd`.
 Los pisos apuntan actos con `tower.memory.record(acto, piso, etiquetas)` y `tower.complete(n)`. El capitán del piso 1: `spared_captain` o `delivered_captain`.
+Encargos (8, dos a la vez, J para verlos) y sucesos del pueblo (4) en `data/town_jobs.json` y `game/world/town_jobs.gd`; dos encargos esperan las marcas `vado_water` y `vigia_whistle`, que deben poner los pisos 2 y 7. El maestro se consulta con `TownMind.master_opinion(torre, clase)`.
 
 ## Enemigos humanos del piso 1: HECHO en `main` (28 dic)
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).

@@ -63,7 +63,7 @@ func _play(style: String) -> void:
 				var key := prompt.get_slice("_", 1) if prompt.get_slice("_", 1) == "gift" else prompt
 				if prompt.ends_with("_gift_back"):
 					key = "gift_back"
-				var pick: int = ANSWERS[style][key]
+				var pick: int = int(ANSWERS[style].get(key, 0))
 				print("  %s: «%s»" % [TownMind.short(id), said["line"]])
 				print("     → %s" % said["options"][pick])
 				print("  %s: «%s»" % [TownMind.short(id), town.choose(id, prompt, pick, tower)])
