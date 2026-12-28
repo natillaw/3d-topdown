@@ -407,14 +407,15 @@
 					"prop": ["garland", 42, 36]
 				},
 				"save": {"text": "La fiesta se queda corta y el tonel, entero.", "feel": {"bank": [3, 0, 0], "tavern": [-3, 0, 0], "bard": [-2, 0, 0]}, "after": {"tavern": "El tonel sigue lleno. Mi alma, no."}}
-			}
+			},
+			"gather": {"bard": [42, 35]}
 		},
 		{
 			"id": "refugees",
 			"title": "Gente en la puerta sur",
 			"source": "echo_stranded_guards",
 			"when_any": [{"floor": 3}, {"flag": "bridge_open"}, {"days": 4}],
-			"at": [46, 37],
+			"at": [36, 45],
 			"prop": "camp",
 			"line": "Han llegado familias con lo puesto. Preguntan si pueden quedarse en la plaza, y todo Albor te mira.",
 			"note": "Han llegado familias refugiadas y esperan respuesta en la plaza.",
@@ -428,7 +429,7 @@
 					"text": "Las familias se quedan y la plaza huele a guisos nuevos.",
 					"feel": {"carpenter": [3, 0, 0], "old_man": [2, 0, 0], "gate_guard_a": [-3, 0, 0], "tailor": [-3, 0, 0], "merchant": [-1, 0, 0]},
 					"after": {"carpenter": "Hay gente en la plaza. Tendré que hacer camas."},
-					"prop": ["tent", 46, 37]
+					"prop": ["tent", 36, 45]
 				},
 				"outside": {
 					"text": "Las familias acampan al otro lado de la muralla y Ottis cruza cada tarde con la olla.",
@@ -440,7 +441,7 @@
 					"text": "Dara apunta nombre y oficio de cada familia antes de abrirles la plaza.",
 					"feel": {"guild": [3, 1, 0], "tailor": [2, 0, 0], "tavern": [-2, 0, 0], "child": [-1, 0, 0]},
 					"after": {"guild": "Tengo una lista de gente nueva: dos tejedoras, una partera y un señor que dice ser cabra."},
-					"prop": ["tent", 46, 37]
+					"prop": ["tent", 36, 45]
 				}
 			}
 		},
@@ -483,7 +484,7 @@
 			"title": "Fiebre en Albor",
 			"source": "wounded_scout",
 			"when_any": [{"flag": "hives_burned", "days": 1}, {"days": 2, "not": ["hives_smoked"]}],
-			"at": [38, 36],
+			"at": [34, 40],
 			"prop": "sickbed",
 			"line": "Dos vecinos tiemblan de fiebre en un catre junto a la fuente. Hay que moverlos antes de que anochezca.",
 			"note": "Hay enfermos de fiebre en la plaza.",

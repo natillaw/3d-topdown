@@ -13,6 +13,42 @@ const GREEN := Color("4f8a3c")
 const STONE := Color("8f8d96")
 const FLAME := Color("ffc85e")
 const DARK := Color("2c2a33")
+const NpcLife := preload("res://client/npc_life.gd")
+## Luz cálida de las escenas: de noche es la que manda.
+const WARM := Color(1.0, 0.68, 0.36)
+## La gente de cada escena (solo se ve; no se habla con ella): rutina de data/npc_life.json, sitio [x, z] en metros
+## desde el centro, hacia dónde mira (grados) y ropa con la paleta de ArtKit.
+const FIGURES := {
+	"party": [
+		["extra_dance_a", -1.55, 1.7, 90, "female", ["flower_red", "flower_yellow", "leather"]],
+		["extra_dance_b", -0.65, 1.7, -90, "male", ["holy_deep", "wall", "wood"]],
+		["extra_toast_a", 0.85, 1.25, 80, "male", ["flower_yellow", "roof", "leather"]],
+		["extra_toast_b", 1.75, 1.35, -100, "female", ["leaves", "wall", "wood"]],
+	],
+	"camp": [
+		["extra_sit", -0.95, 0.7, 70, "female", ["dirt", "stone", "wood"]],
+		["extra_fire", 0.75, 1.05, -110, "male", ["moss", "dirt", "wood"]],
+		["extra_stand", -0.2, 1.8, 170, "female", ["stone", "underwear", "wood"]],
+		["extra_stand", 0.3, 1.75, -160, "child", ["wall", "moss", "leather"]],
+	],
+	"sickbed": [
+		["extra_tend", -0.95, 1.45, 180, "female", ["flower_white", "water_deep", "leather"]],
+		["extra_sit", 1.95, 0.85, -90, "male", ["dirt", "wood", "wood"]],
+	],
+}
+## Luces de cada escena: [x, y, z, alcance].
+const LIGHTS := {
+	"party": [[-1.6, 2.0, 1.4, 4.5], [1.6, 2.0, 1.0, 4.5]],
+	"camp": [[0.0, 0.7, 0.5, 4.0]],
+	"sickbed": [[0.4, 1.3, 0.6, 3.5]],
+}
+
+## La ciudad dice cómo se viste un personaje y a quién miran.
+var dress: Callable
+var hero: Node3D
+var _people := {}  # clave -> [[LowpolyCharacter, NpcLife]]
+var _lights := {}  # clave -> [OmniLight3D]
+var _day := 1.0
 
 var _built := {}  # "cosa@x,y" -> nodo
 var _mark: Label3D
@@ -26,6 +62,10 @@ func apply(town: Dictionary) -> void:
 		if not wanted.has(key):
 			(_built[key] as Node).queue_free()
 			_built.erase(key)
+			for pair: Array in _people.get(key, []):
+				(pair[0] as Node).queue_free()
+			_people.erase(key)
+			_lights.erase(key)  # cuelgan de la cosa: se van con ella
 	for key: String in wanted:
 		if _built.has(key):
 			continue
@@ -39,6 +79,7 @@ func apply(town: Dictionary) -> void:
 		node.position = _world(prop["at"])
 		add_child(node)
 		_built[key] = node
+		_populate(key, prop["kind"], node)
 	if _mark == null:
 		_mark = Label3D.new()
 		_mark.text = "!"
@@ -55,18 +96,70 @@ func apply(town: Dictionary) -> void:
 		_mark.position = _world(spot["at"]) + Vector3(0, 1.7, 0)
 
 
+func set_day(amount: float) -> void:
+	_day = amount
+	for key: String in _lights:
+		for light: OmniLight3D in _lights[key]:
+			light.light_energy = lerpf(2.2, 0.3, _day)
+
+
+func _populate(key: String, kind: String, node: Node3D) -> void:
+	var lights: Array = []
+	for spec: Array in LIGHTS.get(kind, []):
+		var light := OmniLight3D.new()
+		light.position = Vector3(spec[0], spec[1], spec[2])
+		light.omni_range = spec[3]
+		light.light_color = WARM
+		node.add_child(light)
+		lights.append(light)
+	_lights[key] = lights
+	set_day(_day)
+	if not dress.is_valid():
+		return
+	var people: Array = []
+	var index := 0
+	for spec: Array in FIGURES.get(kind, []):
+		index += 1
+		var child: bool = spec[4] == "child"
+		var colors: Array = spec[5]
+		var data := {"id": spec[0], "seed_id": "%s#%d" % [key, index],
+				"look": {"body": "male" if child else spec[4], "beard": ""},
+				"equipment": {"chest": ["", colors[0]], "legs": ["", colors[1]], "feet": ["", colors[2]]}}
+		if child:
+			data["scale"] = 0.66
+		var character: LowpolyCharacter = dress.call(data)
+		for mi in character.meshes:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		character.position = node.position + Vector3(spec[1], 0.0, spec[2])
+		var life := NpcLife.new()
+		life.setup(character, spec[0], deg_to_rad(float(spec[3])))
+		var paint := character.get_node("ArtPaint")
+		paint.update()
+		paint.set_process(false)
+		people.append([character, life])
+	_people[key] = people
+
+
+func _process(delta: float) -> void:
+	for key: String in _people:
+		for pair: Array in _people[key]:
+			var character: LowpolyCharacter = pair[0]
+			var shown := hero != null and character.position.distance_to(hero.position) < 24.0
+			character.visible = shown
+			character.player.active = shown
+			(pair[1] as NpcLife).active = shown
+			if shown:
+				(pair[1] as NpcLife).update(delta, [], false, hero.position)
+
+
 static func _world(cell: Array) -> Vector3:
 	return Vector3((float(cell[0]) + 0.5) * CELL, 0.0, (float(cell[1]) + 0.5) * CELL)
 
 
 func _shape(kit: Kit, kind: String) -> void:
 	match kind:
-		"party":  # mesa larga con jarras y dos faroles en palos
-			_table(kit, Vector3.ZERO, 1.5)
-			for x: float in [-0.5, -0.15, 0.2, 0.55]:
-				kit.cyl(Vector3(x, 0.56, 0.0), 0.06, 0.06, 0.14, FLAME, 8)
-			for x: float in [-1.05, 1.05]:
-				_lantern(kit, Vector3(x, 0, 0))
+		"party":
+			_party(kit)
 		"candles":
 			for i in 9:
 				var at := Vector3(cos(i * 0.7) * 0.45, 0, sin(i * 0.7) * 0.45)
@@ -79,13 +172,11 @@ func _shape(kit: Kit, kind: String) -> void:
 				var x := -1.15 + i * 0.23
 				var y := 1.65 - 0.25 * (1.0 - pow(x / 1.15, 2.0))
 				kit.box(Vector3(x, y, 0), Vector3(0.14, 0.18, 0.03), [RED, FLAME, BLUE, GREEN][i % 4])
-		"camp", "tent":
-			for side: float in [1.0, -1.0]:
-				kit.box(Vector3(side * 0.3, 0.42, 0), Vector3(0.06, 0.95, 1.0), CLOTH if kind == "tent" else PALE, Basis(Vector3.BACK, side * 0.6))
+		"camp":
+			_camp(kit)
+		"tent":
+			_tent(kit, Vector3.ZERO, CLOTH)
 			_fire(kit, Vector3(0.95, 0, 0.3))
-			if kind == "camp":
-				_sack(kit, Vector3(-0.8, 0, 0.35))
-				_sack(kit, Vector3(-0.65, 0, -0.3))
 		"campfire":
 			_fire(kit, Vector3.ZERO)
 			for x: float in [-0.6, 0.6]:
@@ -99,11 +190,7 @@ func _shape(kit: Kit, kind: String) -> void:
 			for i in 6:
 				kit.ball(Vector3(kit.rng.randf_range(-0.6, 0.6), 0.06, kit.rng.randf_range(0.2, 0.7)), Vector3.ONE * 0.07, RED, 0.2, 0)
 		"sickbed":
-			for x: float in [-0.45, 0.45]:
-				kit.box(Vector3(x, 0.16, 0), Vector3(0.55, 0.2, 1.0), WOOD)
-				kit.box(Vector3(x, 0.31, 0.08), Vector3(0.5, 0.12, 0.8), CLOTH if x < 0 else BLUE)
-				kit.ball(Vector3(x, 0.37, -0.36), Vector3(0.15, 0.13, 0.14), Color("d6a27c"))
-			kit.cyl(Vector3(0, 0, 0.6), 0.14, 0.17, 0.22, DARK, 9)
+			_sickroom(kit)
 		"lid":  # la fuente tapada
 			for i in 6:
 				kit.box(Vector3(-0.75 + i * 0.3, 0.78, 0), Vector3(0.27, 0.07, 1.6 - absf(i - 2.5) * 0.25), PALE if i % 2 else WOOD)
@@ -169,6 +256,105 @@ func _shape(kit: Kit, kind: String) -> void:
 				kit.ball(at + Vector3(0, 0.25, 0), Vector3.ONE * 0.06, [RED, FLAME, CLOTH, BLUE][i % 4], 0.1, 0)
 		_:
 			push_warning("Cosa del pueblo desconocida: " + kind)
+
+
+## Fiesta: guirnaldas entre las cuatro farolas de la calle, mesa puesta, tonel y farolillos en el suelo.
+func _party(kit: Kit) -> void:
+	var posts := [Vector3(-2.8, 2.25, -0.4), Vector3(2.8, 2.25, -0.4), Vector3(2.8, 2.25, 3.6), Vector3(-2.8, 2.25, 3.6)]
+	for i in 4:
+		_festoon(kit, posts[i], posts[(i + 1) % 4])
+	_festoon(kit, posts[0], posts[2])
+	_table(kit, Vector3(0, 0, -0.05), 2.0)
+	kit.box(Vector3(0, 0.51, -0.05), Vector3(1.9, 0.02, 0.45), RED)
+	for x: float in [-0.75, -0.3, 0.25, 0.7]:
+		kit.cyl(Vector3(x, 0.52, 0.08), 0.06, 0.065, 0.15, PALE, 8)
+	for x: float in [-0.52, 0.5]:
+		kit.ball(Vector3(x, 0.57, -0.1), Vector3(0.17, 0.08, 0.11), Color("d69a46"), 0.15, 1)
+	kit.ball(Vector3(0.0, 0.6, -0.08), Vector3(0.22, 0.12, 0.15), Color("8a4526"), 0.1, 1)
+	for i in 5:
+		kit.ball(Vector3(-0.15 + i * 0.07, 0.56, 0.14), Vector3.ONE * 0.045, RED if i % 2 else GREEN, 0.0, 0)
+	_barrel(kit, Vector3(1.75, 0, -0.35))
+	for spot: Vector3 in [Vector3(-2.35, 0, 0.5), Vector3(2.35, 0, 2.7)]:
+		_lantern(kit, spot)
+
+
+## Cuerda con banderines y bombillas cálidas, combada entre dos puntos.
+func _festoon(kit: Kit, from: Vector3, to: Vector3) -> void:
+	var count := int(from.distance_to(to) / 0.3)
+	var colors := [RED, FLAME, BLUE, GREEN]
+	var turn := Basis(Vector3.UP, atan2(-(to.z - from.z), to.x - from.x))
+	var last := from
+	for i in range(1, count + 1):
+		var t := float(i) / count
+		var at := from.lerp(to, t) + Vector3.DOWN * 0.4 * sin(PI * t)
+		var mid := (last + at) * 0.5
+		var along := at - last
+		var tilt := Basis(Vector3.UP, atan2(-along.z, along.x)) * Basis(Vector3.BACK, atan2(along.y, Vector2(along.x, along.z).length()))
+		kit.box(mid, Vector3(along.length(), 0.025, 0.025), DARK, tilt)
+		if i % 2:
+			kit.box(at + Vector3(0, -0.11, 0), Vector3(0.15, 0.2, 0.02), colors[(i / 2) % 4], turn)
+		elif i < count:
+			kit.ball(at + Vector3(0, -0.06, 0), Vector3.ONE * 0.06, FLAME, 0.0, 1, Kit.Kind.GLOW)
+		last = at
+
+
+## Refugiados: dos tiendas remendadas, carro con fardos, hoguera con olla y ropa tendida.
+func _camp(kit: Kit) -> void:
+	_tent(kit, Vector3(1.45, 0, -0.35), CLOTH)
+	_tent(kit, Vector3(-1.5, 0, -0.55), Color("9c8a6a"))
+	_fire(kit, Vector3(0.0, 0, 0.75))
+	kit.ball(Vector3(0.0, 0.34, 0.75), Vector3(0.15, 0.12, 0.15), DARK, 0.0, 1, Kit.Kind.METAL)
+	for x: float in [-0.25, 0.25]:
+		kit.box(Vector3(x, 0.28, 0.75), Vector3(0.03, 0.56, 0.03), DARK, Basis(Vector3.BACK, x * 1.2))
+	kit.box(Vector3(-0.95, 0.15, 0.7), Vector3(0.34, 0.3, 0.34), PALE)  # donde se sienta
+	kit.box(Vector3(0.1, 0.45, -1.15), Vector3(1.25, 0.16, 0.7), WOOD)
+	for x: float in [-0.4, 0.6]:
+		for z: float in [-1.52, -0.78]:
+			kit.cyl(Vector3(x, 0.27, z), 0.27, 0.27, 0.08, DARK, 10, 0, Basis(Vector3.RIGHT, PI / 2))
+	for i in 4:
+		kit.ball(Vector3(-0.3 + i * 0.27, 0.68 + (i % 2) * 0.08, -1.15), Vector3(0.2, 0.17, 0.22), [PALE, RED, BLUE, CLOTH][i], 0.15, 1)
+	_sack(kit, Vector3(1.0, 0, 1.3))
+	_sack(kit, Vector3(-1.6, 0, 0.75))
+	for x: float in [1.35, 2.55]:
+		kit.cyl(Vector3(x, 0, 0.75), 0.035, 0.035, 1.15, WOOD, 6)
+	kit.box(Vector3(1.95, 1.12, 0.75), Vector3(1.2, 0.02, 0.02), DARK)
+	for i in 3:
+		kit.box(Vector3(1.6 + i * 0.35, 0.92, 0.75), Vector3(0.25, 0.38, 0.02), [BLUE, CLOTH, RED][i])
+
+
+## Fiebre: tres camastros con quien delira dentro, biombo de sábanas, palangana, frascos y un farol.
+func _sickroom(kit: Kit) -> void:
+	for i in 3:
+		var x: float = [-1.5, -0.45, 0.85][i]
+		kit.box(Vector3(x, 0.17, 0.55), Vector3(0.62, 0.2, 1.25), WOOD)
+		kit.box(Vector3(x, 0.31, 0.55), Vector3(0.56, 0.1, 1.18), CLOTH)
+		kit.ball(Vector3(x, 0.4, 0.68), Vector3(0.24, 0.13, 0.46), [BLUE, GREEN, RED][i], 0.05, 1)
+		kit.box(Vector3(x, 0.39, 0.05), Vector3(0.34, 0.09, 0.24), Color("f4f1e6"))
+		kit.ball(Vector3(x, 0.49, 0.08), Vector3(0.13, 0.12, 0.13), Color("d6a27c"))
+		kit.box(Vector3(x, 0.59, 0.1), Vector3(0.2, 0.05, 0.11), Color("a9dcff"))  # paño en la frente
+	for x: float in [-2.05, -0.95, 0.15, 1.45]:
+		kit.cyl(Vector3(x, 0, -0.35), 0.03, 0.03, 1.35, WOOD, 6)
+	for i in 3:
+		kit.box(Vector3([-1.5, -0.4, 0.8][i], 0.9, -0.35), Vector3([1.0, 1.0, 1.2][i], 0.85, 0.03), CLOTH if i != 1 else Color("f4f1e6"))
+	kit.box(Vector3(1.5, 0.2, 0.2), Vector3(0.4, 0.4, 0.4), PALE)  # mesita
+	kit.cyl(Vector3(1.5, 0.4, 0.2), 0.11, 0.16, 0.1, STONE, 9)
+	for i in 3:
+		kit.cyl(Vector3(1.37 + i * 0.12, 0.4, 0.05), 0.035, 0.035, 0.13 + i * 0.03, [GREEN, BLUE, RED][i], 7)
+	kit.box(Vector3(1.95, 0.14, 0.85), Vector3(0.3, 0.28, 0.3), WOOD)  # taburete
+	_lantern(kit, Vector3(0.2, 0, 1.3))
+
+
+func _tent(kit: Kit, at: Vector3, cloth: Color) -> void:
+	for side: float in [1.0, -1.0]:
+		kit.box(at + Vector3(side * 0.3, 0.42, 0), Vector3(0.06, 0.95, 1.0), cloth, Basis(Vector3.BACK, side * 0.6))
+	kit.box(at + Vector3(0.36, 0.45, 0.52), Vector3(0.02, 0.22, 0.2), PALE if cloth == CLOTH else RED, Basis(Vector3.BACK, 0.6))  # remiendo
+
+
+func _barrel(kit: Kit, at: Vector3) -> void:
+	kit.cyl(at, 0.24, 0.3, 0.3, PALE, 10)
+	kit.cyl(at + Vector3(0, 0.3, 0), 0.3, 0.24, 0.3, PALE, 10)
+	for y: float in [0.1, 0.48]:
+		kit.cyl(at + Vector3(0, y, 0), 0.29, 0.29, 0.05, DARK, 10)
 
 
 func _table(kit: Kit, at: Vector3, width: float) -> void:
