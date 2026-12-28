@@ -3,14 +3,14 @@
 	"modifiers": {
 		"fast_foes": {
 			"name": "Enemigos veloces",
-			"description": "Los enemigos se mueven un 20 % mas rapido. +20 % de XP.",
+			"description": "Los enemigos se mueven un 20 % más rápido. +20 % de XP.",
 			"enemy_speed": 1.2,
 			"xp_mult": 1.2,
 			"min_floor": 4
 		},
 		"brutal": {
 			"name": "Golpes brutales",
-			"description": "Los enemigos pegan un 30 % mas fuerte. +20 % de XP, mas botin.",
+			"description": "Los enemigos pegan un 30 % más fuerte. +20 % de XP, más botín.",
 			"enemy_damage": 1.3,
 			"xp_mult": 1.2,
 			"loot_mult": 1.3,
@@ -18,21 +18,21 @@
 		},
 		"tough": {
 			"name": "Piel dura",
-			"description": "Los enemigos tienen un 30 % mas de vida. +35 % de XP.",
+			"description": "Los enemigos tienen un 30 % más de vida. +35 % de XP.",
 			"enemy_health": 1.3,
 			"xp_mult": 1.35,
 			"min_floor": 5
 		},
 		"bounty": {
-			"name": "Botin abundante",
-			"description": "Mas objetos suelta cada enemigo, pero aguantan un 10 % mas.",
+			"name": "Botín abundante",
+			"description": "Más objetos suelta cada enemigo, pero aguantan un 10 % más.",
 			"enemy_health": 1.1,
 			"loot_mult": 1.8,
 			"min_floor": 2
 		},
 		"frenzy": {
 			"name": "Frenesi",
-			"description": "Enemigos un 15 % mas rapidos y fuertes. +30 % de XP.",
+			"description": "Enemigos un 15 % más rápidos y fuertes. +30 % de XP.",
 			"enemy_speed": 1.15,
 			"enemy_damage": 1.15,
 			"xp_mult": 1.3,

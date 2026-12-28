@@ -26,7 +26,7 @@
 		"phase_pause": 1.2
 	},
 	"completion_xp": {
-		"level_fraction": 0.5,
+		"level_fraction": 0.55, "first_floor_fraction": 0.7,
 		"boss_multiplier": 1.25
 	},
 	"tiers": [
@@ -727,7 +727,7 @@
 		},
 		{
 			"tier": 9,
-			"name": "Jardin Cristalino",
+			"name": "Jardín Cristalino",
 			"placeholder": true,
 			"theme": {
 				"floor": [
@@ -885,7 +885,7 @@
 	},
 	"playable_floors": 20,
 	"kill_xp": {
-		"level_fraction": 0.022, "first_floor_fraction": 0.032,
+		"level_fraction": 0.008, "first_floor_fraction": 0.014,
 		"reference_xp": 30
 	}
 }

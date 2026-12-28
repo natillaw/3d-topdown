@@ -67,7 +67,7 @@
 			"tags": ["cruel", "brave"],
 			"imp": 3,
 			"who": ["alchemist", "hunter", ["merchant", 1], ["guild", 1]],
-			"gist": ["abriste el vado a la brava para que pasaran pronto", "quemaste las colmenas del Vado", "prendiste fuego a las colmenas y ni miraste atrás"],
+			"gist": ["abriste el vado a la brava para que pasarán pronto", "quemaste las colmenas del Vado", "prendiste fuego a las colmenas y ni miraste atrás"],
 			"sets": "hives_burned"
 		},
 		"freed_children_first": {
@@ -417,7 +417,7 @@
 				[{"flag": "mira_no_honey"}, "Sin miel ni cera no hay jarabe; hiervo corteza y rezo, y yo no rezo."],
 				[{"flag": "mira_promise", "not": ["mira_remembers", "mira_hurt"]}, "¿Sigue en pie lo del relicario? Tengo los guantes puestos desde el martes."],
 				[{"flag": "mira_refused"}, "No te guardo rencor; recordaré por otro camino, o no."],
-				[{"flag": "mira_remembers"}, "Recuerdo una cocina amarilla y alguien que me llamaba Mirela; no sé si llorar o anotarlo."],
+				[{"flag": "mira_remembers"}, "Recuerdo una cocina amarilla y alguien que me llamaba Mírela; no sé si llorar o anotarlo."],
 				[{"flag": "mira_hurt"}, "La mano mala no coge el cuentagotas; no pongas esa cara, tengo otra."],
 				[{"flag": "mira_home"}, "He decidido que fui quien soy ahora, con notas al margen."],
 				[{"flag": "moved_alchemist"}, "Duermo junto a la fuente, donde desperté; por si vuelve algo."],

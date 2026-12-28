@@ -775,6 +775,16 @@ func grant_kill_xp(enemy: Object) -> void:
 	grant_xp(base, enemy.position)
 
 
+## XP por un acto u objetivo de un piso: `share` es su parte del total del piso (cuatro actos: 0.25 cada uno; el piso
+## de una vez: 1). La llama el piso una sola vez por logro. Con el mismo recorte que las bajas si vas sobrado.
+## Devuelve la XP dada. El total por piso está en data/tower.json > completion_xp; pesa más que matar.
+func grant_floor_xp(floor_number: int, share: float = 1.0) -> int:
+	var over := level - (floor_number + 1)
+	var amount := roundi(float(TowerCatalog.completion_xp(floor_number)) * share * clampf(1.0 - 0.4 * float(over), 0.1, 1.0))
+	grant_xp(amount, position)
+	return amount
+
+
 ## Suma XP (p. ej. al matar un enemigo) y sube de nivel las veces que haga falta.
 ## Subir de nivel recalcula los stats, cura del todo y equipa las skills que se
 ## desbloquean en los slots libres.

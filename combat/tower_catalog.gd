@@ -164,7 +164,8 @@ static func completion_xp(floor_number: int) -> int:
 	# XP de piso = una fraccion de lo que cuesta el nivel que se tiene al llegar a el (piso N = nivel N): asi
 	# completar la mision principal de cada piso da casi un nivel y el ritmo no depende de los numeros del piso.
 	var level_cost := Progression.xp_to_next(clampi(floor_number, 1, Progression.max_level() - 1))
-	var base := int(round(float(spec["level_fraction"]) * float(level_cost)))
+	var fraction := float(spec.get("first_floor_fraction" if floor_number == 1 else "level_fraction", spec["level_fraction"]))
+	var base := int(round(fraction * float(level_cost)))
 	return int(round(float(base) * float(spec["boss_multiplier"]))) if spike_kind(floor_number) != "" else base
 
 
