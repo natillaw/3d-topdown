@@ -212,7 +212,7 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 	var anti := _cfg(foe, "anti_flee")
 	if not anti.is_empty() and foe._ready_attack(anti["attack"]) and distance >= float(anti["from"]) \
 			and distance <= _trigger(foe, anti["attack"]) and world.clear_shot(foe.position, warrior.position) \
-			and (rushing or _target_velocity.dot(to) > 40.0 or foe._quiet > 2.0):
+			and _target_velocity.dot(to) > 40.0:
 		foe.facing = (warrior.position + _target_velocity * float(foe._attack(anti["attack"])["windup"]) - foe.position).normalized()
 		_attack(foe, anti["attack"], anti["attack"])
 		return
