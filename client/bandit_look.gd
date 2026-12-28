@@ -31,8 +31,11 @@ static func telegraph(fighter: Fighter, fx: CombatFx, attack: Dictionary, at: Ve
 	if String(attack["shape"]) != "projectile":
 		fighter.telegraph(attack["clip"], seconds)
 		return fx.warn(attack, at, seconds)
-	# El tirador: tensa y apunta con una línea (la andanada, con su abanico) hasta que suelta.
-	fighter.start_clip("arc_draw_hold")
+	# El tirador tensa (los demás arman el brazo) y la línea, o el abanico, apunta hasta que suelta.
+	if fighter.class_id == "archer":
+		fighter.start_clip("arc_draw_hold")
+	else:
+		fighter.telegraph(attack["clip"], seconds)
 	var dir := Vector3(attack["dir"][0], 0, attack["dir"][1])
 	var reach: float = attack["range"] * PX
 	var spread := float(attack.get("arc", 0.0))
@@ -43,7 +46,7 @@ static func telegraph(fighter: Fighter, fx: CombatFx, attack: Dictionary, at: Ve
 
 ## El golpe sale.
 static func strike(fighter: Fighter, fx: CombatFx, attack: Dictionary) -> void:
-	if String(attack["shape"]) == "projectile":
+	if String(attack["shape"]) == "projectile" and fighter.class_id == "archer":
 		fighter.start_clip("arc_release")
 	elif not attack["leap"]:
 		fx.trail(fighter, "hurt", 0.14)
@@ -156,23 +159,84 @@ static func _sash(fighter: Fighter, wear: Array[Node3D], cloth: Material) -> voi
 	_wear(fighter, wear, ["pelvis"], _box(0.09, 0.3, 0.03), Vector3(0.11, 0.87, 0.19), cloth, Vector3(-0.08, 0, 0.12))
 
 
-## Capa de dos caras, en dos tramos para que abra hacia abajo, colgada del pecho.
+## Capa en `Cape.SPANS` tramos colgada de los hombros: se abre hacia abajo, se dobla y sigue el movimiento.
 static func _cape(fighter: Fighter, wear: Array[Node3D], cloth: Material, top: float, bottom: float, from: float, to: float) -> void:
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)  # caras planas: las dos caras no promedian sus normales
-	var rows := [[top * 0.5, from, -0.16], [lerpf(top, bottom, 0.5) * 0.5, lerpf(from, to, 0.5), -0.27], [bottom * 0.5, to, -0.36]]
-	for r in 2:
-		var a: Array = rows[r]
-		var b: Array = rows[r + 1]
-		var quad := [Vector3(-a[0], a[1], a[2]), Vector3(a[0], a[1], a[2]), Vector3(b[0], b[1], b[2]), Vector3(-b[0], b[1], b[2])]
-		for order: Array in [[0, 1, 2, 0, 2, 3], [2, 1, 0, 3, 2, 0]]:
-			for i: int in order:
-				tool.set_color(Color.WHITE)
-				tool.set_uv(Vector2(quad[i].x, quad[i].y))
-				tool.add_vertex(quad[i])
-	tool.generate_normals()
-	_wear(fighter, wear, ["spine_03"], tool.commit(), Vector3.ZERO, cloth)
+	_hang(fighter, wear, ["spine_03"], Cape.new(fighter, cloth, top, bottom, from - to), Vector3(0, from, -0.17))
+
+
+class Cape extends Node3D:
+	const SPANS := 3
+
+	var fighter: Node3D
+	var span := 0.0  # largo de cada tramo, en metros del personaje en reposo
+	var _parts: Array[MeshInstance3D] = []
+	var _bend: Array[float] = []
+	var _last := Vector3.INF
+	var _velocity := Vector3.ZERO
+	var _time := 0.0
+
+	func _init(of: Node3D, cloth: Material, top: float, bottom: float, length: float) -> void:
+		fighter = of
+		span = length / SPANS
+		process_priority = 100  # con la pose del cuadro ya puesta
+		for i in SPANS:
+			var part := MeshInstance3D.new()
+			part.mesh = _panel(lerpf(top, bottom, i / float(SPANS)), lerpf(top, bottom, (i + 1.0) / SPANS))
+			part.material_override = cloth
+			part.top_level = true
+			add_child(part)
+			_parts.append(part)
+			_bend.append(0.12)
+
+	## Un tramo de dos caras, colgando desde su borde de arriba, con tres pliegues para que no parezca una tabla.
+	func _panel(upper: float, lower: float) -> ArrayMesh:
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tool.set_smooth_group(-1)  # caras planas: cada pliegue coge la luz a su manera
+		var folds := [[-0.5, 0.05], [-0.22, -0.035], [0.0, 0.025], [0.24, -0.04], [0.5, 0.05]]
+		for f in folds.size() - 1:
+			var left: Array = folds[f]
+			var right: Array = folds[f + 1]
+			var quad := [Vector3(left[0] * upper, 0.012, left[1] * upper), Vector3(right[0] * upper, 0.012, right[1] * upper),
+					Vector3(right[0] * lower, -span, right[1] * lower), Vector3(left[0] * lower, -span, left[1] * lower)]
+			for order: Array in [[0, 1, 2, 0, 2, 3], [2, 1, 0, 3, 2, 0]]:
+				for i: int in order:
+					tool.set_color(Color.WHITE)
+					tool.set_uv(Vector2(quad[i].x, quad[i].y))
+					tool.add_vertex(quad[i])
+		tool.generate_normals()
+		return tool.commit()
+
+	func _process(delta: float) -> void:
+		if delta <= 0.0 or not is_inside_tree():
+			return
+		var at := global_position
+		var moved := (at - _last) / delta if _last != Vector3.INF else Vector3.ZERO
+		if moved.length() > 25.0:  # reaparece en otro sitio
+			moved = Vector3.ZERO
+		_last = at
+		_velocity = _velocity.lerp(moved, minf(1.0, 8.0 * delta))
+		_time += delta
+		var ahead := global_basis.z
+		ahead.y = 0.0
+		ahead = ahead.normalized() if ahead.length() > 0.01 else fighter.global_basis.z.normalized()
+		var yaw := Basis.looking_at(-ahead)
+		var grow := fighter.global_basis.get_scale()
+		var speed := _velocity.dot(ahead)
+		# Si lo que cuelga no cabe hasta el suelo (agachado), la capa se tiende hacia atrás.
+		var room := clampf((at.y - fighter.global_position.y - 0.04) / (span * SPANS * grow.y), 0.0, 1.0)
+		var floor_bend := acos(room)
+		var joint := at
+		for i in SPANS:
+			var share := (i + 1.0) / SPANS
+			var flutter := sin(_time * 7.0 - i * 1.4) * (0.02 + 0.03 * minf(absf(speed), 4.0)) * share
+			var target := 0.05 + i * 0.13 + clampf(speed * 0.24, -0.1, 1.1) * share + clampf(-_velocity.y * 0.1, 0.0, 0.8) * share + flutter
+			target = clampf(maxf(target, floor_bend * (0.75 + 0.25 * i)), 0.04, 1.5)
+			# Cada tramo llega con retraso respecto al de arriba: así ondea.
+			_bend[i] = lerpf(_bend[i], target, minf(1.0, (13.0 - i * 3.5) * delta))
+			var turn := yaw * Basis(Vector3.RIGHT, _bend[i])
+			_parts[i].global_transform = Transform3D(turn.scaled_local(grow), joint)
+			joint += turn * Vector3(0, -span * grow.y, 0)
 
 
 ## Maza a dos manos hecha a mano: mango de madera, cabeza de hierro y seis pinchos. Sustituye a la espada.
