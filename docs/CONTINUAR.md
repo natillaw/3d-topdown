@@ -31,7 +31,11 @@ Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anim
 ## Pulido de movimiento (28 dic)
 En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de los golpes) y remates grandes sobre un abierto en guerrero y pícaro.
 Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
-Segunda vuelta también en `main`: combos encadenados de guerrero y pícaro, pies que no patinan, grito con llamas bajas. En marcha: la misma pasada para el arquero (`pulido`), dos retoques del mago (`mago`: arranque de la Cadena y base del destello del Meteoro) y el rival nuevo (`bandido`). Falta: combos de las evoluciones del guerrero y el reposo del pícaro mirando abajo a la izquierda.
+Segunda y tercera vuelta en `main`: combos encadenados, revés del guerrero en barrido, pies que no patinan, codos del arquero, grito con llamas bajas. Falta: el reposo del pícaro mirando abajo a la izquierda. Las evoluciones del guerrero tienen clips, pero `evolutions` está vacío en `warrior.json`: aún no se eligen.
+
+## Bandido espadachín: HECHO en `main` (28 dic)
+Persigue, desvía, finta, castiga el machaque y se enfurece. Números y medidas en `docs/kits/BANDIDO.md`. Solo clic pierde con las cuatro clases.
+Fuera de meta: el mago A gana solo el 51 % (se queda sin maná); se ajusta en `mago`. Después, duelos entre clases.
 
 ## Pícaro: HECHO en `main` (28 dic)
 Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
@@ -43,7 +47,7 @@ Por revisar: el dardo lanzado retrocediendo pega x0,22 (quizá demasiado poco cu
 
 ## Arquero: HECHO en `main` (28 dic)
 Concentración 10 por disparo, castigo al quedarse sin ella, animaciones nuevas, cepo, lluvia y perfecto legibles. Números en `docs/kits/ARQUERO.md`.
-Segunda vuelta también en `main`: verde propio, retrocede mirando al blanco, pies que no patinan y remate grande. Queda: patina el despegue del salto si viene de correr.
+Segunda vuelta también en `main`: verde propio, retrocede mirando al blanco, pies que no patinan y remate grande.
 
 ## Ramas a medias (sin revisar ni probar; se cortaron por el límite de uso)
 | Rama | Qué es | Qué falta |

@@ -66,7 +66,9 @@ func swing(fighter: Fighter, clip: String, at: float, ramp: String) -> void:
 		return
 	var start := maxf(0.0, float(info["contact"][0]) - at - TRAIL_BEFORE)
 	var length: float = float(info["contact"][1]) - at - start + 0.05
-	_later.append([start, func() -> void: trail(fighter, ramp, maxf(length, 0.08))])
+	_later.append([start, func() -> void:
+		fighter.trail_side = "l" if clip == "ber_basic_2" else "r"
+		trail(fighter, ramp, maxf(length, 0.08))])
 
 
 ## Estela en la hoja de `fighter` durante `seconds`.

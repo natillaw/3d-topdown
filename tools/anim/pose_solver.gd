@@ -39,6 +39,7 @@ var leg_scale := 1.0
 var tip := LONG_TIP                  # largo del arma del clip
 var empty_wrist := WRIST_MAX         # cuánto dobla la muñeca de una mano vacía para orientar el pulgar
 var stats := {}                      # diagnóstico acumulado del clip
+var elbow_step := 0.0                # tope de giro del codo por fotograma (rad); 0 = sin tope
 
 var _id := {}
 var _held := Vector3.UP  # hoja que agarra la segunda mano
@@ -47,6 +48,7 @@ var _miss := 0.0         # distancia de esa mano al mango
 var _excess := 0.0       # lo que le falta al último brazo para llegar
 var _frozen := false  # el primer fotograma de un clip enlazado conserva el giro tal cual
 var _roll := {}  # lado -> giro del antebrazo en el fotograma anterior; vaciar al empezar un clip
+var _poles := {}  # lado -> hacia dónde salía el codo en el fotograma anterior
 
 
 ## Empieza un clip. `rolls` = giros de antebrazo con los que acaba el clip anterior, para que enlacen sin tirón.
@@ -54,6 +56,7 @@ func restart(rolls := {}) -> void:
 	_roll = rolls.duplicate()
 	_frozen = not rolls.is_empty()
 	stats = {}
+	_poles = {}
 
 
 func rolls() -> Dictionary:
@@ -310,8 +313,16 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var across := clampf((facing.inverse() * line).x * -out, 0.0, 1.0)
 	var pole := facing * Vector3(out * 0.65, -0.75, -0.5).lerp(Vector3(out, -0.25, 0.35), high) \
 			.lerp(Vector3(out * 0.7, -0.55, 0.45), across * 0.7)
-	pole = (pole - line * pole.dot(line)).normalized()
-	pole = Basis(line, deg_to_rad(swivel) * -out) * pole
+	var flat := pole - line * pole.dot(line)
+	pole = Basis(line, deg_to_rad(swivel) * -out) * flat.normalized()
+	if elbow_step > 0.0:  # con la mano alineada con `pole` el codo no está definido y saltaba de lado a lado
+		var last: Vector3 = _poles.get(side, Vector3.ZERO)
+		last -= line * last.dot(line)
+		if last.length_squared() > 0.000001:
+			last = last.normalized()
+			var step := elbow_step * clampf(flat.length() * 1.5, 0.15, 1.0)
+			pole = Basis(line, clampf(last.signed_angle_to(pole, line), -step, step)) * last
+		_poles[side] = pole
 	var bend := acos(clampf((upper * upper + span * span - lower * lower) / (2.0 * upper * span), -1.0, 1.0))
 	# El codo acompaña un poco al giro del antebrazo que traía del fotograma anterior.
 	var roll: float = _roll.get(side, 0.0)
@@ -321,6 +332,8 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var elbow := shoulder + upper_dir * upper
 	var fore := (shoulder + line * span - elbow).normalized()
 	var forearm := _along(fore, -pole)
+	if elbow_step > 0.0:  # con el codo doblado más de 90° sobre esa línea, lo anterior daba media vuelta
+		forearm = Basis(Quaternion(upper_dir, fore)) * global[upper_id].basis
 	var empty := blade == Vector3.ZERO
 	if empty:  # mano vacía: pulgar arriba y al frente, muñeca recta
 		var natural := facing * Vector3(-out * 0.15, 0.55, 0.8)
