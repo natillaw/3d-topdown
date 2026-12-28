@@ -91,7 +91,7 @@ func _ready() -> void:
 	arena.scripted_input = _drive
 	add_child(arena)
 	if "cerca" in args:
-		arena.camera.size = 5.0
+		arena.camera.size = 6.5
 	var old: Fighter = arena.hero
 	if old.sex != sex or "armadura" in args:
 		arena.hero = arena._fighter(sex, "neutra" if sex == "female" else "duro", "coleta", "", ["chest", "hands", "legs", "boots"] if "armadura" in args else [])
@@ -195,6 +195,10 @@ func _measure(at: int, frame: int) -> void:
 	var skeleton := hero.skeleton
 	var id: String = line[at][0]
 	var since := frame - _starts[at]
+	if id == OS.get_environment("VER"):  # traza cuadro a cuadro de un tramo
+		var world: CombatWorld = arena.server.world
+		print("%3d %-22s t %.3f peso %.2f piernas %.2f | v %.2f gesto %s loco '%s' run %.2f | estado %d pos %s | pie_l %s pie_r %s" % [since, hero._clip, hero._clip_time, hero._weight, hero._legs_weight,
+				hero._velocity.length(), hero._gesture, hero._loco, hero._run, world.player.state, world.player.position.round(), hero._soles["l"]["on"], hero._soles["r"]["on"]])
 	var pose := {}
 	var moved := false
 	for bone: String in LIMBS:
@@ -235,12 +239,17 @@ func _measure(at: int, frame: int) -> void:
 			_feet.erase(side)
 			continue
 		deep = maxf(deep, maxf(float(_rest["ball_l"]) - (ball.y - hero.position.y), float(_rest["ball_leaf_l"]) - (toe.y - hero.position.y)))
+		if id == OS.get_environment("PIE"):
+			var sole: Dictionary = hero._soles[side]
+			print("%3d %s alto %.3f x %.2f z %.2f | cuerpo %.2f %.2f | on %s paso %.2f off %.2f | fase %.2f %s t %.3f piernas %.2f v %.1f" % [since, side, ball.y - hero.position.y - float(_rest["ball_l"]), ball.x, ball.z, hero.position.x, hero.position.z,
+					sole["on"], sole["step"], (sole["off"] as Vector3).length(), hero._phase, hero._clip, hero._clip_time, hero._legs_weight, hero._velocity.length()])
 		var down := ball.y - hero.position.y < float(_rest["ball_l"]) + 0.02 and frame > 2
-		var foot: Dictionary = _feet.get_or_add(side, {"down": false, "from": ball, "far": 0.0, "id": id})
+		var foot: Dictionary = _feet.get_or_add(side, {"down": false, "from": ball, "far": 0.0, "id": id, "since": since})
 		if down and not foot["down"]:
 			foot["from"] = ball
 			foot["far"] = 0.0
 			foot["id"] = id
+			foot["since"] = since
 		elif down:
 			foot["far"] = maxf(foot["far"], Vector2(ball.x - foot["from"].x, ball.z - foot["from"].z).length())
 		elif foot["down"]:
@@ -260,6 +269,8 @@ func _step(foot: Dictionary) -> void:
 	entry[0] += 1
 	if foot["far"] > SLIP:
 		entry[1] += 1
+		if OS.get_environment("VER") == "pasos":
+			print("patina %s %.0f cm, apoyo de %d a %d" % [foot["id"], foot["far"] * 100, foot["since"], tick - _starts[_segment()]])
 	entry[2] = maxf(entry[2], foot["far"])
 
 
@@ -301,7 +312,7 @@ func _shot(at: int) -> void:
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
 	var size := Vector2(CROP) * (image.get_height() / 720.0)
-	var spot := camera.unproject_position(arena.hero.position + Vector3.UP * 1.1) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
+	var spot := camera.unproject_position(arena.hero.position + Vector3.UP * (0.6 if "cerca" in OS.get_cmdline_user_args() else 1.1)) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
 	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
 	cut.blit_rect(image, Rect2i(Vector2i(spot), Vector2i(size)), Vector2i.ZERO)
 	cut.resize(CELL.x, CELL.y)

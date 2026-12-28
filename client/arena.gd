@@ -422,7 +422,9 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	# Tras el contacto, si se echa a andar, las piernas mandan y el cuerpo se gira hacia donde va.
-	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6
+	# Si se golpea andando hacia atrás, sigue de cara al rival: darse la vuelta entre golpe y golpe del combo lo rompía.
+	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6 \
+			and velocity.normalized().dot(Vector2(data["attack_dir"][0], data["attack_dir"][1])) > -0.35
 	if data["state"] != 0 and not leaving:
 		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), true)
 	elif data["blocking"]:
