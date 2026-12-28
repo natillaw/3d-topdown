@@ -27,7 +27,7 @@ func _sync(nodes: Dictionary, list: Array, owners: Dictionary, zone: bool) -> vo
 			if fx != null:
 				node = fx.make_zone(data) if zone else fx.make_projectile(data)
 			if node == null:
-				node = _zone(data) if zone else _shot()
+				node = _zone(data) if zone else _shot(String(data["visual"]))
 			nodes[id] = node
 			add_child(node)
 		var at: Array = data["position"]
@@ -40,7 +40,23 @@ func _sync(nodes: Dictionary, list: Array, owners: Dictionary, zone: bool) -> vo
 			nodes.erase(id)
 
 
-func _shot() -> Node3D:
+## Flechas y cuchillos de los bandidos: la flecha del arquero, oscurecida (el cuchillo, más corto y de hierro).
+func _bandit_shot(knife: bool) -> Node3D:
+	var arrow := (load("res://assets/models/lowpoly/arrow.glb") as PackedScene).instantiate() as Node3D
+	var dark := ArtKit.material("metal_dark" if knife else "wood", Color(0.75, 0.7, 0.75) if knife else Color(0.55, 0.45, 0.42), true)
+	for mesh: MeshInstance3D in arrow.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = dark
+	arrow.position.z = -0.45
+	arrow.rotation.x = PI / 2.0  # la punta (+Y) al frente
+	arrow.scale = Vector3(3.2, 0.7, 3.2) if knife else Vector3(1.8, 1.2, 1.8)
+	var holder := Node3D.new()
+	holder.add_child(arrow)
+	return holder
+
+
+func _shot(visual := "") -> Node3D:
+	if visual.begins_with("bandit_"):
+		return _bandit_shot(visual == "bandit_dagger")
 	var mesh := CapsuleMesh.new()
 	mesh.radius = 0.07
 	mesh.height = 0.5
