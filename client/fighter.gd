@@ -612,7 +612,7 @@ func _dragged(shift: float, rotations: Array, positions: Array) -> void:
 	var weight := smoothstep(0.0, 1.0, _drag_weight)
 	var own := smoothstep(0.3, 1.5, _velocity.length())  # si además anda, las piernas son suyas
 	var legs := weight * (1.0 - 0.85 * own)
-	var torso := weight * (1.0 - 0.25 * own)
+	var torso := weight * (1.0 - 0.1 * own)
 	var time := _drag_time + shift
 	var live := 0.55 + 0.65 * _drag_force
 	var wobble := (sin(time * TAU * 1.7) + 0.6 * sin(time * TAU * 3.1 + 1.3)) / 1.6 * live
@@ -625,10 +625,10 @@ func _dragged(shift: float, rotations: Array, positions: Array) -> void:
 	for side: String in ["l", "r"]:
 		feet[side] = _place_of(_legs[side][2], rotations, positions)
 	var held := _place_of(_parents[_pelvis], rotations, positions).basis.inverse()
-	positions[_pelvis] += held * ((-pull * 0.10 - _up * 0.13) * legs)
+	positions[_pelvis] += held * ((-pull * 0.13 - _up * 0.02) * legs)
 	var away := _up.cross(-pull).normalized()
-	var lean := deg_to_rad(15.0 + 6.0 * _drag_force + 4.0 * wobble) * torso
-	var roll := Quaternion(pull, deg_to_rad(6.0) * sway * torso)
+	var lean := deg_to_rad(23.0 + 8.0 * _drag_force + 5.0 * wobble) * torso
+	var roll := Quaternion(pull, deg_to_rad(8.0) * sway * torso)
 	_turn(_pelvis, Quaternion(away, lean * 0.45), rotations, positions)
 	_turn(_spine, roll * Quaternion(away, lean * 0.55), rotations, positions)
 	_turn(skeleton.find_bone("spine_02"), Quaternion(_up, _drag_look * 0.28 * torso), rotations, positions)
@@ -644,10 +644,10 @@ func _dragged(shift: float, rotations: Array, positions: Array) -> void:
 		var ankle: Transform3D = feet[side]
 		var out := left if side == "l" else -left
 		var lead := lead_left if side == "l" else 1.0 - lead_left
-		var spot := ankle.origin + (out * 0.05 - pull * 0.06).lerp(pull * 0.24 + out * 0.05, lead) * legs
+		var spot := ankle.origin + (out * 0.05 - pull * 0.06).lerp(pull * 0.24 + out * 0.04, lead) * legs
 		var tap := pow(maxf(0.0, sin(time * TAU * 1.4 + (0.0 if side == "l" else PI))), 4.0)
 		spot += _up * (0.07 * tap * still * legs)
-		_reach(bones.slice(0, 3), spot, ankle.basis, rotations, positions)
+		_swing_to(bones.slice(0, 3), spot, ankle.basis, rotations, positions)
 	for side: String in ["l", "r"]:
 		_balance(side, torso, pull, left if side == "l" else -left, ahead, wobble, sway, rotations, positions)
 
@@ -670,11 +670,12 @@ func _balance(side: String, amount: float, pull: Vector3, out: Vector3, ahead: V
 		if side == "l":
 			return
 		shoulder = _place_of(chain[0], rotations, positions).origin
-		spot += (out * 0.10 + pull * 0.10 - _up * (0.08 + 0.07 * wobble)) * amount
+		spot += (out * 0.20 + pull * 0.18 - _up * (0.24 + 0.11 * wobble)) * amount
 		var left := _frame * Vector3.RIGHT
-		facing = Basis(left, deg_to_rad(20.0 + 14.0 * wobble) * amount) * Basis(_up, deg_to_rad(-12.0 * sway) * amount) * facing
+		facing = Basis(left, deg_to_rad(34.0 + 20.0 * wobble) * amount) * Basis(_up, deg_to_rad(-22.0 * sway) * amount) * facing
 	else:
-		var toward := (out * 0.85 + pull * 0.45 + ahead * 0.1 + _up * (-0.05 + 0.45 * flap)).normalized()
+		var along := pull - out * minf(0.0, pull.dot(out))  # sin cruzar el brazo por delante del cuerpo
+		var toward := (out * 0.85 + along * 0.45 + ahead * 0.2 + _up * (-0.15 + 0.45 * flap)).normalized()
 		var goal := shoulder + toward * 0.47
 		if armed:
 			goal = goal.lerp(wrist + out * 0.14 + _up * (0.08 * flap), 0.55)
@@ -682,6 +683,20 @@ func _balance(side: String, amount: float, pull: Vector3, out: Vector3, ahead: V
 		var turn := Quaternion((wrist - shoulder).normalized(), (spot - shoulder).normalized())
 		# El arma acompaña menos que la mano: el bastón y el arco siguen de pie.
 		facing = Basis(Quaternion.IDENTITY.slerp(turn, 0.35 if armed else 1.0)) * facing
+	_swing_to(chain, spot, facing, rotations, positions)
+
+
+## Como `_reach`, pero girando antes el miembro entero hacia el sitio: el codo o la rodilla no cambian de lado de golpe.
+## Sin llegar a estirarlo del todo, que ahí un centímetro son muchos grados.
+func _swing_to(chain: PackedInt32Array, spot: Vector3, facing: Basis, rotations: Array, positions: Array) -> void:
+	var root := _place_of(chain[0], rotations, positions).origin
+	var middle := _place_of(chain[1], rotations, positions).origin
+	var end := _place_of(chain[2], rotations, positions).origin
+	var length := root.distance_to(middle) + middle.distance_to(end)
+	var line := spot - root
+	if line.length() > length * 0.96:
+		spot = root + line.normalized() * maxf(length * 0.96, minf(end.distance_to(root), line.length()))
+	_turn(chain[0], Quaternion((end - root).normalized(), (spot - root).normalized()), rotations, positions)
 	_reach(chain, spot, facing, rotations, positions)
 
 
@@ -936,7 +951,10 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 			continue
 		var turned := Basis(_up, sole["twist"]) * ankle.basis
 		var target := ball + moved - Basis(_up, sole["twist"]) * toes
-		_reach(bones.slice(0, 3), target, turned, rotations, positions)
+		if _drag_weight > 0.0:
+			_swing_to(bones.slice(0, 3), target, turned, rotations, positions)
+		else:
+			_reach(bones.slice(0, 3), target, turned, rotations, positions)
 
 
 ## Si el pie apoyado se ha quedado fuera de sitio. Arrastrado, cuenta lo que se ha quedado atrás.

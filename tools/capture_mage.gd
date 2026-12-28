@@ -23,7 +23,7 @@ func _ready() -> void:
 		"vortice_detras": {"dist": 120.0, "cursor": 1.65, "press": {4: "s2"}, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
 		"vortice_mujer": {"dist": 150.0, "cursor": 1.0, "side": 75.0, "press": {4: "s2"}, "foe": "female", "frame": "foe", "shots": [18, 5, 25]},
 		# El bandido intenta llegar al mago mientras el remolino se lo lleva.
-		"vortice_andando": {"dist": 190.0, "cursor": 1.0, "side": 90.0, "press": {4: "s2"}, "chase": true, "enemy": true, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
+		"vortice_andando": {"dist": 200.0, "cursor": 1.34, "side": 25.0, "press": {4: "s2"}, "chase": true, "enemy": true, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
 		"gancho_cuerpo": {"dist": 230.0, "hero": "archer", "kit": {"S1": "arc_grapple"}, "press": {4: "s1"}, "foe": "male", "frame": "foe", "shots": [6, 2, 25]},
 		"gancho_mujer": {"dist": 230.0, "hero": "archer", "kit": {"S1": "arc_grapple"}, "press": {4: "s1"}, "foe": "female", "frame": "foe", "shots": [6, 2, 25]},
 		"escudo": {"dist": 52.0, "kit": KB, "enemy": true, "press": {4: "s2"}, "shots": [8, 11, 25]},
