@@ -2,6 +2,7 @@ extends Node3D
 ## Cliente de la arena: lee el teclado y el ratón, manda la entrada al servidor y dibuja lo que devuelve.
 ## No toca la simulación: solo usa los diccionarios de LocalServer.tick().
 
+const GearLook := preload("res://client/gear_look.gd")
 const PX := 1.0 / 40.0  # 1 m = 40 px de simulación
 ## Cámara isométrica única y fija: en PvP todos ven lo mismo.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -36,7 +37,9 @@ var _fury_ring: MeshInstance3D
 var _fury_next := 0.0    # segundos hasta renovarla
 var _foe_dash := false
 var _feint_time := 0.0   # segundos de aviso de la finta vistos en el cuadro anterior
-var _hero_gear: Array = []
+var _wardrobe: Dictionary = {}  # equipo guardado por clase: {clase: {ranura: {id, rarity}}}
+## Archivo del progreso. Vacío = el del jugador, salvo con entrada automática (capturas y pruebas), que no lo lee.
+var save_path := ""
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
 var scripted_input: Callable
 
@@ -44,9 +47,13 @@ var scripted_input: Callable
 func _ready() -> void:
 	_build_arena()
 	var saved := CharacterSave.load_character()
-	_hero_gear = (saved["gear"] as Array).duplicate()
-	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], saved["gear"])
+	if save_path.is_empty() and not scripted_input.is_valid():
+		save_path = ProgressStore.client_path()
+	_wardrobe = InventoryApi.saved_equipment(save_path)
+	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], [])
+	saved["gear"] = []
 	CharacterSave.apply(hero, saved)
+	GearLook.dress(hero, _wardrobe.get("warrior", {}))
 	foe = _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"])
 	_dress_bandit()
 	add_child(dummy)
@@ -434,7 +441,11 @@ func _dress(fighter: Fighter, id: String) -> void:
 			if is_instance_valid(piece):
 				piece.visible = false
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
-	var gear: Array = look.get("gear", _hero_gear if fighter == hero else ["chest", "hands", "legs", "boots"])
+	# El héroe enseña su equipo guardado; sin él, el guerrero va en ropa interior y las demás con su atuendo.
+	if fighter == hero and (_wardrobe.has(id) or not look.has("gear")):
+		GearLook.dress(hero, _wardrobe.get(id, {}))
+		return
+	var gear: Array = look.get("gear", ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
 		fighter.equip(slot, "knight" if slot in gear else "")
 	fighter.repaint(look.get("paint", {}))

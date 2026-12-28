@@ -1,0 +1,39 @@
+extends Control
+## Aviso de subida de nivel: `show_level(n)` desde cualquier escena. Se borra solo.
+
+const UiTheme := preload("res://client/ui/ui_theme.gd")
+const SECONDS := 2.8
+
+var _level := 0
+var _time := 0.0
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	position = Vector2(440, 120)
+	size = Vector2(400, 90)
+	pivot_offset = size / 2.0
+	visible = false
+
+
+func show_level(level: int) -> void:
+	_level = level
+	_time = SECONDS
+	visible = true
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_time -= delta
+	var age := SECONDS - _time
+	scale = Vector2.ONE * (1.0 + 0.35 * maxf(0.0, 1.0 - age / 0.2))
+	modulate.a = clampf(_time / 0.5, 0.0, 1.0)
+	visible = _time > 0.0
+
+
+func _draw() -> void:
+	draw_style_box(UiTheme.box(UiTheme.NAVY, UiTheme.GOLD, 16, 3), Rect2(Vector2.ZERO, size))
+	UiTheme.text(self, Vector2(0, 46), "¡Subes de nivel!", 30, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	UiTheme.text(self, Vector2(0, 74), "Ahora eres de nivel %d" % _level, 17, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
