@@ -17,7 +17,7 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 | 2 | **Progreso, inventario y equipo**: guardar, nivel y XP, mochila, ponerse piezas y verlas | Cierras el juego y al volver sigues igual | 🔨 rama `progreso` |
 | 3 | **Torre, piso 1** (Bosque del Cuervo) en cuatro actos, según [TORRE.md](TORRE.md) | Dura unos 30 minutos y no es solo matar | 🔨 rama `piso1` |
 | 4 | **Habitantes vivos**: deseos, memoria, opinión y rumores, según [HABITANTES.md](HABITANTES.md) | Vuelves de un piso y alguien te lo comenta, para bien o para mal | 🔨 rama `habitantes` |
-| 5 | **Objetos y crafteo**: grados con efectos; herrería primero, luego sastre, alquimia y carpintero | Con lo del piso 1 forjas algo mejor y lo ves puesto | ⬜ |
+| 5 | **Objetos y oficios**: grados con efectos y un oficio por clase, según [OFICIOS.md](OFICIOS.md) | Con lo del piso 1 fabricas algo mejor de tu clase y lo ves puesto | ⬜ |
 | 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | ⬜ |
 | 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | ⬜ |
 | 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | 🔨 humanos en `bandido` |
@@ -31,7 +31,7 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 A la vez, por tandas entre paso y paso: interfaz pintada (rama `worktree-agent-aeda77197152888b2`), sonido y rendimiento.
 
 ## Meta actual
-Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 → conseguir materiales → forjar → volver más fuerte.
+Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 → conseguir materiales → fabricar → volver más fuerte.
 
 ## Hecho
 - ✅ Personajes modulares: hombre y mujer, caras, pelos, barbas y armadura en 6 piezas
@@ -63,7 +63,7 @@ Empezado el 28 dic por encargo del dueño; ver el orden de arriba.
 | # | Tarea | Depende de | Estado |
 |---|---|---|---|
 | 6 | Inventario y equipo: ponerse piezas y verlas en el personaje | 4 | 🔨 rama `progreso` |
-| 7 | Forja estilo Overgeared: materiales, grados de calidad, crear objetos | 6 | ❓ A |
+| 7 | Oficios: materiales, grados de calidad, crear objetos | 6 | ⬜ decidido, ver [OFICIOS.md](OFICIOS.md) |
 | 8 | Piso 1 hecho a mano: río, cascadas, rocas, enemigos y una misión | 1, 3 | 🔨 rama `piso1` |
 | 9 | Tres enemigos y un jefe | 1 | ⬜ |
 | 10 | Botín, recolección y muerte (volver a la ciudad perdiendo parte) | 6, 8 | ❓ B |
@@ -88,8 +88,7 @@ Empezado el 28 dic por encargo del dueño; ver el orden de arriba.
 | 21 | Mando, versión de Linux, instalador | ⬜ |
 
 ## Decisiones tuyas
-- **A.** ¿Todos pueden forjar o ser herrero es una clase o camino especial? *Bloquea la tarea 7.*
-  Propuesta: todos forjan lo básico, y un camino de herrero difícil de conseguir llega a legendario.
+- **A.** ✅ Todos fabrican, cada uno lo de su clase; sin clase ni camino de herrero (28 dic).
 - **B.** ¿Qué se pierde al morir? *Bloquea la tarea 10.*
   Propuesta: solo parte de los materiales de esa salida, nunca el equipo puesto. Se empieza así, en un dato fácil de cambiar.
 - **C.** ¿Cuántos jugadores a la vez, y los pisos son compartidos o de cada grupo? *No urge.*

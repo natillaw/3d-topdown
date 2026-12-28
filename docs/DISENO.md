@@ -103,7 +103,7 @@ Reglas PvP de `data/rules.json`: nivel fijo y sin equipo.
 - **No se toma:** cabeza grande (chibi), diez o más habilidades en la barra, ni tantos efectos que tapen a los personajes.
 
 **Overgeared** (novela y manhwa) como base de ideas; nombres, personajes e historia serán propios.
-- **(propuesta)** La forja es el corazón del juego: el mejor equipo lo fabrican los jugadores.
+- **Decidido (28 dic):** interesan sus habitantes vivos, sus misiones y sus clases, no la historia del herrero. Cada clase tiene su oficio: [OFICIOS.md](OFICIOS.md).
 - **(propuesta)** Cada objeto sale con un grado (normal, raro, épico, único, legendario, mítico) según materiales y habilidad.
 - **(propuesta)** El poder viene sobre todo del equipo; se empieza sin nada (en ropa interior).
 - **(propuesta)** Clases y misiones ocultas, y habitantes que recuerdan cómo los tratas.
@@ -112,4 +112,3 @@ Reglas PvP de `data/rules.json`: nivel fijo y sin equipo.
 
 - Hecho: arena contra bot, duelo en red (prototipo, no prioritario), creador de personaje, ciudad con habitantes.
 - Las 5 pruebas de `tests/` pasan (arena, pvp, city, creator, flow). Sin comprobar: jugar la ciudad con teclado real y verla de noche.
-- Pregunta abierta: ¿todos pueden forjar o ser herrero es una clase o camino especial?
