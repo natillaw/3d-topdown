@@ -8,6 +8,7 @@ const CITY := "res://client/city.tscn"
 const MENU := "res://client/menu.tscn"
 const GearLook := preload("res://client/gear_look.gd")
 const CLASSES := ["warrior", "rogue", "mage", "archer"]
+const UiTheme := preload("res://client/ui/ui_theme.gd")
 const BUTTONS := {"M1": "Clic", "M2": "Clic der.", "S1": "Q", "S2": "E", "S3": "R"}
 
 ## Dónde se guarda el progreso; "" = la ruta del juego.
@@ -16,6 +17,7 @@ var class_id := "warrior"
 
 var _name := LineEdit.new()
 var _class_buttons := {}
+var _gender: OptionButton
 var _phrase := Label.new()
 var _skills := VBoxContainer.new()
 
@@ -35,6 +37,7 @@ func _ready() -> void:
 
 func _set_sex(sex: String) -> void:
 	super(sex)
+	_gender.selected = 1 if sex == "female" else 0  # el menú sigue al personaje venga de donde venga el cambio
 	set_class(class_id)
 
 
@@ -43,8 +46,9 @@ func _build_classes() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(924, 16)
+	panel.position = Vector2(884, 16)
 	panel.custom_minimum_size.x = 340
+	panel.theme = UiTheme.get_theme()
 	layer.add_child(panel)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 8)
@@ -61,7 +65,7 @@ func _build_classes() -> void:
 		button.text = String(ClassCatalog.class_def(id).get("display_name", id))
 		button.toggle_mode = true
 		button.button_group = group
-		button.custom_minimum_size = Vector2(80, 36)
+		button.custom_minimum_size = Vector2(76, 36)
 		button.pressed.connect(set_class.bind(id))
 		row.add_child(button)
 		_class_buttons[id] = button
@@ -78,7 +82,7 @@ func set_class(id: String) -> void:
 	var spec := ClassCatalog.class_def(id)
 	for other: String in _class_buttons:
 		(_class_buttons[other] as Button).set_pressed_no_signal(other == id)
-		(_class_buttons[other] as Button).modulate = Color(1.0, 0.82, 0.4) if other == id else Color.WHITE
+		(_class_buttons[other] as Button).theme_type_variation = &"PrimaryButton" if other == id else &""
 	_phrase.text = String(spec.get("description", ""))
 	for child in _skills.get_children():
 		_skills.remove_child(child)
@@ -145,6 +149,7 @@ func _build_panel(data: Dictionary) -> void:
 	add_child(layer)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(16, 16)
+	panel.theme = UiTheme.get_theme()
 	layer.add_child(panel)
 	var list := VBoxContainer.new()
 	panel.add_child(list)
@@ -153,7 +158,7 @@ func _build_panel(data: Dictionary) -> void:
 	_name.max_length = 18
 	_name.placeholder_text = "Nombre"
 	list.add_child(_name)
-	_choice(list, "Género", ["Hombre", "Mujer"], "Mujer" if data["sex"] == "female" else "Hombre",
+	_gender = _choice(list, "Género", ["Hombre", "Mujer"], "Mujer" if data["sex"] == "female" else "Hombre",
 			func(v: String) -> void: _set_sex("female" if v == "Mujer" else "male"))
 	_choice(list, "Cara", LowpolyCharacter.FACES, hero.face, func(v: String) -> void: hero.face = v)
 	_choice(list, "Pelo", LowpolyCharacter.HAIRS, hero.hair, func(v: String) -> void: hero.hair = v)

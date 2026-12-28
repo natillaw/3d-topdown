@@ -1,5 +1,5 @@
 {
-	"_doc": "Lore de PixelCombat. Lo lee game/lore.gd: intro (paginas del creador de personaje), clases, tiers (un texto al entrar al primer piso de cada tier), PNJ (lo que dicen al hablar con ellos) y la muerte.",
+	"_doc": "Lore de PixelCombat. Lo lee game/lore.gd: intro (páginas del creador de personaje), clases, tiers (un texto al entrar al primer piso de cada tier), PNJ (lo que dicen al hablar con ellos) y la muerte.",
 	"world": {
 		"tower": "La Torre de las Cien Puertas",
 		"city": "Albor",
@@ -8,91 +8,91 @@
 	"intro": [
 		{
 			"title": "La Aguja Negra",
-			"text": "Hace trescientos anos, junto a una aldea sin nombre, la tierra se abrio como una herida y de ella resurgio una aguja de piedra negra. Los viejos dicen que no la construyo nadie de ahora: la levantaron los Siete Constructores, mucho antes, y ellos la llamaron la Torre de las Cien Puertas. Cada piso conserva un mundo distinto, con sus propias leyes: bosques que no existen en ningun mapa, cuevas que respiran, cienagas, desiertos de ceniza... y cada diez pisos, el mundo entero cambia."
+			"text": "Hace trescientos años, junto a una aldea sin nombre, la tierra se abrió como una herida y de ella resurgio una aguja de piedra negra. Los viejos dicen que no la construyó nadie de ahora: la levantaron los Siete Constructores, mucho antes, y ellos la llamaron la Torre de las Cien Puertas. Cada piso conserva un mundo distinto, con sus propias leyes: bosques que no existen en ningún mapa, cuevas que respiran, ciénagas, desiertos de ceniza... y cada diez pisos, el mundo entero cambia."
 		},
 		{
 			"title": "Albor",
-			"text": "A sus pies crecio Albor, una ciudad de herreros, alquimistas y valientes. Los habitantes viven de lo que la Torre escupe: metales que no se funden dos veces igual, hierbas que solo florecen entre sus muros, cuero y quitina de las criaturas que la habitan. La Torre cambia cada vez que se cruza una puerta: ningun piso se repite, y por eso nadie ha llegado a la cima. En sus calles y en la taberna veras a otros Despiertos: gente llegada de mundos que no se parecen al tuyo, con oficios y dones que aqui nadie conocia. Preguntales: cada uno ha visto algo de la Torre."
+			"text": "A sus pies creció Albor, una ciudad de herreros, alquimistas y valientes. Los habitantes viven de lo que la Torre escupe: metales que no se funden dos veces igual, hierbas que solo florecen entre sus muros, cuero y quitina de las criaturas que la habitan. La Torre cambia cada vez que se cruza una puerta: ningún piso se repite, y por eso nadie ha llegado a la cima. En sus calles y en la taberna veras a otros Despiertos: gente llegada de mundos que no se parecen al tuyo, con oficios y dones que aquí nadie conocía. Pregúntales: cada uno ha visto algo de la Torre."
 		},
 		{
 			"title": "Los Despiertos",
-			"text": "Cuando la Torre abre una puerta, llama. No a quien vive junto a ella: llama lejos, a otros mundos, y trae a quien sabe hacer algo bien: un espadachin, una ladrona, una maga, un arquero. Los llaman Despiertos porque aparecen junto a la fuente de Albor como quien despierta: sin heridas, con su don intacto y los recuerdos de su mundo borrosos, como un sueno que se va disolviendo. No eres el unico: han invocado a muchos, de muchos mundos, y todos tienen el mismo encargo: subir. Dicen que cada piso que completan le devuelve un recuerdo a la Torre."
+			"text": "Cuando la Torre abre una puerta, llama. No a quien vive junto a ella: llama lejos, a otros mundos, y trae a quien sabe hacer algo bien: un espadachín, una ladrona, una maga, un arquero. Los llaman Despiertos porque aparecen junto a la fuente de Albor como quien despierta: sin heridas, con su don intacto y los recuerdos de su mundo borrosos, como un sueño que se va disolviendo. No eres el único: han invocado a muchos, de muchos mundos, y todos tienen el mismo encargo: subir. Dicen que cada piso que completan le devuelve un recuerdo a la Torre."
 		},
 		{
 			"title": "El Cuervo",
-			"text": "Algo se agita en los primeros pisos. Una banda de saqueadores, el Cuervo, lleva anos acampando en el Bosque, con el mando de un antiguo capitan llamado Garrick Mano Negra. Se visten de granate, asaltan a los Despiertos y roban lo que la Torre escupe. Las bestias del Bosque huyen de ellos o los siguen. El Gremio de Aventureros paga bien a quien los detenga, y el herrero Brann, la alquimista Mira, el carpintero Tomas y la sastre Lena fabricaran lo que haga falta para el que traiga materiales."
+			"text": "Algo se agita en los primeros pisos. Una banda de saqueadores, el Cuervo, lleva años acampando en el Bosque, con el mando de un antiguo capitán llamado Garrick Mano Negra. Se visten de granate, asaltan a los Despiertos y roban lo que la Torre escupe. Las bestias del Bosque huyen de ellos o los siguen. El Gremio de Aventureros paga bien a quien los detenga, y el herrero Brann, la alquimista Mira, el carpintero Tomas y la sastre Lena fabricarán lo que haga falta para el que traiga materiales."
 		},
 		{
 			"title": "Tu historia",
-			"text": "Despiertas. Hueles a hierba mojada y a humo, y la luz no es la de tu mundo. Tienes ropa sencilla, un arma vieja, tu don y un nombre que aun no has dicho en voz alta: a ti tambien te han llamado, como a tantos otros, para subir. Los pisos del 5 y el 10 guardan guardianes que nadie ha vencido; mas alla, la Torre promete respuestas. Elige quien eres: la Torre ya te esta esperando, y en Albor hay quien ya subio y puede contarte lo que vio."
+			"text": "Despiertas. Hueles a hierba mojada y a humo, y la luz no es la de tu mundo. Tienes ropa sencilla, un arma vieja, tu don y un nombre que aún no has dicho en voz alta: a ti también te han llamado, como a tantos otros, para subir. Los pisos del 5 y el 10 guardan guardianes que nadie ha vencido; más allá, la Torre promete respuestas. Elige quién eres: la Torre ya te está esperando, y en Albor hay quien ya subió y puede contarte lo que vio."
 		}
 	],
 	"classes": {
 		"warrior": {
 			"tagline": "El muro del Gremio",
-			"text": "Acero, rabia y paciencia. El Guerrero aguanta lo que los demas no resisten y devuelve el golpe con furia creciente. Su Rage aumenta al golpear y al ser golpeado."
+			"text": "Acero, rabia y paciencia. El Guerrero aguanta lo que los demas no resisten y devuelve el golpe con furia creciente. Su furia aumenta al golpear y al ser golpeado."
 		},
 		"rogue": {
 			"tagline": "Sombra entre piso y piso",
-			"text": "Rapido, preciso y cruel con el descuido. El Picaro vive de la Energia y de golpes que castigan al que baja la guardia: veneno, filos gemelos y esquivas imposibles."
+			"text": "Rápido, preciso y cruel con el descuido. El Pícaro vive de la Energía y de golpes que castigan al que baja la guardia: veneno, filos gemelos y esquivas imposibles."
 		},
 		"mage": {
-			"tagline": "La Torre tambien se puede leer",
+			"tagline": "La Torre también se puede leer",
 			"text": "Los magos estudian las grietas de la Torre. El Mago lanza hechizos a distancia y controla el campo con escarcha y aturdimientos, pero cada error cuesta caro."
 		},
 		"archer": {
 			"tagline": "Cada flecha, un plan",
-			"text": "Paciencia y punteria. El Arquero castiga desde lejos con flechas que frenan, perforan y llueven del cielo, y sabe cuando retroceder para no ser alcanzado."
+			"text": "Paciencia y puntería. El Arquero castiga desde lejos con flechas que frenan, perforan y llueven del cielo, y sabe cuándo retroceder para no ser alcanzado."
 		}
 	},
 	"tiers": [
 		{
 			"name": "Bosque del Cuervo",
-			"text": "Un bosque oscuro y humedo donde el Cuervo ha montado sus campamentos. Bandidos con espada, arco y hechizo; las bestias del bosque son solo animales: dan cuero, quitina, seda y esencia. Dos tenientes y Garrick guardan el camino. Algo en el aire huele a olvido."
+			"text": "Un bosque oscuro y húmedo donde el Cuervo ha montado sus campamentos. Bandidos con espada, arco y hechizo; las bestias del bosque son solo animales: dan cuero, quitina, seda y esencia. Dos tenientes y Garrick guardan el camino. Algo en el aire huele a olvido."
 		},
 		{
 			"name": "Dunas del Eco",
-			"text": "Canteras de arena y galerias hundidas bajo un sol que no calienta. Los Mineros del Eco, goblins y trolls, roban voces y recuerdos hablados: lo que dices aqui te lo devuelven repetido. Pico Roto manda las minas y, en el fondo del Pozo Hondo, Gorrum guarda lo que cayo."
+			"text": "Canteras de arena y galerías hundidas bajo un sol que no calienta. Los Mineros del Eco, goblins y trolls, roban voces y recuerdos hablados: lo que dices aquí te lo devuelven repetido. Pico Roto manda las minas y, en el fondo del Pozo Hondo, Gorrum guarda lo que cayó."
 		},
 		{
 			"name": "Ruinas Olvidadas",
-			"text": "Alguien mas intento subir. Sus muros siguen en pie, y sus guardianes tambien."
+			"text": "Alguien más intentó subir. Sus muros siguen en pie, y sus guardianes también."
 		},
 		{
-			"name": "Cienaga Hundida",
+			"name": "Ciénaga Hundida",
 			"text": "Aguas quietas, niebla y criaturas que no se ven hasta que muerden."
 		},
 		{
 			"name": "Desierto de Ceniza",
-			"text": "Dunas de ceniza fria. El sol de la Torre no calienta, pero quema."
+			"text": "Dunas de ceniza fría. El sol de la Torre no calienta, pero quema."
 		},
 		{
 			"name": "Tundra Cristalina",
-			"text": "Pinos helados y lagos de hielo vivo. El frio aqui tiene intencion."
+			"text": "Pinos helados y lagos de hielo vivo. El frío aquí tiene intención."
 		},
 		{
-			"name": "Cauce Volcanico",
+			"name": "Cauce Volcánico",
 			"text": "La Torre sangra fuego. El suelo cede y las rocas laten."
 		},
 		{
-			"name": "Cripta Vacia",
-			"text": "Una ciudad de tumbas sin muertos... todavia."
+			"name": "Cripta Vacía",
+			"text": "Una ciudad de tumbas sin muertos... todavía."
 		},
 		{
 			"name": "Jardines del Cielo",
 			"text": "Jardines flotantes sobre la nada. Demasiado bonitos para ser seguros."
 		},
 		{
-			"name": "El Vacio",
+			"name": "El Vacío",
 			"text": "Donde la Torre termina de ser piedra. Lo que hay arriba te conoce."
 		}
 	],
 	"npcs": {
 		"blacksmith": [
-			"Brann: \"Traeme mineral y madera y te hago un arma que no se rompa a la primera. Eso si, la Torre no me debe nada.\"",
+			"Brann: \"Tráeme mineral y madera y te hago un arma que no se rompa a la primera. Eso sí, la Torre no me debe nada.\"",
 			"Brann: \"Dicen que dos tenientes del Cuervo guardan el bosque. Un buen filo ayuda con los tenientes.\"",
-			"Brann: \"He visto el acero granate de los escuderos. No es acero de Albor... es de la Vigia.\"",
-			"Brann: \"Garrick caido. Mi fragua nunca ha tenido tanto trabajo ni tantas preguntas.\""
+			"Brann: \"He visto el acero granate de los escuderos. No es acero de Albor... es de la Vigía.\"",
+			"Brann: \"Garrick caído. Mi fragua nunca ha tenido tanto trabajo ni tantas preguntas.\""
 		],
 		"alchemist": [
 			"Mira: \"Hierba del Bosque, cuarzo y paciencia. No toques lo verde... o no lo toques dos veces.\"",
@@ -102,27 +102,27 @@
 		],
 		"carpenter": [
 			"Tomas: \"Arcos, bastones, cuchillos. Madera que aguanta la Torre es madera que ha visto cosas.\"",
-			"Tomas: \"Un leñador me conto que las hachas del sendero llevan el nombre raspado. Mala senal.\"",
-			"Tomas: \"Hice los postes de la Vigia, hace anos. Ahora el Cuervo los usa de empalizada.\"",
-			"Tomas: \"Si el bosque calla, sera por algo bueno. Esta vez creo que si.\""
+			"Tomas: \"Un leñador me contó que las hachas del sendero llevan el nombre raspado. Mala señal.\"",
+			"Tomas: \"Hice los postes de la Vigía, hace años. Ahora el Cuervo los usa de empalizada.\"",
+			"Tomas: \"Si el bosque calla, será por algo bueno. Esta vez creo que sí.\""
 		],
 		"tailor": [
-			"Lena: \"Cuero curtido y tela limpia. Que tu ropa sea lo unico sencillo de tu vida, Despierto.\"",
+			"Lena: \"Cuero curtido y tela limpia. Que tu ropa sea lo único sencillo de tu vida, Despierto.\"",
 			"Lena: \"Granate, siempre granate. Yo ese tinte no lo vendo: viene de otro sitio.\"",
-			"Lena: \"El tinte del Cuervo es el mismo de las viejas insignias de la Vigia. No lo he dicho a nadie.\"",
-			"Lena: \"Quitale ese granate a los muertos y vuelve a ser tela. A veces basta eso.\""
+			"Lena: \"El tinte del Cuervo es el mismo de las viejas insignias de la Vigía. No lo he dicho a nadie.\"",
+			"Lena: \"Quítale ese granate a los muertos y vuelve a ser tela. A veces basta eso.\""
 		],
 		"tavern": [
-			"Ottis: \"Pasa, sientate. Comida caliente, pociones y una cama. La Torre te lo cobra todo, yo solo te cobro lo justo.\"",
-			"Ottis: \"Se dice que Rask quema los relicarios y Veyra los lee. No se que me da mas miedo.\"",
-			"Ottis: \"La Vigia anotaba quien despertaba en la fuente. Yo vi mi nombre en su libro. No lo recuerdo.\"",
-			"Ottis: \"Garrick ha caido y mi taberna esta llena. Cada uno pregunta por su nombre. Invita la casa, hoy.\""
+			"Ottis: \"Pasa, siéntate. Comida caliente, pociones y una cama. La Torre te lo cobra todo, yo solo te cobro lo justo.\"",
+			"Ottis: \"Se dice que Rask quema los relicarios y Veyra los lee. No sé qué me da más miedo.\"",
+			"Ottis: \"La Vigía anotaba quién despertaba en la fuente. Yo vi mi nombre en su libro. No lo recuerdo.\"",
+			"Ottis: \"Garrick ha caído y mi taberna está llena. Cada uno pregunta por su nombre. Invita la casa, hoy.\""
 		],
 		"guild": [
-			"Dara: \"El tablon es de todos, Despiertos. Un encargo cobrado es un nombre mas en la pared... y un trago pagado. Y si buscas habilidades nuevas, tengo con que ensenarte.\"",
-			"Dara: \"Has pasado el puesto avanzado. El Gremio ya habla de ti. Hay encargos mas gordos en el tablon.\"",
-			"Dara: \"Casi en la antesala de Garrick. Yo servi en la Vigia antes del Cuervo. Si lo ves, dile que aun lo recuerdo.\"",
-			"Dara: \"Garrick esta muerto. Gracias. Y ahora, si quieres, te cuento lo que callabamos en la Vigia.\""
+			"Dara: \"El tablón es de todos, Despiertos. Un encargo cobrado es un nombre más en la pared... y un trago pagado. Y si buscas habilidades nuevas, tengo con qué enseñarte.\"",
+			"Dara: \"Has pasado el puesto avanzado. El Gremio ya habla de ti. Hay encargos más gordos en el tablón.\"",
+			"Dara: \"Casi en la antesala de Garrick. Yo serví en la Vigía antes del Cuervo. Si lo ves, dile que aún lo recuerdo.\"",
+			"Dara: \"Garrick está muerto. Gracias. Y ahora, si quieres, te cuento lo que callábamos en la Vigía.\""
 		],
 		"merchant": [
 			"Orla: \"Equipo de segunda mano y de primera necesidad. Lo que la Torre escupe lo vendo yo. Mira, mira.\"",
@@ -134,28 +134,28 @@
 			"Tessin: \"Guardo lo que no cabe en tu mochila. Ni la Torre me roba nada, y mira que lo intenta.\"",
 			"Tessin: \"Si guardas algo con lacre granate te lo custodio, pero no lo abro. Lo prometo.\"",
 			"Tessin: \"Llevo la cuenta de lo que entra y sale de la Torre. Faltan recuerdos. Muchos.\"",
-			"Tessin: \"Garrick tenia una cuenta aqui, a nombre de una nina. Tengo que decidir que hacer con ella.\""
+			"Tessin: \"Garrick tenía una cuenta aquí, a nombre de una niña. Tengo que decidir qué hacer con ella.\""
 		]
 	},
-	"death": "La Torre te suelta de nuevo en la fuente de Albor. Sin heridas... y con mas ganas de volver.",
-	"tower_door": "La Puerta de la Torre te espera. Cada piso que cruces cambiara cuando vuelvas a entrar.",
+	"death": "La Torre te suelta de nuevo en la fuente de Albor. Sin heridas... y con más ganas de volver.",
+	"tower_door": "La Puerta de la Torre te espera. Cada piso que cruces cambiará cuando vuelvas a entrar.",
 	"rumors": [
-		"Ottis: dicen que un antiguo capitan huyo del Cuervo y vaga por el Bosque... aparece una vez y no vuelve.",
-		"Ottis: los escuderos del Cuervo levantan escudos para todo su grupo. Matalos primero o te comeras todo el acero.",
+		"Ottis: dicen que un antiguo capitán huyó del Cuervo y vaga por el Bosque... aparece una vez y no vuelve.",
+		"Ottis: los escuderos del Cuervo levantan escudos para todo su grupo. Mátalos primero o te comerás todo el acero.",
 		"Ottis: las bestias no llevan nada de valor, pero su seda y su esencia pagan buenas pociones.",
-		"Ottis: el sangrado duele mas que el veneno. Una pocion a tiempo salva una vida.",
-		"Ottis: Garrick Mano Negra salta sobre quien huye. No corras en linea recta.",
-		"Ottis: en el Gremio se cobran encargos por oro y experiencia. La instructora ensena habilidades que no se encuentran en el camino.",
-		"Ottis: los hechiceros del Cuervo callan a quien se acerca: lleva un buen basico para cuando no puedas usar habilidades.",
-		"Ottis: cada oficio de Albor necesita lo suyo: cuero, quitina, seda, esencia... ningun material sobra.",
-		"Ottis: dicen que los relicarios del Cuervo hablan por la noche. Yo no los guardaria en la taberna.",
-		"Ottis: la Vigia anotaba a quien despertaba junto a la fuente. Nadie sabe donde fue a parar ese libro.",
-		"Ottis: en Albor hay Despiertos de muchos mundos. Hablales: casi todos dejaron algo en algun piso y hay quien pagaria por saber donde.",
-		"Ottis: Kaito, el arquero de las islas, jura que dejo un macuto junto a un campamento del piso 2. Yo no lo he visto, pero el hombre no miente.",
-		"Ottis: Lysa, la cirujana, escondio su botiquin en el piso 3, al fondo, lejos de la entrada. Dice que nadie mira donde no hay camino.",
-		"Ottis: Tob, el cartografo, enterro un cuaderno entre las trampas del piso 4. Los mapas de su mundo duran un dia; los de aqui, nada.",
-		"Ottis: Sunna dejo un fardo cerca de un campamento del piso 5, y Veyd un escudo en el piso 9. Los dos subieron mas de lo que cuentan.",
-		"Ottis: Grix escondio su caja de herramientas al fondo del piso 6 y Nadir su botin junto a las pozas del piso 8. Si los traes, te lo agradecen."
+		"Ottis: el sangrado duele más que el veneno. Una poción a tiempo salva una vida.",
+		"Ottis: Garrick Mano Negra salta sobre quien huye. No corras en línea recta.",
+		"Ottis: en el Gremio se cobran encargos por oro y experiencia. La instructora enseña habilidades que no se encuentran en el camino.",
+		"Ottis: los hechiceros del Cuervo callan a quien se acerca: lleva un buen básico para cuando no puedas usar habilidades.",
+		"Ottis: cada oficio de Albor necesita lo suyo: cuero, quitina, seda, esencia... ningún material sobra.",
+		"Ottis: dicen que los relicarios del Cuervo hablan por la noche. Yo no los guardaría en la taberna.",
+		"Ottis: la Vigía anotaba a quién despertaba junto a la fuente. Nadie sabe dónde fue a parar ese libro.",
+		"Ottis: en Albor hay Despiertos de muchos mundos. Háblales: casi todos dejaron algo en algún piso y hay quien pagaría por saber dónde.",
+		"Ottis: Kaito, el arquero de las islas, jura que dejó un macuto junto a un campamento del piso 2. Yo no lo he visto, pero el hombre no miente.",
+		"Ottis: Lysa, la cirujana, escondió su botiquín en el piso 3, al fondo, lejos de la entrada. Dice que nadie mira donde no hay camino.",
+		"Ottis: Tob, el cartógrafo, enterró un cuaderno entre las trampas del piso 4. Los mapas de su mundo duran un día; los de aquí, nada.",
+		"Ottis: Sunna dejó un fardo cerca de un campamento del piso 5, y Veyd un escudo en el piso 9. Los dos subieron más de lo que cuentan.",
+		"Ottis: Grix escondió su caja de herramientas al fondo del piso 6 y Nadir su botín junto a las pozas del piso 8. Si los traes, te lo agradecen."
 	],
 	"floors": [
 		{
@@ -163,7 +163,7 @@
 			"name": "La Linde",
 			"tone": "calma",
 			"role": "Primeros pasos: un arroyo con piedras, un claro con fuente y el camino de tierra que sube hacia el este.",
-			"entry": "Donde el bosque aun recuerda tu nombre.",
+			"entry": "Donde el bosque aún recuerda tu nombre.",
 			"clue": "Un trapo granate atado a una rama: alguien marca el camino hacia el este.",
 			"bandits": [
 				"bandit_swordsman"
@@ -187,8 +187,8 @@
 			"floor": 2,
 			"name": "El Vado",
 			"tone": "inquietud",
-			"role": "Un rio ancho parte el piso: la aldea esta en la orilla oeste y el Cuervo cobra peaje en la este.",
-			"entry": "El rio suena mas fuerte que tus pasos.",
+			"role": "Un río ancho parte el piso: la aldea está en la orilla oeste y el Cuervo cobra peaje en la este.",
+			"entry": "El río suena más fuerte que tus pasos.",
 			"clue": "Un recibo de peaje mojado: tres monedas por cruzar, una vida por volver.",
 			"bandits": [
 				"bandit_thug",
@@ -211,10 +211,10 @@
 		{
 			"floor": 3,
 			"name": "El Primer Campamento",
-			"tone": "tension",
+			"tone": "tensión",
 			"role": "Una colina fortificada con empalizada, dos puertas y torres de arqueros: se aprende a pelear contra un grupo.",
 			"entry": "Humo, brasas y una bandera granate sobre la empalizada.",
-			"clue": "Una pagina de cuentas clavada en la puerta: relicarios entregados, catorce.",
+			"clue": "Una página de cuentas clavada en la puerta: relicarios entregados, catorce.",
 			"bandits": [
 				"bandit_thug",
 				"bandit_swordsman",
@@ -238,8 +238,8 @@
 			"floor": 4,
 			"name": "La Hondonada",
 			"tone": "peligro",
-			"role": "Una cuenca con un lago central: la aldea vive en una peninsula y el resto es espesura de emboscadas.",
-			"entry": "Aqui nadie te ataca de frente.",
+			"role": "Una cuenca con un lago central: la aldea vive en una península y el resto es espesura de emboscadas.",
+			"entry": "Aquí nadie te ataca de frente.",
 			"clue": "Un prisionero susurra: el Cuervo busca cosas que huelen a recuerdo.",
 			"bandits": [
 				"bandit_archer",
@@ -314,11 +314,11 @@
 		},
 		{
 			"floor": 7,
-			"name": "La Vigia Perdida",
-			"tone": "melancolia",
-			"role": "Ruinas de una torre de vigia en un bosque cerrado y oscuro: mojones, balizas y altares con su emblema.",
+			"name": "La Vigía Perdida",
+			"tone": "melancolía",
+			"role": "Ruinas de una torre de vigía en un bosque cerrado y oscuro: mojones, balizas y altares con su emblema.",
 			"entry": "Insignias de una guardia que ya no existe.",
-			"clue": "Una insignia con un cuervo y una frase: anotar a quien despierta.",
+			"clue": "Una insignia con un cuervo y una frase: anotar a quién despierta.",
 			"bandits": [
 				"bandit_swordsman",
 				"bandit_archer",
@@ -341,9 +341,9 @@
 		{
 			"floor": 8,
 			"name": "La Isla del Cuervo",
-			"tone": "opresion",
-			"role": "Una marisma con una isla fortificada unida por puentes de madera: el bosque tiene dueno.",
-			"entry": "Aqui el bosque tiene dueno, y se cruza por sus puentes.",
+			"tone": "opresión",
+			"role": "Una marisma con una isla fortificada unida por puentes de madera: el bosque tiene dueño.",
+			"entry": "Aquí el bosque tiene dueño, y se cruza por sus puentes.",
 			"clue": "Una regla clavada en un tronco del puente: tacha el nombre, guarda la cosa.",
 			"bandits": [
 				"bandit_shieldman",
@@ -371,7 +371,7 @@
 			"tone": "calma tensa",
 			"role": "Un castillo en ruinas con foso, puente levadizo y patio de armas: la calma antes de Garrick.",
 			"entry": "El bosque se calla antes de Garrick.",
-			"clue": "Un relicario con un nombre de nina y una nota: no dejes que me lo quiten.",
+			"clue": "Un relicario con un nombre de niña y una nota: no dejes que me lo quiten.",
 			"bandits": [
 				"bandit_cutthroat",
 				"bandit_shieldman",
@@ -395,8 +395,8 @@
 		{
 			"floor": 10,
 			"name": "El Campamento de Garrick",
-			"tone": "confrontacion",
-			"role": "Una arena rodeada de empalizada con un camino-trampa de acceso y un lago detras: Garrick Mano Negra y su banda.",
+			"tone": "confrontación",
+			"role": "Una arena rodeada de empalizada con un camino-trampa de acceso y un lago detrás: Garrick Mano Negra y su banda.",
 			"entry": "Un hombre que no olvida nada te espera.",
 			"clue": "Garrick: la Torre no te quita los recuerdos, te los guarda. Y yo vendo lo que guarda.",
 			"bandits": [
@@ -422,9 +422,9 @@
 			"floor": 11,
 			"name": "La Cantera Abierta",
 			"tone": "sol sin calor",
-			"role": "Dunas de arena fria y rocas rotas: la primera cantera de los Mineros del Eco, con campamentos de chatarra a cielo abierto.",
+			"role": "Dunas de arena fría y rocas rotas: la primera cantera de los Mineros del Eco, con campamentos de chatarra a cielo abierto.",
 			"entry": "Un sol que no calienta y un eco que te devuelve la mitad de cada paso.",
-			"clue": "Huellas de botas ferradas que se detienen en seco: quien las dejo ya no dice nada.",
+			"clue": "Huellas de botas ferradas que se detienen en seco: quien las dejó ya no dice nada.",
 			"bandits": [
 				"goblin_scrapper",
 				"goblin_slinger",
@@ -445,11 +445,11 @@
 		},
 		{
 			"floor": 12,
-			"name": "El Canon Hueco",
+			"name": "El Cañón Hueco",
 			"tone": "eco",
-			"role": "Un canon largo y retorcido donde la voz rebota: cada paso suena dos veces y el refugio de los buscadores esta a mitad de camino.",
-			"entry": "Aqui lo que dices vuelve a ti... un poco distinto.",
-			"clue": "Una voz grabada en la roca repite un nombre que no es el tuyo, cada vez mas bajo.",
+			"role": "Un cañón largo y retorcido donde la voz rebota: cada paso suena dos veces y el refugio de los buscadores está a mitad de camino.",
+			"entry": "Aquí lo que dices vuelve a ti... un poco distinto.",
+			"clue": "Una voz grabada en la roca repite un nombre que no es el tuyo, cada vez más bajo.",
 			"bandits": [
 				"goblin_scrapper",
 				"goblin_slinger",
@@ -474,9 +474,9 @@
 			"floor": 13,
 			"name": "El Mercado de Chatarra",
 			"tone": "regateo",
-			"role": "Un laberinto de puestos de hojalata y carros volcados: los goblins venden aqui de todo, incluso lo que no es suyo. Una Despierta rival cobra por el paso.",
-			"entry": "Todo se vende aqui. Incluso lo que no es tuyo.",
-			"clue": "Un recibo de compra con tu nombre y una fecha de dentro de tres dias.",
+			"role": "Un laberinto de puestos de hojalata y carros volcados: los goblins venden aquí de todo, incluso lo que no es suyo. Una Despierta rival cobra por el paso.",
+			"entry": "Todo se vende aquí. Incluso lo que no es tuyo.",
+			"clue": "Un recibo de compra con tu nombre y una fecha de dentro de tres días.",
 			"bandits": [
 				"goblin_scrapper",
 				"goblin_slinger",
@@ -501,8 +501,8 @@
 			"floor": 14,
 			"name": "La Boca de la Mina",
 			"tone": "oscuridad",
-			"role": "La entrada de las galerias: un farallon agujereado de tuneles, vagonetas oxidadas y un pozo de agua dulce que los buscadores defienden.",
-			"entry": "Del agujero sale un aire frio y un murmullo que casi son palabras.",
+			"role": "La entrada de las galerías: un farallón agujereado de túneles, vagonetas oxidadas y un pozo de agua dulce que los buscadores defienden.",
+			"entry": "Del agujero sale un aire frío y un murmullo que casi son palabras.",
 			"clue": "Un cuaderno de capataz: 'los ecos no se roban solos; alguien los vende arriba'.",
 			"bandits": [
 				"goblin_scrapper",
@@ -527,11 +527,11 @@
 		},
 		{
 			"floor": 15,
-			"name": "La Galeria de Pico Roto",
+			"name": "La Galería de Pico Roto",
 			"tone": "hito",
-			"role": "Una gran galeria de pilares y vagonetas donde Pico Roto, el capataz, y su picador troll vigilan el camino a las minas hondas.",
+			"role": "Una gran galería de pilares y vagonetas donde Pico Roto, el capataz, y su picador troll vigilan el camino a las minas hondas.",
 			"entry": "Dos capataces, un solo turno: nadie baja sin pagar peaje.",
-			"clue": "Un pico partido clavado en la pared y un mensaje: 'quien lo arregle pasa gratis'.",
+			"clue": "Un pico partido clavado en la pared y un mensaje: 'quien lo arreglé pasa gratis'.",
 			"bandits": [
 				"goblin_foreman",
 				"troll_stonecaller",
@@ -558,7 +558,7 @@
 			"tone": "inquietud",
 			"role": "Terrazas de sal y charcos blancos que ocultan veneno y espejos: lo que dices se refleja en el agua y vuelve como amenaza.",
 			"entry": "La sal cruje como huesos bajo las botas.",
-			"clue": "Una huella en la sal se llena de agua y repite tu nombre al reves.",
+			"clue": "Una huella en la sal se llena de agua y repite tu nombre al revés.",
 			"bandits": [
 				"goblin_scrapper",
 				"goblin_slinger",
@@ -583,10 +583,10 @@
 		{
 			"floor": 17,
 			"name": "El Brocal del Pozo",
-			"tone": "vertigo",
-			"role": "El borde del Pozo Hondo: un crater con una rampa en espiral que baja hacia donde la voz se apaga, con un refugio colgado de la pared.",
+			"tone": "vértigo",
+			"role": "El borde del Pozo Hondo: un cráter con una rampa en espiral que baja hacia donde la voz se apaga, con un refugio colgado de la pared.",
 			"entry": "Abajo no se ve el fondo. Arriba, nadie quiere hablar de el.",
-			"clue": "Marcas de cuerda y un grito grabado en la piedra: alguien cayo gritando su propio nombre.",
+			"clue": "Marcas de cuerda y un grito grabado en la piedra: alguien cayó gritando su propio nombre.",
 			"bandits": [
 				"goblin_scrapper",
 				"goblin_slinger",
@@ -610,11 +610,11 @@
 		},
 		{
 			"floor": 18,
-			"name": "Las Galerias Hundidas",
+			"name": "Las Galerías Hundidas",
 			"tone": "derrumbe",
-			"role": "Galerias que se vienen abajo: vigas rotas, vagonetas atascadas y zapadores que siembran dinamita donde pisas.",
+			"role": "Galerías que se vienen abajo: vigas rotas, vagonetas atascadas y zapadores que siembran dinamita donde pisas.",
 			"entry": "Cada golpe de pico hace caer polvo del techo.",
-			"clue": "Una nota de zapador: 'si me oyes en la galeria, no soy yo: es el eco'.",
+			"clue": "Una nota de zapador: 'si me oyes en la galería, no soy yo: es el eco'.",
 			"bandits": [
 				"goblin_blaster",
 				"goblin_digger",
@@ -638,9 +638,9 @@
 			"floor": 19,
 			"name": "El Paso de los Zapadores",
 			"tone": "trampas",
-			"role": "Un pasillo-trampa de cargas y abrojos que guarda el descenso final: los zapadores mas viejos montaron aqui su obra maestra.",
+			"role": "Un pasillo-trampa de cargas y abrojos que guarda el descenso final: los zapadores más viejos montaron aquí su obra maestra.",
 			"entry": "El silencio es peor que el eco. Algo cuenta tus pasos.",
-			"clue": "Una mecha apagada y un cartel: 'quien lo pise lo oira antes de verlo'.",
+			"clue": "Una mecha apagada y un cartel: 'quien lo pise lo oirá antes de verlo'.",
 			"bandits": [
 				"goblin_blaster",
 				"goblin_digger",
@@ -664,10 +664,10 @@
 		{
 			"floor": 20,
 			"name": "El Fondo del Pozo Hondo",
-			"tone": "confrontacion",
-			"role": "Una caverna circular al fondo del pozo: un trono de chatarra, una charca de voces y Gorrum, el Rey Goblin, que guarda lo que cayo.",
+			"tone": "confrontación",
+			"role": "Una caverna circular al fondo del pozo: un trono de chatarra, una charca de voces y Gorrum, el Rey Goblin, que guarda lo que cayó.",
 			"entry": "Un rey que lleva siglos escuchando la voz de otros.",
-			"clue": "Gorrum: 'todo lo que se dice cae aqui. Yo solo lo recojo'.",
+			"clue": "Gorrum: 'todo lo que se dice cae aquí. Yo solo lo recojo'.",
 			"bandits": [
 				"goblin_scrapper",
 				"goblin_slinger",
@@ -691,9 +691,9 @@
 	"dialogue": {
 		"bandit_rask": {
 			"name": "Rask el Tajador",
-			"enter": "Rask: \"Mas Despiertos. Tachare tu nombre antes de que la Torre lo guarde.\"",
-			"phase": "Rask: \"Muchachos, a ellos! El Cuervo no cede un palmo!\"",
-			"death": "Rask: \"Los relicarios... no los quemes... aun no.\""
+			"enter": "Rask: \"Más Despiertos. Tacharé tu nombre antes de que la Torre lo guarde.\"",
+			"phase": "Rask: \"¡Muchachos, a ellos! ¡El Cuervo no cede un palmo!\"",
+			"death": "Rask: \"Los relicarios... no los quemes... aún no.\""
 		},
 		"bandit_veyra": {
 			"name": "Veyra la Hechicera",
@@ -703,20 +703,20 @@
 		},
 		"bandit_garrick": {
 			"name": "Garrick Mano Negra",
-			"enter": "Garrick: \"No me mires asi, Despierto. Yo si recuerdo lo que fuiste.\"",
+			"enter": "Garrick: \"No me mires así, Despierto. Yo sí recuerdo lo que fuiste.\"",
 			"phase": "Garrick: \"La Torre no te quita los recuerdos: te los guarda. Y yo vendo lo que guarda.\"",
-			"death": "Garrick: \"Guardalos tu entonces. Ya veremos cuanto pesan.\""
+			"death": "Garrick: \"Guárdalos tú entonces. Ya veremos cuánto pesan.\""
 		},
 		"bandit_deserter": {
 			"name": "Cornelius el Desertor",
-			"enter": "Cornelius: \"Un paso mas y no volveras a ver Albor. No quiero hacerte dano.\"",
-			"phase": "Cornelius: \"La vieja guardia sigue en pie! A mi!\"",
+			"enter": "Cornelius: \"Un paso más y no volverás a ver Albor. No quiero hacerte daño.\"",
+			"phase": "Cornelius: \"¡La vieja guardia sigue en pie! ¡A mí!\"",
 			"death": "Cornelius: \"Dile a mi hija... que no tache mi nombre.\""
 		},
 		"goblin_foreman": {
 			"name": "Pico Roto",
-			"enter": "Pico Roto: \"Una voz nueva! Dame la tuya y te dejo pasar... callado.\"",
-			"phase": "Pico Roto: \"Echo, echo, echo! Que se oiga la mina!\"",
+			"enter": "Pico Roto: \"¡Una voz nueva! Dame la tuya y te dejo pasar... callado.\"",
+			"phase": "Pico Roto: \"¡Eco, eco, eco! ¡Que se oiga la mina!\"",
 			"death": "Pico Roto: \"Mi voz... ya no suena...\""
 		},
 		"troll_stonecaller": {
@@ -727,110 +727,110 @@
 		},
 		"goblin_king": {
 			"name": "Gorrum, el Rey Goblin",
-			"enter": "Gorrum: \"Todo lo que cae en el pozo es mio. Tambien tu nombre, Despierto.\"",
-			"phase": "Gorrum: \"Mas hondo! Cavad mas hondo, mi corte!\"",
+			"enter": "Gorrum: \"Todo lo que cae en el pozo es mío. También tu nombre, Despierto.\"",
+			"phase": "Gorrum: \"¡Más hondo! ¡Cavad más hondo, mi corte!\"",
 			"death": "Gorrum: \"El pozo... devuelve... todo...\""
 		}
 	},
 	"tier_closing": {
 		"1": {
 			"title": "El Bosque del Cuervo",
-			"text": "Garrick cae, pero sus relicarios siguen susurrando. Cada uno guarda un recuerdo que no es tuyo, y alguno lleva tinta de los Siete. La Torre no solo devora: guarda. Y alguien, mas arriba, firma esos relicarios. El Bosque queda en silencio... y el siguiente piso se abre."
+			"text": "Garrick cae, pero sus relicarios siguen susurrando. Cada uno guarda un recuerdo que no es tuyo, y alguno lleva tinta de los Siete. La Torre no solo devora: guarda. Y alguien, más arriba, firma esos relicarios. El Bosque queda en silencio... y el siguiente piso se abre."
 		},
 		"2": {"title": "Las Dunas del Eco", "text": "Gorrum cae y el Pozo Hondo se queda callado por primera vez en siglos. Todo lo que guardaba empieza a subir: voces de gente que dijo su nombre al caer y nadie respondio. Entre ellas hay una que repite, muy bajito, el tuyo. La Torre no solo devora: escucha. Y el siguiente piso se abre."}
 	},
 	"rumors_after": {
 		"garrick_defeated": [
-			"Ottis: se dice que en el campamento de Garrick quedaron relicarios sin abrir. Alguien los esta buscando.",
-			"Ottis: ahora el Bosque esta mas callado. Los viejos dicen que el olvido avanza cuando el ruido se acaba.",
-			"Ottis: los Despiertos que subieron antes que tu ya no vuelven: o se quedaron atras o llegaron a algun sitio. Nadie sabe cual."
+			"Ottis: se dice que en el campamento de Garrick quedaron relicarios sin abrir. Alguien los está buscando.",
+			"Ottis: ahora el Bosque está más callado. Los viejos dicen que el olvido avanza cuando el ruido se acaba.",
+			"Ottis: los Despiertos que subieron antes que tú ya no vuelven: o se quedaron atrás o llegaron a algún sitio. Nadie sabe cuál."
 		],
 		"deed_freed_prisoner": [
-			"Ottis: dicen que alguien solto a un prisionero encadenado en el Bosque. La patrulla del Cuervo lo busca... y a quien lo solto."
+			"Ottis: dicen que alguien soltó a un prisionero encadenado en el Bosque. La patrulla del Cuervo lo busca... y a quien lo soltó."
 		],
 		"deed_left_prisoner": [
-			"Ottis: hay quien paso junto a un hombre encadenado y lo dejo a su suerte. Se cuenta como cosa de poca importancia."
+			"Ottis: hay quien pasó junto a un hombre encadenado y lo dejó a su suerte. Se cuenta como cosa de poca importancia."
 		],
 		"deed_robbed_merchant": [
 			"Ottis: un mercader fugitivo jura que le robaron en el camino. Ha puesto precio a quien lo hizo."
 		],
 		"deed_paid_merchant": [
-			"Ottis: un mercader fugitivo habla bien de un Despierto que le pago lo justo."
+			"Ottis: un mercader fugitivo habla bien de un Despierto que le pagó lo justo."
 		],
 		"deed_helped_scout": [
-			"Ottis: un explorador herido cuenta que un Despierto le vendo la pierna sin pedir nada."
+			"Ottis: un explorador herido cuenta que un Despierto le vendó la pierna sin pedir nada."
 		],
 		"deed_ignored_scout": [
-			"Ottis: un explorador no llego a la aldea. Dicen que alguien paso de largo y lo vio."
+			"Ottis: un explorador no llegó a la aldea. Dicen que alguien pasó de largo y lo vio."
 		],
 		"deed_touched_altar": [
-			"Ottis: en el Bosque hay un altar que cobra caro lo que da. Alguien lo toco y ahora carga con ello."
+			"Ottis: en el Bosque hay un altar que cobra caro lo que da. Alguien lo tocó y ahora carga con ello."
 		],
 		"deed_echo_prisoner_thanks": [
 			"Ottis: el hombre al que liberaron anda contando que le debe la vida a un Despierto."
 		],
 		"deed_echo_scout_waits": [
-			"Ottis: el explorador que curaron vende mapas, y todos dicen de donde salio el primero."
+			"Ottis: el explorador que curaron vende mapas, y todos dicen de dónde salió el primero."
 		],
 		"deed_found_orla_pouch": [
-			"Ottis: Orla recupero su bolsa de muestras y anda diciendo que hay Despiertos con buena vista."
+			"Ottis: Orla recuperó su bolsa de muestras y anda diciendo que hay Despiertos con buena vista."
 		],
 		"deed_delivered_ferry_letter": [
-			"Ottis: el barquero del vado sonrie ahora a los Despiertos. Alguien le llevo una carta que esperaba."
+			"Ottis: el barquero del vado sonríe ahora a los Despiertos. Alguien le llevó una carta que esperaba."
 		],
 		"deed_repaired_village_gate": [
-			"Ottis: la aldea de abajo duerme con la puerta cerrada otra vez. Dicen que la arreglo un Despierto sin pedir nada."
+			"Ottis: la aldea de abajo duerme con la puerta cerrada otra vez. Dicen que la arregló un Despierto sin pedir nada."
 		],
 		"deed_sided_fishers": [
-			"Ottis: en la peninsula los pescadores se quedaron la barca. Los lenadores no hablan de quien decidio."
+			"Ottis: en la península los pescadores se quedaron la barca. Los leñadores no hablan de quién decidió."
 		],
 		"deed_sided_woodcutters": [
-			"Ottis: en la peninsula los lenadores se quedaron la barca. Los pescadores no hablan de quien decidio."
+			"Ottis: en la península los leñadores se quedaron la barca. Los pescadores no hablan de quién decidió."
 		],
 		"deed_found_sentinel_diary": [
-			"Ottis: alguien leyo el diario del centinela del puesto avanzado. Lo que anotaba no gusto a nadie."
+			"Ottis: alguien leyó el diario del centinela del puesto avanzado. Lo que anotaba no gustó a nadie."
 		],
 		"deed_relit_forge": [
-			"Ottis: una fragua volvio a humear en Las Brasas. Los del Cuervo no saben quien la prendio."
+			"Ottis: una fragua volvió a humear en Las Brasas. Los del Cuervo no saben quién la prendió."
 		],
 		"deed_returned_vigia_badge": [
-			"Ottis: dicen que alguien devolvio una insignia a un mojon de la Vigia y que la piedra se estremecio."
+			"Ottis: dicen que alguien devolvió una insignia a un mojón de la Vigía y que la piedra se estremeció."
 		],
 		"deed_opened_bridge": [
-			"Ottis: unos desertores del Cuervo cruzaron un puente hace poco. Alguien se lo abrio."
+			"Ottis: unos desertores del Cuervo cruzaron un puente hace poco. Alguien se lo abrió."
 		],
 		"deed_closed_bridge": [
-			"Ottis: unos desertores no pudieron cruzar un puente. El Cuervo sabe quien lo cerro."
+			"Ottis: unos desertores no pudieron cruzar un puente. El Cuervo sabe quién lo cerró."
 		],
 		"deed_found_garrison_ring": [
-			"Ottis: se habla de un anillo con un cuervo y una torre. Quien lo encontro sabe a quien servia ese soldado."
+			"Ottis: se habla de un anillo con un cuervo y una torre. Quien lo encontró sabe a quién servía ese soldado."
 		],
 		"deed_followed_wisps": [
-			"Ottis: de noche hay luces en el bosque. Dicen que alguien las siguio y volvio con monedas viejas y la cabeza ligera."
+			"Ottis: de noche hay luces en el bosque. Dicen que alguien las siguió y volvió con monedas viejas y la cabeza ligera."
 		],
 		"deed_bought_tonic": [
-			"Ottis: el buhonero del camino habla bien de un Despierto que le compro sin regatear."
+			"Ottis: el buhonero del camino habla bien de un Despierto que le compró sin regatear."
 		],
 		"deed_echo_prisoner_camp": [
-			"Ottis: los que se salvaron de las cadenas montan fogatas mas arriba. Dicen que guardan un sitio para su liberador."
+			"Ottis: los que se salvaron de las cadenas montan fogatas más arriba. Dicen que guardan un sitio para su liberador."
 		],
 		"deed_echo_scout_map": [
-			"Ottis: un explorador vende mapas con el nombre de un Despierto que le salvo la pierna."
+			"Ottis: un explorador vende mapas con el nombre de un Despierto que le salvó la pierna."
 		],
 		"deed_echo_orla_caravan": [
 			"Ottis: Orla ya llega con la caravana hasta donde las bestias dejan pasar. Y siempre pregunta por ti."
 		],
 		"deed_echo_deserter_camp": [
-			"Ottis: los desertores del Cuervo tienen campamento propio. Cuentan quien les abrio el puente."
+			"Ottis: los desertores del Cuervo tienen campamento propio. Cuentan quién les abrió el puente."
 		],
 		"deed_echo_stranded_guards": [
-			"Ottis: unos guardias que se quedaron sin cruzar llevan cuenta de a quien se lo deben."
+			"Ottis: unos guardias que se quedaron sin cruzar llevan cuenta de a quién se lo deben."
 		],
 		"deed_echo_ferryman_waits": [
-			"Ottis: el barquero ha subido su barca a donde no hay rio. Dicen que espera a un mensajero."
+			"Ottis: el barquero ha subido su barca a donde no hay río. Dicen que espera a un mensajero."
 		],
 		"deed_echo_forge_embers": [
-			"Ottis: hay brasas que no se apagan lejos de cualquier fragua. Los herreros dicen que alguien las reavivo."
+			"Ottis: hay brasas que no se apagan lejos de cualquier fragua. Los herreros dicen que alguien las reavivó."
 		],
 		"deed_echo_debtors": [
 			"Ottis: en los caminos se habla de un Despierto al que muchos deben algo, y nadie quiere cobrarselo."
@@ -839,46 +839,46 @@
 			"Ottis: hay un Despierto cuyo nombre se dice en voz baja, y no por respeto."
 		],
 		"deed_echo_fair_word": [
-			"Ottis: los mercaderes dicen que tu palabra vale mas que su balanza."
+			"Ottis: los mercaderes dicen que tu palabra vale más que su balanza."
 		],
 		"deed_echo_gold_calls": [
 			"Ottis: se dice que alguien nunca se resiste a una buena apuesta. La Torre lo sabe."
 		],
 		"deed_found_canteen": [
-			"Ottis: un buscador del canon dice que alguien recogio su cantimplora y escucho su ultima voz hasta el final."
+			"Ottis: un buscador del cañón dice que alguien recogió su cantimplora y escuchó su última voz hasta el final."
 		],
 		"deed_delivered_voice": [
-			"Ottis: dicen que alguien llevo una voz embotellada hasta el pozo del eco. El canon ha estado mas callado desde entonces."
+			"Ottis: dicen que alguien llevó una voz embotellada hasta el pozo del eco. El cañón ha estado más callado desde entonces."
 		],
 		"deed_sided_ironteeth": [
-			"Ottis: en el mercado de chatarra los Dientes de Hierro presumen de que un Despierto les dio la razon."
+			"Ottis: en el mercado de chatarra los Dientes de Hierro presumen de que un Despierto les dio la razón."
 		],
 		"deed_sided_loosescrew": [
-			"Ottis: en el mercado de chatarra los Tornillo Suelto presumen de que un Despierto les dio la razon."
+			"Ottis: en el mercado de chatarra los Tornillo Suelto presumen de que un Despierto les dio la razón."
 		],
 		"deed_repaired_winch": [
-			"Ottis: el torno de la mina vuelve a subir vagonetas. Un Despierto lo arreglo sin pedir oro."
+			"Ottis: el torno de la mina vuelve a subir vagonetas. Un Despierto lo arregló sin pedir oro."
 		],
 		"deed_found_broken_pick": [
-			"Ottis: se habla del mango del pico de Pico Roto. Quien lo tiene sabe donde guardan los capataces su paciencia."
+			"Ottis: se habla del mango del pico de Pico Roto. Quien lo tiene sabe dónde guardan los capataces su paciencia."
 		],
 		"deed_delivered_salt": [
 			"Ottis: las Salinas de Tarn han vuelto a curar carne. Un Despierto les subio la sal de la terraza alta."
 		],
 		"deed_gave_bucket_miners": [
-			"Ottis: en el pozo los mineros sacaron agua con el ultimo cubo. Un Despierto se lo dio a ellos."
+			"Ottis: en el pozo los mineros sacaron agua con el último cubo. Un Despierto se lo dio a ellos."
 		],
 		"deed_gave_bucket_goblins": [
-			"Ottis: en el pozo los goblins sacaron agua con el ultimo cubo. Un Despierto se lo dio a ellos."
+			"Ottis: en el pozo los goblins sacaron agua con el último cubo. Un Despierto se lo dio a ellos."
 		],
 		"deed_shored_gallery": [
-			"Ottis: una galeria de la mina no se hundio gracias a unas vigas que alguien llevo a tiempo."
+			"Ottis: una galería de la mina no se hundió gracias a unas vigas que alguien llevó a tiempo."
 		],
 		"deed_found_sapper_compass": [
-			"Ottis: un zapador recupero su brujula en el paso. No dice quien se la llevo, pero la lleva colgada al cuello."
+			"Ottis: un zapador recuperó su brújula en el paso. No dice quién se la llevó, pero la lleva colgada al cuello."
 		],
 		"deed_echo_bounty_hunters": [
-			"Ottis: los cazadores de recompensa vuelven a la taberna con las manos vacias o con una historia que nadie quiere oir."
+			"Ottis: los cazadores de recompensa vuelven a la taberna con las manos vacías o con una historia que nadie quiere oír."
 		]
 	}
 }

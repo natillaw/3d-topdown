@@ -40,7 +40,7 @@ static func stream(file: String) -> AudioStream:
 
 
 ## Reproduce el sonido del evento `name` (si tiene) con una variacion de tono al azar.
-static func play(arena: Arena, name: String) -> void:
+static func play(arena: Node, name: String) -> void:
 	var entry := spec(name)
 	if entry.is_empty() or arena == null:
 		return

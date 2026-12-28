@@ -12,7 +12,7 @@
 			"effect": {
 				"heal": 100
 			},
-			"price": 0,
+			"price": 25,
 			"value": 10,
 			"quick": "health",
 			"group": "health",
@@ -24,7 +24,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 1,
-			"description": "Devuelve 40 de mana (solo el Mago).",
+			"description": "Devuelve 40 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 40,
 				"resource_kind": "mana"
@@ -32,7 +32,7 @@
 			"classes": [
 				"mage"
 			],
-			"price": 0,
+			"price": 25,
 			"value": 7,
 			"quick": "resource",
 			"group": "resource",
@@ -44,7 +44,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 1,
-			"description": "Devuelve 40 de energia (Picaro y Arquero).",
+			"description": "Devuelve 40 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 40,
 				"resource_kind": "energy"
@@ -53,7 +53,7 @@
 				"rogue",
 				"archer"
 			],
-			"price": 0,
+			"price": 25,
 			"value": 7,
 			"quick": "resource",
 			"group": "resource",
@@ -145,7 +145,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 2,
-			"description": "Devuelve 50 de mana (solo el Mago).",
+			"description": "Devuelve 50 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 50,
 				"resource_kind": "mana"
@@ -165,7 +165,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 2,
-			"description": "Devuelve 50 de energia (Picaro y Arquero).",
+			"description": "Devuelve 50 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 50,
 				"resource_kind": "energy"
@@ -266,7 +266,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 3,
-			"description": "Devuelve 60 de mana (solo el Mago).",
+			"description": "Devuelve 60 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 60,
 				"resource_kind": "mana"
@@ -286,7 +286,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 3,
-			"description": "Devuelve 60 de energia (Picaro y Arquero).",
+			"description": "Devuelve 60 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 60,
 				"resource_kind": "energy"
@@ -387,7 +387,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 4,
-			"description": "Devuelve 70 de mana (solo el Mago).",
+			"description": "Devuelve 70 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 70,
 				"resource_kind": "mana"
@@ -407,7 +407,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 4,
-			"description": "Devuelve 70 de energia (Picaro y Arquero).",
+			"description": "Devuelve 70 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 70,
 				"resource_kind": "energy"
@@ -508,7 +508,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 5,
-			"description": "Devuelve 80 de mana (solo el Mago).",
+			"description": "Devuelve 80 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 80,
 				"resource_kind": "mana"
@@ -528,7 +528,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 5,
-			"description": "Devuelve 80 de energia (Picaro y Arquero).",
+			"description": "Devuelve 80 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 80,
 				"resource_kind": "energy"
@@ -629,7 +629,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 6,
-			"description": "Devuelve 90 de mana (solo el Mago).",
+			"description": "Devuelve 90 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 90,
 				"resource_kind": "mana"
@@ -649,7 +649,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 6,
-			"description": "Devuelve 90 de energia (Picaro y Arquero).",
+			"description": "Devuelve 90 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 90,
 				"resource_kind": "energy"
@@ -750,7 +750,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 7,
-			"description": "Devuelve 100 de mana (solo el Mago).",
+			"description": "Devuelve 100 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "mana"
@@ -770,7 +770,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 7,
-			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"description": "Devuelve 100 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "energy"
@@ -871,7 +871,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 8,
-			"description": "Devuelve 100 de mana (solo el Mago).",
+			"description": "Devuelve 100 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "mana"
@@ -891,7 +891,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 8,
-			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"description": "Devuelve 100 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "energy"
@@ -992,7 +992,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 9,
-			"description": "Devuelve 100 de mana (solo el Mago).",
+			"description": "Devuelve 100 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "mana"
@@ -1012,7 +1012,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 9,
-			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"description": "Devuelve 100 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "energy"
@@ -1113,7 +1113,7 @@
 			"kind": "potion",
 			"family": "mana_potion",
 			"tier": 10,
-			"description": "Devuelve 100 de mana (solo el Mago).",
+			"description": "Devuelve 100 de maná (solo el Mago).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "mana"
@@ -1133,7 +1133,7 @@
 			"kind": "potion",
 			"family": "resource_potion",
 			"tier": 10,
-			"description": "Devuelve 100 de energia (Picaro y Arquero).",
+			"description": "Devuelve 100 de energía (Pícaro y Arquero).",
 			"effect": {
 				"resource_flat": 100,
 				"resource_kind": "energy"
@@ -1250,9 +1250,9 @@
 		},
 		{
 			"id": "travel_ration",
-			"name": "Racion de viaje",
+			"name": "Ración de viaje",
 			"kind": "food",
-			"description": "Cura el 30 % de la vida en 10 segundos, tambien en combate. Se come con la tecla 3.",
+			"description": "Cura el 30 % de la vida en 10 segundos, también en combate. Se come con la tecla 3.",
 			"effect": {
 				"status": "mend",
 				"duration": 10,
@@ -1273,7 +1273,7 @@
 			"id": "roast_meal",
 			"name": "Asado del camino",
 			"kind": "food",
-			"description": "Cura el 40 % de la vida en 8 segundos, tambien en combate. Se come con la tecla 3.",
+			"description": "Cura el 40 % de la vida en 8 segundos, también en combate. Se come con la tecla 3.",
 			"effect": {
 				"status": "mend",
 				"duration": 8,
@@ -1295,7 +1295,7 @@
 			"id": "hunters_stew",
 			"name": "Estofado del cazador",
 			"kind": "food",
-			"description": "+8 % de dano durante 10 minutos.",
+			"description": "+8 % de daño durante 10 minutos.",
 			"effect": {
 				"status": "might",
 				"duration": 600,
@@ -1314,7 +1314,7 @@
 		},
 		{
 			"id": "silk_tea",
-			"name": "Infusion de seda",
+			"name": "Infusión de seda",
 			"kind": "food",
 			"description": "+8 % de velocidad de movimiento durante 10 minutos.",
 			"effect": {
@@ -1337,7 +1337,7 @@
 			"id": "skill_tome",
 			"name": "Tomo de habilidad",
 			"kind": "book",
-			"description": "Ensena una habilidad de mundo de tu clase que aun no conozcas (la mas facil primero). Lo sueltan los jefes y el elite.",
+			"description": "Enseña una habilidad de mundo de tu clase que aún no conozcas (la más fácil primero). Lo sueltan los jefes y el élite.",
 			"effect": {
 				"learn": "world_skill"
 			},
@@ -1349,7 +1349,7 @@
 			"id": "book_ground_stomp",
 			"name": "Libro: Pisoton",
 			"kind": "book",
-			"description": "Ensena la habilidad Ground Stomp del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Ground Stomp del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "ground_stomp"
 			},
@@ -1361,7 +1361,7 @@
 			"id": "book_iron_counter",
 			"name": "Libro: Contragolpe",
 			"kind": "book",
-			"description": "Ensena la habilidad Counterstrike del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Counterstrike del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "iron_counter"
 			},
@@ -1373,7 +1373,7 @@
 			"id": "book_whirlwind",
 			"name": "Libro: Torbellino",
 			"kind": "book",
-			"description": "Ensena la habilidad Whirlwind del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Whirlwind del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "whirlwind"
 			},
@@ -1385,7 +1385,7 @@
 			"id": "book_throwing_axe",
 			"name": "Libro: Hacha arrojadiza",
 			"kind": "book",
-			"description": "Ensena la habilidad Throwing Axe del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Throwing Axe del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "throwing_axe"
 			},
@@ -1397,7 +1397,7 @@
 			"id": "book_execute",
 			"name": "Libro: Remate",
 			"kind": "book",
-			"description": "Ensena la habilidad Execute del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Execute del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "execute"
 			},
@@ -1409,7 +1409,7 @@
 			"id": "book_second_wind",
 			"name": "Libro: Segundo aliento",
 			"kind": "book",
-			"description": "Ensena la habilidad Second Wind del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Second Wind del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "second_wind"
 			},
@@ -1421,7 +1421,7 @@
 			"id": "book_poisoned_blades",
 			"name": "Libro: Hojas envenenadas",
 			"kind": "book",
-			"description": "Ensena la habilidad Poisoned Blades del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Poisoned Blades del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "poisoned_blades"
 			},
@@ -1433,7 +1433,7 @@
 			"id": "book_blade_flurry",
 			"name": "Libro: Rafaga de cuchillas",
 			"kind": "book",
-			"description": "Ensena la habilidad Blade Flurry del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Blade Flurry del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "blade_flurry"
 			},
@@ -1445,7 +1445,7 @@
 			"id": "book_smoke_bomb",
 			"name": "Libro: Bomba de humo",
 			"kind": "book",
-			"description": "Ensena la habilidad Smoke Bomb del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Smoke Bomb del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "smoke_bomb"
 			},
@@ -1457,7 +1457,7 @@
 			"id": "book_caltrops",
 			"name": "Libro: Abrojos",
 			"kind": "book",
-			"description": "Ensena la habilidad Caltrops del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Caltrops del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "caltrops"
 			},
@@ -1469,7 +1469,7 @@
 			"id": "book_vanish",
 			"name": "Libro: Desvanecerse",
 			"kind": "book",
-			"description": "Ensena la habilidad Vanish del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Vanish del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "vanish"
 			},
@@ -1481,7 +1481,7 @@
 			"id": "book_disarm",
 			"name": "Libro: Desarmar",
 			"kind": "book",
-			"description": "Ensena la habilidad Disarm del Picaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Disarm del Pícaro. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "disarm"
 			},
@@ -1493,7 +1493,7 @@
 			"id": "book_rend",
 			"name": "Libro: Desgarro",
 			"kind": "book",
-			"description": "Ensena la habilidad Rend del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Rend del Guerrero. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "rend"
 			},
@@ -1505,7 +1505,7 @@
 			"id": "book_ice_lance",
 			"name": "Libro: Lanza de hielo",
 			"kind": "book",
-			"description": "Ensena la habilidad Ice Lance del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Ice Lance del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "ice_lance"
 			},
@@ -1515,9 +1515,9 @@
 		},
 		{
 			"id": "book_arcane_explosion",
-			"name": "Libro: Explosion arcana",
+			"name": "Libro: Explosión arcana",
 			"kind": "book",
-			"description": "Ensena la habilidad Arcane Explosion del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Arcane Explosión del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "arcane_explosion"
 			},
@@ -1529,7 +1529,7 @@
 			"id": "book_meteor",
 			"name": "Libro: Meteoro",
 			"kind": "book",
-			"description": "Ensena la habilidad Meteor del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Meteor del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "meteor"
 			},
@@ -1541,7 +1541,7 @@
 			"id": "book_mana_shield",
 			"name": "Libro: Escudo de maná",
 			"kind": "book",
-			"description": "Ensena la habilidad Mana Shield del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
+			"description": "Enseña la habilidad Mana Shield del Mago. Al leerlo la aprendes y puedes cambiarla por una de tus skills Q, E o R en el libro de skills (Tab).",
 			"effect": {
 				"learn": "mana_shield"
 			},
@@ -1553,7 +1553,7 @@
 			"id": "scroll_forge_plate_cuirass",
 			"name": "Pergamino: Plate Cuirass",
 			"kind": "recipe",
-			"description": "Ensena una receta rara. Se lee una vez.",
+			"description": "Enseña una receta rara. Se lee una vez.",
 			"effect": {
 				"learn": "forge_plate_cuirass"
 			},
@@ -1565,7 +1565,7 @@
 			"id": "scroll_forge_claymore",
 			"name": "Pergamino: Claymore",
 			"kind": "recipe",
-			"description": "Ensena una receta rara. Se lee una vez.",
+			"description": "Enseña una receta rara. Se lee una vez.",
 			"effect": {
 				"learn": "forge_claymore"
 			},
@@ -1577,7 +1577,7 @@
 			"id": "scroll_forge_war_hammer",
 			"name": "Pergamino: War Hammer",
 			"kind": "recipe",
-			"description": "Ensena una receta rara. Se lee una vez.",
+			"description": "Enseña una receta rara. Se lee una vez.",
 			"effect": {
 				"learn": "forge_war_hammer"
 			},
@@ -1589,7 +1589,7 @@
 			"id": "scroll_sew_nightwalker_tunic",
 			"name": "Pergamino: Nightwalker Tunic",
 			"kind": "recipe",
-			"description": "Ensena una receta rara. Se lee una vez.",
+			"description": "Enseña una receta rara. Se lee una vez.",
 			"effect": {
 				"learn": "sew_nightwalker_tunic"
 			},
@@ -1601,7 +1601,7 @@
 			"id": "scroll_carve_ember_staff",
 			"name": "Pergamino: Ember Staff",
 			"kind": "recipe",
-			"description": "Ensena una receta rara. Se lee una vez.",
+			"description": "Enseña una receta rara. Se lee una vez.",
 			"effect": {
 				"learn": "carve_ember_staff"
 			},
@@ -1613,7 +1613,7 @@
 			"id": "scroll_forge_stiletto",
 			"name": "Pergamino: Stiletto",
 			"kind": "recipe",
-			"description": "Ensena una receta rara. Se lee una vez.",
+			"description": "Enseña una receta rara. Se lee una vez.",
 			"effect": {
 				"learn": "forge_stiletto"
 			},

@@ -417,6 +417,18 @@ func xp_factor() -> float:
 	return clampf(1.0 - 0.4 * float(over), 0.1, 1.0)
 
 
+## La bolsa de un bandido (`loot.humanoid_gold`): las bestias no llevan dinero.
+func _drop_purse(enemy: EnemySim) -> void:
+	var purse: Dictionary = ItemCatalog.loot().get("humanoid_gold", {})
+	var id := String(enemy.data.get("id", ""))
+	if purse.is_empty() or not (id.begins_with("bandit_") or id.begins_with("crow_")):
+		return
+	if enemy.is_boss():
+		player.add_gold(loot_rng.randi_range(int(purse["boss"][0]), int(purse["boss"][1])))
+	elif loot_rng.randf() < float(purse["chance"]):
+		player.add_gold(loot_rng.randi_range(int(purse["min"]), int(purse["max"])))
+
+
 ## Botin al morir un enemigo (las crias invocadas no sueltan nada). El tier sale del
 ## piso si hay uno cargado y, si no, del propio enemigo.
 func _on_enemy_died(enemy: EnemySim) -> void:
@@ -433,6 +445,7 @@ func _on_enemy_died(enemy: EnemySim) -> void:
 		var spike := TowerCatalog.spike_kind(layout.floor_number) if layout != null and layout.floor_number > 0 else ""
 		kind = spike if spike != "" else ("mid_boss" if bool(enemy.data.get("elite_boss", false)) else "boss")
 	player.add_gold(int(round(float(enemy.xp_reward(false)) * float(ItemCatalog.loot().get("gold_per_xp", 0.0)))))
+	_drop_purse(enemy)
 	var material_table: Dictionary = enemy.data.get("materials", {})
 	for kind_id: String in material_table:
 		if loot_rng.randf() < float(material_table[kind_id]):

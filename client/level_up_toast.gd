@@ -5,19 +5,24 @@ const UiTheme := preload("res://client/ui/ui_theme.gd")
 const SECONDS := 2.8
 
 var _level := 0
+var _gains := ""
+var _pick := false
 var _time := 0.0
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2(440, 120)
-	size = Vector2(400, 90)
+	size = Vector2(400, 118)
 	pivot_offset = size / 2.0
 	visible = false
 
 
-func show_level(level: int) -> void:
+## `gains`: lo que suben las estadísticas; `pick`: queda un talento por elegir.
+func show_level(level: int, gains := "", pick := false) -> void:
 	_level = level
+	_gains = gains
+	_pick = pick
 	_time = SECONDS
 	visible = true
 	queue_redraw()
@@ -36,4 +41,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_style_box(UiTheme.box(UiTheme.NAVY, UiTheme.GOLD, 16, 3), Rect2(Vector2.ZERO, size))
 	UiTheme.text(self, Vector2(0, 46), "¡Subes de nivel!", 30, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER, size.x)
-	UiTheme.text(self, Vector2(0, 74), "Ahora eres de nivel %d" % _level, 17, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	UiTheme.text(self, Vector2(0, 72), "Ahora eres de nivel %d" % _level, 17, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	UiTheme.text(self, Vector2(0, 94), _gains, 14, UiTheme.BETTER, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	if _pick:
+		UiTheme.text(self, Vector2(0, 112), "Talento por elegir: pulsa T", 13, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER, size.x)

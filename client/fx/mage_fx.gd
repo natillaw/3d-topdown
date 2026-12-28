@@ -168,8 +168,9 @@ static func hat_pieces() -> Array:
 	var blue := ArtKit.material("holy_deep", Color(0.75, 0.75, 0.95), true)
 	var dark := ArtKit.material("holy_deep", Color(0.45, 0.45, 0.68), true)
 	var gold := ArtKit.material("gold", Color.WHITE, true)
-	return [[_tube(0.3, 0.3, 0.025), dark, Vector3(0, 0.17, 0), 0.0], [_tube(0.125, 0.165, 0.06), gold, Vector3(0, 0.2, 0), 0.0],
-			[_tube(0.055, 0.14, 0.24), blue, Vector3(0, 0.34, -0.01), -0.12], [_tube(0.0, 0.058, 0.2), blue, Vector3(0, 0.53, -0.08), -0.6]]
+	# El ala va alta y echada atrás: que no tape los ojos con la cámara desde arriba.
+	return [[_tube(0.3, 0.3, 0.025), dark, Vector3(0, 0.215, -0.005), -0.16], [_tube(0.125, 0.165, 0.07), gold, Vector3(0, 0.243, -0.008), -0.16],
+			[_tube(0.055, 0.14, 0.24), blue, Vector3(0, 0.382, -0.035), -0.2], [_tube(0.0, 0.058, 0.2), blue, Vector3(0, 0.567, -0.125), -0.65]]
 
 
 ## `pieces`: [malla, material, sitio desde el hueso en reposo, inclinación].

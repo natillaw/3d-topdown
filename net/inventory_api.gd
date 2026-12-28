@@ -9,7 +9,8 @@ extends RefCounted
 ##                  state["inventory"] = inventory.snapshot()
 ##                  state["events"].append_array(inventory.take_events())
 ##
-## Órdenes: {"op": "equip"|"drop"|"sell", "index": n, "id": id_del_objeto} y {"op": "unequip", "slot": ranura}.
+## Órdenes: {"op": "equip"|"drop"|"sell", "index": n, "id": id_del_objeto}, {"op": "unequip", "slot": ranura} y
+## {"op": "talent", "id": id_del_talento}.
 ## `id` es obligatorio con `index`: si la mochila cambió entre el clic y la orden, no se toca otro objeto.
 ## Eventos: {"t": "level_up", "level": n} y {"t": "inventory_denied", "reason": motivo}.
 
@@ -27,6 +28,7 @@ func _init(p_player: PlayerSim) -> void:
 	player.gold_changed.connect(_changed.unbind(1))
 	player.class_changed.connect(_changed.unbind(1))
 	player.xp_changed.connect(_changed.unbind(3))
+	player.talents_changed.connect(_changed)
 	player.leveled_up.connect(_leveled_up)
 
 
@@ -73,6 +75,8 @@ func _run(command: Variant) -> String:
 		return "unknown"
 	var order: Dictionary = command
 	var op: String = order["op"]
+	if op == "talent":
+		return "" if order.get("id") is String and player.pick_talent(order["id"]) else "unknown"
 	if op == "unequip":
 		var slot: Variant = order.get("slot")
 		if not (slot is String):
@@ -102,7 +106,25 @@ func _changed() -> void:
 
 func _leveled_up(level: int, _unlocked: Array) -> void:
 	_cache = {}
-	_events.append({"t": "level_up", "level": level})
+	var growth := Progression.growth(player.class_id)
+	var gains: Array = []
+	for stat: String in ["strength", "agility", "intellect", "stamina", "armor"]:
+		if float(growth.get(stat + "_per_level", 0.0)) > 0.0:
+			gains.append(TalentCatalog.effect_text(stat, growth[stat + "_per_level"]))
+	_events.append({"t": "level_up", "level": level, "gains": " · ".join(gains), "pick": not player.talent_offer().is_empty()})
+
+
+## Lo que enseña la pantalla de talentos.
+func _talent_view() -> Dictionary:
+	var entry := func(id: String) -> Dictionary:
+		var node := TalentCatalog.node(player.class_id, id)
+		var lines: Array = []
+		for key: String in node.get("effects", {}):
+			lines.append(TalentCatalog.effect_text(key, node["effects"][key]))
+		return {"id": id, "name": String(node.get("name", id)), "branch": TalentCatalog.branch_name(player.class_id, id), "lines": lines}
+	var next := TalentCatalog.pick_levels().filter(func(v: int) -> bool: return v > player.level)
+	return {"free": player.talent_points_free(), "offer": player.talent_offer().map(entry),
+		"taken": player.talents.keys().map(entry), "next": 0 if next.is_empty() else next[0]}
 
 
 func _build() -> Dictionary:
@@ -134,7 +156,7 @@ func _build() -> Dictionary:
 		"rev": _revision, "class": player.class_id, "class_name": ClassCatalog.display_name(player.class_id),
 		"main_stat": String(player.stats.main_stat), "level": player.level, "xp": player.xp, "xp_next": player.xp_to_next(),
 		"gold": player.gold, "bag_size": ItemCatalog.bag_size(), "bag": bag, "equipment": equipment,
-		"materials": materials, "stats": stats,
+		"materials": materials, "stats": stats, "talents": _talent_view(),
 	}
 
 
