@@ -1,6 +1,7 @@
 extends Node3D
 ## Cliente de la ciudad: dibuja el plano y a sus habitantes y muestra lo que responde el servidor.
 
+const Loading := preload("res://client/art/loading.gd")
 const CityServer := preload("res://net/city_server.gd")
 const Scenery := preload("res://client/city_scenery.gd")
 const NpcLife := preload("res://client/npc_life.gd")
@@ -254,7 +255,10 @@ func _physics_process(delta: float) -> void:
 				_dialog.visible = true
 				_talk_at = Vector2(state["player"]["position"][0], state["player"]["position"][1])
 			"goto":
-				get_tree().change_scene_to_file.call_deferred(String(event["scene"]))
+				if String(event["scene"]) == "res://client/floor.tscn":
+					Loading.change_scene(get_tree(), event["scene"])  # el bosque tarda en montarse
+				else:
+					get_tree().change_scene_to_file.call_deferred(String(event["scene"]))
 
 
 func _process(delta: float) -> void:

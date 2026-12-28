@@ -192,6 +192,8 @@ func _use(portal: Dictionary) -> void:
 			"line": String(WORKSHOP_LINES.get(id, "Pronto."))})
 	elif action == "to_training":
 		_events.append({"t": "goto", "scene": "res://client/arena.tscn"})
+	elif action == "tower":
+		_events.append({"t": "goto", "scene": "res://client/floor.tscn"})
 	elif action == "to_arena":
 		_events.append({"t": "goto", "scene": "res://client/menu.tscn"})
 	else:
