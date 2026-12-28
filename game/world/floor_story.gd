@@ -1,7 +1,7 @@
 class_name FloorStory
 extends RefCounted
-## La historia escrita de un piso hecho a mano (data/floors/floor_NN_story.json): quién habla, qué se lee y qué dicen
-## en Albor al volver. Solo textos: el piso decide cuándo, y las marcas las pone el pueblo (TowerState.flags).
+## Lo que el pueblo lee de la historia de un piso (data/floors/floor_NN_story.json): qué dicen en Albor al volver y qué
+## notas entiende mejor quien habló antes. Los diálogos del propio piso los pasa net/floor_acts.gd.
 
 static var _cache: Dictionary = {}
 
@@ -14,23 +14,17 @@ static func data(floor_number := 1) -> Dictionary:
 	return _cache[floor_number]
 
 
-## El artesano que habla primero: el maestro de tu clase.
-static func first_speaker(class_id: String, floor_number := 1) -> String:
-	return String(data(floor_number).get("first_speaker", {}).get(class_id, ""))
-
-
-## Lo que se lee en una nota o rastro. Si en el pueblo oíste aquello que la explica, se entiende algo más.
+## Lo que se lee en una nota. Si en el pueblo oíste aquello que la explica, se entiende algo más.
 static func note(id: String, flags: Dictionary, floor_number := 1) -> Dictionary:
-	for spec: Dictionary in data(floor_number).get("notes", []):
-		if spec["id"] != id:
-			continue
-		var text := String(spec["text"])
-		var knows: Dictionary = spec.get("knows", {})
-		var known := not knows.is_empty() and flags.has(String(knows["flag"]))
-		if known:
-			text += "\n" + String(knows["text"])
-		return {"title": spec["title"], "text": text, "known": known}
-	return {}
+	var spec: Dictionary = data(floor_number).get("notes", {}).get(id, {})
+	if spec.is_empty():
+		return {}
+	var text := String(spec["text"])
+	var knows: Dictionary = spec.get("knows", {})
+	var known := not knows.is_empty() and flags.has(String(knows["flag"]))
+	if known:
+		text += "\n" + String(knows["text"])
+	return {"title": spec["title"], "text": text, "known": known}
 
 
 ## [[id de frase, texto]] de lo que dice ese habitante al volver del piso: cada maestro según sea el tuyo o no,

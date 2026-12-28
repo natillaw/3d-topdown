@@ -4,20 +4,18 @@ extends SceneTree
 
 const MASTERS := ["blacksmith", "tailor", "carpenter", "alchemist"]
 const CLASSES := ["warrior", "rogue", "archer", "mage"]
-## Dos líneas de la caja de diálogo; una nota se lee en cinco segundos.
-const LINE_MAX := 130
-const NOTE_MAX := 100
+## Quién habla primero según la clase (ids de "who" en la historia).
+const FIRST := ["brann", "lena", "tomas", "mira"]
+## Topes que pone la propia historia ("_doc").
+const LIMITS := {"dialogs": 140, "objectives": 60, "notices": 90, "return": 140}
 
 var _fails := 0
-var _long: Array[String] = []
 
 
 func _init() -> void:
 	var story := FloorStory.data(1)
-	_check(story.has_all(["arrival", "crossroads", "twist", "trial", "notes", "return"]), "la historia tiene sus cuatro actos, notas y vuelta")
+	_check(story.has_all(["who", "acts", "objectives", "dialogs", "clues", "notes", "choices", "notices", "return"]), "la historia tiene todas sus partes")
 	_check_shape(story)
-	_check_length(story)
-	_check(_long.is_empty(), "ninguna frase pasa de dos líneas: %s" % str(_long))
 	_check_knows(story)
 	_check_return()
 	_check_commission()
@@ -26,53 +24,58 @@ func _init() -> void:
 
 
 func _check_shape(story: Dictionary) -> void:
-	var artisans: Dictionary = story["crossroads"]["north"]["artisans"]
+	var raw := FileAccess.get_file_as_string("res://data/floors/floor_01_story.json")
+	var holes := RegEx.create_from_string("\"\\[[^\"\\[\\]]+\\]").search_all(raw)
+	_check(holes.is_empty(), "no queda ningún hueco entre corchetes: %s" % str(holes.map(func(m: RegExMatch) -> String: return m.get_string())))
+	for section: String in LIMITS:
+		var long: Array[String] = []
+		_long(story[section], LIMITS[section], long)
+		_check(long.is_empty(), "%s cabe: %s" % [section, str(long)])
+	for key: String in story["dialogs"]:
+		var talk: Variant = story["dialogs"][key]
+		for list: Array in (talk.values() if talk is Dictionary else [talk]):
+			_check(list.size() >= 1 and list.size() <= 6 and list.all(func(l: Array) -> bool: return story["who"].has(l[0])), "diálogo " + key)
 	for i in CLASSES.size():
-		_check(FloorStory.first_speaker(CLASSES[i]) == TownMind.data()["npcs"].keys().filter(func(id: String) -> bool:
-			return TownMind.who(id).get("teaches_class", "") == CLASSES[i])[0], "habla primero el maestro de " + CLASSES[i])
-	for id: String in MASTERS:
-		_check(artisans.get(id, {}).has_all(["waiting", "as_master", "as_other", "loud", "freed"]), "frases de " + id)
-		_check(story["return"]["masters"].get(id, {}).has_all(["own", "other", "spared_captain", "delivered_captain"]), "vuelta de " + id)
-	_check(story["trial"]["captain"].has_all(["before", "half", "defeated"]), "el capitán habla antes, a medias y vencido")
-	var options: Array = story["trial"]["decision"]["options"]
-	_check(options.map(func(o: Dictionary) -> String: return o["deed"]) == ["spared_captain", "delivered_captain"], "la decisión apunta actos que el pueblo conoce")
-	for option: Dictionary in options:
-		_check(TownMind.data()["deeds"].has(option["deed"]) and option.has_all(["text", "reply", "after"]), "opción " + String(option["id"]))
-	var ids: Array = story["notes"].map(func(n: Dictionary) -> String: return n["id"])
-	var traces: Array = story["arrival"]["traces"] + story["crossroads"]["south"]["traces"]
-	_check(traces.all(func(t: String) -> bool: return ids.has(t)), "cada rastro tiene su texto")
+		for key: String in ["prisoners_free", "tools_found", "exit_open"]:
+			_check(story["dialogs"][key][CLASSES[i]][0][0] == FIRST[i], "en %s habla primero el maestro de %s" % [key, CLASSES[i]])
+		var voices: Array = story["dialogs"]["prisoners_free"][CLASSES[i]].map(func(l: Array) -> String: return l[0])
+		_check(FIRST.all(func(who: String) -> bool: return voices.has(who)), "al soltarlos se oye a los cuatro (%s)" % CLASSES[i])
+	for key: String in story["objectives"]:
+		_check(not (key in ["a1_tracks", "a2_prisoners", "a2_tools", "a3_planks", "a3_defend"]) or "{n}/{total}" in story["objectives"][key], "cuenta en " + key)
+	for side: String in ["spare", "deliver"]:
+		var option: Dictionary = story["choices"]["captain"][side]
+		_check(String(option["label"]).length() <= 30 and String(option["reply"]).length() <= 140, "opción " + side)
+	for deed: String in ["spared_captain", "delivered_captain"]:
+		_check(TownMind.data()["deeds"].has(deed), "el pueblo conoce " + deed)
+	for spec: Dictionary in story["notes"].values():
+		_check(String(spec["text"]).length() <= 140 and String(spec.get("knows", {}).get("text", "")).length() <= 100, "nota que se lee en cinco segundos: " + String(spec["title"]))
 
 
-func _check_length(value: Variant) -> void:
+func _long(value: Variant, limit: int, out: Array[String]) -> void:
 	if value is Dictionary:
-		for key: String in value:
-			if key == "notes":
-				for spec: Dictionary in value[key]:
-					for text: String in [spec["text"], spec.get("knows", {}).get("text", "")]:
-						if text.length() > NOTE_MAX:
-							_long.append(text)
-			elif key != "_doc":
-				_check_length(value[key])
+		for item: Variant in value.values():
+			_long(item, limit, out)
 	elif value is Array:
 		for item: Variant in value:
-			_check_length(item)
-	elif value is String and value.length() > LINE_MAX:
-		_long.append(value)
+			_long(item, limit, out)
+	elif value is String and value.length() > limit:
+		out.append(value)
 
 
 ## Las dos notas que solo entiende quien habló antes: la marca la deja una frase del pueblo.
 func _check_knows(story: Dictionary) -> void:
 	var seen := 0
-	for spec: Dictionary in story["notes"]:
+	for id: String in story["notes"]:
+		var spec: Dictionary = story["notes"][id]
 		if not spec.has("knows"):
 			continue
 		seen += 1
 		var knows: Dictionary = spec["knows"]
 		var tower := TowerState.new()
 		var town := TownMind.new()
-		var plain := FloorStory.note(spec["id"], tower.flags)
+		var plain := FloorStory.note(id, tower.flags)
 		var said := town.talk(knows["from"], tower)
-		var after := FloorStory.note(spec["id"], tower.flags)
+		var after := FloorStory.note(id, tower.flags)
 		_check(not plain["known"] and after["known"] and String(after["text"]).length() > String(plain["text"]).length(),
 			"«%s» se entiende tras hablar con %s (dijo: %s)" % [spec["title"], knows["from"], said["line"]])
 	_check(seen == 2, "hay dos cosas que solo entiende quien habló antes")
