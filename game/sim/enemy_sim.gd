@@ -814,6 +814,7 @@ func snapshot() -> Dictionary:
 		"reaction": "opened" if opening.helpless > 0.0 else ("stagger" if state == State.STUN or _sold() else ""),
 		"guard": duel != null and duel.guard_left > 0.0 and state == State.CHASE,
 		"enraged": duel != null and duel.enraged,
+		"dash": duel != null and duel.stepping(),
 		"drag": drag.view(),
 	}
 

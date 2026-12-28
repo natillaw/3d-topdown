@@ -31,6 +31,10 @@ var _warning := 0  # aviso en el suelo del ataque del rival
 var _was_charged := false
 var _aim_point := Vector2(480, 300)
 var _foe_state := -1
+var _fury_aura := 0      # aura del rival enfurecido
+var _fury_next := 0.0    # segundos hasta renovarla
+var _foe_dash := false
+var _feint_time := 0.0   # segundos de aviso de la finta vistos en el cuadro anterior
 var _hero_gear: Array = []
 ## Si devuelve algo, sustituye al teclado (capturas automáticas).
 var scripted_input: Callable
@@ -254,6 +258,8 @@ func _physics_process(delta: float) -> void:
 	if enemy["kind"] != "dummy" and enemy["state"] != _foe_state:
 		_on_foe_phase(enemy)
 		_foe_state = enemy["state"]
+	if enemy["kind"] != "dummy":
+		_tick_foe(enemy)
 
 
 ## Velocidad del rival (para sus piernas) y empujones, medidos tick a tick.
@@ -379,6 +385,11 @@ func _on_event(event: Dictionary) -> void:
 		"denied":
 			var lacking := "Falta " + ClassCatalog.resource_display(hero.class_id)
 			hud.say({"cooldown": "Aún no está lista", "cost": lacking, "resource": lacking, "target": "Sin blanco"}.get(event["reason"], "No disponible"), 0.6)
+		"deflect":
+			foe.guard_hit()
+			foe.hitstop(0.035)
+			fx.block(foe.position, _at(event["from"], 0.0))
+			fx.note(foe.position, "¡Desviada!")
 		"enemy_died":
 			hud.say("Enemigo abatido", 1.5)
 			foe.die(_at(event["from"], 0.0))
@@ -408,7 +419,7 @@ func _process(delta: float) -> void:
 		if enemy.has("attack") and enemy["state"] in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE, EnemySim.State.RECOVER]:
 			facing = enemy["attack"]["dir"]
 		foe.face_to(Vector2(facing[0], facing[1]))
-		foe.pose(delta, _foe_velocity, enemy["z"] > 1.0, false, enemy["alive"], enemy["reaction"], enemy.get("drag", []))
+		foe.pose(delta, _foe_velocity, enemy["z"] > 1.0, enemy.get("guard", false), enemy["alive"], enemy["reaction"], enemy.get("drag", []))
 	fx.opened(target, enemy["opened"] if enemy["alive"] else 0.0)
 
 	_update_camera()
@@ -441,10 +452,45 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 		_was_charged = data["charge"] >= 1.0
 
 
+## Lo que el rival hace sin cambiar de fase: la finta, el paso de lado y la furia.
+func _tick_foe(enemy: Dictionary) -> void:
+	if enemy.get("state", -1) == EnemySim.State.TELEGRAPH and float(enemy["attack"].get("feint_at", 0.0)) > 0.0:
+		var windup: float = enemy["attack"]["windup"]
+		var feint: float = enemy["attack"]["feint_at"]
+		var now: float = float(enemy["telegraph"]) * windup
+		if _feint_time < feint and now >= feint:
+			foe.start_clip("basic_1", 0.03)  # amaga: arranca el tajo...
+		elif _feint_time < windup - 0.3 and now >= windup - 0.3:
+			foe.telegraph("heavy", windup - now)  # ...y vuelve a armarlo, con destello, para pegar de verdad
+			foe.flash(Color(1.0, 0.85, 0.35))
+			fx.art.impact(foe.sword.global_position, "fire", 1.1)
+		_feint_time = now
+	else:
+		_feint_time = 0.0
+	if enemy.get("dash", false) and not _foe_dash:
+		fx.landed(foe.position)  # polvo del paso de lado
+	_foe_dash = enemy.get("dash", false)
+	var furious: bool = enemy.get("enraged", false) and enemy["alive"]
+	_fury_next -= get_physics_process_delta_time()
+	if furious and _fury_next <= 0.0:
+		_fury_aura = fx.art.aura(foe, "berserker", 2.0, 0.85)
+		_fury_next = 1.9
+	elif not furious and _fury_aura != 0:
+		fx.stop(_fury_aura)
+		_fury_aura = 0
+		_fury_next = 0.0
+
+
 ## Cambio de fase del enemigo, tick a tick: aviso, golpe o corte.
 func _on_foe_phase(enemy: Dictionary) -> void:
 	var phase: int = enemy["state"]
-	if phase == EnemySim.State.TELEGRAPH:
+	if phase == EnemySim.State.TELEGRAPH and enemy["attack"]["shape"] == "buff":
+		# El grito de furia: no amenaza el suelo, se ve y se oye venir lo que sigue.
+		foe.start_clip("war_cry")
+		fx.art.shockwave(foe.position, 2.2, "hurt", 0.45, false)
+		fx.note(foe.position, "¡Furia!")
+		fx.shake(0.06)
+	elif phase == EnemySim.State.TELEGRAPH:
 		var attack: Dictionary = enemy["attack"]
 		# El salto cae al final del vuelo; los demás, al acabar el aviso.
 		var flight: float = attack["active"] if attack["leap"] else 0.0
@@ -460,7 +506,7 @@ func _on_foe_phase(enemy: Dictionary) -> void:
 
 ## Aviso cuando el enemigo prepara un ataque y la cámara no lo ve.
 func _threat(enemy: Dictionary) -> String:
-	if not enemy["alive"] or enemy.get("state", -1) != EnemySim.State.TELEGRAPH:
+	if not enemy["alive"] or enemy.get("state", -1) != EnemySim.State.TELEGRAPH or enemy["attack"]["shape"] == "buff":
 		return ""
 	var chest := foe.position + Vector3.UP
 	if not camera.is_position_behind(chest) and get_viewport().get_visible_rect().has_point(camera.unproject_position(chest)):
