@@ -91,9 +91,10 @@ func _initialize() -> void:
 	_test_act_one()
 	_test_talents()
 	_test_story()
+	_test_finish()
 	var args := OS.get_cmdline_user_args()
-	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue"])):
-		_test_bot(hero, 1)
+	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue", "mage", "archer"])):
+		_test_bot(hero, 2 if hero in ["rogue", "archer"] else 1)
 	DirAccess.remove_absolute(PATH)
 	quit(1 if failures else 0)
 
@@ -144,6 +145,32 @@ func _test_talents() -> void:
 	me.position = server._objects.filter(func(o: Dictionary) -> bool: return o["kind"] == "bonfire")[0]["pos"] + Vector2(0, 40)
 	server.tick(input(order))
 	check(me.talents.size() == 1, "junto a la hoguera, sí")
+
+
+## Del capitán vencido al arco, con la partida en disco: decisión, piso completado y vuelta a por materiales.
+func _test_finish() -> void:
+	DirAccess.remove_absolute(PATH)
+	var server := FloorServer.new(1, {"save_path": PATH})
+	_calm(server)
+	server.acts.restore({"act": 3, "done": ["guide", "tracks", "overlook", "prisoners", "tools", "planks", "defend"]})
+	server.tick(input())
+	check(server.acts.is_active("decide"), "caído el capitán, toca decidir")
+	server.save_progress()
+	var loaded := FloorServer.new(1, {"save_path": PATH})
+	check(loaded.acts.is_active("decide") and loaded.floor_view()["bridges"][0]["broken"] == false, "se sale y se vuelve en el mismo punto, con el puente arreglado")
+	_calm(loaded)
+	var events := use(loaded, "captain")
+	check(has_event(events, "choice"), "hablar con el capitán pregunta qué hacer")
+	events = loaded.tick(input({"choose": 0}))["events"]
+	check(loaded.acts.is_active("leave") and ProgressStore.load_tower(PATH).memory.count("spared_captain") == 1, "perdonarlo queda apuntado")
+	loaded.world.player.position = loaded._cell(loaded.layout.grid, loaded._step("leave")["at"])
+	events = loaded.tick(input())["events"]
+	var tower := ProgressStore.load_tower(PATH)
+	check(has_event(events, "completed") and loaded.finished() and tower.is_completed(1) and tower.has_flag("artisans_rescued"),
+			"cruzar el arco completa el piso")
+	var again := FloorServer.new(1, {"save_path": PATH})
+	check(again.finished() and again.world.enemies.all(func(e: EnemySim) -> bool: return e.alive) and again.checkpoint == 0
+			and again.floor_view()["bridges"][0]["broken"] == false, "se puede volver a entrar a por materiales")
 
 
 ## Lo que la historia añade: la nota se entiende más si oíste algo en Albor, y el capitán habla dos veces.
@@ -294,9 +321,8 @@ func _clear(server: RefCounted, from: Vector2, to: Vector2) -> bool:
 	return true
 
 
-## La ruta principal con un personaje nuevo (nivel 1, piezas de inicio puestas): hace los pasos que ya se
-## juegan y vence a los grupos del camino hasta el capitán, sin saltarse ninguna pelea que le salga al paso.
-## Defender el puente aún no está, así que la prueba lo da por arreglado.
+## El piso entero con un personaje nuevo (nivel 1, piezas de inicio puestas), del guía al arco: los cuatro actos
+## y los grupos del camino, sin saltarse ninguna pelea que le salga al paso.
 func _test_bot(hero: String, seed_value: int) -> void:
 	DirAccess.remove_absolute(PATH)
 	ProgressStore.choose_class(hero, PATH)
@@ -307,6 +333,11 @@ func _test_bot(hero: String, seed_value: int) -> void:
 	for bridge: Dictionary in server.data["bridges"]:
 		_mend(server, bridge["rect"])
 	var seen := reachable(server)
+	for bridge: Dictionary in server.data["bridges"]:  # el puente lo arregla el bot, defendiéndolo
+		var rect: Array = bridge["rect"]
+		for r in range(rect[1], rect[1] + rect[3]):
+			for c in range(rect[0], rect[0] + rect[2]):
+				server.layout.grid.set_cell(c, r, TileGrid.WATER)
 	var sim := Sim.new()
 	var bot: Object = sim._bot(hero, seed_value, true)
 	if hero == "mage":
@@ -321,10 +352,10 @@ func _test_bot(hero: String, seed_value: int) -> void:
 	var stuck: Array = []
 	var goals: Array = ["guide", "tracks", "g:rodada", "g:jiron", "g:brasas", "g:emboscada", "overlook",
 			"g:norte_a", "g:norte_b", "prisoners", "g:sur_a", "g:sur_b", "tools", "planks",
-			"g:boca_puente", "g:orilla_este", "g:subida", "g:capitan"]
+			"g:boca_puente", "defend", "g:orilla_este", "g:subida", "duel", "decide", "leave"]
 	var captain_level := 0
 	for goal: String in goals:
-		if goal == "g:capitan":
+		if goal == "duel":
 			captain_level = me.level
 		var field := {}
 		var aim := Vector2.INF
@@ -332,7 +363,11 @@ func _test_bot(hero: String, seed_value: int) -> void:
 		while ticks < limit:
 			var at := Vector2.INF
 			var holding := false
-			if goal.begins_with("g:"):
+			if goal == "duel":
+				if server.acts.done.has(goal):
+					break
+				at = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain")[0].position
+			elif goal.begins_with("g:"):
 				var group: Array = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.alive and e.group == goal.substr(2))
 				if group.is_empty():
 					break
@@ -349,6 +384,10 @@ func _test_bot(hero: String, seed_value: int) -> void:
 				if enemy.alive and enemy.state != EnemySim.State.IDLE and enemy.position.distance_to(me.position) < 330.0 \
 						and (target == null or enemy.position.distance_squared_to(me.position) < target.position.distance_squared_to(me.position)):
 					target = enemy
+			if target == null and goal == "defend":  # como la flecha: a por el que quede
+				var arrow: Array = server._objective()["at"]
+				if not arrow.is_empty():
+					at = Vector2(arrow[0], arrow[1])
 			if target == null and goal.begins_with("g:") and me.position.distance_to(at) < 220.0:
 				target = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.alive and e.group == goal.substr(2))[0]
 			var data: Dictionary
@@ -361,10 +400,11 @@ func _test_bot(hero: String, seed_value: int) -> void:
 				var view: Dictionary = sim._look(server, target, missed)
 				data = bot.act(me, view) if hero == "archer" else bot.act(me, view, Sim.DT)
 				# Los bots que disparan retroceden sin mirar: si acaban en el monte, vuelven al claro.
-				if goal.begins_with("g:") and hero in ["mage", "archer"]:
+				if (goal.begins_with("g:") or goal == "duel") and hero in ["mage", "archer"]:
 					for group: Dictionary in server.data["groups"]:
+						var key := "capitan" if goal == "duel" else goal.substr(2)
 						var home: Vector2 = server._cell(server.layout.grid, group["at"])
-						if group["id"] == goal.substr(2) and me.position.distance_to(home) > 260.0:
+						if group["id"] == key and me.position.distance_to(home) > 260.0:
 							var back := (home - me.position).normalized()
 							data["move_dir"] = [back.x, back.y]
 			else:
@@ -379,6 +419,8 @@ func _test_bot(hero: String, seed_value: int) -> void:
 				message.actions = {"interact": holding}
 				data = message.to_dict()
 			data["class"] = hero
+			if server.choosing:
+				data["actions"]["choose"] = seed_value % 2
 			if me.health < me.max_health * 0.45 and ticks % 20 == 0:
 				data["actions"]["quick_health"] = true
 			var before := me.position
@@ -405,8 +447,8 @@ func _test_bot(hero: String, seed_value: int) -> void:
 		from_acts += int(server.acts.acts[i].get("xp", 0))
 	var gained := Progression.total_xp_for_level(me.level) + me.xp
 	print("  XP: %d en total, %d de actos, %d de bajas" % [gained, from_acts, gained - from_acts])
-	var captain_dead := not server.world.enemies.any(func(e: EnemySim) -> bool: return e.alive and e.def_id == &"crow_captain")
+	var captain_dead: bool = server.finished() and server.deed == ["spared_captain", "delivered_captain"][seed_value % 2]
 	print("  %s: nivel %d -> %d, %.1f min (%.1f peleando), %.0f m andados, muertes %d %s" % [hero, start_level, me.level,
 			ticks / 3600.0, fighting / 3600.0, walked / 40.0, total, deaths])
 	check(stuck.is_empty() and captain_dead and total <= 5 and captain_level >= 2,
-			"%s nuevo llega al capitán con nivel %d y lo vence, %d muertes en todo el camino" % [hero, captain_level, total])
+			"%s nuevo completa el piso (capitán a nivel %d, decisión tomada), %d muertes" % [hero, captain_level, total])

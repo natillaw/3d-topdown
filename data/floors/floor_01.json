@@ -11,7 +11,9 @@
 		{"at": [18, 101], "name": "Hoguera de la linde", "lit": true},
 		{"at": [51, 59], "name": "Hoguera del alto"},
 		{"at": [75, 57], "name": "Hoguera del puente"},
-		{"at": [117, 47], "name": "Hoguera de la subida"}
+		{"at": [117, 47], "name": "Hoguera de la subida"},
+		{"at": [58, 31], "name": "Hoguera del camino norte"},
+		{"at": [72, 84], "name": "Hoguera del camino sur"}
 	],
 	"bridges": [{"rect": [84, 55, 11, 3], "broken": true}],
 	"waterfalls": [{"at": [101, 6], "width": 4}],
@@ -89,7 +91,7 @@
 	"acts": [
 		{"id": "a1", "xp": 600, "steps": [{"id": "guide", "type": "talk", "objective": "a1_guide", "who": "guide", "at": [20, 103], "dialog": "guide_intro", "again": "guide_again"}, {"id": "tracks", "type": "collect", "objective": "a1_tracks", "items": [{"at": [33, 96], "clue": "track_cart", "look": "cart"}, {"at": [20, 76], "clue": "track_cloth", "look": "cloth"}, {"at": [49, 73], "clue": "track_fire", "look": "embers"}]}, {"id": "overlook", "type": "reach", "objective": "a1_overlook", "at": [55, 56], "radius": 6, "dialog": "overlook"}]},
 		{"id": "a2", "xp": 1200, "parallel": true, "objective": "a2_choose", "steps": [{"id": "prisoners", "type": "collect", "objective": "a2_prisoners", "guard": ["norte_a", "norte_b"], "dialog": "prisoners_free", "alerted": {"after": "tools", "dialog": "prisoners_alerted"}, "items": [{"at": [53, 18], "look": "cage"}, {"at": [55, 17], "look": "cage"}, {"at": [59, 19], "look": "cage"}, {"at": [61, 21], "look": "cage"}]}, {"id": "tools", "type": "collect", "objective": "a2_tools", "guard": ["sur_a", "sur_b"], "dialog": "tools_found", "items": [{"at": [63, 99], "look": "tools"}, {"at": [66, 101], "look": "tools"}, {"at": [71, 97], "look": "tools"}, {"at": [73, 98], "look": "tools"}]}]},
-		{"id": "a3", "xp": 600, "steps": [{"id": "planks", "type": "collect", "objective": "a3_planks", "dialog": "bridge_start", "items": [{"at": [72, 54], "look": "planks"}, {"at": [80, 66], "look": "planks"}, {"at": [66, 62], "look": "planks"}]}, {"id": "defend", "type": "defend", "objective": "a3_defend", "at": [83, 56], "waves": [["bandit_thug", "bandit_thug"], ["bandit_thug", "bandit_archer", "bandit_archer"], ["bandit_swordsman", "bandit_thug", "bandit_archer"]], "repairs": 0, "dialog": "bridge_done"}]},
+		{"id": "a3", "xp": 600, "steps": [{"id": "planks", "type": "collect", "objective": "a3_planks", "dialog": "bridge_start", "items": [{"at": [72, 54], "look": "planks"}, {"at": [80, 66], "look": "planks"}, {"at": [66, 62], "look": "planks"}]}, {"id": "defend", "type": "defend", "objective": "a3_defend", "at": [83, 56], "waves": [["bandit_thug", "bandit_thug"], ["bandit_thug", "bandit_archer", "bandit_archer"], ["bandit_swordsman", "bandit_thug", "bandit_archer"]], "spawn": [[73, 55], [72, 57], [77, 61]], "dialog": "bridge_done"}]},
 		{"id": "a4", "xp": 900, "steps": [{"id": "duel", "type": "boss", "objective": "a4_captain", "group": "capitan", "dialog": "captain_intro"}, {"id": "decide", "type": "choice", "objective": "a4_decide", "choice": "captain", "dialog": "captain_beaten", "outcomes": {"spare": {"deed": "spared_captain", "tags": ["mercy"]}, "deliver": {"deed": "delivered_captain", "tags": ["justice"]}}}, {"id": "leave", "type": "reach", "objective": "a4_exit", "at": [151, 11], "radius": 3, "dialog": "exit_open", "complete": true}]}
 	]
 }

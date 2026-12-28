@@ -41,6 +41,13 @@ var _order: Variant = null  # talento elegido, pendiente de mandar
 var _people: Array[Fighter] = []  # quien habla en el piso (el guía herido)
 var _key_before := false
 var _talk_time := 0.0  # peleando, las líneas pasan solas
+var _choice: PanelContainer
+var _choice_prompt: Label
+var _choice_buttons: Array[Button] = []
+var _chosen := -1       # respuesta elegida, pendiente de mandar
+var _captain: Fighter   # el capitán de rodillas, mientras se decide
+var _captain_id := -1
+var _completed := 0.0   # piso terminado: segundos que faltan para volver a Albor
 
 
 func _ready() -> void:
@@ -62,6 +69,10 @@ func _ready() -> void:
 			person.position = _at(object["pos"], 0.0)
 			person.face_to(Vector2(1, 1), true)
 			_people.append(person)
+		elif object["kind"] == "captain":
+			_captain_id = int(object["id"])
+			var made := _make_foe("crow_captain")
+			_captain = made["fighter"]
 	hud._help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa\nQ E R habilidades · E (mantener) usar lo que tienes delante · Esc volver a la ciudad"
 
 
@@ -134,6 +145,14 @@ func _fighter_of(who: Dictionary) -> Node3D:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _choice.visible and event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode in [KEY_1, KEY_KP_1]:
+			_choose(0)
+		elif event.physical_keycode in [KEY_2, KEY_KP_2]:
+			_choose(1)
+		elif event.physical_keycode == KEY_ESCAPE:
+			_choice.visible = false
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
 		talents.visible = not talents.visible and state["at_fire"]
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
@@ -159,6 +178,31 @@ func _next_line() -> void:
 		_talk_line.text = String(line[1])
 
 
+func _choose(option: int) -> void:
+	_chosen = option
+	_choice.visible = false
+
+
+## El capitán vencido espera de rodillas hasta que se decida.
+func _show_captain(delta: float) -> void:
+	if _captain == null:
+		return
+	var here := false
+	for object: Dictionary in state["objects"]:
+		if int(object["id"]) == _captain_id:
+			here = object["on"]
+			if here:
+				_captain.position = _at(object["pos"], 0.0)
+	_captain.visible = here
+	_captain.process_mode = Node.PROCESS_MODE_INHERIT if here else Node.PROCESS_MODE_DISABLED
+	if here:
+		_captain.face_to(Vector2(0, 1), true)
+		_captain.pose(delta, Vector3.ZERO, false, false, true, "opened")
+	for uid: int in _shown:  # su cuerpo no se queda tirado al lado
+		if _shown[uid]["kind"] == "crow_captain" and not _shown[uid]["alive"]:
+			foes[uid]["fighter"].visible = false
+
+
 func _go(path: String) -> void:
 	if _leaving:
 		return
@@ -178,9 +222,12 @@ func _read_input() -> Dictionary:
 			message["actions"].erase("s2")
 		message["actions"]["interact"] = key and not _talk.visible
 		_key_before = key
-		if talents.visible:  # eligiendo, el héroe se queda quieto
+		if talents.visible or _choice.visible:  # eligiendo, el héroe se queda quieto
 			message["move_dir"] = [0.0, 0.0]
 			message["actions"] = {}
+	if _chosen >= 0:
+		message["actions"]["choose"] = _chosen
+		_chosen = -1
 	if _order != null:
 		message["actions"]["inventory"] = _order
 		_order = null
@@ -231,6 +278,16 @@ func _on_floor_event(event: Dictionary) -> void:
 	match String(event["t"]):
 		"level_up":
 			toast.show_level(int(event["level"]), event["gains"], event["pick"])
+		"choice":
+			_choice_prompt.text = String(event["prompt"])
+			for i in 2:
+				_choice_buttons[i].text = "%d.  %s" % [i + 1, event["options"][i]]
+			_choice.visible = true
+		"bridge":
+			scenery.mend_bridge()
+		"completed":
+			_completed = 4.0
+			hud.say("¡Piso 1 completado!", 4.0)
 		"dialog":
 			_lines = (event["lines"] as Array).duplicate()
 			_next_line()
@@ -318,6 +375,12 @@ func _process(delta: float) -> void:
 			skills[slot[0]] = {"name": "Bloqueada", "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
 	shown["skills"] = skills
 	hud.refresh(delta, shown, seen, threat)
+	_show_captain(delta)
+	if _completed > 0.0 and not _talk.visible:
+		_completed -= delta
+		if _completed <= 0.0:
+			floor_server.save_progress()
+			_go("res://client/city.tscn")
 	for person in _people:  # herido: rodilla en tierra
 		person.visible = person.position.distance_to(hero.position) < 20.0
 		if person.visible:
@@ -399,6 +462,25 @@ func _make_ui() -> void:
 	var hint := _label(12, rows)
 	hint.text = "E seguir · Esc cerrar"
 	hint.add_theme_color_override("font_color", ArenaHud.DIM)
+	_choice = PanelContainer.new()
+	_choice.add_theme_stylebox_override("panel", back)
+	_choice.position = Vector2(340, 250)
+	_choice.custom_minimum_size = Vector2(600, 0)
+	_choice.visible = false
+	hud.add_child(_choice)
+	var options := VBoxContainer.new()
+	options.add_theme_constant_override("separation", 10)
+	_choice.add_child(options)
+	_choice_prompt = _label(19, options)
+	_choice_prompt.custom_minimum_size = Vector2(570, 0)
+	_choice_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for i in 2:
+		var button := Button.new()
+		button.add_theme_font_size_override("font_size", 18)
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(_choose.bind(i))
+		options.add_child(button)
+		_choice_buttons.append(button)
 	_prompt = _label(17, hud)
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
@@ -444,14 +526,14 @@ func _refresh_ui(me: Dictionary) -> void:
 	_progress.visible = not focus.is_empty() and float(focus.get("progress", 0.0)) > 0.0
 	if _prompt.visible:
 		var verb: String = {"chest": "Abrir el cofre", "ore": "Picar", "herb": "Recoger", "wood": "Talar", "note": "Leer",
-				"bonfire": "Encender la hoguera", "npc": "Hablar con", "clue": "Examinar", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
+				"bonfire": "Encender la hoguera", "npc": "Hablar con", "clue": "Examinar", "captain": "Decidir sobre", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
 		var name := String(focus["name"])
 		_prompt.text = "[E]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
 		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 2.2)
 		_prompt.position = spot - Vector2(_prompt.size.x * 0.5, 24)
 		_progress.position = spot + Vector2(-60, 4)
 		_progress.value = focus.get("progress", 0.0)
-	_prompt.visible = _prompt.visible and not _talk.visible
+	_prompt.visible = _prompt.visible and not _talk.visible and not _choice.visible
 	_veil.color.a = move_toward(_veil.color.a, 0.0 if me["alive"] else 0.65, 0.02)
 
 

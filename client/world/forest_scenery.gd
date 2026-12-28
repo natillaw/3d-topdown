@@ -14,6 +14,7 @@ var _cols := 0
 var _rows := 0
 var _cells := PackedByteArray()
 var _bridge := {}           # casillas de puente: se anda por encima del agua
+var _decks: Array = []      # el puente arreglado, mientras no toque
 var _depth := {}            # casilla de muro -> casillas hasta el suelo más cercano
 var _objects := {}          # id -> {open: Node3D, closed: Node3D, mark: int}
 var _marks := MultiMesh.new()
@@ -47,6 +48,7 @@ func build_floor(view: Dictionary) -> void:
 		var rect: Array = bridge["rect"]
 		if bridge.get("broken", false):
 			_ruin(rect)
+			_mended(rect)
 		else:
 			_deck(rect)
 	for spec: Dictionary in view["waterfalls"]:
@@ -314,6 +316,23 @@ func _deck(rect: Array) -> void:
 					kit.box(p - along * (length / posts * 0.5) + Vector3(0, 0.45, 0),
 							along.abs() * (length / posts) + side.abs() * 0.05 + Vector3(0, 0.06, 0), WOOD_LIGHT)
 			was = open
+
+
+## El tablero entero, escondido hasta que se arregle.
+func _mended(rect: Array) -> void:
+	var others := _chunks
+	_chunks = {}
+	_deck(rect)
+	for kit: Kit in _chunks.values():
+		var node := _solo(kit)
+		node.visible = false
+		_decks.append(node)
+	_chunks = others
+
+
+func mend_bridge() -> void:
+	for node: Node3D in _decks:
+		node.visible = true
 
 
 ## Puente roto: quedan los dos arranques y unos tablones a la deriva.
@@ -768,6 +787,9 @@ func _object(object: Dictionary) -> void:
 		"npc":
 			mark = ArtKit.PALETTE.fx_core
 			height = 2.1
+		"captain":
+			mark = ArtKit.PALETTE.fx_core
+			height = 2.3
 		"clue":
 			mark = Color("ff6a4d")
 			height = 1.4
