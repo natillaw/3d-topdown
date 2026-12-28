@@ -1,9 +1,34 @@
 # Roadmap
 
-Actualizado el 27 dic 2026. El diseño está en [DISENO.md](DISENO.md).
+Actualizado el 28 dic 2026. El diseño está en [DISENO.md](DISENO.md).
 
 **Prioridades:** P0 = ahora · P1 = siguiente · P2 = después · P3 = más adelante.
 **Estados:** ✅ hecho · 🔨 en marcha · ⏸️ en pausa · ⬜ pendiente · ❓ necesita una decisión tuya.
+
+La meta final son 100 pisos de unos 30 minutos: el diseño está en [TORRE.md](TORRE.md).
+
+## Orden de trabajo (28 dic, el dueño pidió la lista y seguir)
+Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego se ensancha. Casi todas las reglas y datos existen
+(heredados del juego 2D: 20 pisos en `data/floors`, 152 objetos, 181 recetas, talentos, orbes, aldeas); lo que falta es servirlos y dibujarlos en 3D.
+
+| Orden | Qué | Queda hecho cuando… | Estado |
+|---|---|---|---|
+| 1 | **Combate cerrado**: bandido nuevo, cuatro clases equilibradas contra él y entre ellas | Jugar bien gana el 75-95 % y duelos 40-60 % | 🔨 |
+| 2 | **Progreso, inventario y equipo**: guardar, nivel y XP, mochila, ponerse piezas y verlas | Cierras el juego y al volver sigues igual | 🔨 rama `progreso` |
+| 3 | **Torre, piso 1** (Bosque del Cuervo) en cuatro actos, según [TORRE.md](TORRE.md) | Dura unos 30 minutos y no es solo matar | 🔨 rama `piso1` |
+| 4 | **Muerte y botín**: volver a la ciudad perdiendo parte de lo recogido | Morir duele, pero nunca quita equipo | ⬜ con el 3 |
+| 5 | **Objetos y crafteo**: grados con efectos; herrería primero, luego sastre, alquimia y carpintero | Con lo del piso 1 forjas algo mejor y lo ves puesto | ⬜ |
+| 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | ⬜ |
+| 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | ⬜ |
+| 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | ⬜ |
+| 9 | **Niveles 1-10 y evoluciones** de las cuatro clases | Al 10 eliges y tu forma de jugar cambia | ⬜ |
+| 10 | **Talentos**: grafo de unos 45 nodos por clase, con efectos visibles | Dos personajes iguales juegan distinto | ⬜ |
+| 11 | **Skills raras**, orbes y definitiva (Espacio) | Caen de jefes y secretos, y cambian un combo | ⬜ |
+| 12 | **Pisos 2 a 10**: objetivos distintos en cada uno, aldeas, rivales y primer guardián | Cinco horas de juego sin repetir objetivo principal seguido | ⬜ |
+| 13 | **Eventos de mundo, clases y misiones ocultas, objetos que crecen** | El mundo se mueve sin ti | ⬜ |
+| 14 | **Mundo compartido**: ciudad y pisos con más jugadores, coliseo | Dos personas suben juntas | ⬜ |
+
+A la vez, por tandas entre paso y paso: interfaz pintada (rama `worktree-agent-aeda77197152888b2`), sonido y rendimiento.
 
 ## Meta actual
 Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 → conseguir materiales → forjar → volver más fuerte.
@@ -33,16 +58,16 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 | 5 | Sonido básico: golpes, pasos, ambiente | ⬜ | Cada golpe suena |
 
 ## P1 · El juego de verdad
-No empieza hasta que el combate del guerrero (1b) te convenza.
+Empezado el 28 dic por encargo del dueño; ver el orden de arriba.
 
 | # | Tarea | Depende de | Estado |
 |---|---|---|---|
-| 6 | Inventario y equipo: ponerse piezas y verlas en el personaje | 4 | ⏸️ espera al 1b |
+| 6 | Inventario y equipo: ponerse piezas y verlas en el personaje | 4 | 🔨 rama `progreso` |
 | 7 | Forja estilo Overgeared: materiales, grados de calidad, crear objetos | 6 | ❓ A |
-| 8 | Piso 1 hecho a mano: río, cascadas, rocas, enemigos y una misión | 1, 3 | ⬜ |
+| 8 | Piso 1 hecho a mano: río, cascadas, rocas, enemigos y una misión | 1, 3 | 🔨 rama `piso1` |
 | 9 | Tres enemigos y un jefe | 1 | ⬜ |
 | 10 | Botín, recolección y muerte (volver a la ciudad perdiendo parte) | 6, 8 | ❓ B |
-| 11 | Guardar todo el progreso | 6 | ⏸️ espera al 1b |
+| 11 | Guardar todo el progreso | 6 | 🔨 rama `progreso` |
 
 ## P2 · Profundidad
 | # | Tarea | Estado |
@@ -66,7 +91,7 @@ No empieza hasta que el combate del guerrero (1b) te convenza.
 - **A.** ¿Todos pueden forjar o ser herrero es una clase o camino especial? *Bloquea la tarea 7.*
   Propuesta: todos forjan lo básico, y un camino de herrero difícil de conseguir llega a legendario.
 - **B.** ¿Qué se pierde al morir? *Bloquea la tarea 10.*
-  Propuesta: solo parte de los materiales de esa salida, nunca el equipo puesto.
+  Propuesta: solo parte de los materiales de esa salida, nunca el equipo puesto. Se empieza así, en un dato fácil de cambiar.
 - **C.** ¿Cuántos jugadores a la vez, y los pisos son compartidos o de cada grupo? *No urge.*
 
 ## Cómo se trabaja

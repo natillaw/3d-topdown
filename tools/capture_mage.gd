@@ -20,6 +20,14 @@ func _ready() -> void:
 		"nova": {"dist": 48.0, "press": {4: "s1"}, "shots": [6, 3, 20]},
 		"nova_lejos": {"dist": 92.0, "press": {4: "s1"}, "shots": [10, 3, 15]},
 		"muro": {"dist": 230.0, "kit": KB, "cursor": 0.55, "press": {4: "s1"}, "shots": [6, 9, 20]},
+		# Al alcance de las púas: a un paso por delante y con el rival en plena línea.
+		"muro_golpe": {"dist": 190.0, "kit": KB, "cursor": 0.86, "press": {4: "s1"}, "shots": [6, 3, 15]},
+		"muro_encima": {"dist": 190.0, "kit": KB, "cursor": 1.0, "press": {4: "s1"}, "shots": [6, 3, 15]},
+		"vortice_meteoro": {"dist": 180.0, "press": {4: "s2", 44: "s3"}, "shots": [44, 5, 25]},
+		"vm_golpe": {"dist": 180.0, "press": {4: "s2", 44: "s3"}, "shots": [116, 1, 15]},
+		# A cuadro seguido: el arranque de la cadena sobre un abierto y el destello del Meteoro.
+		"cadena_seguida": {"dist": 180.0, "kit": KB, "press": {4: "s3"}, "open": true, "shots": [14, 1, 15]},
+		"meteoro_seguido": {"dist": 180.0, "press": {4: "s3"}, "shots": [78, 1, 15]},
 		"vortice": {"dist": 170.0, "side": 60.0, "press": {4: "s2"}, "shots": [6, 5, 20]},
 		# El ATRAPADO en el centro del cuadro. cursor > 1: el tirón le llega por la espalda; < 1: por delante.
 		"vortice_cuerpo": {"dist": 150.0, "cursor": 1.0, "side": 75.0, "press": {4: "s2"}, "foe": "male", "frame": "foe", "shots": [18, 5, 25]},
@@ -33,6 +41,8 @@ func _ready() -> void:
 		"escudo": {"dist": 52.0, "kit": KB, "enemy": true, "press": {4: "s2"}, "shots": [8, 11, 25]},
 		"meteoro": {"dist": 180.0, "press": {4: "s3"}, "shots": [8, 5, 25]},
 		"cadena": {"dist": 180.0, "kit": KB, "press": {4: "s3"}, "shots": [4, 3, 15]},
+		"cadena_abierto": {"dist": 180.0, "kit": KB, "press": {4: "s3"}, "open": true, "shots": [4, 3, 15]},
+		"cadena_grupo": {"dist": 150.0, "kit": KB, "press": {4: "s3"}, "group": [Vector2(42, 85), Vector2(-35, 175)], "shots": [4, 3, 15]},
 		"destello": {"dist": 210.0, "move": "side", "press": {20: "dodge"}, "shots": [18, 3, 15]},
 		"copia": {"dist": 50.0, "enemy": true, "parry": true, "event": "telegraph", "shots": [0, 4, 25]},
 		"andar": {"dist": 220.0, "move": "", "walk": [[4, 40, Vector2(1, 0)], [40, 76, Vector2(-1, 0)], [96, 130, Vector2(0, 1)]],
@@ -71,6 +81,15 @@ func _drive(message: InputMessage) -> void:
 	message.hero = KitPanel.hero_class
 	var player: PlayerSim = arena.server.world.player
 	var enemy: Object = _rival()
+	if setup.get("open", false) and tick == 2:
+		enemy.open(5.0, 0.0, true)
+	if tick == 2:  # más muñecos para ver los saltos; el juego solo dibuja uno, así que se ponen a mano
+		for offset: Vector2 in setup.get("group", []):
+			var spot: Vector2 = enemy.position + offset
+			arena.server.world.add_dummy(spot, false)
+			var doll := TrainingDummy.new()
+			arena.add_child(doll)
+			doll.position = Vector3(spot.x, 0.0, spot.y) / 40.0
 	var aim: Vector2 = (enemy.position - player.position)
 	var point: Vector2 = player.position + aim * float(setup.get("cursor", 1.0)) + aim.normalized().orthogonal() * float(setup.get("side", 0.0))
 	message.target_pos = point

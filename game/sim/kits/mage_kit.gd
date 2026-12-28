@@ -270,6 +270,7 @@ func _raise_wall(skill: Dictionary) -> void:
 		var near := Geometry2D.get_closest_point_to_segment(target.position, from, to)
 		if target.position.distance_to(near) <= float(spec["burst_reach"]) + float(target.radius):
 			_open_hit(target, skill, me._attack_damage_mult)
+			_effect("spikes", target.position, {"from": _pair(near), "side": _pair(side)})
 	walls.append({"id": serial, "a": centre - side * length * 0.5, "b": centre + side * length * 0.5, "age": 0.0,
 			"duration": float(spec["duration"]), "circles": circles, "gaps": {}, "crashed": {}})
 
@@ -391,7 +392,7 @@ func _step_shield(delta: float) -> void:
 		_open_hit(target, blow, mult)
 		if target.has_method("push_from"):
 			target.push_from(me.position, float(spec["push"]))
-	_effect("burst", me.position, {"radius": float(spec["radius"])})
+	_effect("burst", me.position, {"radius": float(spec["radius"]), "power": clampf(absorbed / cap, 0.0, 1.0)})
 
 
 # --- Cadena de rayos -----------------------------------------------------------
@@ -411,9 +412,10 @@ func _chain(skill: Dictionary) -> void:
 			best = near
 			first = target
 	var points: Array = [_pair(me.position)]
+	var opened: Array = []  # cuáles estaban abiertos, para que el rayo lo enseñe
 	if first == null:
 		points.append(_pair(point))
-		_effect("chain", me.position, {"points": points})
+		_effect("chain", me.position, {"points": points, "open": opened})
 		return
 	var jumps := int(spec["jumps"])
 	var done := {}
@@ -422,6 +424,7 @@ func _chain(skill: Dictionary) -> void:
 	while current != null:
 		done[current.get_instance_id()] = true
 		points.append(_pair(current.position))
+		opened.append(current.opening.left > 0.0)
 		if current.opening.left > 0.0:
 			jumps += int(spec["extra_jumps"])
 		var from: Vector2 = current.position
@@ -436,7 +439,7 @@ func _chain(skill: Dictionary) -> void:
 				closest = target.position.distance_to(from)
 				current = target
 		jumps -= 1
-	_effect("chain", me.position, {"points": points})
+	_effect("chain", me.position, {"points": points, "open": opened})
 
 
 # --- Copia de hielo ------------------------------------------------------------

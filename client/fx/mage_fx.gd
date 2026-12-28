@@ -5,6 +5,12 @@ extends ClassFx
 
 const PX := 1.0 / 40.0
 const DRY_BELOW := 20.0
+const CHAIN_WIDTH := 0.34   # tronco del primer salto, en metros (la capa oscura mide el doble)
+const CHAIN_OPEN := 1.6     # sobre un abierto
+const CHAIN_SECONDS := 0.4
+## [ancho, color, hacia la cámara, orden de pintado]
+const BOLT_LAYERS := [[2.1, Color(0.07, 0.12, 0.55, 0.85), 0.0, 1], [1.15, Color(0.33, 0.72, 1.0, 0.95), 0.01, 2],
+		[0.5, Color(1.0, 1.0, 1.0, 1.0), 0.02, 3]]
 const ORB_HEIGHT := 1.2
 const ORB_RADIUS := 0.62
 const ARCANE := [Color("f2fdff"), Color("63c8ff"), Color("2b4fc4")]  # núcleo, medio, borde
@@ -27,6 +33,12 @@ instance uniform vec4 core : source_color = vec4(1.0);
 instance uniform vec4 mid : source_color = vec4(1.0);
 instance uniform vec4 edge : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 instance uniform vec4 data = vec4(0.0); // x forma, y opacidad, z largo/ancho del rayo, w semilla
+instance uniform float melt = 0.0; // metros sobre el suelo en los que se funde; 0: sin fundido
+varying float height;
+
+void vertex() {
+	height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+}
 
 void fragment() {
 	int shape = int(data.x + 0.5);
@@ -64,7 +76,7 @@ void fragment() {
 	}
 	vec3 color = mix(edge.rgb, mid.rgb, smoothstep(0.08, 0.3, heat));
 	ALBEDO = mix(color, core.rgb, smoothstep(0.55, 0.75, heat));
-	ALPHA = alpha * data.y * edge.a;
+	ALPHA = alpha * data.y * edge.a * (melt > 0.0 ? smoothstep(0.02, melt, height) : 1.0);
 }
 """
 ## Roca del meteoro: oscura, pintada a caras y con grietas al rojo.
@@ -615,7 +627,7 @@ func _land_meteor(node: Node3D, at: Vector3, radius: float) -> void:
 	shadow.set_instance_shader_parameter("core", Color(0.5, 0.13, 0.03))
 	shadow.set_instance_shader_parameter("mid", Color(0.26, 0.07, 0.03))
 	shadow.set_instance_shader_parameter("edge", Color(0.12, 0.05, 0.04))
-	_flash(at + Vector3.UP * 0.5, radius * 2.2, 0.16, [Color("fff6d0"), Color("ffb02e"), Color("c9321a")])
+	_flash(at + Vector3.UP * 0.5, radius * 2.2, 0.16, [Color("fff6d0"), Color("ffb02e"), Color("c9321a")], 0.9)
 	fx.art.cracks(at, radius * 0.85, "fire", 0.9)
 	fx.art.shockwave(at, radius * 1.15, "fire", 0.45)
 	fx.art.dust(at, 2.2, "dust", 8)
@@ -730,7 +742,9 @@ func _burst(effect: Dictionary) -> void:
 		"ray":
 			_ray(at, _at(effect["to"]), int(effect["orbs"]), bool(effect["full"]))
 		"chain":
-			_chain(effect["points"])
+			_chain(effect["points"], effect.get("open", []))
+		"spikes":
+			_spikes(_at(effect["from"]), at, _at(effect["side"]) / PX)
 		"implosion":
 			var size: float = float(effect["radius"]) * PX
 			fx.art.shockwave(at, size * 0.7, ARCANE, 0.3, false)
@@ -738,8 +752,11 @@ func _burst(effect: Dictionary) -> void:
 			_crown(at, size * 0.35, 7, 0.4)
 			fx.shake(0.06)
 		"burst":
-			fx.art.shockwave(at, float(effect["radius"]) * PX, ARCANE, 0.35)
-			fx.art.impact(at + Vector3.UP, ARCANE, 1.3)
+			if effect.has("power"):
+				_shield_burst(at, float(effect["radius"]) * PX, float(effect["power"]))
+			else:
+				fx.art.shockwave(at, float(effect["radius"]) * PX, ARCANE, 0.35)
+				fx.art.impact(at + Vector3.UP, ARCANE, 1.3)
 		"shatter":
 			for i in 5:
 				fx.art.impact(at + Vector3(sin(i * 2.1) * 0.35, 0.3 + i * 0.3, cos(i * 2.1) * 0.35), FROST, 0.9)
@@ -812,8 +829,9 @@ func _shaft(a: Vector3, b: Vector3, width: float, seconds: float, colors := ARCA
 
 
 ## Fogonazo redondo que se apaga.
-func _flash(at: Vector3, size: float, seconds: float, colors := ARCANE) -> void:
+func _flash(at: Vector3, size: float, seconds: float, colors := ARCANE, melt := 0.0) -> void:
 	var node := _quad(3.0, colors, 1.0)
+	node.set_instance_shader_parameter("melt", melt)  # grande y bajo: sin esto el suelo lo corta en recto
 	add_child(node)
 	_face(node, at + fx.art.view_basis.z * 0.3, Vector2.ONE * size)
 	var fade := node.create_tween().set_parallel()
@@ -897,18 +915,213 @@ static func _rock() -> Mesh:
 	return _meshes["boulder"]
 
 
-func _chain(points: Array) -> void:
+## El rayo sale de la mano y salta de uno a otro, cada tramo más fino; el que da a un abierto es aún mayor.
+func _chain(points: Array, opened: Array) -> void:
+	if points.size() < 2:
+		return
+	var thick := 1.0
 	for i in range(1, points.size()):
-		var a := _palm() if i == 1 else _at(points[i - 1]) + Vector3.UP
-		var b := _at(points[i]) + Vector3.UP * 1.0
-		_beam([a, b], 0.2, Color(0.3, 0.6, 1.0, 0.6), 0.32, 0.3)
-		_beam([a, b], 0.07, Color(0.95, 1.0, 1.0, 1.0), 0.28, 0.3)
-		fx.art.impact(b, ARCANE, 1.1)
-	if points.size() > 1:
-		# El rayo cae del cielo sobre el primero.
-		var first := _at(points[1])
-		_beam([first + Vector3(-0.3, 4.5, 0.2), first + Vector3.UP * 1.0], 0.11, Color(0.9, 0.98, 1.0, 0.95), 0.2, 0.45)
-		fx.shake(0.06)
+		var a := _palm() if i == 1 else _at(points[i - 1]) + Vector3.UP * 1.1
+		var b := _at(points[i]) + Vector3.UP * 1.1
+		var open: bool = i - 1 < opened.size() and bool(opened[i - 1])
+		var width := CHAIN_WIDTH * thick * (CHAIN_OPEN if open else 1.0)
+		_bolt(a, b, width, CHAIN_SECONDS, i)
+		# En cada enemigo: fogonazo y chispas que saltan.
+		_flash(b, 1.5 * thick * (1.35 if open else 1.0), 0.24)
+		_sparks(b, 7, 0.85 * thick * (1.3 if open else 1.0), width * 0.4)
+		fx.art.impact(b, ARCANE, 1.1 * thick)
+		fx.art.shockwave(Vector3(b.x, 0.0, b.z), 0.8 * thick, ARCANE, 0.3, false)
+		thick = maxf(thick * 0.72, 0.4)
+	# Chispazo en la mano.
+	_flash(_palm(), 1.25, 0.22)
+	_sparks(_palm(), 6, 0.6, 0.07)
+	# Y el cielo responde sobre el primero.
+	var first := _at(points[1])
+	_bolt(first + Vector3(-0.5, 4.6, 0.3), first + Vector3.UP * 1.1, CHAIN_WIDTH * 0.55, CHAIN_SECONDS * 0.7, 9)
+	fx.shake(0.12 if opened.has(true) else 0.07)
+
+
+## Rayo de verdad: tronco quebrado con borde azul oscuro, cuerpo celeste y núcleo blanco, y ramas. A media vida
+## cambia de quiebros, como la electricidad.
+func _bolt(a: Vector3, b: Vector3, width: float, seconds: float, salt: int) -> void:
+	for flick in 2:
+		var path := _jagged(a, b, 0.42, 0.34, salt * 7 + flick * 31)
+		var holder := Node3D.new()
+		add_child(holder)
+		_layers(holder, path, width, seconds * (0.55 if flick == 0 else 0.8), 0.6, true)
+		var along := (b - a).normalized()
+		var side := along.cross(fx.art.view_basis.z).normalized()
+		for i in range(1, path.size() - 1, 2):
+			var way := 1.0 if (i / 2 + flick) % 2 == 0 else -1.0
+			var from: Vector3 = path[i]
+			var tip := from + along * (0.3 + 0.15 * (i % 3)) + side * way * (0.45 + 0.2 * ((i + salt) % 3))
+			_layers(holder, _jagged(from, tip, 0.18, 0.12, salt + i), width * 0.42, seconds * 0.5, 0.15)
+		holder.visible = flick == 0
+		var turn := holder.create_tween()
+		if flick == 0:
+			turn.tween_interval(seconds * 0.3)
+			turn.tween_callback(func() -> void: holder.visible = false)
+		else:
+			turn.tween_interval(seconds * 0.3)
+			turn.tween_callback(func() -> void: holder.visible = true)
+		turn.tween_interval(seconds)
+		turn.tween_callback(holder.queue_free)
+
+
+## Las tres capas de un rayo sobre el mismo camino. `end` es el grosor de la punta respecto al del arranque; `pointed`
+## lo hace nacer en punta y engordar en los primeros quiebros (si no, el arranque es un corte ancho).
+func _layers(into: Node3D, path: PackedVector3Array, width: float, seconds: float, end: float, pointed := false) -> void:
+	var toward := fx.art.view_basis.z
+	for layer: Array in BOLT_LAYERS:
+		var mesh := ImmediateMesh.new()
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for i in path.size():
+			var t := float(i) / (path.size() - 1)
+			var side := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).cross(toward).normalized()
+			var half := width * float(layer[0]) * 0.5 * lerpf(1.0, end, t)
+			if pointed and i < 2:
+				# El borde oscuro tarda más en abrirse: ancho desde el principio parecía una caja.
+				half *= 0.0 if i == 0 else (0.35 if int(layer[3]) == 1 else 0.6)
+			var point := path[i] + toward * float(layer[2])
+			mesh.surface_add_vertex(point + side * half)
+			mesh.surface_add_vertex(point - side * half)
+		mesh.surface_end()
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		var material := _material("bolt" + (layer[1] as Color).to_html(), layer[1], true).duplicate() as StandardMaterial3D
+		material.render_priority = int(layer[3])
+		node.material_override = material
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		into.add_child(node)
+		var fade := node.create_tween()
+		fade.tween_interval(seconds * 0.55)
+		fade.tween_property(material, "albedo_color:a", 0.0, seconds * 0.45)
+
+
+## Camino quebrado de `a` a `b`: un quiebro cada `step` m, hasta `spread` m a un lado, en el plano de la pantalla.
+func _jagged(a: Vector3, b: Vector3, step: float, spread: float, salt: int) -> PackedVector3Array:
+	var side := (b - a).cross(fx.art.view_basis.z).normalized()
+	var steps := maxi(2, int(a.distance_to(b) / step))
+	var path := PackedVector3Array()
+	for i in steps + 1:
+		# Quiebros desiguales en largo y en ancho: una sierra regular no parece un rayo.
+		var bend := 0.0
+		var slide := 0.0
+		if i > 0 and i < steps:
+			var one := fposmod(sin(i * 12.9898 + salt * 3.7) * 43758.5453, 1.0)
+			var two := fposmod(sin(i * 78.233 + salt * 1.3) * 24634.6345, 1.0)
+			bend = (0.15 + 1.05 * one * one) * (1.0 if (i + salt) % 2 == 0 else -1.0)
+			slide = (two - 0.5) * 0.75
+		path.append(a.lerp(b, (i + slide) / steps) + side * bend * spread)
+	return path
+
+
+## Chispas quebradas que saltan en redondo desde un punto.
+func _sparks(at: Vector3, count: int, reach: float, width: float) -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	for i in count:
+		var angle := TAU * i / count + 0.6
+		var out := fx.art.view_basis.x * cos(angle) + fx.art.view_basis.y * sin(angle)
+		var far := reach * (0.7 + 0.3 * (i % 2))
+		_layers(holder, _jagged(at + out * far * 0.2, at + out * far, 0.16, 0.09, i), maxf(width, 0.05), 0.24, 0.1)
+	var life := holder.create_tween()
+	life.tween_interval(0.26)
+	life.tween_callback(holder.queue_free)
+
+
+## Las púas del muro salen disparadas contra quien pilla. Si está en plena línea, le entran por los dos lados.
+func _spikes(from: Vector3, to: Vector3, side: Vector3) -> void:
+	if Vector2(to.x - from.x, to.z - from.z).length() < 0.45:
+		_spike_fan(to - side * 0.9, to)
+		_spike_fan(to + side * 0.9, to)
+	else:
+		_spike_fan(from, to)
+
+
+## Un abanico de púas: se clavan, sueltan esquirlas y destellan al tocar.
+func _spike_fan(from: Vector3, to: Vector3) -> void:
+	var out := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	out = out.normalized() if out.length() > 0.05 else Vector3.FORWARD
+	var side := out.cross(Vector3.UP)
+	var contact := to - out * 0.25 + Vector3.UP * 0.95
+	var ice := _material("ice_spike", Color(0.9, 0.97, 1.0, 1.0), false, true)
+	for i in 5:
+		var spread := (i - 2) * 0.2
+		var base := from + side * spread * 1.6 + Vector3.UP * (0.15 + 0.1 * (i % 2))
+		var tip := contact + side * spread * 0.45 + Vector3.UP * (0.35 * sin(i * 2.4))
+		var along := tip - base
+		var y := along.normalized()
+		var x := y.cross(Vector3.UP).normalized()
+		var thick := 1.5 - 0.18 * absf(i - 2)
+		var spike := _mesh("shard", ice)
+		add_child(spike)
+		spike.transform = Transform3D(Basis(x * thick, y * 0.05, x.cross(y) * thick), base)
+		var full := Transform3D(Basis(x * thick, y * (along.length() / 1.28), x.cross(y) * thick), base)
+		var shoot := spike.create_tween()
+		shoot.tween_property(spike, "transform", full, 0.07).set_delay(i % 3 * 0.015)
+		shoot.tween_interval(0.42)
+		shoot.tween_property(spike, "scale", Vector3(0.02, 0.02, 0.02), 0.16)
+		shoot.tween_callback(spike.queue_free)
+	_splinters(contact, out, 12, 1.3)
+	# El destello es chico y corto para no tapar las púas que lo causan.
+	_flash(contact, 0.9, 0.14, FROST)
+	fx.art.impact(contact, FROST, 0.8)
+	fx.art.shockwave(Vector3(to.x, 0.0, to.z), 1.0, FROST, 0.3, false)
+	fx.shake(0.08)
+
+
+## Esquirlas de hielo que saltan y caen; con `out` cero van en redondo.
+func _splinters(at: Vector3, out: Vector3, count: int, reach: float, size := 0.28) -> void:
+	var ice := _material("ice", Color(0.66, 0.86, 1.0, 0.9), false, true)
+	for i in count:
+		var angle := TAU * i / count + 0.35
+		var round := Vector3(cos(angle), 0.0, sin(angle))
+		var way := (round * 0.8 + out).normalized() if out != Vector3.ZERO else round
+		var far := way * reach * (0.6 + 0.4 * fposmod(i * 0.618, 1.0))
+		var chip := _mesh("shard", ice)
+		add_child(chip)
+		var high := 0.25 + 0.5 * fposmod(i * 0.37, 1.0)
+		chip.position = at
+		chip.rotation = Vector3(i * 1.3, i * 0.7, i * 2.1)
+		chip.scale = Vector3.ONE * size * (0.7 + 0.6 * fposmod(i * 0.7, 1.0))
+		var fly := chip.create_tween()
+		fly.tween_method(func(t: float) -> void:
+			chip.position = at + far * t + Vector3.UP * (high * 4.0 * t * (1.0 - t) - at.y * t * t * 0.8)
+			chip.rotation.x = i * 1.3 + t * 9.0, 0.0, 1.0, 0.36)
+		fly.tween_property(chip, "scale", Vector3.ONE * 0.01, 0.08)
+		fly.tween_callback(chip.queue_free)
+
+
+## El escudo estalla: las placas salen volando, onda hasta donde pega y, cuanto más paró, más grande todo.
+func _shield_burst(at: Vector3, radius: float, power: float) -> void:
+	var core := at + Vector3.UP * 1.0
+	fx.art.shockwave(at, radius, ARCANE, 0.4, false)
+	_flash(core, 1.4 + 2.2 * power, 0.24 + 0.1 * power)
+	fx.art.impact(core, ARCANE, 0.9 + 1.0 * power)
+	var plate := _material("plate_break", Color(0.62, 0.88, 1.0, 0.85), true)
+	for i in 6 + int(8.0 * power):
+		var angle := TAU * i / (6 + int(8.0 * power))
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var piece := _mesh("plate", plate)
+		add_child(piece)
+		var size := (0.6 + 0.6 * power) * (0.75 + 0.25 * (i % 2))
+		piece.position = core + out * 0.6
+		piece.rotation.y = -angle + PI / 2.0
+		piece.scale = Vector3.ONE * size
+		var fly := piece.create_tween().set_parallel()
+		fly.tween_property(piece, "position", core + out * radius * (0.65 + 0.35 * power) + Vector3.UP * (0.5 * sin(i * 2.7)), 0.3) \
+				.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		fly.tween_property(piece, "rotation:x", 3.0 + i % 3, 0.36)
+		fly.tween_property(piece, "scale", Vector3.ONE * 0.01, 0.16).set_delay(0.24)
+		fly.chain().tween_callback(piece.queue_free)
+	if power > 0.3:
+		_splinters(core, Vector3.ZERO, int(8 + 10 * power), radius * 0.9)
+		fx.art.shockwave(at, radius * 0.6, FROST, 0.3, false)
+	if power > 0.6:
+		_sparks(core, 10, radius * 0.75, 0.11)
+		fx.art.cracks(at, radius * 0.8, "knight", 1.0)
+	fx.shake(0.04 + 0.1 * power)
 
 
 ## Cinta entre dos puntos, de cara a la cámara; con `jitter` hace quiebros de rayo. Se apaga en `seconds`.
