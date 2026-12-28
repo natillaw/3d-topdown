@@ -43,6 +43,7 @@ var tick := -1
 var class_id := "warrior"
 var sex := "male"
 var kit := {}
+var evo := ""  # `evo=ber|muro|cab`: clips y armas de una evolución (el juego aún no deja elegirlas)
 var strips: PackedStringArray = []
 var _starts: Array[int] = []
 var _total := 0
@@ -69,6 +70,8 @@ func _ready() -> void:
 	for arg in args:
 		var value := arg.get_slice("=", 1)
 		match arg.get_slice("=", 0):
+			"evo":
+				evo = value
 			"class":
 				class_id = value
 			"sex":
@@ -102,12 +105,32 @@ func _ready() -> void:
 	if old.sex != sex or "armadura" in args:
 		arena.hero = arena._fighter(sex, "neutra" if sex == "female" else "duro", "coleta", "", ["chest", "hands", "legs", "boots"] if "armadura" in args else [])
 		old.queue_free()
+	if not evo.is_empty():
+		_evolve.call_deferred()
 	var world: CombatWorld = arena.server.world
 	arena.server.set_practice("dummy")
 	world.player.reset(world.dummies[0].position - RIGHT * 52.0 if "solo" in args else Vector2(480, 760))
 	var skeleton: Skeleton3D = arena.hero.skeleton
 	for bone: String in ["ball_l", "ball_leaf_l"]:
 		_rest[bone] = skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin.y
+
+
+## El cambio de clase del primer cuadro vuelve a armarlo: se hace después, con el guerrero ya puesto.
+func _evolve() -> void:
+	for i in 2:
+		await get_tree().process_frame
+	var hero: Fighter = arena.hero
+	for child in hero.skeleton.get_children():
+		if child is BoneAttachment3D:
+			hero.skeleton.remove_child(child)
+			child.queue_free()
+	WarriorAnims.arm(hero, evo)
+	hero.sword = null
+	for child in hero.skeleton.get_children():
+		if child is BoneAttachment3D and not child.is_queued_for_deletion():
+			hero.sword = child.get_child(0) as Node3D
+			break
+	hero._prefix = evo + "_"
 
 
 func _segment() -> int:
@@ -132,6 +155,11 @@ func _drive(message: InputMessage) -> void:
 	var since := tick - _starts[at]
 	var world: CombatWorld = arena.server.world
 	var player: PlayerSim = world.player
+	if player.evolution != evo:  # las skills cambian de clips al equiparse
+		player.evolution = evo
+		player.set_loadout(player.loadout.keys().reduce(func(out: Dictionary, slot: String) -> Dictionary:
+				out[slot] = StringName(String(player.loadout[slot]["id"]))
+				return out, {}))
 	player.health = player.max_health
 	player.resource.generate(200.0)
 	if String(row[3]).begins_with("s") and since == 0:

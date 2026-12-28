@@ -35,6 +35,7 @@ const ARMED := {"warrior": ["r", "l"], "rogue": ["r", "l"], "mage": ["r"], "arch
 
 var sword: Node3D
 var _blade_tip := Vector3.ZERO
+var trail_side := "r"  # mano cuya hoja deja estela; "l" en el zarpazo izquierdo del berserker
 ## Clase del personaje: sus clips llevan prefijo y sus armas salen de WEAPONS (guerrero: sin prefijo y la espada larga).
 var class_id := "warrior"
 var _prefix := ""
@@ -975,7 +976,7 @@ func blade() -> Array[Vector3]:
 		var mesh := sword as MeshInstance3D if sword is MeshInstance3D else sword.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 		var box := mesh.mesh.get_aabb()
 		_blade_tip = Vector3(0, maxf(box.end.y, 0.5), 0)
-	var fist: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose((_chains["r"] as PackedInt32Array)[2]) * (_fists["r"] as Transform3D)
+	var fist: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose((_chains[trail_side] as PackedInt32Array)[2]) * (_fists[trail_side] as Transform3D)
 	return [fist.origin, fist.basis * _blade_tip]
 
 
