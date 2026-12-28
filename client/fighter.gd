@@ -60,6 +60,8 @@ var _behind := 0.0      # retraso acumulado en las pausas de impacto; se recuper
 var _loco := "idle"  # "" = andando o corriendo
 var _loco_time := 0.0
 var _phase := 0.0       # ciclo de la zancada, 0-1; en 0 pisa el pie izquierdo
+## Encara la puntería aunque se mueva (lo pone la arena al disparar con arco).
+var strafing := false
 var _way := 0.0         # hacia dónde se anda respecto al cuerpo, en radianes (+ = izquierda)
 var _run := 0.0         # 0 pasos en guardia, 1 carrera
 var _gesture := ""      # arranque o frenada en curso
@@ -374,6 +376,13 @@ func face_to(direction: Vector2, sharp := false) -> void:
 			_swing_half = 0.028 if sharp else 0.045
 
 
+## Andando de lado con el arco no hay pausa de impacto: la pose se quedaba quieta mientras el cuerpo seguía y patinaba.
+func hitstop(seconds: float) -> void:
+	if strafing and _velocity.length() > 0.5:
+		return
+	super(seconds)
+
+
 # --- Composición de la pose ----------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -461,7 +470,9 @@ func _advance_legs(delta: float) -> void:
 	elif speed > 0.3:
 		clip = ""
 		_way = lerp_angle(_way, wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI), 1.0 if not _loco.is_empty() else 1.0 - exp(-delta / 0.04))
-		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(deg_to_rad(110.0), deg_to_rad(80.0), absf(_way))
+		# Encarando la puntería (`strafing`) de lado se anda con pasos cruzados, no con la carrera torcida: patinaba.
+		var cone := deg_to_rad(55.0 if strafing else 110.0)
+		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(cone, cone - deg_to_rad(30.0), absf(_way))
 		_run = move_toward(_run, fast, delta * 8.0) if _loco.is_empty() else fast
 		yaw = clampf(_way, -1.2, 1.2) * _run
 		_phase = fposmod(_phase + delta * speed / _cycle(), 1.0)
@@ -973,7 +984,7 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 				var to: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
 				sole["off"] = lead + ((sole["off"] as Vector3) - lead) * (to / maxf(from, 0.001))
 				sole["twist"] *= to / maxf(from, 0.001)
-				lift = 0.07 * sin(PI * minf(sole["step"], 1.0))
+				lift = (0.13 if strafing else 0.07) * sin(PI * minf(sole["step"], 1.0))  # de lado y deprisa, el paso se levanta más
 				if sole["step"] >= 1.0:
 					sole["step"] = -1.0
 			else:

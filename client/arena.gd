@@ -416,6 +416,20 @@ func _process(delta: float) -> void:
 	hud.refresh(delta, me, enemy, _threat(enemy))
 
 
+## Segundos que el arquero sigue encarando la puntería después de disparar (retrocede a clics sin darse la vuelta).
+const AIM_HOLD := 0.5
+
+
+## Solo orientación: mientras dispara y un poco después, las piernas andan de lado o hacia atrás.
+func _keeps_aim(fighter: Fighter, data: Dictionary, delta: float) -> bool:
+	if fighter.class_id != "archer" or not data["alive"]:
+		return false
+	var shooting: bool = data["state"] != 0 or bool((data.get("kit", {}) as Dictionary).get("drawing", false))
+	var left := AIM_HOLD if shooting else maxf(0.0, float(fighter.get_meta("aim_hold", 0.0)) - delta)
+	fighter.set_meta("aim_hold", left)
+	return left > 0.0
+
+
 ## Coloca y anima un personaje a partir del estado de un jugador.
 func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var before := fighter.position
@@ -423,10 +437,12 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 	var moved := Vector2(fighter.position.x - before.x, fighter.position.z - before.z)
 	var velocity := Vector2(data["velocity"][0], data["velocity"][1]) * PX
 	# Tras el contacto, si se echa a andar, las piernas mandan y el cuerpo se gira hacia donde va.
+	var aiming := _keeps_aim(fighter, data, delta)
+	fighter.strafing = aiming
 	var leaving: bool = data["state"] == PlayerSim.AttackState.RECOVERY and velocity.length() > 2.6
-	if data["state"] != 0 and not leaving:
+	if data["state"] != 0 and not leaving and not (aiming and data["state"] == PlayerSim.AttackState.RECOVERY):
 		fighter.face_to(Vector2(data["attack_dir"][0], data["attack_dir"][1]), true)
-	elif data["blocking"]:
+	elif data["blocking"] or aiming:
 		fighter.face_to(Vector2(data["aim"][0], data["aim"][1]))
 	elif velocity.length() > 0.2 or moved.length() > 0.02:
 		fighter.face_to(velocity)
