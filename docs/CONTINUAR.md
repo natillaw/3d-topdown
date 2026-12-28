@@ -47,7 +47,7 @@ Se entra por la puerta de la Torre: `net/floor_server.gd`, `client/floor.gd`, `c
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
 Elegir clase, prendas, armas a la vista y oficios (`docs/OFICIOS.md`, `net/craft_api.gd`): en `main`.
-Hecho en `progreso` (sin unir):
+Unido a `main` el 28 dic (en marcha en `progreso`: talentos que cambien el juego y armaduras de tela y cuero):
 - `game/lore.gd` y `tests/test_compile.gd`; pelo oculto bajo las prendas; la arena entra con tu clase.
 - Economía: bolsa de los bandidos (`items.json loot.humanoid_gold`, ~65 de oro por vuelta al piso 1), Tienda con compra y venta
   (`net/shop_api.gd`, F junto a la puerta) y azul al 2,5 % como mucho al fabricar antes del piso 5.
