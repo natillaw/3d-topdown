@@ -31,6 +31,7 @@ func _ready() -> void:
 		"veneno": {"dist": 62.0, "kit": A, "press": {4: "s2", 40: "basic", 52: "basic", 64: "basic", 76: "basic"}, "shots": [6, 5, 24]},
 		"humo": {"dist": 120.0, "kit": R, "press": {20: "s2"}, "shots": [20, 5, 24]},
 		"garganta": {"dist": 62.0, "kit": A, "press": {20: "s3"}, "shots": [19, 3, 18]},
+		"remate": {"dist": 62.0, "kit": A, "press": {4: "s2", 40: "basic", 52: "basic", 64: "basic", 76: "basic", 112: "s3"}, "shots": [70, 3, 24]},
 		"danza": {"dist": 90.0, "kit": R, "press": {20: "s3"}, "shots": [20, 3, 24]},
 		"reposo": {"dist": 90.0, "kit": A, "shots": [30, 5, 18]},
 		"pasivo": {"dist": 200.0, "kit": A, "shots": [30, 8, 12]},

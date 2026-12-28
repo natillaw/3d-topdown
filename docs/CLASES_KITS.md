@@ -116,7 +116,7 @@ atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que 
 
 **Combos:** Tensado perfecto → Perforante · Cepo en la puerta → Lluvia encima · Marca → flechas → salto → Tensado instantáneo.
 Abren la marca, el cepo y el perfecto; rematan la Perforante (+60 %) y la Lluvia (+60 %), con un remate que se ve grande:
-pausa, sacudida, estallido de oro y el número o «¡Remate!».
+pausa, sacudida, estallido de oro, esquirlas de flecha y el número dorado o «¡Remate!».
 **Se le gana:** pegándose después de su salto, moviéndose de lado (sus flechas viajan) y cortándole la concentración a golpes.
 **Al disparar** (y 0,5 s después) sigue mirando a la puntería y anda de lado o hacia atrás.
 **Animación:** postura de tiro de perfil, la cuerda de verdad va a la mejilla y el arco se dobla; carcaj a la espalda, saca flecha cada vez.

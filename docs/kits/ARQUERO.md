@@ -19,7 +19,7 @@ al tocar el interior se suelta; en la punta de la flecha se enciende una estrell
 Esquivar por poco con el salto deja el siguiente tensado perfecto de 0,2 a 0,75 s.
 
 **Remate:** la marca, el cepo y el perfecto abren; la Perforante y la Lluvia rematan (+60 %). Se celebra con pausa,
-sacudida, estallido de oro y el número o «¡Remate!» (la Lluvia, una sola vez, en su primer impacto sobre un abierto).
+sacudida, estallido de oro, esquirlas de flecha y el número dorado o «¡Remate!» (la Lluvia, una sola vez, en su primer impacto sobre un abierto).
 
 **Orientación:** mientras dispara y 0,5 s después sigue mirando a la puntería; las piernas andan de lado o hacia atrás.
 Es solo visual (`client/arena.gd`, `AIM_HOLD`).
