@@ -20,9 +20,9 @@ de Garrick es lo que cuesta romper relicarios (piso 7), y los doce nombres está
 ## Los diez pisos
 | Piso | Lugar y ambiente | Objetivo principal | Decisión | Qué cambia después |
 |---|---|---|---|---|
-| 1 | La linde, mañana clara | Encontrar a Brann, el herrero secuestrado | Capitán menor: perdonar o entregar | Se enciende la herrería. Perdonado, ayuda en el 5; entregado, sus hombres te emboscan en el 3 |
+| 1 | La linde, mañana clara | Encontrar a los artesanos secuestrados, con Brann al frente | Capitán menor: perdonar o entregar | Abren los cuatro talleres. Perdonado, ayuda en el 5; entregado, sus hombres te emboscan en el 3 |
 | 2 | El Vado, río y colmenas, mediodía | Ayudar a la aldea a cruzar el río | Quemar las colmenas o ahumarlas | Quemadas: vado seguro, pero sin miel ni medicinas en el 4. Mercader en Albor |
-| 3 | La colina de los estandartes, viento | Infiltrarse o asaltar y liberar a los presos | A quién sacas primero: a los niños o al sastre | Quién llega a vivir a Albor y qué taller abre |
+| 3 | La colina de los estandartes, viento | Infiltrarse o asaltar y liberar a los presos | A quién sacas primero: a los niños o al boticario | Quién llega a vivir a Albor y qué ofrece |
 | 4 | Hondonada, aldea bajo la niebla | Investigar: ¿quién ayuda al Cuervo? Sin pelea obligatoria | Acusar, callar o proteger a la culpable | La aldea te cobra, te cura o te cierra la puerta |
 | 5 | Puesto Avanzado, tormenta. **Muro** | Romper el puesto con Rask y Veyra, que se odian | Aliarte con uno contra el otro, o contra los dos | El que sobreviva vuelve en el 10, contigo o contra ti |
 | 6 | El camino quemado, brasas | Escoltar el relicario ardiendo hasta su altar | Devolverlo al bosque o vendérselo a Ilaria | Devuelto: el bosque florece desde el 7. Vendido: ganas un arma y a Ilaria |
