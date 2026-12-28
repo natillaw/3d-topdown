@@ -4,7 +4,9 @@ extends Node
 
 ## [nombre, casilla, cuadros antes de la foto, qué hace: "", "pelea" o "habla" (mantiene E)]
 const STOPS := [
-	["linde", Vector2(18.0, 104.0), 60, ""], ["guia", Vector2(20.0, 104.2), 50, "habla"],
+	["linde", Vector2(18.0, 104.0), 60, ""], 
+	["limos", Vector2(25.0, 101.0), 90, "pelea"], ["partidos", Vector2(22.0, 101.0), 150, "parte"],
+	["aranas", Vector2(88.0, 10.0), 90, "pelea"], ["guia", Vector2(20.0, 104.2), 50, "habla"],
 	["huellas", Vector2(33.0, 97.5), 40, "habla"], ["jiron", Vector2(24.0, 79.0), 80, "pelea"],
 	["brasas", Vector2(46.0, 72.0), 110, "pelea"], ["alto", Vector2(55.0, 57.0), 60, ""],
 	["camino", Vector2(47.0, 46.0), 60, ""], ["norte", Vector2(57.0, 24.0), 100, "pelea"],
@@ -83,6 +85,10 @@ func _tour() -> void:
 						enemy.alive = false
 						enemy.state = EnemySim.State.DEAD
 						server._move_object(server._boss_object(), Vector2(stop[1].x + 1.0, stop[1].y - 0.5) * 32.0)
+		if stop[3] == "parte":  # el limo grande muere: tienen que salir los dos pequeños
+			for enemy: EnemySim in floor.floor_server.world.enemies.duplicate():
+				if enemy.alive and enemy.def_id == &"slime" and enemy.group == "limos":
+					enemy.take_damage(100000.0)
 		floor._lines = []  # sin el diálogo de la parada anterior
 		floor._next_line()
 		var at: Vector2 = (stop[1] as Vector2) * 32.0
@@ -155,9 +161,9 @@ func _walk() -> void:
 				break
 			heading = to.normalized()
 			world.player.health = world.player.max_health
-			RenderingServer.render_loop_enabled = tick % 8 >= 6
+			RenderingServer.render_loop_enabled = tick % 24 == 23
 			await get_tree().process_frame
-			if tick % 8 == 7:
+			if tick % 24 == 23:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [dir, frame])
 				frame += 1
