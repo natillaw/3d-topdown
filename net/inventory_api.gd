@@ -10,7 +10,7 @@ extends RefCounted
 ##                  state["events"].append_array(inventory.take_events())
 ##
 ## Órdenes: {"op": "equip"|"drop"|"sell", "index": n, "id": id_del_objeto}, {"op": "unequip", "slot": ranura} y
-## {"op": "talent", "id": id_del_talento}.
+## {"op": "talent", "id": id_del_talento}, {"op": "respec"} (olvidar los talentos pagando; solo en la ciudad).
 ## `id` es obligatorio con `index`: si la mochila cambió entre el clic y la orden, no se toca otro objeto.
 ## Eventos: {"t": "level_up", "level": n} y {"t": "inventory_denied", "reason": motivo}.
 
@@ -64,6 +64,7 @@ func snapshot() -> Dictionary:
 		_cache = _build()
 	_cache["can_change"] = player.can_change_gear()
 	_cache["can_sell"] = player.safe_zone
+	(_cache["talents"] as Dictionary)["in_city"] = player.safe_zone
 	return _cache
 
 
@@ -86,6 +87,8 @@ func _run(command: Variant) -> String:
 	var op: String = order["op"]
 	if op == "talent":
 		return "" if order.get("id") is String and player.pick_talent(order["id"]) else "unknown"
+	if op == "respec":
+		return player.respec_talents()
 	if op == "unequip":
 		var slot: Variant = order.get("slot")
 		if not (slot is String):
@@ -137,7 +140,8 @@ func _talent_view() -> Dictionary:
 				"icon": String(node.get("icon", "star"))}
 	var next := TalentCatalog.pick_levels().filter(func(v: int) -> bool: return v > player.level)
 	return {"free": player.talent_points_free(), "offer": player.talent_offer().map(entry),
-		"taken": player.talents.keys().map(entry), "next": 0 if next.is_empty() else next[0]}
+		"taken": player.talents.keys().map(entry), "next": 0 if next.is_empty() else next[0],
+		"respec_cost": player.respec_cost(), "gold": player.gold}
 
 
 func _build() -> Dictionary:
