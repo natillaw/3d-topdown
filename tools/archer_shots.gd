@@ -22,7 +22,6 @@ var plays := {
 	"lluvia": {"dist": 170.0, "kit": {"S3": "arc_rain"}, "press": {6: "s3"}, "shots": [6, 5, 30]},
 	"cerca_suelta": {"dist": 190.0, "hold": [[6, 43, "basic"]], "shots": [30, 2, 18]},
 	"cerca_tensado": {"dist": 150.0, "angle": 2.2, "hold": [[6, 43, "basic"]], "shots": [10, 3, 18]},
-	"salto": {"dist": 200.0, "move": "side", "press": {20: "jump"}, "hold": [[24, 45, "basic"]], "shots": [18, 3, 24]},
 	"golpe_muerte": {"dist": 50.0, "enemy": true, "die": true, "shots": [20, 6, 36]},
 	"demo": {"dist": 200.0, "enemy": true, "kit": {"S2": "arc_snare"}, "shots": [4, 4, 180],
 		"hold": [[10, 48, "basic"], [200, 238, "basic"], [470, 508, "basic"], [640, 676, "basic"]],

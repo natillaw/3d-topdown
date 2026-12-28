@@ -23,7 +23,7 @@ Tiempos en segundos (aviso / golpe / recuperación), distancias en metros (1 m =
 | **Q · Carga** | 0,14 / corre hasta 0,55 / 0,30 | 4,2 en línea | gratis / 9 | 0,9 | Choca con el primero, se para a 0,95 m y lo **abre** (empujón de 0,25 m) |
 | **Q · Contraataque** | 0,08 / postura 0,6 / 0,35 | frente 160°; corta 2,4 | 20 Furia / 10 | 1,9 | Anula el golpe; la respuesta **abre** |
 | **E · Grito de guerra** | 0,20 / 0,06 / 0,30 | 3,0 alrededor | gratis / 14 | 0 | +30 Furia y +20 % de daño 6 s; empuja 0,5 m |
-| **E · Pisotón** | 0,26 / 0,06 / 0,24 | 2,2 alrededor | 20 Furia / 9 | 1,45 | **Abre** a todos los que pisan el suelo |
+| **E · Pisotón** | 0,26 / 0,06 / 0,24 | 2,2 alrededor | 20 Furia / 9 | 1,45 | **Abre** a todos los de alrededor |
 | **R · Estocada** | 0,13 / 0,07 / 0,26 | 3,1 en línea, 0,65 de ancho | 15 Furia / 6 | 1,6 | A un abierto: **+60 %** y la espera baja a la mitad |
 | **R · Torbellino** | 0,16 / 3 vueltas de 0,34 / 0,36 | 2,0 alrededor | 25 Furia / 9 | 1,3 por vuelta | Cada abierto que toca: **+1 vuelta** (máximo 3) |
 
@@ -52,7 +52,7 @@ se pelea a la distancia de la hoja y no cuerpo con cuerpo.
 3. *Paciente:* parry o Contraataque → Pesado, que el enemigo arrodillado no puede evitar, y Estocada para salir.
 4. *Sin habilidades:* básico 1-2-3; el empujón del 3 deja la distancia justa del Pesado.
 
-**Cómo se le gana:** la Carga va recta y si falla deja 0,30 s vendido; el Pisotón se salta; el Contraataque se espera (no pegar 0,6 s)
+**Cómo se le gana:** la Carga va recta y si falla deja 0,30 s vendido; del Pisotón se sale andando; el Contraataque se espera (no pegar 0,6 s)
 o se rodea por detrás; la Estocada es estrecha: un paso de lado basta; el Torbellino no pega a distancia; el Pesado cargado se ve a la legua.
 
 ## Rastro y color

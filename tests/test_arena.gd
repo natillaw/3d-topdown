@@ -36,22 +36,32 @@ func _initialize() -> void:
 	var me := server.world.player
 	check(me.loadout.keys() == ["M1", "M2", "S1", "S2", "S3"], "el guerrero tiene básico, pesado y tres habilidades, sin definitiva: %s" % [me.loadout.keys()])
 
-	var peak := 0.0
 	server.tick(input({"jump": true}))
-	for i in 80:
-		peak = maxf(peak, server.tick(input())["player"]["z"])
-	check(peak > 50.0 and peak < 70.0 and me.z == 0.0, "salta y vuelve al suelo (cima %.0f px)" % peak)
+	run(server, 10, input({"jump": true}))
+	check(me.z == 0.0, "no se salta")
+	for case: Array in [[Vector2(250, 330), "una columna"], [Vector2(190, 560), "un muro bajo"]]:
+		me.position = case[0]
+		run(server, 60, input({}, Vector2.UP))
+		check(LocalServer.cover().all(func(block: Dictionary) -> bool:
+				return me.position.distance_to(block["position"]) >= float(block["radius"]) + PlayerSim.RADIUS - 0.5), "no se atraviesa " + case[1])
 
-	me.position = Vector2(250, 380)
-	run(server, 90, input({}, Vector2.UP))
-	check(me.position.y >= 330.0 and me.z == 0.0, "andando no se sube a una plataforma")
-	server.tick(input({"jump": true}, Vector2.UP))
-	run(server, 50, input({}, Vector2.UP))
-	check(me.z == 40.0 and me.position.y < 330.0, "saltando sí se sube (z=%.0f)" % me.z)
-
-	var health := me.health
-	me.take_damage(20.0, Vector2(250, 345))  # desde el suelo, al pie de la plataforma
-	check(me.health == health, "arriba no alcanzan los golpes del suelo")
+	# El espadachín llega hasta quien se esconde detrás de la cobertura, venga de donde venga.
+	var lost: Array = []
+	for hide: Vector2 in [Vector2(190, 505), Vector2(190, 455), Vector2(770, 505), Vector2(250, 210), Vector2(710, 830), Vector2(100, 480)]:
+		for angle in 6:
+			server = LocalServer.new(angle + 1)
+			me = server.world.player
+			var foe: EnemySim = server.world.enemies[0]
+			foe.position = server.world.resolve_position(hide + Vector2.from_angle(TAU * angle / 6.0) * 260.0, foe.radius, foe)
+			var near := false
+			for i in 480:
+				me.position = hide
+				me.health = me.max_health
+				server.tick(input())
+				near = near or foe.position.distance_to(hide) < 66.0
+			if not near:
+				lost.append([hide, angle, foe.position])
+	check(lost.is_empty(), "el espadachín no se atasca en la cobertura %s" % [lost])
 
 	server = fresh()
 	me = server.world.player
@@ -64,9 +74,6 @@ func _initialize() -> void:
 	run(server, 90, input({"dodge": true}))
 	check(me.blocking, "el bloqueo entra al terminar")
 	run(server, 5, input())
-	server.tick(input({"jump": true}))
-	run(server, 3, input({"s1": true}))
-	check(me.state == PlayerSim.AttackState.IDLE, "no se ataca en el aire")
 
 	server = fresh()
 	me = server.world.player

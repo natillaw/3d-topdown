@@ -15,6 +15,7 @@ class Archer:
 	var rng := RandomNumberGenerator.new()
 	var mash := false
 	var clicks := 0
+	var waited := 0.0
 	var resting := false  # recuperando el aliento: sin flechas rápidas
 	var focus_log: Array = []
 	var seen := 0.0
@@ -72,8 +73,14 @@ class Archer:
 		elif focus > 55.0:
 			resting = false
 		var opened: float = foe["opened"]
+		var winded: bool = me.class_kit.get("winded") == true
 		if hold > 0.0:
-			hold -= DT
+			# El tensado solo cuenta desde que la cuerda está cogida; si no llega a cogerla, lo deja.
+			waited += DT
+			if me.state == PlayerSim.AttackState.WINDUP and me.current_skill.get("id", "") == "arc_draw":
+				hold -= DT
+			if waited > 2.0:
+				hold = 0.0
 			actions["basic"] = hold > 0.0
 		elif distance < 85.0 and _ready(me, "S1"):
 			actions["s1"] = pulse
@@ -88,8 +95,9 @@ class Archer:
 			actions["s2"] = pulse
 			if me.loadout["S2"]["id"] == "arc_snare":
 				message.target_pos = me.position.lerp(pos, 0.5)
-		elif _ready(me, "M2") and distance > 110.0 and distance < 320.0 and not threatened:
+		elif _ready(me, "M2") and not winded and (not resting or focus >= 40.0) and distance > 110.0 and distance < 320.0 and not threatened:
 			hold = 0.62 + rng.randfn(0.0, 0.08)
+			waited = 0.0
 			actions["basic"] = true
 		elif distance < 270.0 and not resting:
 			actions["basic"] = clicks % 22 < 4
@@ -173,7 +181,7 @@ func _pulse(stats: Dictionary, me: PlayerSim) -> void:
 	stats["ticks"] = stats.get("ticks", 0) + 1
 	stats["low"] = stats.get("low", 0) + (1 if left < 30.0 else 0)
 	stats["high"] = stats.get("high", 0) + (1 if left > 80.0 else 0)
-	stats["winded"] = stats.get("winded", 0) + (1 if me.class_kit.winded else 0)
+	stats["winded"] = stats.get("winded", 0) + (1 if me.class_kit.get("winded") == true else 0)
 
 
 ## Contra el espadachín. `hero`: "archer", "mash" o "warrior".

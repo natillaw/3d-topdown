@@ -4,11 +4,11 @@ extends RefCounted
 ## recibe estado (Dictionary): para jugar en red basta con transportar esos dos diccionarios.
 
 const ARENA := Rect2(0, 0, 960, 960)
-const PLATFORMS := [
-	{"rect": Rect2(150, 170, 200, 160), "height": 40.0},
-	{"rect": Rect2(150, 70, 200, 100), "height": 80.0},
-	{"rect": Rect2(650, 250, 140, 140), "height": 40.0},
-]
+## Cobertura simétrica: para cuerpos y proyectiles. Columnas (centro) y muros bajos [de, a], en px.
+const COLUMNS := [Vector2(250, 250), Vector2(710, 250), Vector2(250, 790), Vector2(710, 790)]
+const COLUMN_RADIUS := 22.0
+const WALLS := [[Vector2(130, 480), Vector2(250, 480)], [Vector2(710, 480), Vector2(830, 480)]]
+const WALL_RADIUS := 12.0
 const SPAWN := Vector2(480, 700)
 const ENEMY_SPAWN := Vector2(480, 330)
 const RESPAWN_SECONDS := 3.0
@@ -37,8 +37,7 @@ var _committed := [false, false]  # ya ha atacado en esta ronda: el kit no se ca
 func _init(seed_value := 1337, duel := false) -> void:
 	pvp = duel
 	world = CombatWorld.new(seed_value)
-	world.setup_arena(ARENA)
-	world.platforms = PLATFORMS
+	world.setup_arena(ARENA, cover())
 	var player := world.player
 	player.safe_zone = false
 	players = [player]
@@ -53,6 +52,18 @@ func _init(seed_value := 1337, duel := false) -> void:
 	player.reset(SPAWN)
 	_watch(player, 0)
 	_place_bandit()
+
+
+## Los obstáculos de la arena. Un muro es una fila de círculos juntos: se resbala por él sin tropezar.
+static func cover() -> Array:
+	var out: Array = []
+	for at: Vector2 in COLUMNS:
+		out.append({"position": at, "radius": COLUMN_RADIUS})
+	for wall: Array in WALLS:
+		var steps := ceili((wall[0] as Vector2).distance_to(wall[1]) / WALL_RADIUS)
+		for i in steps + 1:
+			out.append({"position": (wall[0] as Vector2).lerp(wall[1], float(i) / steps), "radius": WALL_RADIUS})
+	return out
 
 
 func _place_bandit() -> void:
@@ -305,7 +316,6 @@ func snapshot() -> Dictionary:
 				"width": float(attack.get("width", 30.0)), "windup": float(attack.get("windup", 0.5)),
 				"active": float(attack.get("active", 0.1)), "recovery": float(attack.get("recovery", 0.5)),
 				"leap": attack.has("leap"), "at": [enemy.leap_target.x, enemy.leap_target.y],
-				"at_z": world.floor_height(enemy.leap_target),
 				"dir": [enemy.attack_direction.x, enemy.attack_direction.y]}
 		foes.append(foe)
 	for dummy: DummySim in world.dummies:

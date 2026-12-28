@@ -123,6 +123,7 @@ func _initialize() -> void:
 	_snare()
 	_pierce()
 	_rain()
+	_cover()
 	_pvp()
 	_determinism()
 	print("FALLOS: %d" % failures)
@@ -294,7 +295,6 @@ func _grapple() -> void:
 	# Seguridad: desde muchos sitios y en muchas direcciones nunca acaba dentro de nada ni fuera de la arena.
 	stage(9.0, kit)
 	var bad: Array = []
-	var climbed := 0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var starts: Array = [Vector2(480, 660), Vector2(120, 250), Vector2(380, 250), Vector2(250, 360), Vector2(720, 420), Vector2(20, 20), Vector2(940, 940), Vector2(600, 300)]
@@ -305,20 +305,16 @@ func _grapple() -> void:
 			aim = Vector2.from_angle(TAU * i / 16.0)
 			spot = start + aim * rng.randf_range(60.0, 300.0)
 			run(0.9, {"s1": true})
-			var floor_at: float = server.world.floor_height(me.position)
-			if floor_at > 0.0:
-				climbed += 1
 			if not server.world.bounds.grow(-13.0).has_point(me.position) \
-					or not server.world.push_from_platforms(me.position, me.z, PlayerSim.RADIUS).is_equal_approx(me.position) or absf(me.z - floor_at) > 0.5:
-				bad.append([start, i, me.position, me.z, floor_at])
+					or server.world.blocked_by_obstacle(me.position, PlayerSim.RADIUS - 0.5) or me.z != 0.0:
+				bad.append([start, i, me.position, me.z])
 	check(bad.is_empty(), "128 ganchos: nunca dentro de una pared ni fuera %s" % [bad.slice(0, 4)])
-	check(climbed > 10, "el gancho sube a las plataformas (%d veces arriba)" % climbed)
-	me.reset(Vector2(250, 420))
+	me.reset(Vector2(250, 460))
 	me.position = Vector2(250, 420)
 	aim = Vector2.UP
-	spot = Vector2(250, 260)
+	spot = Vector2(250, 200)
 	run(0.9, {"s1": true})
-	check(me.z == 40.0, "de suelo a la plataforma de 1 m (z %.0f, y %.0f)" % [me.z, me.position.y])
+	check(me.position.distance_to(Vector2(250, 250)) < 45.0, "la columna sirve de ancla (a %.0f px)" % me.position.distance_to(Vector2(250, 250)))
 
 
 func _blast() -> void:
@@ -411,6 +407,14 @@ func _rain() -> void:
 	foe.open(9.0, 4.0)
 	run(2.2, {"s3": true})
 	check(total() / weapon() > 2.9, "los abiertos atraen flechas (%.2f)" % (total() / weapon()))
+
+
+func _cover() -> void:
+	stage(5.0)
+	me.position = Vector2(190, 560)
+	foe.position = Vector2(190, 380)
+	run(0.8, {"basic": true}, 0.08)
+	check(hits().is_empty(), "un muro bajo para las flechas")
 
 
 func _pvp() -> void:

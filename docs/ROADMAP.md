@@ -11,7 +11,7 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 ## Hecho
 - ✅ Personajes modulares: hombre y mujer, caras, pelos, barbas y armadura en 6 piezas
 - ✅ Creador de personaje con guardado (se empieza en ropa interior)
-- ✅ Arena contra un bot, con salto y plataformas
+- ✅ Arena contra un bot, con columnas y muros bajos (sin salto)
 - ✅ Ciudad con 18 edificios, habitantes, diálogos y horarios
 - ✅ Duelo 1 contra 1 en red (prototipo)
 

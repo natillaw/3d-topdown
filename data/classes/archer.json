@@ -20,8 +20,8 @@
 		"intellect": 5,
 		"armor": 20,
 		"crit_chance": 0.1,
-		"weapon_min": 17,
-		"weapon_max": 23,
+		"weapon_min": 19,
+		"weapon_max": 25,
 		"weapon_speed": 2.4
 	},
 	"passive": "",
@@ -195,7 +195,7 @@
 		]
 	},
 	"slot_gates": true,
-	"help_es": "WASD moverse · cursor apuntar · clic flecha (mantener: tensar, suelta en el destello) · clic der. salto\nEspacio saltar · Q E R habilidades · Tab cambiar kit · Esc menú",
+	"help_es": "WASD moverse · cursor apuntar · clic flecha (mantener: tensar, suelta en el destello) · clic der. salto\nQ E R habilidades · Tab cambiar kit · Esc menú",
 	"arena_look": {
 		"gear": ["chest", "hands", "legs", "boots"],
 		"dye": "#6d8f4e"
