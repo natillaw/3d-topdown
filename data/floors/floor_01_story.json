@@ -1,0 +1,232 @@
+{
+	"_doc": {
+		"que_es": "Textos del piso 1. La lógica (quién, dónde y cuándo) está en floor_01.json; aquí solo se escribe. Cada valor entre [corchetes] es un marcador que dice qué falta: sustitúyelo entero.",
+		"quien": "who: id -> nombre en pantalla. En los diálogos, cada línea es [id de who, frase].",
+		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con E. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
+		"objetivos": "objectives.<clave>: lo que se ve arriba, 60 letras como mucho. {n} y {total} se sustituyen por el recuento; no los quites donde ya están.",
+		"avisos": "notices.<clave>: una línea que aparece unos segundos, 90 letras como mucho.",
+		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla E, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
+		"decision": "choices.captain = {prompt, spare:{label (30 letras), reply}, deliver:{label, reply}}.",
+		"claves": {
+			"dialogs": "guide_intro (guía herido, al hablar), guide_again (si vuelves a hablarle), overlook (desde el alto se ven los dos campamentos), prisoners_free (por clase: habla primero tu maestro), tools_found (por clase), bridge_start, bridge_done, captain_intro, captain_beaten, exit_open (por clase)",
+			"objectives": "a1_guide, a1_tracks, a1_overlook, a2_choose, a2_prisoners, a2_tools, a3_planks, a3_defend, a4_captain, a4_decide, a4_exit",
+			"clues": "track_cart, track_cloth, track_fire",
+			"notes": "watch_diary, tree_note, garrick_1 (la de Garrick: uno de los doce nombres; al leerla se apunta garrick_name_1), cave",
+			"notices": "act_done, ambush, camp_alerted, camp_calm, planks, wave, checkpoint, tool_recovered, secret_found"
+		}
+	},
+	"who": {
+		"guide": "[nombre del guía herido]",
+		"brann": "Brann",
+		"lena": "Lena",
+		"tomas": "Tomás",
+		"mira": "Mira",
+		"captain": "Capitán del Cuervo",
+		"hero": "Tú"
+	},
+	"acts": {
+		"a1": "La linde",
+		"a2": "Dos caminos",
+		"a3": "El puente roto",
+		"a4": "El capitán del Cuervo"
+	},
+	"objectives": {
+		"a1_guide": "[busca a quien pide ayuda]",
+		"a1_tracks": "[sigue las huellas] ({n}/{total})",
+		"a1_overlook": "[sube al alto]",
+		"a2_choose": "[dos campamentos, elige]",
+		"a2_prisoners": "[libera a los artesanos] ({n}/{total})",
+		"a2_tools": "[recupera las herramientas] ({n}/{total})",
+		"a3_planks": "[reúne tablones] ({n}/{total})",
+		"a3_defend": "[defiende el puente] ({n}/{total})",
+		"a4_captain": "[vence al capitán]",
+		"a4_decide": "[decide qué hacer con él]",
+		"a4_exit": "[cruza el arco]"
+	},
+	"dialogs": {
+		"guide_intro": [
+			[
+				"guide",
+				"[cuenta el asalto a la caravana]"
+			],
+			[
+				"guide",
+				"[nombra a los cuatro artesanos]"
+			],
+			[
+				"guide",
+				"[pide que sigas las huellas río arriba]"
+			]
+		],
+		"guide_again": [
+			[
+				"guide",
+				"[te mete prisa]"
+			]
+		],
+		"overlook": [
+			[
+				"hero",
+				"[desde aquí se ven los dos campamentos]"
+			]
+		],
+		"prisoners_free": {
+			"warrior": [
+				[
+					"brann",
+					"[gracias al soltarlo: habla Brann]"
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"[gracias al soltarlo: habla Lena]"
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"[gracias al soltarlo: habla Tomás]"
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"[gracias al soltarlo: habla Mira]"
+				]
+			]
+		},
+		"tools_found": {
+			"warrior": [
+				[
+					"brann",
+					"[ha recuperado sus herramientas: habla Brann]"
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"[ha recuperado sus herramientas: habla Lena]"
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"[ha recuperado sus herramientas: habla Tomás]"
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"[ha recuperado sus herramientas: habla Mira]"
+				]
+			]
+		},
+		"bridge_start": [
+			[
+				"brann",
+				"[hay que reparar el puente]"
+			]
+		],
+		"bridge_done": [
+			[
+				"brann",
+				"[el puente aguanta]"
+			]
+		],
+		"captain_intro": [
+			[
+				"captain",
+				"[te recibe]"
+			]
+		],
+		"captain_beaten": [
+			[
+				"captain",
+				"[pide por su vida o por los suyos]"
+			]
+		],
+		"exit_open": {
+			"warrior": [
+				[
+					"brann",
+					"[se despide ante el arco: habla Brann]"
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"[se despide ante el arco: habla Lena]"
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"[se despide ante el arco: habla Tomás]"
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"[se despide ante el arco: habla Mira]"
+				]
+			]
+		}
+	},
+	"clues": {
+		"track_cart": {
+			"name": "[rodada]",
+			"text": "[qué dice la carreta]"
+		},
+		"track_cloth": {
+			"name": "[jirón]",
+			"text": "[de quién es la tela]"
+		},
+		"track_fire": {
+			"name": "[brasas]",
+			"text": "[cuánto hace que pasaron]"
+		}
+	},
+	"notes": {
+		"watch_diary": {
+			"title": "Diario del vigía",
+			"text": "Tercer día. Los cuervos ya no graznan: imitan los silbidos de los guardias."
+		},
+		"tree_note": {
+			"title": "Nota clavada en un árbol",
+			"text": "Brann: no abras el cofre del río. Fundimos allí lo que no queremos que encuentren."
+		},
+		"garrick_1": {
+			"title": "[título]",
+			"text": "[nota de Garrick con un nombre de los doce]"
+		},
+		"cave": {
+			"title": "[título]",
+			"text": "[lo que hay escrito en la cueva]"
+		}
+	},
+	"choices": {
+		"captain": {
+			"prompt": "[qué haces con él]",
+			"spare": {
+				"label": "Perdonarlo",
+				"reply": "[responde al perdón]"
+			},
+			"deliver": {
+				"label": "Entregarlo",
+				"reply": "[responde a la entrega]"
+			}
+		}
+	},
+	"notices": {
+		"act_done": "[acto terminado]",
+		"ambush": "[emboscada]",
+		"camp_alerted": "[el otro campamento está en alerta]",
+		"camp_calm": "[el otro campamento no sospecha]",
+		"planks": "[ya hay tablones de sobra]",
+		"wave": "[viene otra oleada]",
+		"checkpoint": "[avance guardado]",
+		"tool_recovered": "[herramientas recuperadas]",
+		"secret_found": "[rincón secreto]"
+	}
+}
