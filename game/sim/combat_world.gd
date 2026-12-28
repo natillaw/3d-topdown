@@ -985,6 +985,20 @@ func clear_shot(from: Vector2, to: Vector2, radius: float = 5.0) -> bool:
 	return true
 
 
+## Si un proyectil de ese radio llega de `from` a `to`: lo paran los muros y los obstáculos (un árbol, una tienda), no el agua.
+## Es lo mismo que comprueba el proyectil al volar.
+func shot_reaches(from: Vector2, to: Vector2, radius: float = 5.0) -> bool:
+	if grid != null:
+		for i in range(1, ceili(from.distance_to(to) / 8.0)):
+			if grid.shot_blocked(from.move_toward(to, i * 8.0), radius):
+				return false
+	for obstacle: Dictionary in obstacles:
+		var nearest := Geometry2D.get_closest_point_to_segment(obstacle["position"], from, to)
+		if nearest.distance_to(obstacle["position"]) < float(obstacle["radius"]) + radius:
+			return false
+	return true
+
+
 func submit_opponent_input(opponent: Object, message: Object) -> void:
 	opponent_inputs[opponent] = message
 

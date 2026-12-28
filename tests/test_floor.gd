@@ -94,8 +94,9 @@ func _initialize() -> void:
 	_test_finish()
 	_test_mercy()
 	var args := OS.get_cmdline_user_args()
+	# Segundo argumento opcional: otra semilla.
 	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue", "mage", "archer"])):
-		_test_bot(hero, 2 if hero in ["rogue", "archer"] else 1)
+		_test_bot(hero, int(args[1]) if args.size() > 1 else 2 if hero in ["rogue", "archer"] else 1)
 	DirAccess.remove_absolute(PATH)
 	quit(1 if failures else 0)
 

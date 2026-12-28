@@ -196,6 +196,7 @@ func _anti_flee() -> void:
 	check(slowed, "y los cuchillos frenan")
 	_slime()
 	_spider()
+	_blocked_shot()
 
 
 ## El limo se parte en dos crías sin botín, y aporrearlo sin mirar le hace reventar.
@@ -231,6 +232,30 @@ func _spider() -> void:
 	check(seen["web"] and seen["slow"], "escupe tela y frena")
 	check(seen["pounce"], "salta")
 	check(spider.max_health < 80.0 and float(spider.data["stats"]["speed"]) > 100.0, "es frágil y rápida en el piso")
+
+
+## Con un obstáculo en medio, quien dispara no se queda parado: busca ángulo y acierta.
+func _blocked_shot() -> void:
+	for kind: String in ["bandit_archer", "spider"]:
+		var server := Sim.stage(5, [kind])
+		var world := server.world
+		var foe: EnemySim = world.enemies[0]
+		var me := world.player
+		foe.position = me.position + Vector2(0, -160.0)
+		foe.data = foe.data.duplicate(true)
+		foe.data["attacks"] = foe.data["attacks"].filter(func(a: Dictionary) -> bool: return a["shape"] == "projectile")
+		foe.data["ai"].erase("flee")
+		world.obstacles = [{"position": me.position + Vector2(0, -60.0), "radius": 24.0}]
+		check(not world.shot_reaches(foe.position, me.position), "%s: el obstáculo tapa el tiro" % kind)
+		var start := foe.position
+		var seen := {"early": false, "hit": false, "moved": 0.0}
+		_run(server, 8.0, func(tick: int) -> void:
+			seen["early"] = seen["early"] or (tick < 80 and foe.position.distance_to(start) > 30.0)
+			seen["moved"] = maxf(seen["moved"], foe.position.distance_to(start))
+			seen["hit"] = seen["hit"] or me.health < me.max_health)
+		# La araña ya se mueve en redondo antes; el arquero aguanta quieto el primer momento.
+		check((kind == "spider" or not seen["early"]) and seen["moved"] > 30.0, "%s: se recoloca" % kind)
+		check(seen["hit"], "%s: desde el sitio nuevo acierta" % kind)
 
 func _determinism() -> void:
 	var traces: Array = []
