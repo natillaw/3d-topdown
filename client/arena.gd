@@ -467,6 +467,7 @@ func _pose_player(fighter: Fighter, data: Dictionary, delta: float) -> void:
 		fighter.face_to(velocity)
 	fighter.pose(delta, Vector3(velocity.x, 0, velocity.y), data["airborne"], data["blocking"], data["alive"], data["reaction"], data.get("drag", []))
 	if fighter == hero:
+		fx.keep_clear = hero
 		_guard_area.visible = data["blocking"]
 		_guard_area.position = fighter.position + Vector3.UP * 0.04
 		_guard_area.rotation.y = atan2(data["aim"][0], data["aim"][1])

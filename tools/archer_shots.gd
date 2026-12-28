@@ -13,6 +13,7 @@ var plays := {
 	"perfecto": {"dist": 190.0, "hold": [[6, 43, "basic"]], "shots": [8, 3, 30]},
 	"tensado_flojo": {"dist": 190.0, "hold": [[6, 26, "basic"]], "shots": [6, 3, 24]},
 	"corriendo": {"dist": 190.0, "move": "side", "press": {12: "basic", 43: "basic", 76: "basic"}, "shots": [2, 4, 30]},
+	"combo_abajo": {"dist": 110.0, "angle": 1.25, "press": {6: "basic", 37: "basic", 70: "basic"}, "shots": [30, 5, 18]},
 	"atras": {"dist": 150.0, "move": "back", "press": {12: "basic", 43: "basic", 76: "basic"}, "shots": [12, 3, 24]},
 	"salto_disparo": {"dist": 180.0, "move": "side", "press": {10: "dodge"}, "hold": [[30, 52, "basic"]], "shots": [8, 3, 30]},
 	"gancho": {"dist": 200.0, "at": Vector2(-190, -40), "press": {6: "s1"}, "shots": [6, 3, 24]},
