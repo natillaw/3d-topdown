@@ -320,8 +320,8 @@ func _field(seen: Dictionary, goal: Vector2) -> Dictionary:
 func _walk(field: Dictionary, from: Vector2) -> Vector2:
 	var at := Vector2i((from / 8.0).round())
 	if not field.has(at):
-		for y in range(-2, 3):
-			for x in range(-2, 3):
+		for y in range(-9, 10):
+			for x in range(-9, 10):
 				if field.has(at + Vector2i(x, y)):
 					return (Vector2(at + Vector2i(x, y)) * 8.0 - from).normalized()
 		return Vector2.ZERO
@@ -472,6 +472,8 @@ func _test_bot(hero: String, seed_value: int) -> void:
 		if ticks >= limit or total > 14:
 			stuck.append(goal)
 			print("  atascado en %s, casilla %s, vida %d, xp %d" % [goal, Vector2i(me.position / 32.0), me.health, me.xp])
+			var here := Vector2i((me.position / 8.0).round())
+			print("    en campo %s, anda %s, objetivo %s, meta px %s, estado %d" % [field.has(here), _walk(field, me.position) if not field.is_empty() else Vector2.ZERO, Vector2i(aim / 32.0), Vector2i(me.position), me.state])
 			for e: EnemySim in server.world.enemies:
 				if e.alive and e.state != EnemySim.State.IDLE:
 					print("    %s %s casilla %s vida %d estado %d" % [e.def_id, e.group, Vector2i(e.position / 32.0), e.health, e.state])
