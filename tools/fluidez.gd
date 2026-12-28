@@ -218,6 +218,8 @@ func _measure(at: int, frame: int) -> void:
 			if jump > TURN and not _striking(hero):
 				var entry: Array = _turns.get_or_add(id, [0.0, "", 0, 0])
 				entry[3] += 1
+				if OS.get_environment("VER") == "giros":
+					print("gira %s %d %s %.0f° clip %s t %.3f gesto %s run %.2f hold %.2f" % [id, since, bone, jump, hero._clip, hero._clip_time, hero._gesture, hero._run, hero._hold_shown])
 				if jump > entry[0]:
 					entry[0] = jump
 					entry[1] = bone
