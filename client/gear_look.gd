@@ -85,8 +85,17 @@ static func dress(character: LowpolyCharacter, equipment: Dictionary, head := tr
 	if head and not kind.is_empty():
 		var paint: Dictionary = data()["materials"][material_of(String(hat["id"]))]["paint"]
 		var rarity := String(hat.get("rarity", "common"))
-		Wearables.headwear(character, kind, Color(String(paint["acero" if kind in ["cap", "feather", "hat"] else "tela"])),
-				Color(String(paint["acero_osc"])), null if rarity == "common" else ItemCatalog.rarity_color(rarity))
+		var color := Color(String(paint["acero" if kind in ["cap", "feather", "hat"] else "tela"]))
+		var dark := Color(String(paint["acero_osc"]))
+		# El gorro sencillo cambia de forma según quién lo lleva (data/gear_looks.json > cap_by_class).
+		if kind in ["cap", "feather"]:
+			var wearer := class_id if not class_id.is_empty() else _wearer(equipment)
+			var shape: Dictionary = data()["cap_by_class"].get(wearer, {})
+			if not shape.is_empty():
+				kind = shape["kind"]
+				color = Color(String(shape.get("color", color.to_html())))
+				dark = Color(String(shape.get("dark", dark.to_html())))
+		Wearables.headwear(character, kind, color, dark, null if rarity == "common" else ItemCatalog.rarity_color(rarity))
 
 
 ## Placas: lo de metal, salvo la cota y las calzas de malla.
@@ -106,12 +115,15 @@ static func _style(equipment: Dictionary, soft: Dictionary, class_id: String) ->
 		return "robe"
 	if finish == "metal":
 		return "mail"
-	var wearer := class_id
-	if wearer.is_empty():
-		var weapon := String((equipment.get("weapon", {}) as Dictionary).get("id", ""))
-		var shape := String((ItemCatalog.item(weapon).get("look", {}) as Dictionary).get("piece", "")) if not weapon.is_empty() else ""
-		wearer = "rogue" if shape.begins_with("weapon_dagger") else ("archer" if shape in ["weapon_bow", "weapon_crossbow"] else "warrior")
+	var wearer := class_id if not class_id.is_empty() else _wearer(equipment)
 	return "archer" if wearer == "archer" else ("rogue" if wearer in ["rogue", "mage"] else "mail")
+
+
+## La clase que se deduce del arma, para quien viste sin decirla.
+static func _wearer(equipment: Dictionary) -> String:
+	var weapon := String((equipment.get("weapon", {}) as Dictionary).get("id", ""))
+	var shape := String((ItemCatalog.item(weapon).get("look", {}) as Dictionary).get("piece", "")) if not weapon.is_empty() else ""
+	return "rogue" if shape.begins_with("weapon_dagger") else ("archer" if shape in ["weapon_bow", "weapon_crossbow"] else "warrior")
 
 
 ## El color del material de la malla según de qué está hecho el objeto; null = el de fábrica (ojos del yelmo).
