@@ -12,6 +12,9 @@
 		"extra_tend": {"main": {"clip": "ual1/Fixing_Kneeling", "time": [4, 5]}, "gestures": [{"clip": "ual1/PickUp_Table", "speed": 0.7}]}
 	},
 	"npcs": {
+		"npc_greeter": {"yaw": 30, "scan": 0.4,
+			"main": {"pose": "hips", "time": [4, 7]},
+			"gestures": [{"pose": "scratch", "time": [1.6, 2.4]}, {"clip": "ual2/Idle_No", "time": [2, 2.5]}]},
 		"npc_blacksmith": {"yaw": 90, "scan": 0.05,
 			"main": {"pose": "hammer", "prop": "hammer", "time": [4, 7]},
 			"gestures": [{"clip": "ual1/PickUp_Table", "speed": 0.7}, {"pose": "scratch", "time": [1.6, 2.4]}, {"pose": "hips", "prop": "hammer", "time": [2, 3]}]},

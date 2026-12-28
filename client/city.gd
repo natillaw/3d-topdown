@@ -15,6 +15,7 @@ const DialogPanel := preload("res://client/dialog_panel.gd")
 const TownSigns := preload("res://client/town_signs.gd")
 const TownProps := preload("res://client/town_props.gd")
 const JournalPanel := preload("res://client/journal_panel.gd")
+const Guide := preload("res://client/guide.gd")
 const PX := 1.0 / 40.0
 ## La misma cámara isométrica que la arena.
 const CAM_PITCH := deg_to_rad(-35.264)
@@ -69,6 +70,8 @@ var _dialog := DialogPanel.new()
 var _choice := -1  # respuesta elegida pendiente de mandar
 var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
+var _talk_far := 40.0  # alejarse más cierra el diálogo
+var _guide := Guide.new()
 var _props := TownProps.new()
 static var _wardrobe: Dictionary = {}
 var _journal := JournalPanel.new()
@@ -269,6 +272,13 @@ func _interface() -> void:
 	_clock = help.duplicate()
 	_clock.position = Vector2(14, 30)
 	_hud.add_child(_clock)
+	_guide.camera = camera
+	_hud.add_child(_guide)
+	if not save_path.is_empty() and not server.tower.has_flag("controls_seen"):
+		_guide.show_controls()
+		_guide.closed.connect(func() -> void:
+			server.tower.set_flag("controls_seen")
+			server.save())
 	_prompt = help.duplicate()
 	_prompt.position = Vector2(0, 520)
 	_prompt.size = Vector2(1280, 30)
@@ -284,6 +294,7 @@ func _interface() -> void:
 	inventory.setup(look)
 	inventory.order.connect(func(command: Dictionary) -> void: _orders.append(command))
 	layer.add_child(level_ui)
+	level_ui.hint.position.y = 118  # debajo del objetivo
 	layer.add_child(workshop)
 	workshop.order.connect(func(command: Dictionary) -> void: _craft_orders.append(command))
 	layer.add_child(shop)
@@ -297,11 +308,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_workshop()
 	elif workshop.visible or shop.visible:
 		return
+	elif event.physical_keycode == KEY_ESCAPE and _dialog.visible and not inventory.visible:
+		_dialog.visible = false
 	elif event.physical_keycode == KEY_J:
 		_journal.visible = not _journal.visible
 	elif event.physical_keycode == KEY_ESCAPE and _journal.visible and not inventory.visible:
 		_journal.visible = false
 	elif event.physical_keycode == KEY_I:
+		level_ui.panel.visible = false  # I cambia de talentos a mochila
 		inventory.visible = not inventory.visible
 	elif event.physical_keycode == KEY_ESCAPE and inventory.visible:
 		inventory.visible = false
@@ -347,6 +361,7 @@ func _physics_process(delta: float) -> void:
 			"talk":
 				_dialog.show_talk(event["name"], event["line"], event["options"])
 				_talk_at = Vector2(state["player"]["position"][0], state["player"]["position"][1])
+				_talk_far = float(event.get("far", 40.0))
 			"inventory_denied":
 				inventory.deny(String(event["reason"]))
 			"craft_denied":
@@ -377,7 +392,8 @@ func _process(delta: float) -> void:
 	_update_npcs(delta)
 	_daylight()
 	var me: Dictionary = state["player"]
-	if _dialog.visible and _talk_at.distance_to(Vector2(me["position"][0], me["position"][1])) > 40.0:
+	_guide.show_objective(state["objective"])
+	if _dialog.visible and _talk_at.distance_to(Vector2(me["position"][0], me["position"][1])) > _talk_far:
 		_dialog.visible = false
 	var near: Dictionary = state["near"]
 	_prompt.visible = not near.is_empty() and not _dialog.visible
@@ -431,7 +447,7 @@ func _show_inventory() -> void:
 		return
 	_dressed = equipment.duplicate(true)
 	hero.set_meta("dressed", true)
-	GearLook.dress(hero, equipment)
+	GearLook.dress(hero, equipment, true, view["class"])
 	Wearables.carry(hero, equipment)
 
 

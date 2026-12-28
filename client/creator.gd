@@ -97,7 +97,7 @@ func set_class(id: String) -> void:
 	var equipment := {}
 	for item_id: String in starter.get(id, []):
 		equipment[String(ItemCatalog.item(item_id)["slot"])] = {"id": item_id}
-	GearLook.dress(hero, equipment, false)
+	GearLook.dress(hero, equipment, false, id)
 	for child in hero.skeleton.get_children():
 		if child is BoneAttachment3D and child.has_meta("weapon"):
 			hero.skeleton.remove_child(child)
@@ -156,6 +156,7 @@ func _build_panel(data: Dictionary) -> void:
 
 	_name.text = data["name"]
 	_name.max_length = 18
+	_name.select_all_on_focus = true  # escribir encima de «Aventurero», sin borrarlo a mano
 	_name.placeholder_text = "Nombre"
 	list.add_child(_name)
 	_gender = _choice(list, "Género", ["Hombre", "Mujer"], "Mujer" if data["sex"] == "female" else "Hombre",

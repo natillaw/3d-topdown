@@ -25,6 +25,8 @@ var _strolls := {}  # id -> {t: su reloj de paseo, gain, chat, cool, to: con qui
 var _day := true
 var _interact_prev := false
 var _events: Array = []
+var _welcome: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/welcome.json"))
+var _greet_pending := false  # primera vez: te reciben sin que tengas que preguntar
 var _obstacle_by_resident := {}  # id de habitante (sin prefijo) -> obstáculo, para quitarlo cuando no está
 var _town := {}  # lo que se ve del pueblo (TownMind.view); se rehace al hablar o al cambiar la torre
 var _asking := {}  # la decisión en pantalla: {id, prompt, at}
@@ -89,6 +91,8 @@ func open_save(path: String) -> void:
 	world.player.reset(layout.player_spawn)
 	inventory.take_events()
 	set_tower(ProgressStore.load_tower(path))
+	_greet_pending = not tower.has_flag("welcomed")
+	tower.set_flag("welcomed")
 	save()  # un personaje nuevo se queda con sus piezas de inicio aunque salga sin hacer nada
 
 
@@ -132,6 +136,9 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	if interact and not _interact_prev and not near.is_empty():
 		_use(near)
 	_interact_prev = interact
+	if _greet_pending:
+		_greet_pending = false
+		_greet()
 	_events.append_array(inventory.take_events())
 	_events.append_array(craft.take_events())
 	_events.append_array(shop.take_events())
@@ -165,6 +172,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"folk": folk,
 		"near": near,
 		"town": _town,
+		"objective": _objective(),
 		"inventory": inventory.snapshot(),
 		"craft": craft.snapshot(),
 		"shop": shop.snapshot(),
@@ -343,6 +351,22 @@ func _ask(id: String, who: String, prompt: String, line: String, options: Array)
 	_events.append({"t": "talk", "name": who, "line": line, "options": options.map(func(o: Dictionary) -> String: return o["text"])})
 
 
+## `far`: hasta dónde se puede alejar uno sin que la frase se vaya.
+func _greet() -> void:
+	var key := "after" if tower.has_flag(TownMind.RESCUE_FLAG) else "line"
+	_events.append({"t": "talk", "name": _welcome["name"], "line": _welcome[key], "options": [], "far": 260.0})
+
+
+## Adónde ir mientras los talleres sigan sin maestro: {at, text}, o {} cuando ya no hace falta guiar.
+func _objective() -> Dictionary:
+	if tower.has_flag(TownMind.RESCUE_FLAG):
+		return {}
+	for portal: Dictionary in layout.portals:
+		if portal["action"] == "tower":
+			return {"at": [portal["position"].x, portal["position"].y], "text": _welcome["objective"]}
+	return {}
+
+
 ## El rótulo del portal, al día: puerta cerrada o quien ocupa ahora el sitio.
 func _label(portal: Dictionary) -> String:
 	var action := String(portal["action"])
@@ -398,7 +422,9 @@ func _use(portal: Dictionary) -> void:
 		else:
 			_talk(id)
 	elif id == "store":
-		_events.append({"t": "talk", "name": String(portal["label"]), "line": "Pulsa F para comprar y vender.", "options": []})
+		shop.apply({"op": "open"})  # E también abre la tienda: quien llega prueba antes E que F
+	elif action == "greet":
+		_greet()
 	elif action == "to_training":
 		_events.append({"t": "goto", "scene": "res://client/arena.tscn"})
 	elif action == "tower":

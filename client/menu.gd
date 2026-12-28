@@ -40,6 +40,7 @@ func _ready() -> void:
 	_lag.step = 10
 	_lag.prefix = "Retraso simulado:"
 	_lag.suffix = "ms"
+	_lag.visible = OS.is_debug_build() and "--lag-menu" in OS.get_cmdline_user_args()  # herramienta de pruebas
 	box.add_child(_lag)
 	var quality := OptionButton.new()
 	for name: String in Quality.LEVELS:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	pace.selected = Pace.CHOICES.find(Pace.chosen())
 	pace.item_selected.connect(func(i: int) -> void: Pace.choose(Pace.CHOICES[i]))
 	box.add_child(pace)
+	_button(box, "Salir", func() -> void: get_tree().quit())
 	if not _args_used:
 		_args_used = true
 		_from_args.call_deferred()

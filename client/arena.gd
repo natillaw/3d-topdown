@@ -62,7 +62,7 @@ func _ready() -> void:
 	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], [])
 	saved["gear"] = []
 	CharacterSave.apply(hero, saved)
-	GearLook.dress(hero, _wardrobe.get("warrior", {}))
+	GearLook.dress(hero, _wardrobe.get("warrior", {}), true, "warrior")
 	foe = _fighter("male", "duro", "calvo", "corta", ["chest", "hands", "legs", "boots"])
 	_dress_bandit("bandit_swordsman")
 	add_child(dummy)
@@ -279,7 +279,7 @@ func _physics_process(delta: float) -> void:
 	for event: Dictionary in state["events"]:
 		_on_event(event)
 	var enemy: Dictionary = state["enemies"][0]
-	if enemy["kind"] in BanditLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
+	if enemy["kind"] in BanditLook.KINDS + CreatureLook.KINDS and enemy["kind"] != foe.get_meta("kind"):
 		_dress_bandit(enemy["kind"])
 	_tick_class(hero, state["player"], enemy, delta)
 	world_fx.apply(state, {0: _class_fx.get(hero)})
@@ -433,7 +433,7 @@ func _dress(fighter: Fighter, id: String) -> void:
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	# El héroe enseña su equipo guardado; sin él, el guerrero va en ropa interior y las demás con su atuendo.
 	if fighter == hero and (_wardrobe.has(id) or not look.has("gear")):
-		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage")  # el mago ya lleva su sombrero
+		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage", id)  # el mago ya lleva su sombrero
 		return
 	var gear: Array = look.get("gear", ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
