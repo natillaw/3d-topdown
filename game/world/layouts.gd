@@ -226,7 +226,7 @@ const NPCS := {
 		"equipment": {"chest": ["shirt_sleeveless", "charcoal"], "legs": ["pants", "charcoal"], "feet": ["boots_basic", "black"], "main_hand": ["weapon_mace", "default"]}},
 	"alchemist": {"name": "Mira, la alquimista", "look": {"body": "female", "skin": "light", "eyes": "green", "head": "head_human_female", "hair": "hair_bob", "hair_color": "ginger", "beard": ""},
 		"equipment": {"chest": ["shirt_longsleeve", "navy"], "legs": ["pants_dyed", "navy"], "feet": ["shoes_basic", "leather"], "main_hand": ["weapon_wand", "default"]}},
-	"carpenter": {"name": "Tomas, el carpintero", "look": {"body": "male", "skin": "olive", "eyes": "brown", "head": "head_human_male", "hair": "hair_plain", "hair_color": "dark_brown", "beard": ""},
+	"carpenter": {"name": "Tomás, el carpintero", "look": {"body": "male", "skin": "olive", "eyes": "brown", "head": "head_human_male", "hair": "hair_plain", "hair_color": "dark_brown", "beard": ""},
 		"equipment": {"chest": ["shirt_longsleeve", "tan"], "legs": ["pants", "brown"], "feet": ["shoes_basic", "leather"]}},
 	"tailor": {"name": "Lena, la sastre", "look": {"body": "female", "skin": "taupe", "eyes": "blue", "head": "head_human_female", "hair": "hair_plain", "hair_color": "blonde", "beard": ""},
 		"equipment": {"chest": ["shirt_longsleeve", "tan"], "legs": ["pants_dyed", "walnut"], "feet": ["boots_basic", "leather"]}},

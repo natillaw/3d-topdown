@@ -2,10 +2,10 @@
 	"_doc": {
 		"que_es": "Textos del piso 1. La lógica (quién, dónde y cuándo) está en floor_01.json; aquí solo se escribe. Cada valor entre [corchetes] es un marcador que dice qué falta: sustitúyelo entero.",
 		"quien": "who: id -> nombre en pantalla. En los diálogos, cada línea es [id de who, frase].",
-		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con E. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
+		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con F. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
 		"objetivos": "objectives.<clave>: lo que se ve arriba, 60 letras como mucho. {n} y {total} se sustituyen por el recuento; no los quites donde ya están.",
 		"avisos": "notices.<clave>: una línea que aparece unos segundos, 90 letras como mucho.",
-		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla E, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
+		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla F, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
 		"decision": "choices.captain = {prompt, spare:{label (30 letras), reply}, deliver:{label, reply}}.",
 		"claves": {
 			"dialogs": "guide_intro (guía herido, al hablar), guide_again (si vuelves a hablarle), overlook (desde el alto se ven los dos campamentos), prisoners_free (por clase: habla primero tu maestro), tools_found (por clase), bridge_start, bridge_done, captain_intro, captain_beaten, exit_open (por clase)",
