@@ -5,7 +5,8 @@ extends "res://client/city_scenery.gd"
 ## que se cruza entre la cámara y un sitio por el que se anda es bajo.
 
 const CELL := 32.0 * PX
-const BORDER := 14          # casillas de bosque que se pintan más allá del mapa
+const DEEP := 9             # más adentro del bosque no se ve: no se planta nada
+const BORDER := 10          # casillas de bosque que se pintan más allá del mapa
 const FALLS := preload("res://client/world/waterfall.gdshader")
 
 var theme := {}
@@ -351,7 +352,30 @@ func _crag(kit: Kit, at: Vector3, size: Vector3) -> void:
 	kit.ball(at + Vector3(0, size.y * 0.9, 0), Vector3(size.x * 0.85, size.y * 0.16, size.z * 0.85), Color("7eae26"), 0.2, 1, 0, -0.05)
 
 
+func _pine_proto(leaves: Color, core: Color, seed_value: int, clumps: int, sprigs: int) -> ArrayMesh:
+	var kit := Kit.new()
+	kit.rng.seed = seed_value
+	kit.cyl(Vector3.ZERO, 0.38, 0.17, 1.9, WOOD, 5)
+	for i in clumps:
+		var c := Vector3(CLUMPS[i][0], CLUMPS[i][1], CLUMPS[i][2])
+		var r: float = CLUMPS[i][3] * (1.0 if clumps >= 5 else 1.25)
+		kit.ball(c, Vector3(r, r * 0.82, r) * 1.06, core, 0.1, 1 if i < 3 else 0)
+		for k in sprigs:  # solo hacia arriba y hacia la cámara del juego
+			var d := Vector3(kit.rng.randfn(0.4, 0.8), absf(kit.rng.randfn(0.4, 0.7)), kit.rng.randfn(0.4, 0.8)).normalized()
+			var p := c + d * Vector3(r, r * 0.82, r) * 1.08
+			var side := d.cross(Vector3.UP).normalized().rotated(d, kit.rng.randf_range(-0.9, 0.9)) * 0.17
+			var down := d.cross(side).normalized() * 0.24
+			kit.leaf([p - down, p + side, p + down + d * 0.1, p - side], d, leaves.lerp(core, kit.rng.randf() * 0.5), Kit.Kind.PLANT, false)
+	return kit.commit()
+
+
 func _make_forest_protos() -> void:
+	# Cerca del claro, copas con hojas; al fondo, las mismas copas sin ellas.
+	var tones := [[LEAF_LIGHT, LEAF, 3], [Color("8eca37"), Color("55a032"), 11], [Color("e24535"), Color("b32925"), 17]]
+	for i in 3:
+		_protos["forest%d" % i] = _pine_proto(tones[i][0], tones[i][1], tones[i][2], 6, 8)
+	for i in 2:
+		_protos["forestfar%d" % i] = _pine_proto(tones[i][0], tones[i][1], tones[i][2], 4, 3)
 	for i in 3:
 		var kit := Kit.new()
 		kit.rng.seed = 201 + i
@@ -366,8 +390,8 @@ func _make_forest_protos() -> void:
 		for blob: Array in [[0.0, 0.34, 0.0, 0.46], [-0.3, 0.24, 0.2, 0.33], [0.3, 0.26, -0.18, 0.35], [0.1, 0.62, 0.05, 0.28]]:
 			var c := Vector3(blob[0], blob[1], blob[2])
 			var r: float = blob[3]
-			kit.ball(c, Vector3(r, r * 0.9, r), leaf, 0.13, 1)
-			for k in 10:
+			kit.ball(c, Vector3(r, r * 0.9, r), leaf, 0.13, 1 if r > 0.4 else 0)
+			for k in 8:
 				var d := Vector3(kit.rng.randfn(0.3, 0.8), absf(kit.rng.randfn(0.4, 0.7)), kit.rng.randfn(0.3, 0.8)).normalized()
 				var p := c + d * r * 1.03
 				var side := d.cross(Vector3.UP).normalized() * 0.11
@@ -434,7 +458,7 @@ func _woods(view: Dictionary) -> void:
 			if _kind(c, r) != TileGrid.WALL or taken.has(cell):
 				continue
 			var depth: int = _depth.get(cell, 99)
-			if depth > 13:
+			if depth > DEEP:
 				continue
 			var behind := _behind(c, r)
 			var turn := _rng.randf() * TAU
@@ -442,6 +466,8 @@ func _woods(view: Dictionary) -> void:
 			var tree := "forest2" if _rng.randf() < 0.025 else "forest%d" % (_rng.randi() % 2)
 			var spaced := posmod(c * 2 + r, 5) == 0  # una rejilla suelta: un árbol cada cinco casillas
 			var at := center + jitter
+			if depth >= 4 and tree != "forest2":
+				tree = tree.replace("forest", "forestfar")
 			if depth == 1:
 				# Primera fila: siempre algo macizo que llene la casilla.
 				var roll := _rng.randf()
