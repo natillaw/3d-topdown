@@ -7,8 +7,8 @@ extends SceneTree
 
 const Solver := preload("res://tools/anim/pose_solver.gd")
 const FPS := 60.0
-var OUT := "res://assets/models/anims/warrior_%s.res"
-var META := "res://data/anims/warrior.json"
+const OUT := "res://assets/models/anims/%s_%%s.res"  # clase
+const META := "res://data/anims/%s.json"
 
 
 var _ends := {}  # clip -> giros de antebrazo donde enlaza el siguiente
@@ -16,13 +16,11 @@ var _ends := {}  # clip -> giros de antebrazo donde enlaza el siguiente
 
 func _init() -> void:
 	var dry := "check" in OS.get_cmdline_user_args()
-	var class_id := "warrior"
+	var kind := "warrior"  # "rogue" o "class=mage" hornean tools/anim/<clase>_clips.gd
 	for arg: String in OS.get_cmdline_user_args():
-		if arg in WarriorAnims.CLASSES:
-			class_id = arg
-	OUT = "res://assets/models/anims/%s_%%s.res" % class_id
-	META = WarriorAnims.META % class_id
-	var clips: Dictionary = load("res://tools/anim/%s_clips.gd" % class_id).all()
+		if arg.trim_prefix("class=") in WarriorAnims.CLASSES:
+			kind = arg.trim_prefix("class=")
+	var clips: Dictionary = load("res://tools/anim/%s_clips.gd" % kind).all()
 	var meta := {}
 	for sex: String in ["female", "male"]:
 		var body := LowpolyCharacter.new()
@@ -39,13 +37,13 @@ func _init() -> void:
 			if sex == "male":
 				meta[id] = info
 		if not dry:
-			assert(ResourceSaver.save(library, OUT % sex, ResourceSaver.FLAG_COMPRESS) == OK)
+			assert(ResourceSaver.save(library, (OUT % kind) % sex, ResourceSaver.FLAG_COMPRESS) == OK)
 		body.free()
 	if not dry:
 		DirAccess.make_dir_recursive_absolute("res://data/anims")
-		var file := FileAccess.open(META, FileAccess.WRITE)
+		var file := FileAccess.open(META % kind, FileAccess.WRITE)
 		file.store_string(JSON.stringify({"_doc": "GENERADO por tools/build_warrior_anims.sh; no editar a mano. Formato en docs/GUERRERO_KIT.md.",
-				"library": OUT, "clips": meta}, "\t", false))
+				"library": OUT % kind, "clips": meta}, "\t", false))
 	print("BAKE OK ", clips.size())
 	quit()
 

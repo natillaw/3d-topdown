@@ -18,6 +18,9 @@ Código en inglés; comentarios, textos de pantalla y commits en español con ti
 - Arte y nombres propios: el video y Overgeared son inspiración, no material para copiar.
 - Objetivo: 60 FPS en una GPU integrada a 1280x720. Comparte mallas y materiales, usa MultiMesh para lo repetido.
 
+## Estado del trabajo
+Lee `docs/CONTINUAR.md` primero: qué está hecho, a medias y pendiente. En la nube (Linux), prepara la máquina con `bash tools/nube.sh`.
+
 ## Godot en esta máquina
 Ejecutable: `/c/Users/natha/AppData/Local/Programs/Godot/4.7.2/Godot_v4.7.2-stable_win64_console.exe`
 - SIEMPRE con `timeout` y salida a un archivo: un error de parseo en un script `-s` deja Godot colgado.

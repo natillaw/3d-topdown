@@ -146,6 +146,7 @@ func join_rival() -> void:
 func leave_rival() -> void:
 	if players.size() < 2:
 		return
+	players.back().class_kit.reset()
 	world.remove_opponent(players.pop_back())
 	score = [0, 0]
 	_new_round()
