@@ -31,7 +31,7 @@ Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anim
 ## Pulido de movimiento (28 dic)
 En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de los golpes) y remates grandes sobre un abierto en guerrero y pícaro.
 Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
-Segunda vuelta también en `main`: combos encadenados de guerrero y pícaro, pies que no patinan, grito con llamas bajas. En marcha: la misma pasada para el arquero (`pulido`), efectos del mago (`mago`) y el rival nuevo (`bandido`). Falta: combos de las evoluciones del guerrero y el reposo del pícaro mirando abajo a la izquierda.
+Segunda vuelta también en `main`: combos encadenados de guerrero y pícaro, pies que no patinan, grito con llamas bajas. En marcha: la misma pasada para el arquero (`pulido`), dos retoques del mago (`mago`: arranque de la Cadena y base del destello del Meteoro) y el rival nuevo (`bandido`). Falta: combos de las evoluciones del guerrero y el reposo del pícaro mirando abajo a la izquierda.
 
 ## Pícaro: HECHO en `main` (28 dic)
 Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
@@ -39,7 +39,7 @@ se solapa con el enemigo y corriendo de espaldas se distingue poco. Duelo contra
 
 ## Mago: HECHO en `main` (28 dic)
 Meteoro, dardos, rayo por orbes, orbes que no atraviesan el sombrero, Cadena que premia abrir antes. Números en `docs/kits/MAGO.md`.
-Por revisar: el dardo lanzado retrocediendo pega x0,22 (quizá demasiado poco cuando esté el bandido nuevo) y la Cadena se ve fina para lo que pega.
+Por revisar: el dardo lanzado retrocediendo pega x0,22 (quizá demasiado poco cuando esté el bandido nuevo).
 
 ## Arquero: HECHO en `main` (28 dic)
 Concentración 10 por disparo, castigo al quedarse sin ella, animaciones nuevas, cepo, lluvia y perfecto legibles. Números en `docs/kits/ARQUERO.md`.
