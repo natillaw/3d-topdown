@@ -16,6 +16,7 @@ var tower := TowerState.new()
 var layout: FloorLayout
 var inventory: InventoryApi
 var craft: CraftApi
+var shop: ShopApi
 ## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
 var save_path := ""
 
@@ -29,6 +30,8 @@ var _town := {}  # lo que se ve del pueblo (TownMind.view); se rehace al hablar 
 var _asking := {}  # la decisión en pantalla: {id, prompt, at}
 ## Quien te sigue en un encargo: {who, id (del plano), at, trail: por dónde has pasado, told: ya ha hablado al llegar}.
 var _follower := {}
+## Paso tranquilo de quien se vuelve a su sitio (px/s).
+const WALK_BACK := 80.0
 
 
 func _init(seed_value := 1) -> void:
@@ -47,6 +50,7 @@ func _init(seed_value := 1) -> void:
 					_obstacle_by_resident[mind_id(npc["id"])] = obstacle
 	inventory = InventoryApi.new(world.player)
 	craft = CraftApi.new(world.player)
+	shop = ShopApi.new(world.player)
 	_day = GameClock.is_day()
 	set_tower(tower)
 
@@ -55,6 +59,7 @@ func _init(seed_value := 1) -> void:
 func set_tower(p_tower: TowerState) -> void:
 	tower = p_tower
 	craft.tower = tower
+	shop.tower = tower
 	tower.town.hero_class = world.player.class_id
 	tower.town.sync(tower)
 	tower.town.pass_day(tower, today())
@@ -106,6 +111,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 		save()
 	if craft.apply(message.actions.get("craft")):
 		save()
+	if shop.apply(message.actions.get("shop")):
+		save()
 	var choice: Variant = message.actions.get("choose")
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
@@ -127,6 +134,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	_interact_prev = interact
 	_events.append_array(inventory.take_events())
 	_events.append_array(craft.take_events())
+	_events.append_array(shop.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -159,6 +167,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"town": _town,
 		"inventory": inventory.snapshot(),
 		"craft": craft.snapshot(),
+		"shop": shop.snapshot(),
 		"events": _events.duplicate(),
 	}
 
@@ -239,7 +248,11 @@ func _nearest_portal() -> Dictionary:
 		var action := String(portal["action"])
 		if action.begins_with("talk:") and not _here(action.trim_prefix("talk:")):
 			continue
-		var distance := world.player.position.distance_to(portal["position"])
+		var where: Vector2 = portal["position"]
+		var gather: Dictionary = _town.get("gather", {})
+		if action.begins_with("talk:") and gather.has(mind_id(action.trim_prefix("talk:"))):
+			where = _cell(gather[mind_id(action.trim_prefix("talk:"))])  # hoy está en la fiesta
+		var distance := world.player.position.distance_to(where)
 		if distance <= float(portal["radius"]) and distance < best_distance:
 			best_distance = distance
 			best = {"id": String(portal["id"]), "label": _label(portal), "action": action}
@@ -257,24 +270,44 @@ static func _cell(cell: Array) -> Vector2:
 func _start_following() -> void:
 	var wanted: Dictionary = _town.get("follow", {})
 	if wanted.is_empty():
-		_follower = {}
+		if not _follower.is_empty():
+			_follower["back"] = true  # se vuelve andando por donde vino
 		return
 	if _follower.get("who", "") == wanted["who"]:
+		_follower["back"] = false
 		return
 	for npc: Dictionary in layout.npcs:
 		if not npc.has("wander") and mind_id(npc["id"]) == wanted["who"]:
-			_follower = {"who": wanted["who"], "id": npc["id"], "at": npc["position"], "trail": [], "dir": Vector2.DOWN, "speed": 0.0, "told": false}
+			_follower = {"who": wanted["who"], "id": npc["id"], "at": npc["position"], "path": [npc["position"]],
+					"trail": [], "dir": Vector2.DOWN, "speed": 0.0, "told": false, "back": false}
 
 
 ## Sigue tus pasos a un par de metros (así no atraviesa casas) y al llegar al sitio te dice lo suyo.
 func _follow(delta: float) -> void:
 	if _follower.is_empty():
 		return
+	var at: Vector2 = _follower["at"]
+	var path: Array = _follower["path"]
+	if _follower["back"]:
+		_follower["speed"] = WALK_BACK
+		var step := WALK_BACK * delta
+		while step > 0.0 and not path.is_empty():
+			var back: Vector2 = path.back()
+			var reach := minf(step, at.distance_to(back))
+			if reach > 0.0:
+				_follower["dir"] = (back - at).normalized()
+			at = at.move_toward(back, reach)
+			step -= reach
+			if at.is_equal_approx(back):
+				path.pop_back()
+		_follower["at"] = at
+		if path.is_empty():
+			_follower = {}
+		return
 	var me := world.player.position
 	var trail: Array = _follower["trail"]
 	if trail.is_empty() or (trail.back() as Vector2).distance_to(me) > 12.0:
 		trail.append(me)
-	var at: Vector2 = _follower["at"]
 	var left := 240.0 * delta if at.distance_to(me) > 56.0 else 0.0
 	_follower["speed"] = left / delta
 	while left > 0.0 and not trail.is_empty():
@@ -285,7 +318,7 @@ func _follow(delta: float) -> void:
 		at = at.move_toward(next, step)
 		left -= step
 		if at.is_equal_approx(next):
-			trail.pop_front()
+			_remember_step(path, trail.pop_front())
 	_follower["at"] = at
 	var wanted: Dictionary = _town["follow"]
 	var near := at.distance_to(_cell(wanted["to"]))
@@ -294,6 +327,15 @@ func _follow(delta: float) -> void:
 	elif near <= 90.0 and not _follower["told"]:
 		_follower["told"] = true
 		_ask(wanted["who"], tower.town.name_of(wanted["who"], tower), wanted["id"], wanted["line"], wanted["options"])
+
+
+## Camino de vuelta: si el paseo cruza por donde ya pasó, se recorta el rodeo.
+static func _remember_step(path: Array, point: Vector2) -> void:
+	for i in path.size():
+		if (path[i] as Vector2).distance_to(point) < 24.0:
+			path.resize(i + 1)
+			return
+	path.append(point)
 
 
 func _ask(id: String, who: String, prompt: String, line: String, options: Array) -> void:
@@ -355,6 +397,8 @@ func _use(portal: Dictionary) -> void:
 				"line": TownMind.closed_line(id)})
 		else:
 			_talk(id)
+	elif id == "store":
+		_events.append({"t": "talk", "name": String(portal["label"]), "line": "Pulsa F para comprar y vender.", "options": []})
 	elif action == "to_training":
 		_events.append({"t": "goto", "scene": "res://client/arena.tscn"})
 	elif action == "tower":

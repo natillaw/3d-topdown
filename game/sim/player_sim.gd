@@ -905,7 +905,7 @@ func _make_rng() -> RandomNumberGenerator:
 
 
 func talents_unlocked() -> bool:
-	return level >= TalentCatalog.unlock_level() and rule("allow_xp")
+	return talent_points_total() > 0 and rule("allow_xp")
 
 
 func talent_points_total() -> int:
@@ -943,6 +943,21 @@ func talent_reason(node_id: String) -> String:
 
 func spend_talent(node_id: String) -> bool:
 	if talent_reason(node_id) != "":
+		return false
+	talents[node_id] = 1
+	_rebuild_keeping_health()
+	talents_changed.emit()
+	return true
+
+
+## Los talentos entre los que elegir con un punto libre ([] si no toca).
+func talent_offer() -> Array:
+	return TalentCatalog.offer(class_id, talents) if talents_unlocked() and talent_points_free() > 0 else []
+
+
+## Gasta un punto en uno de los ofrecidos (no hace falta estar unido a la raíz, como en el árbol).
+func pick_talent(node_id: String) -> bool:
+	if not node_id in talent_offer():
 		return false
 	talents[node_id] = 1
 	_rebuild_keeping_health()
@@ -2848,6 +2863,7 @@ func _valid_craft_entry(raw: Variant) -> Dictionary:
 		"skill_up": bool(entry.get("skill_up", false)), "difficulty": String(entry.get("difficulty", "orange")), "product": clean_product}
 	if bool(entry.get("commission", false)):
 		clean["commission"] = true
+		clean["town_price"] = clampf(float(entry.get("town_price", 1.0)), 0.85, 1.5)
 	return clean
 
 

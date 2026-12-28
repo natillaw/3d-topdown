@@ -19,7 +19,7 @@ Mismos sistemas que el pixel art, rediseñando lo que no funcione en 3D.
 
 ## 3. Combate
 - Todo son skillshots, sin fijar objetivo.
-- Rápido y vistoso, como el video de referencia. Los ataques siguen sin cancelarse, pero son cortos y se encadenan.
+- Vistoso, con un ritmo algo más pausado que el video de referencia. Los ataques siguen sin cancelarse, pero son cortos y se encadenan.
 - Peso de los golpes medio. Sin barra de postura.
 - Kit base de cinco botones por clase: básico, golpe fuerte, movilidad o defensa, mejora o aturdimiento, y remate de combo.
   **Decidido (27 dic)**, ver [CLASES.md](CLASES.md). Definitivas y habilidades raras, después.
@@ -87,10 +87,10 @@ Reglas PvP de `data/rules.json`: nivel fijo y sin equipo.
 
 **Video** https://youtu.be/Lf4aW5To9Ko — "Gunslinger Gameplay & River Map Showcase" (ReOriginX, Three.js). Así se quiere ver y sentir:
 - Mundo exuberante y con color: agua con brillo, cascadas, rocas con musgo, flores, árboles rojos, luz cálida con sombras.
-- Combate rápido y vistoso: números de daño grandes, contador de golpes, efectos en cada habilidad.
+- Combate vistoso y legible: números de daño grandes, contador de golpes, efectos en cada habilidad.
 - Interfaz de MMO: retrato con vida y maná, menú lateral, minimapa, barra de habilidades, chat.
 - Cámara 3/4 alta que parece tener algo de perspectiva (la actual es isométrica sin perspectiva).
-- **Decidido (27 dic):** el combate es **rápido**, como en el video.
+- **Decidido (28 dic):** el combate va algo más lento que en el video (antes se quería rápido). Mando único: ver [ALPHA.md](ALPHA.md).
 - **Decidido (27 dic):** el arte se acerca al video paso a paso: luz, agua, vegetación y efectos de golpe.
 
 **Reels del mismo creador** https://www.facebook.com/wachrphl.chiy.rach/reels/ (vistos cinco el 27 dic: río, playa, mago, hielo, caballero de fuego). Se toma el método, no sus diseños:

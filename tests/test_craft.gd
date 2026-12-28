@@ -159,10 +159,11 @@ func orders() -> void:
 	check(piece["maker"] == "Nadia" and String(piece["history"][0]).begins_with("Forjado por Nadia"), "lleva quién la hizo y su historia: %s" % [piece.get("history")])
 
 	# El guerrero le encarga a Lena una daga: oro de más, firmada por su maestra y como mucho rara.
-	var price := Crafting.commission_price(RecipeCatalog.recipe("forge_bone_dagger"), 1)
+	# Con lo que el pueblo le cobra de más o de menos a este héroe.
+	var price := Crafting.commission_price(RecipeCatalog.recipe("forge_bone_dagger"), 1, float(TownMind.master_opinion(server.tower, "rogue")["price"]))
 	give(server, {"ore_t1": 4, "hide_t1": 3})
 	state = send(server, {"op": "open", "station": "tailor"})
-	check(state["craft"]["commission"] and view(state, "forge_bone_dagger")["gold"] == price and price >= 60, "en otro taller todo es encargo y cuesta oro (%d)" % price)
+	check(state["craft"]["commission"] and view(state, "forge_bone_dagger")["gold"] == price and Crafting.commission_price(RecipeCatalog.recipe("forge_bone_dagger"), 1) >= 60, "en otro taller todo es encargo y cuesta oro (%d)" % price)
 	check(denied(send(server, {"op": "craft", "recipe": "forge_bone_dagger"})) == "gold", "sin oro no hay encargo")
 	give(server, {}, price)
 	var skill := player.skill_of("tailor")

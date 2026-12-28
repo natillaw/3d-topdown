@@ -885,7 +885,7 @@
 	},
 	"playable_floors": 20,
 	"kill_xp": {
-		"level_fraction": 0.022,
+		"level_fraction": 0.022, "first_floor_fraction": 0.032,
 		"reference_xp": 30
 	}
 }

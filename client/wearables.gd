@@ -35,7 +35,7 @@ static func headwear(character: LowpolyCharacter, kind: String, color: Color, da
 		"wizard":
 			for piece: Array in MageFx.hat_pieces():
 				_add(holder, character, "Head", piece[0], piece[1], piece[2] * size, Basis(Vector3.RIGHT, piece[3]))
-			front = Vector3(0, 0.205, 0.16)
+			front = Vector3(0, 0.26, 0.155)
 		"hood":
 			_add(holder, character, "Head", _hood(), cloth, Vector3(0, 0.135, -0.012) * size, Basis.from_scale(Vector3.ONE * size))
 			_add(holder, character, "Head", _tube(0.105, 0.2, 0.11), cloth, Vector3(0, -0.075, -0.02) * size, Basis.from_scale(Vector3(size, size, size * 0.82)))
@@ -43,7 +43,7 @@ static func headwear(character: LowpolyCharacter, kind: String, color: Color, da
 		"cap", "feather":
 			_add(holder, character, "Head", _dome(0.142, 0.128), cloth, Vector3(0, 0.172, 0.004) * size, Basis.from_scale(Vector3(size, size, size * 1.06)))
 			_add(holder, character, "Head", _tube(0.146, 0.148, 0.03), trim, Vector3(0, 0.178, 0.004) * size, Basis.from_scale(Vector3(size, size, size * 1.06)))
-			_add(holder, character, "Head", _box(Vector3(0.14, 0.018, 0.07)), trim, Vector3(0, 0.176, 0.17) * size, Basis(Vector3.RIGHT, 0.18))
+			_add(holder, character, "Head", _box(Vector3(0.14, 0.016, 0.065)), trim, Vector3(0, 0.192, 0.168) * size, Basis(Vector3.RIGHT, 0.04))
 			front = Vector3(0, 0.2, 0.165)
 			if kind == "feather":
 				_add(holder, character, "Head", _box(Vector3(0.012, 0.19, 0.055)), _paint("accent", ArtKit.PALETTE["accent"]),
@@ -67,8 +67,8 @@ static func headwear(character: LowpolyCharacter, kind: String, color: Color, da
 	_tuck_hair(character, kind)
 
 
-## Cambia el pelo por una copia sin lo que atravesaría la prenda: bajo un gorro solo queda lo que asoma por
-## debajo del borde (la melena sigue); bajo una capucha, el flequillo.
+## Quita el pelo que atravesaría la prenda: bajo una capucha, todo; bajo gorros y sombreros queda solo lo que
+## asoma entero por debajo del borde (la melena sigue).
 static func _tuck_hair(character: LowpolyCharacter, kind: String) -> void:
 	if kind == "band":
 		return
@@ -76,9 +76,11 @@ static func _tuck_hair(character: LowpolyCharacter, kind: String) -> void:
 	for mi: MeshInstance3D in character.meshes.duplicate():
 		if String(mi.name) != "Hair_" + character.hair or not mi.visible:
 			continue
-		var mesh := _trim(mi.mesh, head, kind == "hood")
 		mi.visible = false
-		if mesh.get_surface_count() == 0 or (kind == "hood" and character.hair == "cresta"):
+		if kind == "hood":
+			return
+		var mesh := _trim(mi.mesh, head, HAIR_CUT + 0.02 if kind == "wizard" else HAIR_CUT)
+		if mesh.get_surface_count() == 0:
 			return
 		var cut := MeshInstance3D.new()
 		cut.name = "Trim_hair"
@@ -93,8 +95,8 @@ static func _tuck_hair(character: LowpolyCharacter, kind: String) -> void:
 			cut.set_surface_override_material(i, mi.get_surface_override_material(i))
 
 
-static func _trim(source: Mesh, head: Vector3, hood: bool) -> ArrayMesh:
-	var key := [source, hood]
+static func _trim(source: Mesh, head: Vector3, height: float) -> ArrayMesh:
+	var key := [source, height]
 	if not _trimmed.has(key):
 		var rounded := ArtKit.rounded(source)
 		var out := ArrayMesh.new()
@@ -104,8 +106,8 @@ static func _trim(source: Mesh, head: Vector3, hood: bool) -> ArrayMesh:
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			var kept := PackedInt32Array()
 			for i in range(0, indices.size(), 3):
-				var at := (vertices[indices[i]] + vertices[indices[i + 1]] + vertices[indices[i + 2]]) / 3.0 - head
-				if (at.z > 0.045 and absf(at.x) < 0.11 and at.y > 0.05 and at.y < 0.245) if hood else at.y < HAIR_CUT:
+				var top := maxf(vertices[indices[i]].y, maxf(vertices[indices[i + 1]].y, vertices[indices[i + 2]].y)) - head.y
+				if top < height:
 					kept.append_array(PackedInt32Array([indices[i], indices[i + 1], indices[i + 2]]))
 			if kept.is_empty():
 				continue

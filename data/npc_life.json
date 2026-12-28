@@ -1,6 +1,16 @@
 {
 	"_doc": "Rutina de cada habitante (client/npc_life.gd). main = lo que hace casi siempre; gestures = lo que intercala; rest = al pararse un paseante; walk/walk_pose/carry = cómo anda. Acto: clip (biblioteca ual), pose (gesto propio), prop (trasto en la mano), time [min,max] s (sin él, dura lo que el clip), speed. offset [x,z] en metros y yaw en grados corrigen dónde y hacia dónde se ve; scan = cuánto mira alrededor; greet = probabilidad de saludar.",
 	"default": {"main": {"clip": "ual1/Idle", "time": [4, 8]}},
+	"extras": {
+		"extra_dance_a": {"main": {"clip": "ual1/Dance", "time": [6, 9]}, "gestures": [{"clip": "ual2/Yes"}]},
+		"extra_dance_b": {"main": {"clip": "ual1/Dance", "speed": 0.9, "time": [5, 8]}, "gestures": [{"pose": "sky", "time": [1.6, 2.2]}]},
+		"extra_toast_a": {"main": {"pose": "drink", "prop": "mug", "time": [2.4, 3.4]}, "gestures": [{"clip": "ual1/Idle_Talking", "prop": "mug", "time": [2, 4]}]},
+		"extra_toast_b": {"main": {"clip": "ual1/Idle_Talking", "prop": "mug", "time": [3, 5]}, "gestures": [{"pose": "drink", "prop": "mug", "time": [2.4, 3]}]},
+		"extra_sit": {"main": {"clip": "ual1/Sitting_Idle", "time": [5, 9]}, "gestures": [{"clip": "ual1/Sitting_Talking", "time": [3, 4]}]},
+		"extra_fire": {"main": {"clip": "ual1/Crouch_Idle", "time": [6, 10]}},
+		"extra_stand": {"hunch": 0.12, "main": {"clip": "ual1/Idle", "time": [4, 7]}, "gestures": [{"clip": "ual2/Idle_FoldArms", "time": [2, 4]}]},
+		"extra_tend": {"main": {"clip": "ual1/Fixing_Kneeling", "time": [4, 5]}, "gestures": [{"clip": "ual1/PickUp_Table", "speed": 0.7}]}
+	},
 	"npcs": {
 		"npc_blacksmith": {"yaw": 90, "scan": 0.05,
 			"main": {"pose": "hammer", "prop": "hammer", "time": [4, 7]},

@@ -5844,6 +5844,7 @@
 			"event_reward": 1.2
 		},
 		"gold_per_xp": 0.0,
+		"humanoid_gold": {"chance": 0.5, "min": 3, "max": 6, "boss": [15, 25]},
 		"rarity_gates": {
 			"rare": {"floor": 5, "mult": 0.15, "bypass": ["mid_boss", "boss", "floor_chest_mid_boss", "floor_chest_boss", "chest_iron", "chest_vault"]},
 			"epic": {"floor": 8, "mult": 0.0, "bypass": ["boss", "floor_chest_boss", "chest_vault"]}
@@ -5855,6 +5856,7 @@
 	"crafting": {
 		"_doc": "Equipo fabricado (docs/ECONOMIA.md): rarity_floor = piso mas alto abierto desde el que la fabricacion puede dar esa rareza (como loot.rarity_gates: lo azul no llega antes del piso 5 ni lo morado antes del 8; la probabilidad bloqueada pasa a la rareza inferior); sell_mult = fraccion del valor de venta que da lo fabricado (evita que fabricar imprima oro).",
 		"rarity_floor": {"rare": 5, "epic": 8},
+		"early_rare": 0.025,
 		"sell_mult": 0.25
 	},
 	"effects": [
@@ -6025,6 +6027,7 @@
 		}
 	],
 	"shop": {
+		"price_mult": 3,
 		"stock": 6,
 		"tier_lag": 1,
 		"rarity_weights": {

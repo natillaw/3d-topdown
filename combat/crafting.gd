@@ -26,7 +26,7 @@ const UNCOMMON_PER_SKILL := 0.002
 
 
 ## Probabilidades de rareza {common, uncommon, rare, epic} de un objeto fabricado. `effective_skill` = maestria + 100 x (bono de la receta - 1 + nodos de oficio).
-## `highest_floor` = piso mas alto abierto; las rarezas con `items.json > crafting.rarity_floor` por encima de el pasan a la rareza inferior (0 = sin compuerta: laboratorio y pruebas).
+## `highest_floor` = piso mas alto abierto; las rarezas con `items.json > crafting.rarity_floor` por encima de el pasan a la rareza inferior (0 = sin compuerta: laboratorio y pruebas), salvo un resto de azul (`early_rare`).
 static func rarity_odds(effective_skill: float, reinforce: bool = false, highest_floor: int = 0) -> Dictionary:
 	var m := clampf(effective_skill, 0.0, 120.0)
 	var epic := clampf(EPIC_PER_SKILL * maxf(m - 40.0, 0.0), 0.0, 0.10)
@@ -44,8 +44,9 @@ static func rarity_odds(effective_skill: float, reinforce: bool = false, highest
 			rare += epic                                    # lo morado aun no es alcanzable: su probabilidad pasa a azul (que a su vez puede estar cerrado)
 			epic = 0.0
 		if rare > 0.0 and highest_floor < int(gates.get("rare", 0)):
-			uncommon += rare
-			rare = 0.0
+			var early := minf(rare, float(ItemCatalog.crafting().get("early_rare", 0.0)))   # la primera rara, muy de vez en cuando
+			uncommon += rare - early
+			rare = early
 		uncommon = minf(uncommon, 0.95)
 	return {"common": 1.0 - epic - rare - uncommon, "uncommon": uncommon, "rare": rare, "epic": epic}
 
@@ -59,9 +60,10 @@ static func is_own(player: PlayerSim, station: String) -> bool:
 	return String(RecipeCatalog.station(station).get("class", player.class_id)) == player.class_id
 
 
-## Oro que cobra un maestro por hacerle un encargo a alguien que no es de su oficio.
-static func commission_price(recipe: Dictionary, tier: int) -> int:
-	return roundi(COMMISSION_GOLD * ItemCatalog.tier_multiplier(tier)) + 3 * RecipeCatalog.gold_at(recipe, tier)
+## Oro que cobra un maestro por hacerle un encargo a alguien que no es de su oficio. `town_price` es lo que el pueblo
+## le cobra de más o de menos a ese héroe (TownMind.master_opinion).
+static func commission_price(recipe: Dictionary, tier: int, town_price: float = 1.0) -> int:
+	return roundi((roundi(COMMISSION_GOLD * ItemCatalog.tier_multiplier(tier)) + 3 * RecipeCatalog.gold_at(recipe, tier)) * town_price)
 
 
 ## El maestro acepta encargos de equipo que enseñaría: ni recetas de botín ni secretas.
@@ -120,7 +122,7 @@ static func _rarity_index(rarity_id: String) -> int:
 
 ## Motivo por el que no se puede fabricar `recipe_id` en `tier` (o "" si se puede): unknown, unknown_recipe (no la conoces), busy (fuera de zona
 ## segura), class (es el taller de otra clase: solo por encargo), tier (mayor que `max_tier`), skill (maestria baja para ese tier), materials, gold, full (mochila llena) o stack (tope de pila).
-static func reason(player: PlayerSim, recipe_id: String, tier: int, max_tier: int, reinforce: bool = false, commission: bool = false) -> String:
+static func reason(player: PlayerSim, recipe_id: String, tier: int, max_tier: int, reinforce: bool = false, commission: bool = false, town_price: float = 1.0) -> String:
 	var recipe := RecipeCatalog.recipe(recipe_id)
 	if recipe.is_empty():
 		return "unknown"
@@ -143,7 +145,7 @@ static func reason(player: PlayerSim, recipe_id: String, tier: int, max_tier: in
 		return "skill"
 	if not player.has_materials(RecipeCatalog.cost_at(recipe, tier)):
 		return "materials"
-	if player.gold < (commission_price(recipe, tier) if commission else RecipeCatalog.gold_at(recipe, tier)):
+	if player.gold < (commission_price(recipe, tier, town_price) if commission else RecipeCatalog.gold_at(recipe, tier)):
 		return "gold"
 	if reinforce:
 		if not can_reinforce(player, recipe):
@@ -167,11 +169,11 @@ static func reason(player: PlayerSim, recipe_id: String, tier: int, max_tier: in
 
 
 ## Gasta el coste, tira la subida de maestria y el producto (sin entregarlo). Devuelve {skill_up, difficulty, product: {item | consumable | material+amount}}.
-static func _resolve(player: PlayerSim, rng: RandomNumberGenerator, recipe: Dictionary, tier: int, reinforce: bool = false, highest_floor: int = 0, commission: bool = false, author: String = "") -> Dictionary:
+static func _resolve(player: PlayerSim, rng: RandomNumberGenerator, recipe: Dictionary, tier: int, reinforce: bool = false, highest_floor: int = 0, commission: bool = false, author: String = "", town_price: float = 1.0) -> Dictionary:
 	var station := String(recipe["station"])
 	var skill := player.skill_of(station)
 	player.spend_materials(RecipeCatalog.cost_at(recipe, tier))
-	player.spend_gold(commission_price(recipe, tier) if commission else RecipeCatalog.gold_at(recipe, tier))
+	player.spend_gold(commission_price(recipe, tier, town_price) if commission else RecipeCatalog.gold_at(recipe, tier))
 	if reinforce:
 		var extra := reinforce_cost(recipe, tier)
 		player.spend_materials(extra["materials"])
@@ -259,33 +261,34 @@ static func remaining(entry: Dictionary, at: float) -> float:
 
 ## Encarga una fabricacion: gasta materiales y oro ya, y el producto llega cuando pasa su tiempo. Ademas de los motivos de `reason`: queue (cola llena).
 ## Devuelve {"ok": true, "entry": {...}} o {"ok": false, "reason": motivo}.
-static func enqueue(player: PlayerSim, rng: RandomNumberGenerator, recipe_id: String, tier: int, max_tier: int, at: float, reinforce: bool = false, highest_floor: int = 0, commission: bool = false, author: String = "") -> Dictionary:
+static func enqueue(player: PlayerSim, rng: RandomNumberGenerator, recipe_id: String, tier: int, max_tier: int, at: float, reinforce: bool = false, highest_floor: int = 0, commission: bool = false, author: String = "", town_price: float = 1.0) -> Dictionary:
 	var recipe := RecipeCatalog.recipe(recipe_id)
 	if recipe.is_empty():
 		return {"ok": false, "reason": "unknown"}
 	var station := String(recipe["station"])
 	if queue_of(player, station).size() >= RecipeCatalog.queue_slots(player.skill_of(station)) and not recipe.is_empty():
 		# la cola llena se comprueba despues de lo demas para dar el motivo mas util
-		var other := _reason_without_bag(player, recipe_id, tier, max_tier, reinforce, commission)
+		var other := _reason_without_bag(player, recipe_id, tier, max_tier, reinforce, commission, town_price)
 		return {"ok": false, "reason": other if other != "" else "queue"}
-	var why := _reason_without_bag(player, recipe_id, tier, max_tier, reinforce, commission)
+	var why := _reason_without_bag(player, recipe_id, tier, max_tier, reinforce, commission, town_price)
 	if why != "":
 		return {"ok": false, "reason": why}
 	var seconds := RecipeCatalog.duration(recipe, tier, player.skill_of(station)) * maxf(1.0 + player.trade_bonus("craft_time_pct"), 0.4)
-	var resolved := _resolve(player, rng, recipe, tier, reinforce, highest_floor, commission, author)
+	var resolved := _resolve(player, rng, recipe, tier, reinforce, highest_floor, commission, author, town_price)
 	player.craft_serial += 1
 	var entry := {"id": player.craft_serial, "recipe_id": recipe_id, "station": station, "tier": tier, "started": at, "ready": at + seconds,
 		"skill_up": resolved["skill_up"], "difficulty": resolved["difficulty"], "product": resolved["product"]}
 	if commission:
 		entry["commission"] = true
+		entry["town_price"] = town_price  # lo que se pagó, para devolver lo justo si se cancela
 	player.craft_queue.append(entry)
 	player.inventory_changed.emit()
 	return {"ok": true, "entry": entry}
 
 
 ## Como `reason` pero sin exigir sitio en la mochila ni en la pila: eso se mira al recoger (el producto espera en la cola).
-static func _reason_without_bag(player: PlayerSim, recipe_id: String, tier: int, max_tier: int, reinforce: bool = false, commission: bool = false) -> String:
-	var why := reason(player, recipe_id, tier, max_tier, reinforce, commission)
+static func _reason_without_bag(player: PlayerSim, recipe_id: String, tier: int, max_tier: int, reinforce: bool = false, commission: bool = false, town_price: float = 1.0) -> String:
+	var why := reason(player, recipe_id, tier, max_tier, reinforce, commission, town_price)
 	return "" if why == "full" or why == "stack" else why
 
 
@@ -320,7 +323,7 @@ static func cancel(player: PlayerSim, entry_id: int, at: float) -> Dictionary:
 			if back > 0:
 				refund[id] = back
 				player.add_material(id, back)
-		var paid := commission_price(recipe, int(entry["tier"])) if entry.get("commission", false) else RecipeCatalog.gold_at(recipe, int(entry["tier"]))
+		var paid := commission_price(recipe, int(entry["tier"]), float(entry.get("town_price", 1.0))) if entry.get("commission", false) else RecipeCatalog.gold_at(recipe, int(entry["tier"]))
 		var gold_back := int(floor(float(paid) * fraction))
 		player.add_gold(gold_back)
 		player.craft_queue.erase(entry)

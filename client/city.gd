@@ -8,6 +8,8 @@ const NpcLife := preload("res://client/npc_life.gd")
 const GearLook := preload("res://client/gear_look.gd")
 const InventoryPanel := preload("res://client/inventory_panel.gd")
 const CraftPanel := preload("res://client/craft_panel.gd")
+const ShopPanel := preload("res://client/shop_panel.gd")
+const TalentPanel := preload("res://client/talent_panel.gd")
 const XpBar := preload("res://client/xp_bar.gd")
 const LevelUpToast := preload("res://client/level_up_toast.gd")
 const DialogPanel := preload("res://client/dialog_panel.gd")
@@ -24,7 +26,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · F taller · I mochila · J encargos · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · F taller o tienda · I mochila · T talentos · J encargos · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -49,7 +51,11 @@ var look: Dictionary = {}
 
 var inventory := InventoryPanel.new()
 var workshop := CraftPanel.new()
+var shop := ShopPanel.new()
+var talents := TalentPanel.new()
+var _talent_hint := Label.new()
 var _craft_orders: Array = []  # órdenes del taller pendientes de mandar
+var _shop_orders: Array = []  # y las de la tienda
 var toast := LevelUpToast.new()
 var _xp := XpBar.new()
 var _hud := Control.new()  # todo lo que se esconde con la mochila abierta
@@ -67,6 +73,7 @@ var _choice := -1  # respuesta elegida pendiente de mandar
 var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
 var _props := TownProps.new()
+static var _wardrobe: Dictionary = {}
 var _journal := JournalPanel.new()
 var _shut: Array = []  # talleres que se ven apagados
 
@@ -84,6 +91,8 @@ func _ready() -> void:
 	_make_blobs()
 	add_child(_signs)
 	_signs.setup(server.layout)
+	_props.dress = _resident
+	_props.hero = hero
 	add_child(_props)
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
@@ -122,6 +131,7 @@ func _daylight() -> void:
 	var light := GameClock.light()
 	_art.set_day(light)
 	scenery.set_day(light)
+	_props.set_day(light)
 
 
 ## Los habitantes no proyectan sombra real (duplicaba las llamadas de dibujo): un disco bajo cada uno.
@@ -191,6 +201,7 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 	elif data.has("scale"):
 		character.scale = Vector3.ONE * float(data["scale"])
 	var equipment: Dictionary = data["equipment"]
+	var clothes := _clothes(String(data.get("seed_id", data["id"])))
 	var armored: bool = equipment.has("head") and String(equipment["head"][0]).begins_with("helmet")
 	var wear := {"chest": "chest", "legs": "legs", "boots": "feet"}
 	if armored:
@@ -199,13 +210,22 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 	for slot: String in wear:
 		character.equip(slot, "knight")
 		var source: Array = equipment.get(wear[slot], ["", "brown"])
-		_paint(character, slot, CLOTH.get(String(source[1]), Color(0.4, 0.3, 0.2)))
+		var tone := String(clothes.get(wear[slot], source[1]))
+		_paint(character, slot, ArtKit.PALETTE.get(tone, CLOTH.get(tone, Color(0.4, 0.3, 0.2))))
 	ArtKit.apply_character(character, false)
 	_loop(character, ["ual1/Idle", "ual1/Walk"])
 	character.play("ual1/Idle", 0.0)
 	# Cada uno empieza en un punto distinto del ciclo para que no respiren a la vez.
 	character.player.seek(rng.randf() * 2.0, true)
 	return character
+
+
+## La ropa de cada uno (data/town_clothes.json): color según su oficio y su carácter, con la paleta de ESTILO.md.
+static func _clothes(id: String) -> Dictionary:
+	if _wardrobe.is_empty():
+		_wardrobe = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_clothes.json"))
+	var colors: Array = _wardrobe["people"].get(id, [])
+	return {} if colors.is_empty() else {"chest": colors[0], "legs": colors[1], "feet": colors[2]}
 
 
 ## Repinta la pieza recién puesta como tela: el color pedido, conservando el claroscuro de la pieza.
@@ -263,20 +283,36 @@ func _interface() -> void:
 	_dialog.chosen.connect(func(index: int) -> void: _choice = index)
 	_xp.position = Vector2(14, 56)
 	_hud.add_child(_xp)
+	_talent_hint.text = "Talento por elegir (T)"
+	_talent_hint.position = Vector2(14, 82)
+	_talent_hint.add_theme_color_override("font_color", Color("ffd47a"))
+	_talent_hint.add_theme_font_size_override("font_size", 14)
+	_talent_hint.add_theme_constant_override("outline_size", 4)
+	_talent_hint.add_theme_color_override("font_outline_color", Color("101018"))
+	_hud.add_child(_talent_hint)
 	layer.add_child(toast)
 	layer.add_child(inventory)
 	inventory.setup(look)
 	inventory.order.connect(func(command: Dictionary) -> void: _orders.append(command))
 	layer.add_child(workshop)
 	workshop.order.connect(func(command: Dictionary) -> void: _craft_orders.append(command))
+	layer.add_child(talents)
+	talents.order.connect(func(command: Dictionary) -> void: _orders.append(command))
+	layer.add_child(shop)
+	shop.order.connect(func(command: Dictionary) -> void: _shop_orders.append(command))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and workshop.visible):
+	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and (workshop.visible or shop.visible)):
 		toggle_workshop()
-	elif workshop.visible:
+	elif workshop.visible or shop.visible:
+		return
+	elif event.physical_keycode == KEY_T or (event.physical_keycode == KEY_ESCAPE and talents.visible):
+		talents.visible = not talents.visible
+		inventory.visible = false
+	elif talents.visible:
 		return
 	elif event.physical_keycode == KEY_J:
 		_journal.visible = not _journal.visible
@@ -294,7 +330,7 @@ func _read_input() -> Dictionary:
 	if scripted_input.is_valid():
 		return scripted_input.call()
 	var message := InputMessage.new()
-	if inventory.visible or workshop.visible:
+	if inventory.visible or talents.visible or workshop.visible or shop.visible:
 		return message.to_dict()  # con la mochila abierta, el personaje se queda quieto
 	message.move_dir = Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -313,6 +349,9 @@ func _physics_process(delta: float) -> void:
 	if not _craft_orders.is_empty():
 		input["actions"] = (input["actions"] as Dictionary).duplicate()
 		input["actions"]["craft"] = _craft_orders.pop_front()
+	if not _shop_orders.is_empty():
+		input["actions"] = (input["actions"] as Dictionary).duplicate()
+		input["actions"]["shop"] = _shop_orders.pop_front()
 	if _choice >= 0:
 		input["actions"] = (input["actions"] as Dictionary).duplicate()
 		input["actions"]["choose"] = _choice
@@ -325,11 +364,15 @@ func _physics_process(delta: float) -> void:
 				_dialog.show_talk(event["name"], event["line"], event["options"])
 				_talk_at = Vector2(state["player"]["position"][0], state["player"]["position"][1])
 			"level_up":
-				toast.show_level(int(event["level"]))
+				toast.show_level(int(event["level"]), event["gains"], event["pick"])
 			"inventory_denied":
 				inventory.deny(String(event["reason"]))
 			"craft_denied":
 				workshop.deny(String(event["reason"]))
+			"shop_denied":
+				shop.deny(String(event["reason"]))
+			"bought", "sold":
+				shop.done(event)
 			"crafted":
 				workshop.made(event)
 			"goto":
@@ -342,7 +385,10 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_show_inventory()
 	workshop.show_state(state["craft"])
-	_hud.visible = not (inventory.visible or workshop.visible)
+	shop.show_state(state["shop"])
+	talents.show_state(state["inventory"]["talents"])
+	_talent_hint.visible = state["inventory"]["talents"]["free"] > 0 and not (state["inventory"]["talents"]["offer"] as Array).is_empty()
+	_hud.visible = not (inventory.visible or talents.visible or workshop.visible or shop.visible)
 	_place_hero(delta)
 	_update_npcs(delta)
 	_daylight()
@@ -352,7 +398,11 @@ func _process(delta: float) -> void:
 	var near: Dictionary = state["near"]
 	_prompt.visible = not near.is_empty() and not _dialog.visible
 	if _prompt.visible:
-		_prompt.text = "E · " + String(near["label"]) + ("   F · Taller" if not _near_workshop().is_empty() else "")
+		_prompt.text = "E · " + String(near["label"])
+		if not _near_workshop().is_empty():
+			_prompt.text += "   F · Taller"
+		elif _near_shop():
+			_prompt.text += "   F · Comprar y vender"
 	_clock.text = "Es de día" if state["day"] else "Es de noche"
 
 
@@ -363,10 +413,22 @@ func _near_workshop() -> String:
 	return id if CraftApi.workshops().has(id) and not id in state["town"]["closed"] else ""
 
 
-## F: abre el taller de al lado o cierra el que está abierto.
+## La Tienda abre siempre; el puesto de la mercader, cuando llegan sus caravanas.
+func _near_shop() -> bool:
+	var id := String((state["near"] as Dictionary).get("action", "")).get_slice(":", 1)
+	return id == "store" or (id == "merchant" and not id in state["town"]["closed"])
+
+
+## F: abre el taller o la tienda de al lado, o cierra lo que esté abierto.
 func toggle_workshop() -> void:
 	if not (state["craft"] as Dictionary).is_empty():
 		_craft_orders.append({"op": "close"})
+	elif not (state["shop"] as Dictionary).is_empty():
+		_shop_orders.append({"op": "close"})
+	elif _near_shop():
+		inventory.visible = false
+		_dialog.visible = false
+		_shop_orders.append({"op": "open"})
 	elif not _near_workshop().is_empty():
 		inventory.visible = false
 		_dialog.visible = false
@@ -457,6 +519,9 @@ func _update_npcs(delta: float) -> void:
 		var id: String = data["id"]
 		var spot: Vector2 = data["position"]
 		var walking: Array = folk.get(id, [])
+		var gathered: Array = state["town"].get("gather", {}).get(CityServer.mind_id(id), [])
+		if not gathered.is_empty():
+			spot = (Vector2(gathered[0], gathered[1]) + Vector2(0.5, 0.5)) * 32.0
 		if not walking.is_empty():
 			spot = Vector2(walking[0], walking[1])
 		var life: NpcLife = npc["life"]

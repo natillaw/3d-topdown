@@ -173,7 +173,9 @@ static func kill_xp(floor_number: int, enemy_xp: float) -> float:
 	_ensure_loaded()
 	var spec: Dictionary = _data.get("kill_xp", {})
 	var level_cost := float(Progression.xp_to_next(clampi(floor_number, 1, Progression.max_level() - 1)))
-	return enemy_xp / maxf(float(spec.get("reference_xp", 30.0)), 1.0) * level_cost * float(spec.get("level_fraction", 0.0))
+	# El piso 1 paga más para que la primera subida llegue en la primera vuelta.
+	var fraction := float(spec.get("first_floor_fraction" if floor_number == 1 else "level_fraction", spec.get("level_fraction", 0.0)))
+	return enemy_xp / maxf(float(spec.get("reference_xp", 30.0)), 1.0) * level_cost * fraction
 
 
 static func errors() -> Array[String]:
