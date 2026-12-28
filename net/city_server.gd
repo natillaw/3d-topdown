@@ -15,6 +15,7 @@ var world: CombatWorld
 var tower := TowerState.new()
 var layout: FloorLayout
 var inventory: InventoryApi
+var craft: CraftApi
 ## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
 var save_path := ""
 
@@ -43,6 +44,7 @@ func _init(seed_value := 1) -> void:
 				if (obstacle["position"] as Vector2).is_equal_approx(npc["position"]):
 					_obstacle_by_resident[mind_id(npc["id"])] = obstacle
 	inventory = InventoryApi.new(world.player)
+	craft = CraftApi.new(world.player)
 	_day = GameClock.is_day()
 	set_tower(tower)
 
@@ -50,6 +52,7 @@ func _init(seed_value := 1) -> void:
 ## Pone la partida del jugador: el pueblo se entera de lo que haya pasado desde la última visita.
 func set_tower(p_tower: TowerState) -> void:
 	tower = p_tower
+	craft.tower = tower
 	tower.town.hero_class = world.player.class_id
 	tower.town.sync(tower)
 	_refresh_town()
@@ -92,6 +95,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var interact := bool(message.actions.get("interact", false))
 	if inventory.apply(message.actions.get("inventory")):
 		save()
+	if craft.apply(message.actions.get("craft")):
+		save()
 	var choice: Variant = message.actions.get("choose")
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
@@ -109,6 +114,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 		_use(near)
 	_interact_prev = interact
 	_events.append_array(inventory.take_events())
+	_events.append_array(craft.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -136,6 +142,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"near": near,
 		"town": _town,
 		"inventory": inventory.snapshot(),
+		"craft": craft.snapshot(),
 		"events": _events.duplicate(),
 	}
 

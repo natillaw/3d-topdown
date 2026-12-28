@@ -1,7 +1,9 @@
 ## RecipeCatalog — estaciones de crafting y recetas, desde `data/recipes.json`.
 ##
 ## Esquema:
-##   stations: [{id, name}] (los edificios de la ciudad; una sin recetas aun no abre)
+##   stations: [{id, name, class?, master?, verb?}] (los edificios de la ciudad; una sin recetas aun no abre). Con `class` es
+##   el taller de esa clase: solo ella fabrica ahí y las demás le encargan a su maestro. `trust` en una receta: confianza
+##   que pide el maestro (net/craft_api.gd).
 ##   gold_per_tier_scale: si el oro de cada receta crece con el tier como los items
 ##   recipes: [{id, station, item | consumable, cost: {tipo_de_material: unidades}, gold,
 ##              quality_bonus, classes?}]; `consumable` (pociones, elixires, kit de hoguera) es la familia de un consumible y el tier
@@ -34,6 +36,15 @@ static func station_name(id: String) -> String:
 		if String((entry as Dictionary)["id"]) == id:
 			return String((entry as Dictionary)["name"])
 	return id
+
+
+## Ficha de la estación ({} si no existe): nombre y, en los talleres de clase, `class`, `master` y `verb`.
+static func station(id: String) -> Dictionary:
+	_ensure_loaded()
+	for entry: Variant in _data.get("stations", []):
+		if String((entry as Dictionary)["id"]) == id:
+			return (entry as Dictionary).duplicate(true)
+	return {}
 
 
 static func recipes_for(station: String) -> Array:

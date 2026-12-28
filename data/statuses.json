@@ -298,7 +298,7 @@
 		},
 		{
 			"id": "manashield",
-			"name": "Escudo de mana",
+			"name": "Escudo de maná",
 			"kind": "buff",
 			"description": "Parte del dano se paga con mana (strength = fraccion).",
 			"max_duration": 8.0,

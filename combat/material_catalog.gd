@@ -86,7 +86,7 @@ static func pick_node_kind(rng: RandomNumberGenerator, floor_number: int) -> Str
 
 ## Maestria de recoleccion: mineria (minas), herbolismo (hierbas) y tala (maderas). Se guardan junto a las maestrias de taller.
 const GATHER_SKILLS := {"mine": "mining", "herbalism": "herbalism", "woodcutting": "woodcutting"}
-const GATHER_SKILL_NAMES := {"mining": "Mineria", "herbalism": "Herbolismo", "woodcutting": "Tala"}
+const GATHER_SKILL_NAMES := {"mining": "Minería", "herbalism": "Herbolismo", "woodcutting": "Tala"}
 const GATHER_BASE_SKILL := {"common": 1, "uncommon": 30, "rare": 60}
 
 

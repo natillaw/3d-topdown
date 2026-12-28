@@ -2844,8 +2844,11 @@ func _valid_craft_entry(raw: Variant) -> Dictionary:
 		clean_product = {"material": String(product["material"]), "amount": maxi(_as_int(product.get("amount"), 1), 1)}
 	if clean_product.is_empty():
 		return {}
-	return {"id": maxi(_as_int(entry.get("id"), 0), 1), "recipe_id": String(recipe["id"]), "station": String(recipe["station"]), "tier": tier, "started": float(entry["started"]), "ready": float(entry["ready"]),
+	var clean := {"id": maxi(_as_int(entry.get("id"), 0), 1), "recipe_id": String(recipe["id"]), "station": String(recipe["station"]), "tier": tier, "started": float(entry["started"]), "ready": float(entry["ready"]),
 		"skill_up": bool(entry.get("skill_up", false)), "difficulty": String(entry.get("difficulty", "orange")), "product": clean_product}
+	if bool(entry.get("commission", false)):
+		clean["commission"] = true
+	return clean
 
 
 func import_state(data: Dictionary) -> void:

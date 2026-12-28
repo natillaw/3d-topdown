@@ -18,8 +18,8 @@ static func client_path() -> String:
 	return PATH if other.is_empty() else other
 
 
-## Carga el progreso en un PlayerSim recién creado. Sin partida es un personaje nuevo (piezas de inicio en
-## la mochila).
+## Carga el progreso en un PlayerSim recién creado. Sin partida es un personaje nuevo (con las piezas y el arma
+## de inicio puestas).
 static func load_into(player: PlayerSim, path := PATH) -> void:
 	var data := _open(path)
 	var state := _state_of(data)
@@ -33,6 +33,32 @@ static func load_into(player: PlayerSim, path := PATH) -> void:
 
 static func save_from(player: PlayerSim, path := PATH) -> void:
 	_put("state", player.export_state(), path)
+
+
+## La clase de la partida guardada; "warrior" si no hay partida.
+static func saved_class(path := PATH) -> String:
+	var id := String(read(path).get("class_id", "warrior"))
+	return id if ClassCatalog.has_class(id) else "warrior"
+
+
+## Elige la clase al crear el personaje o en la pantalla de personaje, y la guarda. La primera vez que se juega
+## una clase se reciben sus piezas y su arma, ya puestas; la mochila y el oro son de todas.
+static func choose_class(class_id: String, path := PATH) -> void:
+	if not ClassCatalog.has_class(class_id):
+		return
+	var fresh := read(path).is_empty()
+	var world := CombatWorld.new(1)
+	var player := world.player
+	player.safe_zone = true
+	if not fresh:
+		load_into(player, path)
+	var known := player.progress.has(class_id) or (class_id == player.class_id and not fresh)
+	player.switch_class(class_id)
+	if fresh:
+		player.progress.erase("warrior")  # el guerrero de fábrica no se ha jugado
+	if not known:
+		_give_starter(player)
+	save_from(player, path)
 
 
 ## Estado de la torre (pisos, marcas, misiones y memoria de actos). Sin partida, uno nuevo.
@@ -111,7 +137,13 @@ static func _give_starter(player: PlayerSim) -> void:
 		return
 	var rng := RandomNumberGenerator.new()  # las comunes no tienen afijos: salen siempre iguales
 	for id: String in (table as Dictionary).get(player.class_id, []):
-		player.add_item(ItemGen.roll_item(rng, 1, "common", "", "", id))
+		var piece := ItemGen.roll_item(rng, 1, "common", "", "", id)
+		var slot := String(ItemCatalog.item(id)["slot"])
+		if player.equipment.has(slot):
+			player.add_item(piece)
+		else:
+			player.equipment[slot] = piece
+	player._refresh_gear()
 
 
 ## Quita lo que PlayerSim.import_state no sabría tragar de un archivo tocado a mano.
