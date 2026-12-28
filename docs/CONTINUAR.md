@@ -31,7 +31,7 @@ Pruebas: mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anim
 ## Pulido de movimiento (28 dic)
 En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de los golpes) y remates grandes sobre un abierto en guerrero y pícaro.
 Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
-En marcha: rama `pulido` (combos encadenados de guerrero y pícaro) y rama `bandido` (rival que se acerca, desvía, finta y se enfurece).
+Segunda vuelta también en `main`: combos encadenados de guerrero y pícaro, pies que no patinan, grito con llamas bajas. En marcha: la misma pasada para el arquero (`pulido`), efectos del mago (`mago`) y el rival nuevo (`bandido`). Falta: combos de las evoluciones del guerrero y el reposo del pícaro mirando abajo a la izquierda.
 
 ## Pícaro: HECHO en `main` (28 dic)
 Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
