@@ -547,6 +547,7 @@ func view(tower: TowerState) -> Dictionary:
 			out["closed"].append(shop)
 	out["jobs"] = TownJobs.journal(self, tower)
 	out["props"] = TownJobs.props(self)
+	out["gather"] = TownJobs.gather(self)
 	out["spot"] = TownJobs.event_prompt(self)
 	out["follow"] = TownJobs.following(self)
 	return out

@@ -190,6 +190,11 @@ static func props(town: TownMind) -> Array:
 	return out
 
 
+## Quién se ha ido a otro sitio por lo que está pasando: {habitante: [columna, fila]}.
+static func gather(town: TownMind) -> Dictionary:
+	return event(town.event).get("gather", {})
+
+
 ## Lo que tienes entre manos: [{title, note}].
 static func journal(town: TownMind, tower: TowerState) -> Array:
 	var out: Array = []

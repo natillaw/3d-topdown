@@ -67,6 +67,7 @@ var _choice := -1  # respuesta elegida pendiente de mandar
 var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
 var _props := TownProps.new()
+static var _wardrobe: Dictionary = {}
 var _journal := JournalPanel.new()
 var _shut: Array = []  # talleres que se ven apagados
 
@@ -84,6 +85,8 @@ func _ready() -> void:
 	_make_blobs()
 	add_child(_signs)
 	_signs.setup(server.layout)
+	_props.dress = _resident
+	_props.hero = hero
 	add_child(_props)
 	for data: Dictionary in server.layout.npcs:
 		_npcs.append({"data": data, "node": null})
@@ -122,6 +125,7 @@ func _daylight() -> void:
 	var light := GameClock.light()
 	_art.set_day(light)
 	scenery.set_day(light)
+	_props.set_day(light)
 
 
 ## Los habitantes no proyectan sombra real (duplicaba las llamadas de dibujo): un disco bajo cada uno.
@@ -191,6 +195,7 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 	elif data.has("scale"):
 		character.scale = Vector3.ONE * float(data["scale"])
 	var equipment: Dictionary = data["equipment"]
+	var clothes := _clothes(String(data.get("seed_id", data["id"])))
 	var armored: bool = equipment.has("head") and String(equipment["head"][0]).begins_with("helmet")
 	var wear := {"chest": "chest", "legs": "legs", "boots": "feet"}
 	if armored:
@@ -199,13 +204,22 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 	for slot: String in wear:
 		character.equip(slot, "knight")
 		var source: Array = equipment.get(wear[slot], ["", "brown"])
-		_paint(character, slot, CLOTH.get(String(source[1]), Color(0.4, 0.3, 0.2)))
+		var tone := String(clothes.get(wear[slot], source[1]))
+		_paint(character, slot, ArtKit.PALETTE.get(tone, CLOTH.get(tone, Color(0.4, 0.3, 0.2))))
 	ArtKit.apply_character(character, false)
 	_loop(character, ["ual1/Idle", "ual1/Walk"])
 	character.play("ual1/Idle", 0.0)
 	# Cada uno empieza en un punto distinto del ciclo para que no respiren a la vez.
 	character.player.seek(rng.randf() * 2.0, true)
 	return character
+
+
+## La ropa de cada uno (data/town_clothes.json): color según su oficio y su carácter, con la paleta de ESTILO.md.
+static func _clothes(id: String) -> Dictionary:
+	if _wardrobe.is_empty():
+		_wardrobe = JSON.parse_string(FileAccess.get_file_as_string("res://data/town_clothes.json"))
+	var colors: Array = _wardrobe["people"].get(id, [])
+	return {} if colors.is_empty() else {"chest": colors[0], "legs": colors[1], "feet": colors[2]}
 
 
 ## Repinta la pieza recién puesta como tela: el color pedido, conservando el claroscuro de la pieza.
@@ -457,6 +471,9 @@ func _update_npcs(delta: float) -> void:
 		var id: String = data["id"]
 		var spot: Vector2 = data["position"]
 		var walking: Array = folk.get(id, [])
+		var gathered: Array = state["town"].get("gather", {}).get(CityServer.mind_id(id), [])
+		if not gathered.is_empty():
+			spot = (Vector2(gathered[0], gathered[1]) + Vector2(0.5, 0.5)) * 32.0
 		if not walking.is_empty():
 			spot = Vector2(walking[0], walking[1])
 		var life: NpcLife = npc["life"]
