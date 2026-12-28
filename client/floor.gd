@@ -45,6 +45,7 @@ func _ready() -> void:
 	for kind: String in view["enemies"]:
 		foes.append(_make_foe(kind))
 	_make_ui()
+	hud._help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa\nQ E R habilidades · E (mantener) usar lo que tienes delante · Esc volver a la ciudad"
 
 
 func _build_arena() -> void:
@@ -353,7 +354,7 @@ func _refresh_ui(me: Dictionary) -> void:
 				"bonfire": "Encender la hoguera", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
 		var name := String(focus["name"])
 		_prompt.text = "[E]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
-		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 1.7)
+		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 2.2)
 		_prompt.position = spot - Vector2(_prompt.size.x * 0.5, 24)
 		_progress.position = spot + Vector2(-60, 4)
 		_progress.value = focus.get("progress", 0.0)

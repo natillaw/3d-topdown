@@ -125,10 +125,14 @@ func _measure_depth() -> void:
 				front.append(next)
 
 
+func _open(c: int, r: int) -> bool:
+	return _walk(c, r) or _kind(c, r) == TileGrid.WATER
+
+
 ## Cuántas casillas tiene detrás (vistas desde la cámara) antes de un sitio por el que se anda; 99 si ninguna.
 func _behind(c: int, r: int) -> int:
 	for k in range(1, 8):
-		if _walk(c - k, r - k) or _walk(c - k + 1, r - k) or _walk(c - k, r - k + 1):
+		if _open(c - k, r - k) or _open(c - k + 1, r - k) or _open(c - k, r - k + 1):
 			return k
 	return 99
 
@@ -298,7 +302,7 @@ func _deck(rect: Array) -> void:
 ## Cascada al principio del río: risco detrás, lámina que cae y espuma.
 func _waterfall(spec: Dictionary) -> void:
 	var width := float(spec["width"]) * CELL
-	var at := Vector3((spec["at"][0] - 0.5 + float(spec["width"]) * 0.5) * CELL, 0, float(spec["at"][1]) * CELL)
+	var at := Vector3((spec["at"][0] + float(spec["width"]) * 0.5) * CELL, 0, float(spec["at"][1]) * CELL)
 	var kit := _fixed(at)
 	for i in 9:
 		var x := (i - 4) * width / 5.0
@@ -307,6 +311,8 @@ func _waterfall(spec: Dictionary) -> void:
 	for side: float in [-1.0, 1.0]:
 		_crag(kit, Vector3(side * (width * 0.5 + 0.35), 0, -0.1), Vector3(0.45, 1.3, 0.5))
 		_rock(kit, Vector3(side * width * 0.45, 0, 0.45), 0.34)
+	for i in 5:  # piedras que rompen el borde de arriba
+		_rock(kit, Vector3((i - 2) * width * 0.2 + _rng.randf_range(-0.1, 0.1), 2.25 + _rng.randf_range(-0.08, 0.08), -0.2), _rng.randf_range(0.16, 0.26))
 	var sheet := QuadMesh.new()
 	sheet.size = Vector2(width * 0.82, 2.35)
 	var material := ShaderMaterial.new()
@@ -433,7 +439,7 @@ func _woods(view: Dictionary) -> void:
 			var behind := _behind(c, r)
 			var turn := _rng.randf() * TAU
 			var high := _noise.get_noise_2d(c, r)
-			var tree := "forest2" if _rng.randf() < 0.05 else "forest%d" % (_rng.randi() % 2)
+			var tree := "forest2" if _rng.randf() < 0.025 else "forest%d" % (_rng.randi() % 2)
 			var spaced := posmod(c * 2 + r, 5) == 0  # una rejilla suelta: un árbol cada cinco casillas
 			var at := center + jitter
 			if depth == 1:
@@ -490,7 +496,7 @@ func _meadow(c: int, r: int, center: Vector3) -> void:
 func _camp(camp: Dictionary) -> void:
 	var fire := _at(Vector2(camp["fire"][0], camp["fire"][1]))
 	_fire_pit(fire, 0.3)
-	add_child(_flame(fire + Vector3.UP * 0.1, ArtKit.PALETTE.fx, 1.0))
+	add_child(_flame(fire + Vector3.UP * 0.1, FLAME, 1.0))
 	_lamp(fire + Vector3.UP * 0.9, 3.5)
 	_ashes(fire)
 	for p: Array in camp["tents"]:
@@ -564,15 +570,22 @@ func _flat(color: Color) -> StandardMaterial3D:
 ## Llama que late (nodo propio: se enciende y se apaga).
 func _flame(at: Vector3, color: Color, size: float) -> Node3D:
 	var kit := Kit.new()
-	for tongue: Array in [[0.0, 0.0, 0.17, 0.55], [0.09, 0.05, 0.1, 0.36], [-0.08, -0.04, 0.1, 0.4]]:
-		kit.cyl(Vector3(tongue[0], 0, tongue[1]), tongue[2], 0.0, tongue[3], color, 8, Kit.Kind.GLOW)
-	kit.cyl(Vector3(0, 0.02, 0.06), 0.08, 0.0, 0.26, ArtKit.PALETTE.fx_core, 7, Kit.Kind.GLOW)
-	var out := _solo(kit, false)
-	out.position = at
-	out.scale = Vector3.ONE * size
-	_flames.append(out)
-	remove_child(out)
-	return out
+	for i in 7:
+		var a := TAU * i / 7.0
+		var out := Vector3(cos(a), 0, sin(a))
+		var tall := 0.24 + 0.14 * float((i * 3) % 4) / 3.0
+		kit.cyl(out * 0.11, 0.075, 0.0, tall, color, 5, Kit.Kind.GLOW, Basis(out.cross(Vector3.UP), -0.22))
+	kit.cyl(Vector3.ZERO, 0.12, 0.0, 0.52, color.lightened(0.15), 6, Kit.Kind.GLOW, Basis(Vector3.RIGHT, 0.08))
+	for spot: Vector3 in [Vector3(0.05, 0.02, 0.07), Vector3(-0.06, 0.02, 0.03)]:
+		kit.cyl(spot, 0.065, 0.0, 0.24, color.lightened(0.6), 5, Kit.Kind.GLOW)
+	for spot: Vector3 in [Vector3(0.1, 0.62, 0.0), Vector3(-0.08, 0.76, 0.05), Vector3(0.02, 0.9, -0.06)]:
+		kit.ball(spot, Vector3.ONE * 0.022, color.lightened(0.3), 0.0, 0, Kit.Kind.GLOW)
+	var out_node := _solo(kit, false)
+	out_node.position = at
+	out_node.scale = Vector3.ONE * size
+	_flames.append(out_node)
+	remove_child(out_node)
+	return out_node
 
 
 func _solo(kit: Kit, shadows := true) -> MeshInstance3D:
@@ -623,6 +636,8 @@ func _object(object: Dictionary) -> void:
 			kit.cyl(Vector3(0, 0.25, 0), 0.2, 0.15, 1.3, Color("c9a36a"), 9)
 			for y: float in [0.55, 1.0]:
 				kit.cyl(Vector3(0, y, 0), 0.215, 0.205, 0.07, WOOD, 9)
+			kit.box(Vector3(0.3, 0.86, 0.3), Vector3(0.06, 0.06, 0.6), WOOD_LIGHT, Basis(Vector3.UP, PI / 4) * Basis(Vector3.RIGHT, 0.5))
+			kit.box(Vector3(0.15, 0.73, 0.15), Vector3(0.07, 0.26, 0.2), STONE_LIGHT, Basis(Vector3.UP, PI / 4), Kit.Kind.METAL)
 			for clump: Array in [[0.0, 1.85, 0.0, 0.55], [0.35, 1.6, 0.15, 0.34], [-0.3, 1.66, -0.1, 0.36]]:
 				kit.ball(Vector3(clump[0], clump[1], clump[2]), Vector3.ONE * float(clump[3]), Color("8eca37"), 0.16, 1)
 			closed = _solo(kit)
@@ -632,7 +647,7 @@ func _object(object: Dictionary) -> void:
 			stump.cyl(Vector3(0, 0.3, 0), 0.19, 0.19, 0.02, Color("e6d2a6"), 9)
 			open = _solo(stump)
 			open.position = at
-			mark = ArtKit.PALETTE.leaves
+			mark = Color("d8ff7a")
 			height = 2.6
 		"note":
 			var kit := _fixed(at, PI / 4)
@@ -715,10 +730,11 @@ func _exit_arch(at: Vector3) -> void:
 
 ## Rombos flotantes sobre lo que se puede usar.
 func _make_marks() -> void:
-	var gem := Kit.new()
-	gem.cyl(Vector3(0, 0, 0), 0.11, 0.0, 0.16, Color.WHITE, 4, Kit.Kind.GLOW)
-	gem.cyl(Vector3(0, 0, 0), 0.11, 0.0, 0.16, Color.WHITE, 4, Kit.Kind.GLOW, Basis(Vector3.RIGHT, PI))
-	var mesh := gem.commit()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.11
+	mesh.height = 0.3
+	mesh.radial_segments = 4
+	mesh.rings = 1
 	_marks.transform_format = MultiMesh.TRANSFORM_3D
 	_marks.use_colors = true
 	_marks.mesh = mesh

@@ -6,7 +6,7 @@ extends Node
 const STOPS := [
 	["entrada", Vector2(11.0, 46.0), 60, false], ["camino", Vector2(24.0, 39.0), 60, false],
 	["puente", Vector2(38.0, 36.0), 60, false], ["rio", Vector2(38.0, 42.0), 60, false],
-	["cascada", Vector2(38.0, 7.0), 60, false], ["campamento", Vector2(28.0, 34.0), 90, false],
+	["cascada", Vector2(33.0, 7.5), 60, false], ["campamento", Vector2(28.0, 34.0), 90, false],
 	["combate", Vector2(30.0, 22.0), 100, true], ["claro", Vector2(50.0, 14.0), 60, false],
 	["cofre", Vector2(27.0, 46.0), 60, false], ["salida", Vector2.ZERO, 60, false],
 ]
@@ -25,6 +25,8 @@ func _ready() -> void:
 	floor.scripted_input = _drive
 	add_child(floor)
 	print("INFO carga %d ms" % (Time.get_ticks_msec() - started))
+	for slot: String in ["chest", "hands", "legs", "boots"]:
+		floor.hero.equip(slot, "knight")  # el guardado de esta máquina está vacío
 	if OS.get_environment("WALK") == "1":
 		await _walk()
 	elif OS.get_environment("TOP") == "1":

@@ -12,7 +12,7 @@
 		{"at": [62, 17], "name": "Hoguera del claro alto"}
 	],
 	"bridges": [[36, 35, 4, 2]],
-	"waterfalls": [{"at": [37, 3], "width": 3}],
+	"waterfalls": [{"at": [35, 4], "width": 4}],
 	"camps": [
 		{"at": [26, 36], "tents": [[25, 34]], "fire": [27, 36], "banner": [24, 36], "crates": [[28, 34]]},
 		{"at": [30, 19], "tents": [[29, 17], [32, 22]], "fire": [31, 19], "banner": [29, 21], "crates": [[32, 17]]},
