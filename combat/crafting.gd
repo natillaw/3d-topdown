@@ -26,7 +26,7 @@ const UNCOMMON_PER_SKILL := 0.002
 
 
 ## Probabilidades de rareza {common, uncommon, rare, epic} de un objeto fabricado. `effective_skill` = maestria + 100 x (bono de la receta - 1 + nodos de oficio).
-## `highest_floor` = piso mas alto abierto; las rarezas con `items.json > crafting.rarity_floor` por encima de el pasan a la rareza inferior (0 = sin compuerta: laboratorio y pruebas).
+## `highest_floor` = piso mas alto abierto; las rarezas con `items.json > crafting.rarity_floor` por encima de el pasan a la rareza inferior (0 = sin compuerta: laboratorio y pruebas), salvo un resto de azul (`early_rare`).
 static func rarity_odds(effective_skill: float, reinforce: bool = false, highest_floor: int = 0) -> Dictionary:
 	var m := clampf(effective_skill, 0.0, 120.0)
 	var epic := clampf(EPIC_PER_SKILL * maxf(m - 40.0, 0.0), 0.0, 0.10)
@@ -44,8 +44,9 @@ static func rarity_odds(effective_skill: float, reinforce: bool = false, highest
 			rare += epic                                    # lo morado aun no es alcanzable: su probabilidad pasa a azul (que a su vez puede estar cerrado)
 			epic = 0.0
 		if rare > 0.0 and highest_floor < int(gates.get("rare", 0)):
-			uncommon += rare
-			rare = 0.0
+			var early := minf(rare, float(ItemCatalog.crafting().get("early_rare", 0.0)))   # la primera rara, muy de vez en cuando
+			uncommon += rare - early
+			rare = early
 		uncommon = minf(uncommon, 0.95)
 	return {"common": 1.0 - epic - rare - uncommon, "uncommon": uncommon, "rare": rare, "epic": epic}
 

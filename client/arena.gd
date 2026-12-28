@@ -51,6 +51,8 @@ func _ready() -> void:
 	if save_path.is_empty() and not scripted_input.is_valid():
 		save_path = ProgressStore.client_path()
 	_wardrobe = InventoryApi.saved_equipment(save_path)
+	if not save_path.is_empty():
+		KitPanel.hero_class = ProgressStore.saved_class(save_path)  # se entra con la clase de tu partida
 	hero = _fighter(saved["sex"], saved["face"], saved["hair"], saved["beard"], [])
 	saved["gear"] = []
 	CharacterSave.apply(hero, saved)
