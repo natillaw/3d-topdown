@@ -7,7 +7,8 @@ const ATTACKS := {"maton_golpe": ["bandit_thug", "smash", 66.0], "maton_barrido"
 	"maton_hombro": ["bandit_thug", "shoulder", 105.0], "arquero_flecha": ["bandit_archer", "arrow", 190.0],
 	"arquero_andanada": ["bandit_archer", "volley", 190.0], "capitan_tajo": ["crow_captain", "slash", 60.0],
 	"capitan_estocada": ["crow_captain", "lunge", 120.0], "capitan_picado": ["crow_captain", "dive1", 150.0],
-	"espadachin": ["bandit_swordsman", "slash", 55.0]}
+	"espadachin": ["bandit_swordsman", "slash", 55.0], "limo_salto": ["slime", "hop", 90.0],
+	"limo_reventon": ["slime", "pulse", 55.0], "arana_tela": ["spider", "web", 150.0], "arana_salto": ["spider", "pounce", 110.0]}
 
 var arena: Node
 var dir := OS.get_environment("CAPTURE_DIR")
@@ -32,7 +33,7 @@ func _ready() -> void:
 
 func _drive(message: InputMessage) -> void:
 	RenderingServer.render_loop_enabled = false
-	if current == "" or frames.size() >= (1 if current == "fila" else 18) or tick > 600:
+	if current == "" or frames.size() >= (1 if current.begins_with("fila") else 6 if current == "reposo" else 18) or tick > 600:
 		if current != "":
 			_save()
 		if queue.is_empty():
@@ -51,7 +52,7 @@ func _drive(message: InputMessage) -> void:
 	message.aim_dir = (enemy.position - player.position).normalized()
 	message.target_pos = enemy.position
 	player.health = player.max_health
-	if current == "fila":
+	if current.begins_with("fila") or current == "reposo":
 		message.aim_dir = Vector2(0.7, 0.7)
 		enemy.state = EnemySim.State.IDLE
 		enemy.position = enemy.spawn_position
@@ -59,7 +60,7 @@ func _drive(message: InputMessage) -> void:
 		for i in extras.size():
 			extras[i].face_to(Vector2(0.7, 0.7))
 			extras[i].pose(1.0 / 60.0, Vector3.ZERO, false, false, true)
-		if tick == 40:
+		if tick >= 40 and (current != "reposo" and tick == 40 or current == "reposo" and tick % 11 == 0):
 			_shoot()
 		return
 	if start < 0 and enemy.state == EnemySim.State.TELEGRAPH:
@@ -80,7 +81,7 @@ func _setup() -> void:
 	server.set_practice("bandit")
 	var player: PlayerSim = world.player
 	player.reset(Vector2(480, 500))
-	var spec: Array = ATTACKS.get(current, ["bandit_swordsman", "", 90.0])
+	var spec: Array = ATTACKS.get(current, ["slime" if current in ["reposo", "fila_bichos"] else "bandit_swordsman", "", 90.0])
 	if world.enemies[0].def_id != StringName(spec[0]):
 		world.enemies.clear()
 		world.add_enemy(StringName(spec[0]), Vector2(480, 400))
@@ -90,13 +91,13 @@ func _setup() -> void:
 	enemy.position = player.position + Vector2(0.45, -0.9).normalized() * float(spec[2])
 	enemy.spawn_position = enemy.position
 	enemy.facing = (player.position - enemy.position).normalized()
-	if current == "fila":
+	if current.begins_with("fila") or current == "reposo":
 		# En horizontal de pantalla (la diagonal del mundo), separados lo justo.
 		var across := Vector2(0.707, -0.707) * 62.0
 		enemy.position = player.position + across * -0.5
 		enemy.spawn_position = enemy.position
 		var i := 0
-		for kind: String in ["bandit_thug", "bandit_archer", "crow_captain"]:
+		for kind: String in ["bandit_thug", "bandit_archer", "crow_captain"] if current == "fila" else ["spider", "slime_small"]:
 			var extra: Fighter = arena._fighter("male", "duro", "calvo", "corta", [])
 			BanditLook.dress(extra, kind)
 			var at: Vector2 = player.position + across * (0.6 + i * 1.05)
@@ -128,10 +129,10 @@ func _shoot() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
-	var lineup := current == "fila"
+	var lineup := current.begins_with("fila") or current == "reposo"
 	var middle: Vector3 = arena.hero.position.lerp(arena.foe.position, 0.5) + Vector3.UP * 1.0
 	if lineup:
-		middle = (arena.hero.position + extras[2].position) * 0.5 + Vector3.UP * 1.0
+		middle = (arena.hero.position + extras[-1].position) * 0.5 + Vector3.UP * 1.0
 	var size := (Vector2(760, 330) if lineup else Vector2(480, 376)) * (image.get_height() / 720.0)
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
 	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
@@ -145,7 +146,7 @@ func _save() -> void:
 	if frames.is_empty():
 		print("sin cuadros: ", current)
 		return
-	var columns := 1 if current == "fila" else 6
+	var columns := 1 if current.begins_with("fila") else 2 if current == "reposo" else 6
 	var cell := frames[0].get_size()
 	var sheet := Image.create(cell.x * columns, cell.y * ceili(frames.size() / float(columns)), false, frames[0].get_format())
 	for i in frames.size():

@@ -13,6 +13,9 @@ const KINDS := ["bandit_swordsman", "bandit_thug", "bandit_archer", "crow_captai
 static func dress(fighter: Fighter, kind: String) -> Array[Node3D]:
 	var wear: Array[Node3D] = []
 	var cloth := ArtKit.material("accent", Color(0.7, 0.9, 1.5), true)
+	if kind in CreatureLook.KINDS:  # los bichos del bosque: cuerpo propio en vez de persona
+		wear.append(CreatureLook.mount(fighter, kind))
+		return wear
 	match kind:
 		"bandit_thug":
 			_thug(fighter, wear, cloth)
@@ -28,6 +31,13 @@ static func dress(fighter: Fighter, kind: String) -> Array[Node3D]:
 ## El aviso de un ataque: la pose que lo anuncia y la marca en el suelo. Devuelve la marca para `CombatFx.stop`.
 ## `attack` y `at` como los manda el servidor (en px); `at` es el punto de caída si salta.
 static func telegraph(fighter: Fighter, fx: CombatFx, attack: Dictionary, at: Vector3, seconds: float) -> int:
+	var creature := CreatureLook.of(fighter)
+	if creature != null:
+		creature.wind_up(seconds, String(attack["id"]))
+		if String(attack["shape"]) == "projectile":
+			var aim := Vector3(attack["dir"][0], 0, attack["dir"][1])
+			return fx.art.telegraph_line(at, aim, float(attack["range"]) * PX, float(attack["width"]) * PX, seconds)
+		return fx.warn(attack, at, seconds)
 	if String(attack["shape"]) != "projectile":
 		fighter.telegraph(attack["clip"], seconds)
 		return fx.warn(attack, at, seconds)
@@ -46,6 +56,10 @@ static func telegraph(fighter: Fighter, fx: CombatFx, attack: Dictionary, at: Ve
 
 ## El golpe sale.
 static func strike(fighter: Fighter, fx: CombatFx, attack: Dictionary) -> void:
+	var creature := CreatureLook.of(fighter)
+	if creature != null:
+		creature.strike()
+		return
 	if String(attack["shape"]) == "projectile" and fighter.class_id == "archer":
 		fighter.start_clip("arc_release")
 	elif not attack["leap"]:
