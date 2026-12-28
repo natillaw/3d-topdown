@@ -6,6 +6,7 @@ extends LocalServer
 ## Los enemigos más lejos que esto (px) no viajan al cliente: no caben en pantalla.
 const VIEW_RANGE := 800.0
 const RESPAWN_DELAY := 2.6
+const Acts := preload("res://net/floor_acts.gd")
 ## Distancia (px) a la que E usa un objeto.
 const USE_RANGE := 56.0
 const PICKUP_RANGE := 30.0
@@ -17,6 +18,7 @@ var data: Dictionary = {}
 var layout: FloorLayout
 var checkpoint := 0
 var time := 0.0
+var acts: Acts
 ## Materiales ganados desde la última hoguera: la muerte se lleva una parte.
 var since_fire: Dictionary = {}
 
@@ -33,6 +35,7 @@ var save_path := ""
 func _init(seed_value := 1, options := {}) -> void:
 	super(seed_value, false, false)
 	data = AuthoredFloor.meta(floor_number)
+	acts = Acts.new(floor_number, data)
 	layout = _build_layout()
 	world.load_layout(layout)
 	_link_objects()
@@ -55,6 +58,8 @@ func _init(seed_value := 1, options := {}) -> void:
 	_placed = world.enemies.size()
 	_watch_enemies(0)
 	player.material_gained.connect(_on_material)
+	if not save_path.is_empty():
+		restore(ProgressStore.load_floor(floor_number, save_path))
 	world.interacted.connect(_on_used)
 	world.resource_gathered.connect(func(node: ResourceNode, _id: String, _amount: int) -> void:
 		_events.append({"t": "gathered", "pos": [node.position.x, node.position.y], "kind": node.look()}))
@@ -66,6 +71,7 @@ func _init(seed_value := 1, options := {}) -> void:
 func save_progress() -> void:
 	if not save_path.is_empty():
 		ProgressStore.save_from(world.player, save_path)
+		ProgressStore.save_floor(floor_number, advance(), save_path)
 
 
 ## El avance del piso, para volver a él: hogueras encendidas, enemigos caídos y cosas ya usadas.
@@ -78,20 +84,25 @@ func advance() -> Dictionary:
 	for object: Dictionary in _objects:
 		if _is_done(object):
 			used.append(object["id"])
-	return {"floor": floor_number, "checkpoint": checkpoint, "dead": dead, "used": used, "time": time}
+	var out := {"floor": floor_number, "checkpoint": checkpoint, "dead": dead, "used": used, "time": time}
+	out.merge(acts.to_dict())
+	return out
 
 
 func restore(saved: Dictionary) -> void:
 	if int(saved.get("floor", 0)) != floor_number:
 		return
+	acts.restore(saved)
 	for i: Variant in saved.get("dead", []):
+		if int(i) >= world.enemies.size():
+			continue
 		var enemy: EnemySim = world.enemies[int(i)]
 		enemy.alive = false
 		enemy.health = 0.0
 		enemy.state = EnemySim.State.DEAD
 		enemy.state_time = 100.0
 	for id: Variant in saved.get("used", []):
-		var use: Object = _objects[int(id)]["use"]
+		var use: Object = _objects[int(id)]["use"] if int(id) < _objects.size() else null
 		if use is Interactable:
 			use.done = true
 		elif use is ResourceNode:
@@ -120,7 +131,7 @@ func _build_layout() -> FloorLayout:
 	var damage := float(data.get("enemy_damage", 1.0))
 	for group: Dictionary in data.get("groups", []):
 		var center := _cell(grid, group["at"])
-		var kinds: Array = group["kinds"]
+		var kinds: Array = (group["kinds"] as Array).filter(func(k: String) -> bool: return EnemyCatalog.has_enemy(StringName(k)))
 		for i in kinds.size():
 			var offset := Vector2.from_angle(TAU * i / kinds.size() + 0.7) * (34.0 if kinds.size() > 1 else 0.0)
 			var at := center + offset if grid.is_walkable_point(center + offset) else center
@@ -134,7 +145,8 @@ func _build_layout() -> FloorLayout:
 		out.interactables.append({"kind": "chest", "position": use["pos"], "channel": 0.8, "label": "Cofre"})
 	for spec: Dictionary in data.get("notes", []):
 		var use := _add_object("note", grid, spec)
-		out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.3, "label": spec["title"]})
+		use["name"] = String(acts.entry("notes", String(spec["note"])).get("title", "Nota"))
+		out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.3, "label": use["name"]})
 	for spec: Dictionary in data.get("nodes", []):
 		var node := ResourceNode.new(String(spec["kind"]), out.tier, _cell(grid, spec["at"]))
 		var use := _add_object(node.look(), grid, spec)
@@ -147,6 +159,17 @@ func _build_layout() -> FloorLayout:
 			out.obstacles.append({"position": _cell(grid, at), "radius": CAMP_RADIUS["tent"]})
 		for at: Array in camp["crates"]:
 			out.obstacles.append({"position": _cell(grid, at), "radius": CAMP_RADIUS["crate"]})
+	for act: Dictionary in data.get("acts", []):
+		for step: Dictionary in act["steps"]:
+			var items: Array = step.get("items", [])
+			if step["type"] == "talk":
+				items = [{"at": step["at"], "look": "npc"}]
+			for item: Dictionary in items:
+				var use := _add_object("npc" if step["type"] == "talk" else "clue", grid, item)
+				use["step"] = step["id"]
+				use["look"] = item["look"]
+				use["name"] = acts.text("who", String(step["who"])) if step["type"] == "talk" else String(acts.entry("clues", String(item.get("clue", ""))).get("name", ""))
+				out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.2 if step["type"] == "talk" else 0.8, "label": use["name"]})
 	_objects.append({"id": _objects.size(), "kind": "entrance", "pos": out.player_spawn + Vector2(-56, 16), "name": "Volver a la ciudad", "use": null, "spec": {}})
 	return out
 
@@ -169,6 +192,36 @@ func _link_objects() -> void:
 				object["use"] = thing
 		if object["kind"] == "bonfire" and bool(object["spec"].get("lit", false)) and object["use"] != null:
 			object["use"].done = true
+
+
+## ¿Se puede usar ya? Lo que pertenece a un paso, solo mientras ese paso está en curso.
+func _on(object: Dictionary) -> bool:
+	return not object.has("step") or acts.is_active(object["step"])
+
+
+func _guarded(step: Dictionary) -> bool:
+	var groups: Array = step.get("guard", [])
+	return world.enemies.any(func(e: EnemySim) -> bool: return e.alive and e.group in groups)
+
+
+func _step(id: String) -> Dictionary:
+	for act: Dictionary in acts.acts:
+		for step: Dictionary in act["steps"]:
+			if step["id"] == id:
+				return step
+	return {}
+
+
+func _say(key: String) -> void:
+	var lines := acts.dialog(key, world.player.class_id)
+	if not lines.is_empty():
+		_events.append({"t": "dialog", "lines": lines})
+
+
+func _finish(step: Dictionary) -> void:
+	if acts.complete(step["id"]):
+		_events.append({"t": "notice", "text": acts.text("notices", "act_done")})
+	save_progress()
 
 
 func _is_done(object: Dictionary) -> bool:
@@ -203,7 +256,7 @@ func floor_view() -> Dictionary:
 	var exit := AuthoredFloor.build(floor_number).exit_position()
 	return {"cols": grid.cols, "rows": grid.rows, "cells": cells, "spawn": to_array.call(layout.player_spawn),
 		"exit": to_array.call(exit), "camps": camps, "bridges": data.get("bridges", []), "waterfalls": data.get("waterfalls", []), "theme": data.get("theme", {}),
-		"objects": _objects.map(func(o: Dictionary) -> Dictionary: return {"id": o["id"], "kind": o["kind"], "pos": to_array.call(o["pos"])}),
+		"objects": _objects.map(func(o: Dictionary) -> Dictionary: return {"id": o["id"], "kind": o["kind"], "look": o.get("look", ""), "pos": to_array.call(o["pos"])}),
 		"enemies": world.enemies.map(func(e: EnemySim) -> String: return String(e.def_id))}
 
 
@@ -222,6 +275,10 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	world.step(delta)
 	time += delta
 	_watch_enemies(_known)
+	for step: Dictionary in acts.active():
+		if step["type"] == "reach" and world.player.alive and world.player.position.distance_to(_cell(layout.grid, step["at"])) <= float(step.get("radius", 4)) * 32.0:
+			_say(String(step.get("dialog", "")))
+			_finish(step)
 	_pick_up()
 	_respawn(delta)
 	var state := snapshot()
@@ -242,7 +299,7 @@ func _nearest_object() -> Dictionary:
 	var best := {}
 	var best_distance := USE_RANGE
 	for object: Dictionary in _objects:
-		if _is_done(object) and object["kind"] != "note":
+		if (_is_done(object) and object["kind"] != "note") or not _on(object):
 			continue
 		var distance := world.player.position.distance_to(object["pos"])
 		if distance <= best_distance:
@@ -260,7 +317,10 @@ func _use(interact: bool) -> void:
 			if not _interact_prev:
 				save_progress()
 				_events.append({"t": "goto", "scene": "res://client/city.tscn"})
-		elif world.gather_node == null and not _is_done(_focus) and world.player.alive:
+		elif _focus.has("step") and _guarded(_step(_focus["step"])):
+			if not _interact_prev:
+				_events.append({"t": "notice", "text": "Antes hay que acabar con quien lo vigila"})
+		elif world.gather_node == null and (not _is_done(_focus) or _focus["kind"] == "note") and world.player.alive:
 			world.try_click(_focus["pos"])
 	_interact_prev = interact
 
@@ -280,13 +340,46 @@ func _on_used(used: Interactable) -> void:
 				save_progress()
 				_events.append({"t": "bonfire", "name": object["name"], "pos": at})
 			"chest":
-				var materials: Dictionary = object["spec"].get("materials", {})
-				for id: String in materials:
-					world.player.add_material(id, int(materials[id]))
-				_events.append({"t": "chest", "pos": at})
+				_open_chest(object, at)
 			"note":
 				used.done = false  # una nota se puede releer
-				_events.append({"t": "note", "title": object["name"], "text": object["spec"]["text"]})
+				var note := acts.entry("notes", String(object["spec"]["note"]))
+				_events.append({"t": "note", "title": note.get("title", ""), "text": note.get("text", "")})
+				var flag := String(object["spec"].get("flag", ""))
+				if not flag.is_empty() and not save_path.is_empty():
+					var tower := ProgressStore.load_tower(save_path)
+					tower.set_flag(flag)
+					ProgressStore.save_tower(tower, save_path)
+			"npc":
+				used.done = false
+				var step := _step(object["step"])
+				_say(String(step["dialog"]))
+				_finish(step)
+			"clue":
+				var step := _step(object["step"])
+				var clue := acts.entry("clues", String(object["spec"].get("clue", "")))
+				if not clue.is_empty():
+					_events.append({"t": "note", "title": clue.get("name", ""), "text": clue.get("text", "")})
+				if _objects.all(func(o: Dictionary) -> bool: return o.get("step", "") != step["id"] or _is_done(o)):
+					_say(String(step.get("dialog", "")))
+					_finish(step)
+
+
+func _open_chest(object: Dictionary, at: Array) -> void:
+	var spec: Dictionary = object["spec"]
+	var materials: Dictionary = spec.get("materials", {})
+	for id: String in materials:
+		world.player.add_material(id, int(materials[id]))
+	if spec.has("gear") and world.player.bag_has_room():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(object["id"]) * 977 + 13
+		var item := ItemGen.roll_item(rng, 1, String(spec["gear"]), "", world.player.class_id)
+		world.player.add_item(item)
+		_events.append({"t": "item", "name": String(ItemCatalog.item(String(item["id"])).get("name", "Equipo")), "rarity": item["rarity"]})
+	if spec.get("secret", false):
+		_events.append({"t": "notice", "text": acts.text("notices", "secret_found")})
+	_events.append({"t": "chest", "pos": at})
+	save_progress()
 
 
 func _on_material(id: String, amount: int) -> void:
@@ -355,7 +448,7 @@ func snapshot() -> Dictionary:
 		var foe := _foe_view(enemy)
 		foe["uid"] = i
 		foes.append(foe)
-	var objects := _objects.map(func(o: Dictionary) -> Dictionary: return {"id": o["id"], "done": _is_done(o)})
+	var objects := _objects.map(func(o: Dictionary) -> Dictionary: return {"id": o["id"], "done": _is_done(o), "on": _on(o)})
 	var drops := world.loot_drops.map(func(d: LootDrop) -> Dictionary:
 		return {"position": [d.position.x, d.position.y], "rarity": String(d.item.get("rarity", "common"))})
 	var focus := {}
@@ -374,4 +467,28 @@ func snapshot() -> Dictionary:
 		left += int(enemy.alive)
 	return {"tick": world.tick, "player": _view(player), "enemies": foes, "projectiles": _projectile_views(), "zones": _zone_views(),
 		"objects": objects, "drops": drops, "focus": focus, "materials": materials, "bandits": left, "time": time,
-		"events": _events.duplicate()}
+		"objective": _objective(), "events": _events.duplicate()}
+
+
+## Lo que hay que hacer ahora: acto, texto (con la cuenta) y hacia dónde (px), si hay un sitio.
+func _objective() -> Dictionary:
+	var steps := acts.active()
+	if steps.is_empty():
+		return {"act": "", "text": "", "at": []}
+	var act: Dictionary = acts.acts[acts.index]
+	var step: Dictionary = steps[0]
+	var key := String(act.get("objective", "")) if steps.size() > 1 else String(step["objective"])
+	var items := _objects.filter(func(o: Dictionary) -> bool: return o.get("step", "") == step["id"])
+	var left := items.filter(func(o: Dictionary) -> bool: return not _is_done(o))
+	var text := acts.text("objectives", key).replace("{n}", str(items.size() - left.size())).replace("{total}", str(items.size()))
+	var at: Variant = null
+	var from := world.player.position
+	for other: Dictionary in steps:
+		var points: Array = _objects.filter(func(o: Dictionary) -> bool: return o.get("step", "") == other["id"] and (o["kind"] == "npc" or not _is_done(o))) \
+				.map(func(o: Dictionary) -> Vector2: return o["pos"])
+		if other.has("at"):
+			points = [_cell(layout.grid, other["at"])]
+		for point: Vector2 in points:
+			if at == null or point.distance_squared_to(from) < (at as Vector2).distance_squared_to(from):
+				at = point
+	return {"act": acts.act_title(), "text": text, "at": [] if at == null else [at.x, at.y]}

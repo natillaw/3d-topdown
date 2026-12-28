@@ -35,6 +35,7 @@ uniform float night = 0.0;          // 1 = noche: ventanas y faroles encendidos
 uniform vec4 albedo4 : source_color = vec4(1.0);  // suelo: empedrado (COLOR.b)
 uniform vec4 reveal = vec4(0.0);    // escenario: hueco (xyz = héroe, w = radio) en lo que lo tape
 uniform vec3 reveal_dir = vec3(0.0, 1.0, 0.0);  // hacia la cámara
+uniform vec4 reveal_more[8];      // más huecos (enemigos a la vista); w = 0, sin usar
 uniform float dapple = 0.0;      // sombra moteada de hojas sobre el escenario (0 = sin ella)
 // Horneadas (ArtKit): ruido (r fino x32, g x96, b mezcla) y empedrado (r centro, g junta, b tono).
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -101,13 +102,24 @@ float edge_step(float threshold, float value) {
 	return smoothstep(threshold - w, threshold + w, value);
 }
 
+// Cuánto hueco hace en este punto lo que hay que ver en `who` (xyz) con radio w.
+float hole_at(vec4 who) {
+	vec3 d = world_pos - who.xyz;
+	float along = dot(d, reveal_dir);
+	return along > 0.55 ? 1.0 - smoothstep(who.w * 0.6, who.w, length(d - reveal_dir * along)) : 0.0;
+}
+
+
 void fragment() {
-	// Ventana punteada en árboles, tejados y muros que queden delante del héroe (no en sus sombras).
+	// Ventana punteada en árboles, tejados y muros que queden delante del héroe o de un enemigo (no en sus sombras).
 	if (world_paint && reveal.w > 0.0 && !IN_SHADOW_PASS && world_pos.y > 0.45) {
-		vec3 d = world_pos - reveal.xyz;
-		float along = dot(d, reveal_dir);
-		if (along > 0.55) {
-			float hole = 1.0 - smoothstep(reveal.w * 0.6, reveal.w, length(d - reveal_dir * along));
+		float hole = hole_at(reveal);
+		for (int i = 0; i < 8; i++) {
+			if (reveal_more[i].w > 0.0) {
+				hole = max(hole, hole_at(reveal_more[i]));
+			}
+		}
+		if (hole > 0.0) {
 			ivec2 px = ivec2(mod(FRAGCOORD.xy, 2.0));
 			float dither = (float(px.x * 2 + px.y * 3 - px.x * px.y * 4) + 0.5) / 4.0;
 			if (hole * 0.8 > dither) {

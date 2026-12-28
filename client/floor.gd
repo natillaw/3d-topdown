@@ -11,9 +11,6 @@ const FOE_VARS := ["_foe_kind", "_foe_velocity", "_foe_slide", "_foe_spot", "_wa
 		"_foe_dash", "_fury_ring", "_fury_next"]
 const RARITY_COLORS := {"common": "cfd3da", "uncommon": "6fce5a", "rare": "4aa3ff", "epic": "c06bff", "legendary": "ffb340", "mythic": "ff5a5a"}
 
-## El avance del piso mientras no se cierre el juego.
-static var saved_advance := {}
-
 var floor_server: FloorServer
 var scenery := Forest.new()
 var view: Dictionary = {}
@@ -30,22 +27,35 @@ var _bag: Label
 var _note: PanelContainer
 var _note_text: Label
 var _veil: ColorRect
+var _goal: Label
+var _arrow: Label
+var _talk: PanelContainer
+var _talk_name: Label
+var _talk_line: Label
+var _lines: Array = []
+var _people: Array[Fighter] = []  # quien habla en el piso (el guía herido)
+var _key_before := false
 
 
 func _ready() -> void:
 	floor_server = FloorServer.new(1, {"class": KitPanel.hero_class,
 			"save_path": "" if scripted_input.is_valid() else ProgressStore.client_path()})
-	if not scripted_input.is_valid():
-		floor_server.restore(saved_advance)
 	server = floor_server
 	view = floor_server.floor_view()
 	super()
 	_spare = foe
 	_spare.visible = false
 	_spare.process_mode = Node.PROCESS_MODE_DISABLED
-	for kind: String in view["enemies"]:
-		foes.append(_make_foe(kind))
+	foes.resize(view["enemies"].size())  # cada uno se crea al verlo por primera vez
 	_make_ui()
+	for object: Dictionary in view["objects"]:
+		if object["kind"] == "npc":
+			var person := _fighter("male", "veterano", "corto", "larga", ["chest", "legs", "boots"])
+			person.repaint({"tela": "#7a6a48", "acero": "#8a7a5a", "acero_osc": "#5a4a36", "cuero": "#6a4a32", "rojo": "#7a6a48", "legs.tela": "#4a4238"})
+			person.sword.visible = false
+			person.position = _at(object["pos"], 0.0)
+			person.face_to(Vector2(1, 1), true)
+			_people.append(person)
 	hud._help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa\nQ E R habilidades · E (mantener) usar lo que tienes delante · Esc volver a la ciudad"
 
 
@@ -68,7 +78,16 @@ func open_panel() -> void:
 
 
 func _make_foe(kind: String) -> Dictionary:
-	var fighter := _fighter("male", "duro", "calvo", "corta", [])
+	var fighter := Fighter.new()
+	fighter.sex = "male"
+	fighter.face = "duro"
+	fighter.hair = "calvo"
+	fighter.beard = "corta"
+	add_child(fighter)
+	fighter.build()
+	fighter.arm()
+	# Sin subdividir: en un campamento hay cinco o seis a la vez y con detalle pesaban más que el bosque.
+	ArtKit.apply_character(fighter, false)
 	BanditLook.dress(fighter, kind)  # talla, silueta y color de cada oficio de bandido
 	fighter.visible = false
 	fighter.process_mode = Node.PROCESS_MODE_DISABLED
@@ -105,23 +124,34 @@ func _fighter_of(who: Dictionary) -> Node3D:
 	if who.has("player"):
 		return hero
 	var uid := int(who.get("enemy", -1))
-	return foes[uid]["fighter"] if uid >= 0 and uid < foes.size() else null
+	return foes[uid]["fighter"] if uid >= 0 and uid < foes.size() and foes[uid] != null else null
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		if _note.visible:
+		if _talk.visible:
+			_lines = []
+			_next_line()
+		elif _note.visible:
 			_note.visible = false
 		else:
 			floor_server.save_progress()
 			_go("res://client/city.tscn")
 
 
+## La siguiente línea del diálogo (o se cierra).
+func _next_line() -> void:
+	_talk.visible = not _lines.is_empty()
+	if _talk.visible:
+		var line: Array = _lines.pop_front()
+		_talk_name.text = String(line[0])
+		_talk_line.text = String(line[1])
+
+
 func _go(path: String) -> void:
 	if _leaving:
 		return
 	_leaving = true
-	saved_advance = floor_server.advance()
 	Loading.change_scene(get_tree(), path)
 
 
@@ -130,7 +160,13 @@ func _read_input() -> Dictionary:
 	if state["player"]["class"] != KitPanel.hero_class:
 		message["kit"] = {}  # el kit elegido es de otra clase: vale el que trae la partida
 	if not scripted_input.is_valid():
-		message["actions"]["interact"] = Input.is_physical_key_pressed(KEY_E)
+		var key := Input.is_physical_key_pressed(KEY_E)
+		if _talk.visible:  # E pasa las líneas, no usa lo que haya delante
+			if key and not _key_before:
+				_next_line()
+			message["actions"].erase("s2")
+		message["actions"]["interact"] = key and not _talk.visible
+		_key_before = key
 	return message
 
 
@@ -142,8 +178,11 @@ func _physics_process(delta: float) -> void:
 	var before := _shown
 	_shown = {}
 	for enemy: Dictionary in state["enemies"]:
-		while foes.size() <= int(enemy["uid"]):  # los que llama un jefe a media pelea
-			foes.append(_make_foe(String(enemy["kind"])))
+		var uid := int(enemy["uid"])
+		if uid >= foes.size():
+			foes.resize(uid + 1)  # los que llama un jefe a media pelea
+		if foes[uid] == null:
+			foes[uid] = _make_foe(String(enemy["kind"]))
 		_shown[int(enemy["uid"])] = enemy
 	for uid: int in before.keys() + _shown.keys():
 		var on := _shown.has(uid)
@@ -173,8 +212,13 @@ func _physics_process(delta: float) -> void:
 
 func _on_floor_event(event: Dictionary) -> void:
 	match String(event["t"]):
+		"dialog":
+			_lines = (event["lines"] as Array).duplicate()
+			_next_line()
 		"enemy_died":
 			var uid := int(event["uid"])
+			if uid >= foes.size() or foes[uid] == null:
+				return
 			_take(uid)
 			foe.die(_at(event["from"], 0.0))
 			fx.stop(_warning)
@@ -234,6 +278,13 @@ func _process(delta: float) -> void:
 		fx.opened(fighter, enemy["opened"] if enemy["alive"] else 0.0)
 	_update_camera()
 	scenery.fade_occluders(hero.position + Vector3.UP, camera.global_transform.basis.z)
+	var seen_foes: Array = []
+	for uid: int in _shown:
+		var at: Vector3 = foes[uid]["fighter"].position
+		if _shown[uid]["alive"] and at.distance_to(hero.position) < 11.0:
+			seen_foes.append(at + Vector3.UP)
+	seen_foes.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(hero.position) < b.distance_squared_to(hero.position))
+	scenery.reveal_foes(seen_foes)
 	var seen: Dictionary = _shown.get(_near, {})
 	if not seen.is_empty() and (seen["state"] == EnemySim.State.IDLE or not seen["alive"]):
 		seen = {}
@@ -248,6 +299,10 @@ func _process(delta: float) -> void:
 			skills[slot[0]] = {"name": "Bloqueada", "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
 	shown["skills"] = skills
 	hud.refresh(delta, shown, seen, threat)
+	for person in _people:  # herido: rodilla en tierra
+		person.visible = person.position.distance_to(hero.position) < 20.0
+		if person.visible:
+			person.pose(delta, Vector3.ZERO, false, false, true, "opened")
 	_refresh_drops()
 	_refresh_ui(me)
 
@@ -295,8 +350,33 @@ func _label(size: int, parent: Node) -> Label:
 
 
 func _make_ui() -> void:
-	_bag = _label(15, hud)
-	_bag.position = Vector2(14, 90)
+	_goal = _label(19, hud)
+	_goal.position = Vector2(14, 62)
+	_bag = _label(14, hud)
+	_bag.position = Vector2(14, 112)
+	_arrow = _label(26, hud)
+	_arrow.text = "➤"
+	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
+	_talk = PanelContainer.new()
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(ArenaHud.PANEL, 0.94)
+	back.set_corner_radius_all(10)
+	back.set_content_margin_all(14)
+	_talk.add_theme_stylebox_override("panel", back)
+	_talk.position = Vector2(290, 455)
+	_talk.custom_minimum_size = Vector2(700, 110)
+	_talk.visible = false
+	hud.add_child(_talk)
+	var rows := VBoxContainer.new()
+	_talk.add_child(rows)
+	_talk_name = _label(16, rows)
+	_talk_name.add_theme_color_override("font_color", ArenaHud.GOLD)
+	_talk_line = _label(19, rows)
+	_talk_line.custom_minimum_size = Vector2(670, 0)
+	_talk_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var hint := _label(12, rows)
+	hint.text = "E seguir · Esc cerrar"
+	hint.add_theme_color_override("font_color", ArenaHud.DIM)
 	_prompt = _label(17, hud)
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
@@ -320,7 +400,10 @@ func _make_ui() -> void:
 
 
 func _refresh_ui(me: Dictionary) -> void:
-	var lines := PackedStringArray(["Bosque del Cuervo  ·  quedan %d bandidos" % state["bandits"]])
+	var goal: Dictionary = state["objective"]
+	_goal.text = "Bosque del Cuervo  ·  %s\n%s" % [goal["act"], goal["text"]] if not String(goal["text"]).is_empty() else "Bosque del Cuervo"
+	_point(goal["at"])
+	var lines := PackedStringArray()
 	var materials: Dictionary = state["materials"]
 	for name: String in materials:
 		lines.append("%s  %d" % [name, materials[name]])
@@ -330,11 +413,29 @@ func _refresh_ui(me: Dictionary) -> void:
 	_progress.visible = not focus.is_empty() and float(focus.get("progress", 0.0)) > 0.0
 	if _prompt.visible:
 		var verb: String = {"chest": "Abrir el cofre", "ore": "Picar", "herb": "Recoger", "wood": "Talar", "note": "Leer",
-				"bonfire": "Encender la hoguera", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
+				"bonfire": "Encender la hoguera", "npc": "Hablar con", "clue": "Examinar", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
 		var name := String(focus["name"])
 		_prompt.text = "[E]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
 		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 2.2)
 		_prompt.position = spot - Vector2(_prompt.size.x * 0.5, 24)
 		_progress.position = spot + Vector2(-60, 4)
 		_progress.value = focus.get("progress", 0.0)
+	_prompt.visible = _prompt.visible and not _talk.visible
 	_veil.color.a = move_toward(_veil.color.a, 0.0 if me["alive"] else 0.65, 0.02)
+
+
+## Flecha en el borde de la pantalla hacia el objetivo, cuando no se ve.
+func _point(at: Array) -> void:
+	_arrow.visible = false
+	if at.is_empty():
+		return
+	var size := get_viewport().get_visible_rect().size
+	var spot := camera.unproject_position(_at(at, 0.0) + Vector3.UP * 0.8)
+	if Rect2(Vector2.ZERO, size).grow(-60).has_point(spot):
+		return
+	var dir := (spot - size * 0.5).normalized()
+	var reach := minf((size.x * 0.5 - 50.0) / maxf(absf(dir.x), 0.001), (size.y * 0.5 - 90.0) / maxf(absf(dir.y), 0.001))
+	_arrow.visible = true
+	_arrow.pivot_offset = _arrow.size * 0.5
+	_arrow.position = size * 0.5 + dir * reach - _arrow.size * 0.5
+	_arrow.rotation = dir.angle()
