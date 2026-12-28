@@ -161,9 +161,9 @@ func _walk() -> void:
 				break
 			heading = to.normalized()
 			world.player.health = world.player.max_health
-			RenderingServer.render_loop_enabled = tick % 8 >= 6
+			RenderingServer.render_loop_enabled = tick % 24 == 23
 			await get_tree().process_frame
-			if tick % 8 == 7:
+			if tick % 24 == 23:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [dir, frame])
 				frame += 1
