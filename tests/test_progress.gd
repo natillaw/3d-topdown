@@ -124,7 +124,7 @@ func _test_screen() -> void:
 	root.add_child(city)
 	current_scene = city
 	await frames()
-	check(city.hero.gear.has("chest") and not city.inventory.visible, "el héroe nuevo va vestido")
+	check(_garments(city.hero) > 0 and not city.inventory.visible, "el héroe nuevo va vestido")
 	bare(city.server)
 	await frames()
 	check(city.hero.gear.is_empty(), "y sin nada va en ropa interior")
@@ -134,7 +134,7 @@ func _test_screen() -> void:
 	click(city.inventory.cell_at(2).get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	await frames()
 	check(city.server.world.player.equipment.has("chest"), "clic derecho equipa")
-	check(city.hero.gear.has("chest"), "y el héroe lo lleva puesto")
+	check(_garments(city.hero) > 0, "y el héroe lo lleva puesto")
 	click(city.inventory.cell_at(1).get_global_rect().get_center(), MOUSE_BUTTON_LEFT, true)
 	await frames()
 	check(city.server.world.player.equipment.has("head"), "doble clic equipa")
@@ -330,7 +330,7 @@ func _test_looks() -> void:
 		var seen := 0
 		for material: String in GearLook.data()["items"]:
 			seen += int(entry["id"] in GearLook.data()["items"][material])
-		if seen != int(GearLook.data()["slots"].has(entry["slot"])):
+		if seen != int(GearLook.data()["slots"].has(entry["slot"]) or entry["slot"] == "back"):  # la capa también se ve
 			missing.append(entry["id"])
 	check(missing.is_empty(), "cada objeto que se ve tiene un material y solo uno: %s" % [missing])
 	var worn := GearLook.pieces({"chest": {"id": "plate_cuirass"}, "feet": {"id": "iron_boots"}, "ring": {"id": "copper_ring"}})
@@ -341,9 +341,11 @@ func _test_looks() -> void:
 	root.add_child(character)
 	character.build()
 	GearLook.dress(character, {"chest": {"id": "padded_robe", "rarity": "epic"}})
-	check(character.gear == {"chest": "knight"}, "el personaje se viste")
+	check(character.gear.is_empty() and _garments(character) > 4, "la túnica es ropa propia, no las placas")
 	GearLook.dress(character, {})
-	check(character.gear.is_empty(), "y sin nada va en ropa interior")
+	check(character.gear.is_empty() and _garments(character) == 0, "y sin nada va en ropa interior")
+	GearLook.dress(character, {"chest": {"id": "plate_cuirass"}})
+	check(character.gear == {"chest": "knight", "hands": "knight"}, "las placas sí son las piezas 3D")
 
 	var heads: Array = []
 	for entry: Dictionary in ItemCatalog.items():
@@ -362,3 +364,7 @@ func _test_looks() -> void:
 		GearLook.dress(bare_head, {"head": {"id": "iron_barbuta"}})
 		check(bare_head.gear.has("head") and not _shows(bare_head, "Face_joven"), "el yelmo de metal la tapa")
 		bare_head.free()
+
+
+func _garments(character: LowpolyCharacter) -> int:
+	return character.skeleton.get_children().filter(func(n: Node) -> bool: return n.has_meta(Garments.GROUP) and not n.is_queued_for_deletion()).size()
