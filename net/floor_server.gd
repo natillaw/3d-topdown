@@ -19,6 +19,7 @@ var layout: FloorLayout
 var checkpoint := 0
 var time := 0.0
 var acts: Acts
+var inventory: InventoryApi
 ## Materiales ganados desde la última hoguera: la muerte se lleva una parte.
 var since_fire: Dictionary = {}
 
@@ -58,6 +59,7 @@ func _init(seed_value := 1, options := {}) -> void:
 	_placed = world.enemies.size()
 	_watch_enemies(0)
 	player.material_gained.connect(_on_material)
+	inventory = InventoryApi.new(player)
 	if not save_path.is_empty():
 		restore(ProgressStore.load_floor(floor_number, save_path))
 	world.interacted.connect(_on_used)
@@ -277,6 +279,11 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	world.step(delta)
 	time += delta
 	_watch_enemies(_known)
+	# Los talentos solo se eligen junto a una hoguera.
+	var order: Variant = message.actions.get("inventory")
+	if at_fire() and order is Dictionary and order.get("op") == "talent" and inventory.apply(order):
+		save_progress()
+	_events.append_array(inventory.take_events())
 	for step: Dictionary in acts.active():
 		if step["type"] == "reach" and world.player.alive and world.player.position.distance_to(_cell(layout.grid, step["at"])) <= float(step.get("radius", 4)) * 32.0:
 			_say(String(step.get("dialog", "")))
@@ -469,7 +476,8 @@ func snapshot() -> Dictionary:
 		left += int(enemy.alive)
 	return {"tick": world.tick, "player": _view(player), "enemies": foes, "projectiles": _projectile_views(), "zones": _zone_views(),
 		"objects": objects, "drops": drops, "focus": focus, "materials": materials, "bandits": left, "time": time,
-		"objective": _objective(), "events": _events.duplicate()}
+		"objective": _objective(), "talents": inventory.snapshot()["talents"], "at_fire": at_fire(),
+		"events": _events.duplicate()}
 
 
 ## Lo que hay que hacer ahora: acto, texto (con la cuenta) y hacia dónde (px), si hay un sitio.
@@ -494,3 +502,7 @@ func _objective() -> Dictionary:
 			if at == null or point.distance_squared_to(from) < (at as Vector2).distance_squared_to(from):
 				at = point
 	return {"act": acts.act_title(), "text": text, "at": [] if at == null else [at.x, at.y]}
+
+
+func at_fire() -> bool:
+	return _objects.any(func(o: Dictionary) -> bool: return o["kind"] == "bonfire" and o["pos"].distance_to(world.player.position) < 96.0)

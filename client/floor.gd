@@ -3,6 +3,8 @@ extends "res://client/arena.gd"
 ## Manda la entrada a net/floor_server.gd y dibuja lo que devuelve. Para usar el código de la arena, que habla de
 ## un solo rival (`foe`), antes de cada cosa se "pone delante" al bandido del que se trata.
 
+const TalentPanel := preload("res://client/talent_panel.gd")
+const LevelUpToast := preload("res://client/level_up_toast.gd")
 const FloorServer := preload("res://net/floor_server.gd")
 const Forest := preload("res://client/world/forest_scenery.gd")
 const Loading := preload("res://client/art/loading.gd")
@@ -33,6 +35,9 @@ var _talk: PanelContainer
 var _talk_name: Label
 var _talk_line: Label
 var _lines: Array = []
+var talents := TalentPanel.new()
+var toast := LevelUpToast.new()
+var _order: Variant = null  # talento elegido, pendiente de mandar
 var _people: Array[Fighter] = []  # quien habla en el piso (el guía herido)
 var _key_before := false
 
@@ -128,8 +133,12 @@ func _fighter_of(who: Dictionary) -> Node3D:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
+		talents.visible = not talents.visible and state["at_fire"]
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		if _talk.visible:
+		if talents.visible:
+			talents.visible = false
+		elif _talk.visible:
 			_lines = []
 			_next_line()
 		elif _note.visible:
@@ -167,6 +176,12 @@ func _read_input() -> Dictionary:
 			message["actions"].erase("s2")
 		message["actions"]["interact"] = key and not _talk.visible
 		_key_before = key
+		if talents.visible:  # eligiendo, el héroe se queda quieto
+			message["move_dir"] = [0.0, 0.0]
+			message["actions"] = {}
+	if _order != null:
+		message["actions"]["inventory"] = _order
+		_order = null
 	return message
 
 
@@ -212,6 +227,8 @@ func _physics_process(delta: float) -> void:
 
 func _on_floor_event(event: Dictionary) -> void:
 	match String(event["t"]):
+		"level_up":
+			toast.show_level(int(event["level"]), event["gains"], event["pick"])
 		"dialog":
 			_lines = (event["lines"] as Array).duplicate()
 			_next_line()
@@ -357,6 +374,9 @@ func _make_ui() -> void:
 	_arrow = _label(26, hud)
 	_arrow.text = "➤"
 	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
+	hud.add_child(toast)
+	hud.add_child(talents)
+	talents.order.connect(func(command: Dictionary) -> void: _order = command)
 	_talk = PanelContainer.new()
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(ArenaHud.PANEL, 0.94)
@@ -403,10 +423,15 @@ func _refresh_ui(me: Dictionary) -> void:
 	var goal: Dictionary = state["objective"]
 	_goal.text = "Bosque del Cuervo  ·  %s\n%s" % [goal["act"], goal["text"]] if not String(goal["text"]).is_empty() else "Bosque del Cuervo"
 	_point(goal["at"])
+	talents.show_state(state["talents"])
+	if not state["at_fire"]:
+		talents.visible = false
 	var lines := PackedStringArray()
 	var materials: Dictionary = state["materials"]
 	for name: String in materials:
 		lines.append("%s  %d" % [name, materials[name]])
+	if state["talents"]["free"] > 0 and not (state["talents"]["offer"] as Array).is_empty():
+		lines.append("Talento por elegir: T " + ("aquí, en la hoguera" if state["at_fire"] else "junto a una hoguera"))
 	_bag.text = "\n".join(lines)
 	var focus: Dictionary = state["focus"]
 	_prompt.visible = not focus.is_empty()

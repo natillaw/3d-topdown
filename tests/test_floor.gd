@@ -89,6 +89,7 @@ func _initialize() -> void:
 	_test_objects()
 	_test_death()
 	_test_act_one()
+	_test_talents()
 	var args := OS.get_cmdline_user_args()
 	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue"])):
 		_test_bot(hero, 1)
@@ -124,6 +125,24 @@ func _test_act_one() -> void:
 	check(server.acts.index == 1 and has_event(events, "dialog"), "el acto 1 se termina en el alto")
 	var again := FloorServer.new(1, {"save_path": PATH})
 	check(again.acts.index == 1 and not again.acts.is_active("guide"), "y el avance queda en disco")
+
+
+## Se sube de nivel con los actos; el talento solo se elige en una hoguera.
+func _test_talents() -> void:
+	var server := FloorServer.new(1, {"class": "warrior"})
+	_calm(server)
+	var me: PlayerSim = server.world.player
+	me.set_level(1)
+	me.grant_xp(Progression.xp_to_next(1))
+	var state: Dictionary = server.tick(input())
+	check(has_event(state["events"], "level_up") and not (state["talents"]["offer"] as Array).is_empty(), "al subir a nivel 2 avisa y ofrece talento")
+	var order := {"inventory": {"op": "talent", "id": state["talents"]["offer"][0]["id"]}}
+	me.position = server.layout.player_spawn + Vector2(400, -200)
+	server.tick(input(order))
+	check(me.talents.is_empty(), "lejos de una hoguera no se elige")
+	me.position = server._objects.filter(func(o: Dictionary) -> bool: return o["kind"] == "bonfire")[0]["pos"] + Vector2(0, 40)
+	server.tick(input(order))
+	check(me.talents.size() == 1, "junto a la hoguera, sí")
 
 
 func _step_objects(server: RefCounted, step: String) -> Array:
@@ -366,6 +385,11 @@ func _test_bot(hero: String, seed_value: int) -> void:
 					print("    %s %s casilla %s vida %d estado %d" % [e.def_id, e.group, Vector2i(e.position / 32.0), e.health, e.state])
 			break
 	sim.free()
+	var from_acts := 0
+	for i in server.acts.index:
+		from_acts += int(server.acts.acts[i].get("xp", 0))
+	var gained := Progression.total_xp_for_level(me.level) + me.xp
+	print("  XP: %d en total, %d de actos, %d de bajas" % [gained, from_acts, gained - from_acts])
 	var captain_dead := not server.world.enemies.any(func(e: EnemySim) -> bool: return e.alive and e.def_id == &"crow_captain")
 	print("  %s: nivel %d -> %d, %.1f min (%.1f peleando), %.0f m andados, muertes %d %s" % [hero, start_level, me.level,
 			ticks / 3600.0, fighting / 3600.0, walked / 40.0, total, deaths])
