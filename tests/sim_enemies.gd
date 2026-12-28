@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/sim_enemies.gd -- [semillas] [grupos, separados por comas] [clases]
 ## Los enemigos humanos del piso 1 con los números del piso (no es una prueba): grupos y el capitán, con los mismos bots de
-## los otros simuladores, personaje de nivel 2 y sin equipo. Imprime victorias, tiempo, vida perdida, cuánto tarda en caer
+## los otros simuladores, personaje de nivel 2 con las piezas de inicio (data/starter_gear.json). Imprime victorias, tiempo, vida perdida, cuánto tarda en caer
 ## el espadachín desde su primer golpe y cuántos enemigos llegan a atacar a la vez.
 
 const Warrior := preload("res://tests/sim_combat.gd")
@@ -29,6 +29,11 @@ static func stage(seed_value: int, kinds: Array, hero := "warrior", level := LEV
 	server._set_class(0, hero)
 	var me := server.world.player
 	me.set_level(level)
+	ProgressStore._give_starter(me)  # con las piezas de inicio puestas, como llega el jugador
+	me.last_combat_tick = -100000  # recién llegado: puede cambiarse
+	while not me.bag.is_empty() and me.equip_from_bag(0) == "":
+		pass
+	assert(me.bag.is_empty(), "no se pudo vestir: %s" % me.equip_reason(0))
 	me.reset(Vector2(480, 660))
 	var layout := FloorLayout.new()
 	layout.kind = FloorLayout.KIND_FLOOR

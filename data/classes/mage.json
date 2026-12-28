@@ -6,7 +6,7 @@
 	"description": "Manda en el terreno: sus hechizos se ven venir y por eso pegan tanto. Cada uno le deja un orbe.",
 	"main_stat": "intellect",
 	"resource": {
-		"name": "Mana",
+		"name": "Maná",
 		"kind": "mana",
 		"max": 100,
 		"start": 100,

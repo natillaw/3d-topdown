@@ -10,6 +10,8 @@ instance uniform vec4 mid_color = vec4(1.0);
 instance uniform vec4 edge_color = vec4(0.0, 0.0, 0.0, 1.0);
 instance uniform vec4 data = vec4(0.0);        // x forma, y avance 0..1, z argumento, w semilla
 
+varying float size;  // radio del aviso en metros
+
 const float TAU_F = 6.28318531;
 
 float brush_at(vec2 uv) {
@@ -20,6 +22,10 @@ float segment(vec2 p, vec2 a, vec2 b) {
 	vec2 pa = p - a;
 	vec2 ba = b - a;
 	return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
+}
+
+void vertex() {
+	size = length(MODEL_MATRIX[0].xyz);
 }
 
 void fragment() {
@@ -156,8 +162,10 @@ void fragment() {
 			inside = min(1.0 - abs(p.x), 1.0 - abs(p.y)) * max(arg, 0.3);
 			progress = (p.y + 1.0) * 0.5;
 		}
-		inside += fine * 0.04;
-		float border = min(inside, 0.075 + n * 0.05 - inside);
+		// El borde va en proporción al radio: en un aviso enorme (una andanada) se afina para no pasar de ~15 cm.
+		float thin = shape == 13 ? 1.0 : min(1.0, 2.0 / max(size, 0.01));
+		inside += fine * 0.04 * thin;
+		float border = min(inside, (0.075 + n * 0.05) * thin - inside);
 		float filled = min(inside, t - progress + n * 0.12);
 		body = max(border, inside);
 		heat = border > 0.0 ? 0.55 : 0.0;

@@ -28,6 +28,8 @@ func _initialize() -> void:
 	test_effects()
 	test_order()
 	test_pace()
+	test_floor_xp()
+	test_piece()
 	print("FALLOS: %d" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -131,21 +133,30 @@ func test_order() -> void:
 	check(up.size() == 1 and "Fuerza" in up[0]["gains"], "el aviso de nivel dice lo que sube")
 
 
-## Ritmo: vueltas al bosque del piso 1 (22 bandidos, 882 de XP base) repetidas por los pisos 1 a 10, con racha
-## ~1,15 y el recorte por ir sobrado. 1,5 vueltas son unos 30 minutos.
+## Ritmo: el bosque del piso 1 (22 bandidos, 882 de XP base) repetido en los pisos 1 a 10, con racha ~1,15, los
+## actos de cada piso una vez y el recorte por ir sobrado. Devuelve [niveles, parte de la XP que sale de actos].
 func pace(clears: float) -> Array:
 	var level := 1
 	var xp := 0.0
 	var levels: Array = []
+	var killed := 0.0
+	var achieved := 0.0
 	for floor_number in range(1, 11):
-		for kill in roundi(22 * clears):
+		for step in roundi(22 * clears) + 4:
 			var factor := clampf(1.0 - 0.4 * float(level - floor_number - 1), 0.1, 1.0)
-			xp += TowerCatalog.kill_xp(floor_number, 882.0 / 22.0) * factor * 1.15
+			var gain := 0.0
+			if step < roundi(22 * clears):
+				gain = TowerCatalog.kill_xp(floor_number, 882.0 / 22.0) * factor * 1.15
+				killed += gain
+			else:
+				gain = TowerCatalog.completion_xp(floor_number) * 0.25 * factor
+				achieved += gain
+			xp += gain
 			while xp >= Progression.xp_to_next(level):
 				xp -= Progression.xp_to_next(level)
 				level += 1
 		levels.append(level)
-	return levels
+	return [levels, achieved / (achieved + killed)]
 
 
 func test_pace() -> void:
@@ -153,8 +164,41 @@ func test_pace() -> void:
 	for level in range(1, 11):
 		print("     %5d | %6d | %7d" % [level, Progression.xp_to_next(level), Progression.total_xp_for_level(level)])
 	for clears: float in [1.0, 1.5, 2.0]:
-		print("     %.1f vueltas por piso, nivel al acabar los pisos 1 a 10: %s" % [clears, pace(clears)])
-	var usual := pace(1.5)
-	check(usual[0] == 2 or usual[0] == 3, "en el piso 1 se sube una o dos veces")
-	check(usual[-1] >= 9 and usual[-1] <= 11, "los pisos 1 a 10 dejan hacia el nivel 10")
-	check(pace(1.0)[0] == 2, "la primera subida llega en la primera vuelta")
+		var result := pace(clears)
+		print("     %.1f vueltas por piso, nivel al acabar los pisos 1 a 10: %s; de actos %d %%" % [clears, result[0], roundi(result[1] * 100.0)])
+		check(result[0][0] >= 2 and result[0][0] <= 3, "con %.1f vueltas, en el piso 1 se sube una o dos veces" % clears)
+		check(result[0][-1] >= 9 and result[0][-1] <= 11, "con %.1f vueltas, los pisos 1 a 10 dejan hacia el nivel 10" % clears)
+		check(result[1] >= 0.5, "con %.1f vueltas, al menos la mitad de la XP sale de actos" % clears)
+
+
+## La experiencia de los actos: la da quien lleva el piso, y pesa al menos la mitad.
+func test_floor_xp() -> void:
+	var player := player_of("warrior", 1)
+	var given := player.grant_floor_xp(1, 0.25)
+	check(given == roundi(TowerCatalog.completion_xp(1) * 0.25) and player.xp == given, "un acto da su parte de la XP del piso")
+	player.grant_floor_xp(1, 0.75)
+	player.grant_xp(roundi(TowerCatalog.kill_xp(1, 882.0)))
+	check(player.level == 2, "una vuelta al piso 1 con sus actos sube de nivel")
+	var high := player_of("warrior", 8)
+	check(high.grant_floor_xp(1) < TowerCatalog.completion_xp(1) / 5, "yendo sobrado apenas da")
+
+
+## El aviso y los talentos como pieza suelta, con las dos líneas que usa una escena.
+func test_piece() -> void:
+	var piece: Control = load("res://client/level_ui.gd").new()
+	var server := CityServer.new()
+	server.world.player.set_level(2)
+	var input := InputMessage.new().to_dict()
+	piece.put_order(input)
+	piece.show_state(server.tick(input))
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.physical_keycode = KEY_T
+	piece._unhandled_input(key)
+	check(piece.is_open() and not piece.hint.visible, "T abre los talentos")
+	piece.panel.choose(0)
+	input = InputMessage.new().to_dict()
+	piece.put_order(input)
+	piece.show_state(server.tick(input))
+	check(server.world.player.talents.size() == 1, "elegir en la pieza llega al servidor")
+	piece.free()

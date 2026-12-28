@@ -134,7 +134,7 @@ func _refresh() -> void:
 
 func _row(parent: Control, entry: Dictionary, title: String, note: String, color: Color) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = 46
+	row.custom_minimum_size.y = 50
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
 	var icon := Control.new()
@@ -158,8 +158,7 @@ func _row(parent: Control, entry: Dictionary, title: String, note: String, color
 			continue
 		var label := Label.new()
 		label.text = line[0]
-		label.clip_text = true
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_color_override("font_color", line[1])
 		label.add_theme_font_size_override("font_size", line[2])
 		text.add_child(label)
