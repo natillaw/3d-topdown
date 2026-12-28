@@ -10,6 +10,8 @@ const MageSim := preload("res://tools/sim_mage.gd")
 const RogueSim := preload("res://tests/sim_rogue.gd")
 
 const LEVEL := 2
+var fired := 0  # veces que ha saltado un talento
+var talents: Array = []  # los que lleva puestos (tests/sim_talents.gd)
 const LIMIT := 150.0
 const DT := 1.0 / 60.0
 const GROUPS := {
@@ -116,6 +118,10 @@ func _look(server: LocalServer, target: EnemySim, missed: Dictionary) -> Diction
 func fight(seed_value: int, group: String, hero: String, skilled: bool, stats: Dictionary) -> Dictionary:
 	var server := stage(seed_value, GROUPS[group], hero)
 	var me := server.world.player
+	for id: String in talents:
+		me.talents[id] = 1
+	me._rebuild_keeping_health()
+	me.trait_fired.connect(func(_data: Dictionary) -> void: fired += 1)
 	var bot := _bot(hero, seed_value, skilled)
 	if hero == "mage":
 		me.choose_kit(bot.kit)

@@ -8,12 +8,16 @@ const HEIGHT := 1.0  # a qué altura vuela un proyectil sobre su suelo (m)
 
 var _projectiles := {}  # id -> Node3D
 var _zones := {}
+var _labels: Array = []
 
 
 ## `owners`: índice del jugador -> ClassFx (o null).
 func apply(state: Dictionary, owners: Dictionary) -> void:
 	_sync(_projectiles, state.get("projectiles", []), owners, false)
 	_sync(_zones, state.get("zones", []), owners, true)
+	for event: Dictionary in state.get("events", []):
+		if event["t"] == "trait":
+			_trait(event)
 
 
 func _sync(nodes: Dictionary, list: Array, owners: Dictionary, zone: bool) -> void:
@@ -81,3 +85,68 @@ func _zone(data: Dictionary) -> Node3D:
 	var holder := Node3D.new()
 	holder.add_child(node)
 	return holder
+
+
+# --- Talentos de combate --------------------------------------------------------
+
+const TRAIT_COLORS := {"wave": "ffd47a", "jump": "ffe9b0", "mark": "ff5a5a", "heal": "7ee08a", "shield": "8fd0ff", "empower": "ff9a3c",
+		"slow": "9fe4ff", "bleed": "d8404a"}
+
+
+## Un talento ha saltado: se dibuja lo que hace y su nombre encima, un momento.
+func _trait(event: Dictionary) -> void:
+	var color := Color(String(TRAIT_COLORS[event["kind"]]))
+	var from := Vector3(event["from"][0] * PX, 0.08, event["from"][1] * PX)
+	var to := Vector3(event["to"][0] * PX, 0.08, event["to"][1] * PX)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	paint.albedo_color = color
+	var node := MeshInstance3D.new()
+	node.material_override = paint
+	add_child(node)
+	var time := 0.45
+	var tween := create_tween().set_parallel()
+	if event["kind"] == "jump":
+		var beam := BoxMesh.new()
+		beam.size = Vector3(0.09, 0.09, maxf(from.distance_to(to), 0.1))
+		node.mesh = beam
+		node.position = from.lerp(to, 0.5) + Vector3.UP * 0.8
+		if from.distance_to(to) > 0.01:
+			node.basis = Basis.looking_at(to - from)
+		tween.tween_property(node, "scale", Vector3(0.2, 0.2, 1.0), time)
+	else:
+		var ring := TorusMesh.new()
+		var radius: float = maxf(float(event["radius"]) * PX, 0.2)
+		ring.inner_radius = radius - 0.16
+		ring.outer_radius = radius
+		node.mesh = ring
+		node.position = to
+		node.scale = Vector3(0.25, 0.2, 0.25)
+		if event["kind"] == "mark":  # la marca se queda mientras dura
+			time = minf(float(event["duration"]), 2.0)
+			node.scale = Vector3(1.6, 0.2, 1.6)
+			tween.tween_property(node, "scale", Vector3(1.0, 0.2, 1.0), 0.3)
+		else:
+			tween.tween_property(node, "scale", Vector3(1.0, 0.2, 1.0), 0.22).set_ease(Tween.EASE_OUT)
+			if event["kind"] in ["heal", "shield", "empower"]:
+				tween.tween_property(node, "position:y", 1.6, time)
+	tween.tween_property(paint, "albedo_color:a", 0.0, time).set_ease(Tween.EASE_IN)
+	var label := Label3D.new()
+	label.text = String(event["name"])
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = color
+	label.font_size = 48
+	label.outline_size = 10
+	label.pixel_size = 0.006
+	# Los avisos que saltan a la vez se apilan en vez de pisarse.
+	_labels = _labels.filter(func(other) -> bool: return is_instance_valid(other) and not other.is_queued_for_deletion())
+	label.position = to + Vector3.UP * (2.1 + 0.4 * _labels.size())
+	_labels.append(label)
+	add_child(label)
+	var rise := label.create_tween()
+	rise.tween_property(label, "position:y", label.position.y + 0.4, 0.8)
+	rise.tween_callback(label.queue_free)
+	tween.chain().tween_callback(node.queue_free)
+

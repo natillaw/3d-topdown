@@ -42,6 +42,7 @@ signal materials_changed()
 signal material_gained(id: String, amount: int)
 signal xp_changed(xp: int, to_next: int, level: int)
 signal talents_changed
+signal trait_fired(data: Dictionary)  # un talento de combate ha saltado (para dibujarlo)
 signal leveled_up(new_level: int, unlocked: Array)
 signal loadout_changed()
 signal class_changed(class_id: String)
@@ -371,6 +372,7 @@ signal orb_obtained(orb_id: String)
 var talents: Dictionary = {}
 var subclass: String = ""
 var _talent_bonus: Dictionary = {}
+var traits := TalentTraits.new(self)
 ## Curacion al golpear de la subclase (Berserker): ventana de 1 s con tope.
 var _heal_window_tick: int = 0
 var _heal_window_total: float = 0.0
@@ -1641,11 +1643,13 @@ func _start_dodge(delta_for_start: float) -> void:
 	dodge_time = delta_for_start
 	_dodge_hit = {}
 	cooldown_dodge = float(mob["cooldown"]) * _talent_mult("mobility_cooldown_pct", 0.2)
+	var left_from := position
 	if _is_teleporting(mob):
 		# Teletransporte de verdad: salta de golpe al punto libre mas lejano del trayecto, por encima de agua y obstaculos.
 		position = world.blink_destination(position, dodge_dir, float(mob["distance"]), RADIUS) if world != null else position + dodge_dir * float(mob["distance"])
 	_gain_ultimate(float(_ult_cfg().get("on_dodge", 0.0)))
 	class_kit.dodged()
+	traits.fire("dodge", {"from": left_from})
 	dodge_started.emit(dodge_dir)
 
 
@@ -2203,7 +2207,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	var opened: bool = target.get("opening") != null and target.opening.left > 0.0
 	if opened and skill.has("finisher"):
 		damage *= 1.0 + float(skill["finisher"].get("damage_bonus", 0.0))
-	damage *= _talent_damage_mult(target, behind)
+	damage *= _talent_damage_mult(target, behind) * traits.damage_mult(target)
 	if skill.has("bonus_vs") and target.get("statuses") != null and (target.statuses as StatusSet).has(String(skill["bonus_vs"]["status"])):
 		damage *= float(skill["bonus_vs"]["mult"])
 	if skill.has("execute") and target.get("max_health") != null and float(target.health) <= float(target.max_health) * float(skill["execute"]["below"]):
@@ -2239,6 +2243,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 		grant_kill_xp(target)
 		_talent_on_kill()
 		_orb_drop_on_kill(target)
+		traits.fire("kill", {"target": target, "skill": skill, "behind": behind})
 	elif dealt > 0.0 and skill.has("on_hit") and target.has_method("apply_status"):
 		for effect: Dictionary in skill["on_hit"]:
 			target.apply_status(String(effect["id"]), float(effect["duration"]), float(effect.get("strength", 0.0)), position)
@@ -2269,6 +2274,7 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	_ult_extras_on_hit(cfg, target, skill, critical)
 	skill["guarded"] = guarded
 	class_kit.after_hit(target, skill, dealt, critical)
+	traits.fire("hit", {"target": target, "skill": skill, "behind": behind})
 
 	last_combat_tick = tick
 	attack_hit.emit(skill, target, dealt, critical, target.position)
@@ -2602,6 +2608,7 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 	if (is_invulnerable() or class_kit.untouchable()) and not is_dot:
 		last_guard = "evade"
 		class_kit.evaded(source_position)
+		traits.fire("evade")
 		attack_evaded.emit(source_position)
 		_gain_ultimate(float(_ult_cfg().get("on_evade", 0.0)))
 		return 0.0
@@ -2658,6 +2665,8 @@ func take_damage(amount: float, source_position: Vector2 = Vector2.ZERO, is_dot:
 		kill_streak = 0                                  # recibir un golpe corta la racha
 		streak_left = 0.0
 	damage_taken.emit(dealt, source_position, is_dot)
+	if dealt > 0.0 and not is_dot:
+		traits.fire("hurt")
 	class_kit.damaged(dealt, is_dot)
 
 	if health <= 0.0:
@@ -3274,6 +3283,7 @@ func _resolve_block(amount: float, source_position: Vector2) -> float:
 	if strong:
 		_trigger_vengeful()
 	attack_blocked.emit(source_position)
+	traits.fire("guard")
 	return amount * (1.0 - (float(mob["block_reduction"]) if strong else BLOCK_WEAK_REDUCTION))
 
 
@@ -3294,6 +3304,7 @@ func _on_parry(source_position: Vector2) -> void:
 	_gain_ultimate(float(_ult_cfg().get("on_parry", 12.0)))
 	_gain_resource(PARRY_RAGE)
 	_trigger_vengeful()
+	traits.fire("guard")
 	last_combat_tick = tick
 
 
