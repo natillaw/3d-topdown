@@ -383,6 +383,17 @@ func _snare() -> void:
 	foe.position = AT + Vector2.UP * 160.0
 	run(0.1)
 	check(foe.opening.left > 0.0 and kit_view()["traps"].is_empty(), "quien lo pisa queda abierto y el cepo se gasta")
+	stage(8.0, {"S2": "arc_snare"}, true)
+	var second := server.world.add_enemy(&"bandit_swordsman", AT + Vector2.LEFT * 300.0)
+	second.data["stats"]["speed"] = 0.0
+	second.data["attacks"] = []
+	second.data["ai"].erase("retaliate")
+	spot = AT + Vector2.UP * 160.0
+	run(1.2, {"s2": true})
+	second.position = AT + Vector2.UP * 160.0
+	run(0.1)
+	var sprung: Array = (kit_view()["ended"] as Array).filter(func(e: Dictionary) -> bool: return e["surface"] == "trap")
+	check(sprung.size() == 1 and sprung[0]["prey"] == {"enemy": 1}, "con dos enemigos, el cepo dice que atrapó al segundo")
 	stage(8.0, {"S2": "arc_snare"})
 	for i in 3:
 		me.cooldowns.clear()
@@ -419,6 +430,8 @@ func _rain() -> void:
 	foe.open(9.0, 4.0)
 	run(2.2, {"s3": true})
 	check(total() / weapon() > 2.9, "los abiertos atraen flechas (%.2f)" % (total() / weapon()))
+	var big := hits().filter(func(e: Dictionary) -> bool: return e["finisher"]).size()
+	check(big == 1, "la lluvia sobre un abierto celebra el remate una sola vez (%d)" % big)
 
 
 func _cover() -> void:
@@ -446,6 +459,24 @@ func _pvp() -> void:
 		server.tick_duel([input({"basic": true} if i < 36 else {}), rival_input])
 	check(foe.opening.helpless > 0.0 or foe.opening.left > 0.0 or foe.opening.immune > 0.0, "en duelo el perfecto abre")
 	check(foe.opening.helpless <= 0.5 and foe.opening.immune > 5.0, "en duelo abierto 0,5 s y 6 de inmunidad")
+	me.choose_kit({"S2": "arc_snare"})
+	me.cooldowns.clear()
+	me.resource.current_amount = 100.0
+	foe.opening.immune = 0.0
+	foe.opening.left = 0.0
+	foe.opening.helpless = 0.0
+	foe.position = AT + Vector2.UP * 400.0
+	var trap_message := InputMessage.new()
+	trap_message.aim_dir = Vector2.UP
+	trap_message.target_pos = AT + Vector2.UP * 160.0
+	trap_message.actions = {"s2": true}
+	for i in 70:
+		server.tick_duel([trap_message.to_dict() if i < 4 else input(), rival_input])
+	var laid: Array = server._view(me)["kit"]["traps"][0]["position"]
+	foe.position = Vector2(laid[0], laid[1])
+	server.tick_duel([input(), rival_input])
+	var mine: Array = (server._view(me)["kit"]["ended"] as Array).filter(func(e: Dictionary) -> bool: return e["surface"] == "trap")
+	check(mine.size() == 1 and mine[0]["prey"] == {"player": 1}, "en duelo el cepo dice que atrapó al rival")
 	var warrior := server.players[1]
 	var effective := func(p: PlayerSim) -> float: return p.max_health / (1.0 - p.armor_reduction())
 	print("     vida efectiva en duelo: arquero %.0f, guerrero %.0f (%.0f %%)" % [effective.call(me), effective.call(warrior), 100.0 * effective.call(me) / effective.call(warrior)])

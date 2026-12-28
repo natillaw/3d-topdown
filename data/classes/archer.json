@@ -198,7 +198,10 @@
 	"help_es": "WASD moverse · cursor apuntar · clic flecha (mantener: tensar, suelta en el destello) · clic der. salto\nQ E R habilidades · Tab cambiar kit · Esc menú",
 	"arena_look": {
 		"gear": ["chest", "hands", "legs", "boots"],
-		"dye": "#6d8f4e"
+		"paint": {
+			"tela": "#3a9460", "acero": "#60b67c", "acero_osc": "#8a5a30", "cuero": "#9a6232", "oro": "#f0962c", "rojo": "#e8702a",
+			"legs.tela": "#d0ae76", "legs.acero": "#c09a66", "hands.acero": "#a06a38", "boots.acero": "#7d4f2a"
+		}
 	},
 	"archer": {
 		"perfect": {

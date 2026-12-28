@@ -41,6 +41,8 @@ var _combo_target: Node3D
 var _combo_hits := 0
 var _combo_total := 0.0
 var _combo_left := 0.0
+var _combo_lift := 0.0
+var keep_clear: Node3D  # nuestro personaje: el rótulo de combo no lo tapa
 var _shake := 0.0
 var _shake_time := 0.0
 
@@ -267,16 +269,32 @@ func _process(delta: float) -> void:
 		var since := COMBO_RESET - _combo_left
 		_combo.visible = _combo_left > 0.0 and is_instance_valid(_combo_target) and _combo_target.visible
 		if _combo.visible:
-			_combo.position = _combo_target.position + Vector3.UP * 3.5
+			_place_combo(delta)
 			_combo.scale = Vector3.ONE * (1.0 + 0.3 * maxf(0.0, 1.0 - since / 0.14))
 			_combo.modulate.a = clampf(_combo_left / 0.35, 0.0, 1.0)
 			_combo.outline_modulate.a = _combo.modulate.a
+
+
+## Encima del rival; si ahí queda nuestro personaje (está detrás en pantalla), sube hasta librar su cabeza.
+## Solo se mueve en vertical y con suavidad: no baila de lado a lado.
+func _place_combo(delta: float) -> void:
+	var base := _combo_target.position + Vector3.UP * 3.5
+	var lift := 0.0
+	if is_instance_valid(keep_clear) and keep_clear != _combo_target:
+		var away := keep_clear.position - base
+		var up := away.dot(_view.y)  # cuánto queda su pie por encima del rótulo, en pantalla
+		var wide := 2.5 if _combo_lift > 0.01 else 2.2  # el rótulo mide 3 m de ancho; con margen para que no entre y salga
+		if absf(away.dot(_view.x)) < wide and up > -2.0 and up < 0.5:
+			lift = (up + 2.15) / _view.y.y
+	_combo_lift = move_toward(_combo_lift, lift, delta * 9.0)
+	_combo.position = base + Vector3.UP * _combo_lift
 
 
 func _count(target: Node3D, damage: float) -> void:
 	if _combo_left <= 0.0 or target != _combo_target:
 		_combo_hits = 0
 		_combo_total = 0.0
+		_combo_lift = 0.0
 	_combo_target = target
 	_combo_hits += 1
 	_combo_total += damage

@@ -224,7 +224,7 @@
 			],
 			"reach": 0.95,
 			"chain": 0.58,
-			"upper": false,
+			"upper": true,
 			"draw": [
 				0.08,
 				0.3
@@ -243,7 +243,7 @@
 			],
 			"reach": 0.93,
 			"chain": 0.56,
-			"upper": false,
+			"upper": true,
 			"draw": [
 				0.08,
 				0.32

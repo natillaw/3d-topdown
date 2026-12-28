@@ -51,6 +51,7 @@ var _star: Node3D                   # destello del tensado perfecto, en la punta
 var _star_age := 0.0
 var _held: Node3D                   # cepo cerrado sobre quien lo pisó
 var _held_left := 0.0
+var _prey: Node3D                    # a quién atrapó, según el servidor
 var _rng := RandomNumberGenerator.new()  # solo presentación
 var _total := 0.0                   # daño que lleva la lluvia, en un solo número
 var _total_left := 0.0
@@ -135,10 +136,14 @@ func event(e: Dictionary) -> bool:
 		"clip":
 			return true  # sin estela de espada
 		"hit":
-			if e["id"] != "arc_rain":
-				return false
-			_rain_hit(e)
-			return true
+			if e["id"] == "arc_rain":
+				_rain_hit(e)
+				if e["finisher"]:
+					_rain_payoff()
+				return true
+			if e["id"] == "arc_pierce" and e["finisher"]:
+				_shards(get_parent().call("_opponent_of", fighter))
+			return false  # el remate común (número dorado, ondas, suelo roto) lo pone CombatFx
 		"strike":
 			var feet := Vector3(e["pos"][0] * PX, e["z"] * PX, e["pos"][1] * PX)
 			var dir := Vector3(e["dir"][0], 0, e["dir"][1])
@@ -396,7 +401,8 @@ func _trap_node() -> Node3D:
 
 
 ## Salta: las mandíbulas se cierran en las piernas de quien lo pisó y se quedan con él mientras sigue abierto.
-func _spring(at: Vector3) -> void:
+func _spring(at: Vector3, who: Dictionary) -> void:
+	_prey = get_parent().call("_fighter_of", who)
 	if is_instance_valid(_held):
 		_held.queue_free()
 	_held = _trap_node()
@@ -421,9 +427,8 @@ func _spring(at: Vector3) -> void:
 func _tick_held(delta: float) -> void:
 	if not is_instance_valid(_held):
 		return
-	var prey: Node3D = get_parent().call("_target")
-	if _held.position.distance_to(prey.position) < 1.6:  # si se arrastra, la trampa va con él
-		_held.position = Vector3(prey.position.x, prey.position.y + 0.12, prey.position.z)
+	if _prey != null and _held.position.distance_to(_prey.position) < 1.6:  # si se arrastra, la trampa va con él
+		_held.position = Vector3(_prey.position.x, _prey.position.y + 0.12, _prey.position.z)
 	_held_left -= delta
 	if _held_left <= 0.0:
 		_held.queue_free()
@@ -461,9 +466,42 @@ func _tick_rains(kit: Dictionary) -> void:
 			_rims.erase(id)
 
 
+## La Lluvia sobre un abierto: su primer impacto no lleva un número que celebrar, así que se anuncia «¡Remate!».
+func _rain_payoff() -> void:
+	var victim: Node3D = get_parent().call("_opponent_of", fighter)
+	var chest := victim.position + Vector3.UP * 1.1
+	fx.art.impact(chest, "gold", 1.8)
+	fx.art.cracks(victim.position, 1.2, "ground")
+	fx.art.shockwave(victim.position, 2.2, "gold", 0.4, false)
+	fx.shake(0.17)
+	fx._number(victim.position + Vector3.UP * 2.7, "¡Remate!", GOLD, 1.3)  # sobre el total de la lluvia
+	_shards(victim)
+
+
+## Lo propio del arquero en un remate: esquirlas de flecha que salen en abanico, de cara a la cámara.
+func _shards(victim: Node3D) -> void:
+	var chest := victim.position + Vector3.UP * 1.1
+	var view := get_viewport().get_camera_3d().global_basis
+	for i in 10:
+		var way := view * Vector3(cos(TAU * i / 10.0), sin(TAU * i / 10.0), 0.0)
+		var ray := Node3D.new()
+		var length := 1.1 if i % 2 == 0 else 0.7
+		ray.add_child(_part(_box(Vector3(0.16, 0.05, length)), DARK))
+		var light := _part(_box(Vector3(0.09, 0.09, length * 0.9)), GOLD)
+		light.position += view.z * 0.06
+		ray.add_child(light)
+		ray.basis = Basis.looking_at(way, view.z)
+		ray.position = chest + way * 0.45 + view.z * 0.6
+		add_child(ray)
+		var tween := ray.create_tween()
+		tween.tween_property(ray, "position", ray.position + way * 1.25, 0.34).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tween.parallel().tween_property(ray, "scale", Vector3(0.1, 0.1, 0.5), 0.34).set_ease(Tween.EASE_IN)
+		tween.tween_callback(ray.queue_free)
+
+
 ## Cada impacto de la lluvia: una chispa pequeña, un destello grande cada 0,4 s como mucho y un solo total.
 func _rain_hit(e: Dictionary) -> void:
-	var target: Node3D = get_parent().call("_target")
+	var target: Node3D = get_parent().call("_opponent_of", fighter)
 	var chest := target.position + Vector3.UP * _rng.randf_range(0.8, 1.4)
 	if _flash_wait <= 0.0:
 		_flash_wait = 0.4
@@ -488,7 +526,7 @@ func _tick_total(delta: float) -> void:
 	_total_left -= delta
 	_total_label.visible = _total_left > 0.0
 	if _total_label.visible:
-		var target: Node3D = get_parent().call("_target")
+		var target: Node3D = get_parent().call("_opponent_of", fighter)
 		_total_label.position = target.position + Vector3.UP * 2.15
 		_total_label.scale = Vector3.ONE * (0.95 + 0.5 * maxf(0.0, _total_left - 0.88) / 0.12)
 		var alpha := clampf(_total_left / 0.3, 0.0, 1.0)
@@ -512,7 +550,7 @@ func _ended(gone: Dictionary) -> void:
 			_stick(tip, (dir + Vector3.DOWN * 0.12).normalized(), STUCK_TIME)
 			fx.art.impact(tip - dir * 0.2, "dust", 0.5)
 		"trap":
-			_spring(at)
+			_spring(at, gone.get("prey", {}))
 			fx.art.impact(at + Vector3.UP * 0.5, "gold", 1.3)
 			fx.art.shockwave(at, 1.3, "gold", 0.3, false)
 			fx.shake(0.06)

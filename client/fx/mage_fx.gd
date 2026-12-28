@@ -5,10 +5,94 @@ extends ClassFx
 
 const PX := 1.0 / 40.0
 const DRY_BELOW := 20.0
-const ORB_HEIGHT := 1.35
+const ORB_HEIGHT := 1.2
 const ORB_RADIUS := 0.62
 const ARCANE := [Color("f2fdff"), Color("63c8ff"), Color("2b4fc4")]  # núcleo, medio, borde
+const FADED := [Color("c3ccd8"), Color("7d8aa0"), Color("4a5468")]  # dardo flojo
 const FROST := [Color("ffffff"), Color("a9dcff"), Color("4b86c9")]
+const RAY_CHARGE := 0.84  # segundos desde que alza el bastón hasta la carga completa
+const CRYSTAL := 0.83     # dónde está el cristal, como parte del largo del bastón desde la mano
+const EMERGE := 0.14      # segundos en que un dardo pasa de la mano al camino que dice el servidor
+## Rayo según los orbes gastados (0, 1, 2, 3): grosor en m, segundos, fogonazo y sacudida.
+const RAY_WIDTH := [0.24, 0.46, 0.76, 1.15]
+const RAY_SECONDS := [0.24, 0.3, 0.38, 0.48]
+const RAY_FLASH := [0.55, 0.85, 1.2, 1.7]
+const RAY_SHAKE := [0.03, 0.06, 0.1, 0.17]
+
+## Lo plano y pintado del mago (llama, mancha, rayo, orbe): una malla cuadrada y un solo material.
+const PAINT_CODE := """shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D brush_tex : filter_linear_mipmap, repeat_enable;
+instance uniform vec4 core : source_color = vec4(1.0);
+instance uniform vec4 mid : source_color = vec4(1.0);
+instance uniform vec4 edge : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+instance uniform vec4 data = vec4(0.0); // x forma, y opacidad, z largo/ancho del rayo, w semilla
+
+void fragment() {
+	int shape = int(data.x + 0.5);
+	vec2 p = UV * 2.0 - 1.0;
+	p.y = -p.y;
+	float n = texture(brush_tex, UV * 0.6 + vec2(data.w, -TIME * 0.5)).r - 0.5;
+	float heat = 0.0;
+	float alpha = 0.0;
+	if (shape == 0) { // llama: gota que sube y se deshilacha
+		float h = (p.y + 1.0) * 0.5;
+		float lick = texture(brush_tex, vec2(p.x * 0.9 + data.w * 3.1, h * 0.7 - TIME * 1.9)).r - 0.5;
+		float width = 0.85 * sqrt(max(h, 0.0)) * (1.0 - h) * 1.7;
+		float body = width + lick * 0.75 * h - abs(p.x + lick * 0.5 * h);
+		alpha = smoothstep(-0.02, 0.05, body) * (1.0 - smoothstep(0.82, 1.0, h));
+		heat = body * 1.5 + (0.45 - h) * 0.7;
+	} else if (shape == 1) { // mancha suave: sombra, chamusco
+		float r = length(p) + n * 0.45;
+		alpha = 1.0 - smoothstep(0.35, 1.0, r);
+		heat = 1.0 - r * 1.3;
+	} else if (shape == 2) { // rayo: núcleo vivo, borde que se funde y puntas redondas
+		float along = UV.x * (data.z + 2.0) - 1.0; // en semianchos, desde el origen
+		float across = p.y;
+		float d = length(vec2(max(max(-along, along - data.z), 0.0), across));
+		float wave = texture(brush_tex, vec2(along * 0.09 - TIME * 3.0, across * 0.35 + data.w)).r - 0.5;
+		d += wave * 0.32;
+		alpha = 1.0 - smoothstep(0.45, 1.0, d);
+		heat = 1.0 - d * 1.55;
+	} else { // orbe: bola con brillo arriba a la izquierda, canto claro y halo
+		float r = length(p);
+		float ball = 1.0 - smoothstep(0.52, 0.58, r);
+		float halo = (1.0 - smoothstep(0.55, 1.0, r)) * 0.4;
+		alpha = max(ball, halo);
+		float light = 1.0 - smoothstep(0.0, 0.3, length(p - vec2(-0.18, 0.2)));
+		heat = ball * (0.3 + light * 1.2 + smoothstep(0.34, 0.56, r) * 0.25 + n * 0.3);
+	}
+	vec3 color = mix(edge.rgb, mid.rgb, smoothstep(0.08, 0.3, heat));
+	ALBEDO = mix(color, core.rgb, smoothstep(0.55, 0.75, heat));
+	ALPHA = alpha * data.y * edge.a;
+}
+"""
+## Roca del meteoro: oscura, pintada a caras y con grietas al rojo.
+const ROCK_CODE := """shader_type spatial;
+render_mode unshaded;
+uniform sampler2D brush_tex : filter_linear_mipmap, repeat_enable;
+varying vec3 at;
+varying vec3 face;
+
+void vertex() {
+	at = VERTEX;
+	face = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	float n = texture(brush_tex, at.xy * 0.45 + at.zz * 0.25).r;
+	float m = texture(brush_tex, at.zy * 0.4 + 0.37).r;
+	float crack = 1.0 - smoothstep(0.02, 0.07, abs(n - m));
+	float light = clamp(dot(face, normalize(vec3(-0.3, 0.9, 0.3))) * 0.5 + 0.5, 0.0, 1.0);
+	vec3 stone = mix(vec3(0.05, 0.022, 0.018), vec3(0.34, 0.16, 0.09), smoothstep(0.35, 0.8, light + (n - 0.5) * 0.5));
+	stone += vec3(0.55, 0.18, 0.02) * smoothstep(0.55, 0.15, light);  // el canto de abajo, al rojo
+	vec3 glow = mix(vec3(1.0, 0.13, 0.01), vec3(1.0, 0.72, 0.18), smoothstep(0.6, 1.0, crack));
+	ALBEDO = mix(stone, glow, crack);
+}
+"""
+static var _paint_material: ShaderMaterial
+static var _rock_material: ShaderMaterial
+static var _ember_material: ShaderMaterial
 
 static var _materials := {}
 static var _meshes := {}
@@ -18,15 +102,26 @@ var _nodes := {}   # "muro:3" -> Node3D vivo mientras el servidor lo cuente
 var _seen := {}    # destellos ya dibujados
 var _time := 0.0
 var _shield: Node3D
-var _orb_count := 0
 var _dry: Label3D
+var _charge := 0.0      # segundos cargando el rayo (0 = no carga)
+var _released := 0.0    # segundos desde que soltó
+var _gather: Node3D     # la luz que se junta en la punta del bastón
+var _trail: Array = [[], [], []]  # sitios por los que pasó cada orbe
+var _spin := 0.0                  # giro acumulado de los orbes
+var _slots := [0.0, 0.0, 0.0]     # sitio de cada orbe en la rueda; se reparten sin saltar
+var _born := [9.0, 9.0, 9.0]      # segundos desde que apareció cada uno
+var _flying: Array = []           # dardos en el aire
 
 
 func _ready() -> void:
+	process_priority = 910  # después de la pose: los dardos salen de donde está la mano en este cuadro
 	for i in 3:
+		# El orbe y tres copias menguantes que lo siguen.
 		var orb := Node3D.new()
-		orb.add_child(_mesh("orb_core", _material("core", Color("e8fbff"))))
-		orb.add_child(_mesh("orb_halo", _material("halo", Color(0.25, 0.65, 1.0, 0.45), true)))
+		for j in 4:
+			var ball := _quad(3.0, ARCANE, 1.0 if j == 0 else 0.5 - 0.13 * j)
+			ball.top_level = true
+			orb.add_child(ball)
 		orb.visible = false
 		add_child(orb)
 		_orbs.append(orb)
@@ -95,7 +190,7 @@ func event(e: Dictionary) -> bool:
 	if e["t"] == "clip":
 		return true
 	if e["t"] == "charged":
-		fx.art.impact(fighter.sword.global_position, ARCANE, 0.8)
+		fx.art.impact(_tip(), ARCANE, 0.8)
 		return true
 	return e["t"] == "strike"
 
@@ -105,7 +200,16 @@ func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 	if fighter == null or fx == null:
 		return
 	var kit: Dictionary = view.get("kit", {})
-	_draw_orbs(int(kit.get("orbs", 0)), delta)
+	var count := int(kit.get("orbs", 0))
+	var charging := fighter._clip.contains("mag_ray_raise") or fighter._clip.contains("mag_ray_hold")
+	# Al soltar, los orbes siguen en el cristal hasta que el servidor los gasta con el disparo (un instante).
+	_released = _released + delta if not charging and fighter._clip.contains("mag_ray_release") else 0.0
+	if charging:
+		_charge += delta
+	elif _released == 0.0 or _released > 0.12:
+		_charge = 0.0
+	_draw_charge(count)
+	_draw_orbs(count, delta)
 	# Por debajo de lo que cuesta el hechizo más barato: se lee sin mirar la barra, también en el rival.
 	_dry.visible = float(view.get("resource", 100.0)) < DRY_BELOW
 	_dry.global_position = fighter.global_position + Vector3.UP * (2.75 + 0.04 * sin(_time * 5.0))
@@ -133,40 +237,184 @@ func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 				node.queue_free()
 
 
+## Los tres dardos se distinguen: chispa redonda desde la palma, lanza larga desde el cristal y, el tercero, un astro
+## grande con esquirlas girando. Solo dibujo: en `EMERGE` alcanza el camino del servidor.
 func make_projectile(data: Dictionary) -> Node3D:
 	if not String(data["visual"]).begins_with("arcane"):
 		return null
-	var big := String(data["visual"]) == "arcane_dart_big"
+	var step := 3 if String(data["visual"]).begins_with("arcane_dart_big") else 1 if fighter._clip.ends_with("bolt_1") else 2
+	var weak := String(data["visual"]).ends_with("_weak")  # lanzado retrocediendo
 	var node := Node3D.new()
-	var head := _mesh("dart", _material("dart", Color("eafcff")))
-	head.scale = Vector3.ONE * (1.7 if big else 1.0)
-	node.add_child(head)
-	var tail := _mesh("tail", _material("tail", Color(0.3, 0.68, 1.0, 0.55), true))
-	tail.scale = Vector3(1.7, 1.7, 1.4) if big else Vector3.ONE
-	node.add_child(tail)
-	if big:
-		node.tree_exiting.connect(func() -> void:
-			if is_instance_valid(fx) and is_inside_tree():
-				fx.art.shockwave(Vector3(node.position.x, 0.0, node.position.z), 0.8, ARCANE, 0.3, false))
+	var body := Node3D.new()
+	body.top_level = true
+	body.visible = false
+	node.add_child(body)
+	var glow: Array = []  # [cuadrado de cara a la cámara, tamaño]
+	if weak:  # flojo: una mota gris, sin cola ni esquirlas
+		glow = [[_quad(3.0, FADED, 0.85), 0.34]]
+	elif step == 1:
+		glow = [[_quad(3.0, ARCANE, 1.0), 0.46]]
+		_part(body, "tail", "tail", Color(0.3, 0.68, 1.0, 0.55), Vector3(1.2, 1.2, 0.75))
+	elif step == 2:
+		glow = [[_quad(3.0, FROST, 1.0), 0.28]]
+		_part(body, "dart", "dart", Color("eafcff"), Vector3(1.1, 1.1, 2.2))
+		_part(body, "tail", "tail_lance", Color(0.45, 0.35, 1.0, 0.75), Vector3(1.0, 1.0, 1.9))
+	else:
+		glow = [[_quad(3.0, ARCANE, 1.0), 1.05]]
+		_part(body, "tail", "tail", Color(0.3, 0.68, 1.0, 0.55), Vector3(3.4, 3.4, 1.7))
+		for i in 3:
+			_part(body, "dart", "dart", Color("eafcff"), Vector3.ONE * 0.85).name = "shard%d" % i
+	for pair: Array in glow:
+		body.add_child(pair[0])
+	var dart := {"node": node, "body": body, "step": step, "glow": glow, "age": 0.0, "weak": weak}
+	_flying.append(dart)
+	node.tree_exiting.connect(func() -> void:
+		# Aquí los hijos ya salieron del árbol: vale el último sitio donde se dibujó.
+		if not is_instance_valid(fx) or not is_inside_tree() or not dart.has("at"):
+			return
+		var at: Vector3 = dart["at"]
+		fx.art.impact(at, ARCANE, 0.3 if weak else [0.6, 0.85, 1.6][step - 1])
+		if step == 3 and not weak:
+			_flash(at, 1.5, 0.25)
+			fx.art.shockwave(Vector3(at.x, 0.0, at.z), 0.8, ARCANE, 0.35, false))
 	return node
+
+
+func _part(body: Node3D, mesh: String, paint: String, color: Color, size: Vector3) -> MeshInstance3D:
+	var part := _mesh(mesh, _material(paint, color, color.a < 1.0))
+	part.scale = size
+	body.add_child(part)
+	return part
+
+
+func _process(delta: float) -> void:
+	for dart: Dictionary in _flying.duplicate():
+		if not is_instance_valid(dart["node"]) or (dart["node"] as Node).is_queued_for_deletion():
+			_flying.erase(dart)
+			continue
+		var node: Node3D = dart["node"]
+		var body: Node3D = dart["body"]
+		var step: int = dart["step"]
+		if not dart.has("offset"):
+			var from := _palm() if step == 1 else _tip()
+			dart["offset"] = from - node.global_position
+			var strength := 0.5 if dart["weak"] else 1.0
+			fx.art.impact(from, ARCANE, float([0.35, 0.45, 0.9][step - 1]) * strength)
+			_flash(from, float([0.45, 0.6, 1.2][step - 1]) * strength, 0.14)
+		dart["age"] += delta
+		var left := 1.0 - clampf(float(dart["age"]) / EMERGE, 0.0, 1.0)
+		body.global_transform = Transform3D(node.global_basis, node.global_position + (dart["offset"] as Vector3) * left * left)
+		body.visible = true
+		dart["at"] = body.global_position
+		for pair: Array in dart["glow"]:
+			_face(pair[0], body.global_position, Vector2.ONE * float(pair[1]) * (1.0 + 0.1 * sin(_time * 40.0)))
+		if step == 3 and not dart["weak"]:
+			for i in 3:
+				var shard: Node3D = body.get_node("shard%d" % i)
+				var angle := _time * 14.0 + i * TAU / 3.0
+				shard.position = Vector3(cos(angle), sin(angle), 0.0) * 0.36
 
 
 # --- Lo que sigue vivo -----------------------------------------------------------
 
 func _draw_orbs(count: int, delta: float) -> void:
 	var centre := fighter.position + Vector3.UP * ORB_HEIGHT
+	var pull := clampf(_charge / RAY_CHARGE, 0.0, 1.0)
+	_spin += delta * (2.2 + 7.0 * pull)
 	for i in 3:
 		var orb := _orbs[i]
+		var was := orb.visible
 		orb.visible = i < count
 		if not orb.visible:
+			# Gastado o apagado: se ve dónde estaba.
+			if was:
+				fx.art.impact(orb.position, ARCANE, 0.5)
+				_flash(orb.position, 0.7, 0.2)
 			continue
-		var angle := _time * 2.6 + TAU * float(i) / float(maxi(count, 1))
-		var target := centre + Vector3(cos(angle) * ORB_RADIUS, sin(_time * 3.0 + i * 2.0) * 0.09, sin(angle) * ORB_RADIUS)
+		var slot := TAU * float(i) / float(maxi(count, 1))
+		if not was:
+			_slots[i] = slot
+			_born[i] = 0.0
+		else:
+			_slots[i] = rotate_toward(_slots[i], slot, delta * 4.0)
+			_born[i] += delta
+		var angle: float = _spin + float(_slots[i])
+		var out := ORB_RADIUS * (1.0 - 0.85 * pull * pull)
+		var home := centre.lerp(_tip(), pull * pull) if _charge > 0.0 else centre
+		var target := home + Vector3(cos(angle) * out, sin(_time * 2.4 + i * 2.0) * 0.07 * (1.0 - pull), sin(angle) * out)
+		if not was:
+			orb.position = target
+			_trail[i] = []
+			_flash(target, 0.7, 0.25)
 		orb.position = target if orb.position.distance_to(target) > 1.5 else orb.position.lerp(target, minf(delta * 22.0, 1.0))
-		orb.scale = Vector3.ONE * (1.0 + sin(_time * 6.0 + i * 2.1) * 0.08 + (0.18 if count == 3 else 0.0))
-	if count > _orb_count:
-		fx.art.impact(_orbs[count - 1].position if _orbs[count - 1].position != Vector3.ZERO else centre, ARCANE, 0.45)
-	_orb_count = count
+		# Nace grande y se asienta.
+		var pop := 1.0 + 1.1 * maxf(0.0, 1.0 - float(_born[i]) / 0.28)
+		var size := 0.34 * pop * (1.0 + sin(_time * 5.0 + i * 2.1) * 0.08 + (0.14 if count == 3 else 0.0))
+		orb.position = _clear_of_head(orb.position, size * 0.5)
+		var past: Array = _trail[i]
+		past.push_front(orb.position)
+		past.resize(mini(past.size(), 10))
+		for j in 4:
+			_face(orb.get_child(j), past[mini(j * 3, past.size() - 1)], Vector2.ONE * size * (1.0 - 0.2 * j))
+
+
+## Aparta un orbe de la cabeza y del sombrero: el ala llega a 31 cm del eje de la cabeza y la copa sube hasta 61 cm.
+func _clear_of_head(at: Vector3, radius: float) -> Vector3:
+	var skeleton: Skeleton3D = fighter.skeleton
+	var head := skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Head"))
+	var axis := head.basis.y.normalized()
+	var rel := at - head.origin
+	var height := rel.dot(axis)
+	if height < -0.08 - radius or height > 0.63 + radius:
+		return at
+	var out := rel - axis * height
+	var room := (0.32 if height < 0.27 + radius * 0.5 else 0.18) + radius
+	if out.length() >= room:
+		return at
+	if out.length_squared() < 0.0001:
+		out = head.basis.x
+	return head.origin + axis * height + out.normalized() * room
+
+
+## Cargando el rayo: una luz que crece en la punta y motas que entran en espiral; más orbes, más luz.
+func _draw_charge(orbs: int) -> void:
+	if _charge <= 0.0:
+		if _gather != null:
+			_gather.visible = false
+		return
+	if _gather == null:
+		_gather = Node3D.new()
+		for i in 7:
+			var mote := _quad(3.0, ARCANE, 1.0)
+			mote.top_level = true
+			_gather.add_child(mote)
+		add_child(_gather)
+	_gather.visible = true
+	var full := clampf(_charge / RAY_CHARGE, 0.0, 1.0)
+	var tip := _tip()
+	var power := 1.0 + 0.3 * orbs * full
+	_face(_gather.get_child(0), tip, Vector2.ONE * (0.18 + 0.3 * full) * power * (1.0 + 0.12 * sin(_time * (20.0 + 20.0 * full))))
+	var view := fx.art.view_basis
+	for i in range(1, 7):
+		var phase := fposmod(_time * (1.1 + 1.2 * full) + i / 6.0, 1.0)
+		var angle := i * TAU / 6.0 + phase * 4.0 + _time
+		var away := (view.x * cos(angle) + view.y * sin(angle)) * (1.0 - phase) * (0.55 + 0.45 * full)
+		_face(_gather.get_child(i), tip + away, Vector2.ONE * (0.07 + 0.11 * phase) * power)
+
+
+## El cristal del bastón en este cuadro, en el mundo.
+func _tip() -> Vector3:
+	var blade := fighter.blade()
+	return blade[0] + blade[1] * CRYSTAL
+
+
+## La palma de la mano libre (el hueso de la mano es la muñeca: se adelanta hasta el nudillo).
+func _palm() -> Vector3:
+	var skeleton := fighter.skeleton
+	var id := skeleton.find_bone("middle_01_l")
+	if id < 0:
+		id = skeleton.find_bone("hand_l")
+	return (skeleton.global_transform * skeleton.get_bone_global_pose(id)).origin
 
 
 func _keep(key: String, alive: Dictionary, build: Callable) -> Node3D:
@@ -252,6 +500,7 @@ func _draw_vortex(vortex: Dictionary, alive: Dictionary) -> void:
 	inner.scale = Vector3(size * 0.6, 1.0, size * 0.6)
 
 
+## La marca se cierra sobre la zona mientras cae la roca; al tocar, golpe seco y brasas que duran lo que dura el daño.
 func _draw_meteor(meteor: Dictionary, alive: Dictionary) -> void:
 	var at := _at(meteor["at"])
 	var radius: float = float(meteor["radius"]) * PX
@@ -266,57 +515,134 @@ func _draw_meteor(meteor: Dictionary, alive: Dictionary) -> void:
 		mark.scale = Vector3(radius, 1.0, radius)
 		mark.position.y = 0.05
 		holder.add_child(mark)
-		var fill := _mesh("disc", _material("fire_fill", Color(1.0, 0.35, 0.1, 0.3), true))
+		var closing := _mesh("ring", _material("fire_closing", Color(1.0, 0.82, 0.25, 0.95), true))
+		closing.name = "closing"
+		closing.position.y = 0.065
+		# Los filos se dibujan por encima de la sombra y el chamusco: son los que dicen dónde quema.
+		for edge: MeshInstance3D in [mark, closing]:
+			(edge.material_override as StandardMaterial3D).render_priority = 2
+		holder.add_child(closing)
+		var fill := _mesh("disc", _material("fire_fill", Color(1.0, 0.35, 0.1, 0.34), true))
 		fill.name = "fill"
 		fill.position.y = 0.04
 		holder.add_child(fill)
-		var rock := Node3D.new()
+		var shadow := _ground(Color(0.08, 0.03, 0.05), 0.0)
+		shadow.name = "shadow"
+		holder.add_child(shadow)
+		# Estela en tres capas: roja ancha, naranja y corazón amarillo.
+		for layer: Array in [["trail0", ["e8531f", "b8231c", "6d0f14"]], ["trail1", ["ffc23a", "f4761e", "c9321a"]],
+				["trail2", ["fff6c8", "ffd24a", "f4761e"]]]:
+			var flame := _quad(0.0, layer[1].map(func(c: String) -> Color: return Color(c)), 0.95)
+			flame.name = layer[0]
+			flame.top_level = true
+			flame.visible = false
+			holder.add_child(flame)
+		var rock := MeshInstance3D.new()
 		rock.name = "rock"
-		var stone := _mesh("rock", _material("rock", Color("5a2a1c")))
-		rock.add_child(stone)
-		var glow := _mesh("rock", _material("rock_fire", Color(1.0, 0.55, 0.12, 0.55), true))
-		glow.scale = Vector3.ONE * 1.3
-		rock.add_child(glow)
-		var flame := _mesh("tail", _material("flame", Color(1.0, 0.65, 0.2, 0.7), true))
-		flame.scale = Vector3(5.0, 5.0, 2.6)
-		flame.rotation.x = PI / 2.0  # la cola apunta hacia arriba
-		rock.add_child(flame)
+		rock.mesh = _rock()
+		rock.material_override = _rock_paint()
+		rock.visible = false
 		holder.add_child(rock)
+		# Cascotes que lo acompañan en la caída.
+		for i in 3:
+			var chip := MeshInstance3D.new()
+			chip.mesh = _rock()
+			chip.material_override = _rock_paint()
+			chip.scale = Vector3.ONE * (0.3 - 0.06 * i)
+			chip.position = Vector3(-0.55 - 0.3 * i, 0.55 + 0.5 * i, 0.3 - 0.35 * i)
+			rock.add_child(chip)
 		return holder)
-	var rock: Node3D = node.get_node_or_null("rock")
+	var rock: Node3D = node.get_node("rock")
 	var fill: Node3D = node.get_node("fill")
 	var mark: Node3D = node.get_node("mark")
+	var closing: Node3D = node.get_node("closing")
+	var shadow: MeshInstance3D = node.get_node("shadow")
 	if age < delay:
 		var t := age / delay
 		fill.scale = Vector3(radius * t, 1.0, radius * t)
-		rock.visible = age > delay - 0.5
-		var fall := clampf((age - (delay - 0.5)) / 0.5, 0.0, 1.0)
-		rock.position = Vector3(-2.2, 7.0, -0.6).lerp(Vector3(0, 0.3, 0), fall * fall)
-		rock.rotation = Vector3(0, _time * 5.0, -0.3)
+		var ring := radius * lerpf(2.0, 1.0, t)
+		closing.scale = Vector3(ring, 1.0, ring)
+		# La sombra crece y se oscurece: es la altura a la que viene.
+		shadow.scale = Vector3.ONE * radius * (0.35 + 0.85 * t * t)
+		shadow.set_instance_shader_parameter("data", Vector4(1, 0.25 + 0.55 * t, 0, 0.3))
+		var falling := age > delay - 0.55
+		var fall := clampf((age - (delay - 0.55)) / 0.55, 0.0, 1.0)
+		var start := Vector3(-1.8, 5.0, -0.6)
+		rock.visible = falling
+		rock.position = start.lerp(Vector3(0, 0.45, 0), fall * fall)
+		rock.rotation = Vector3(_time * 2.0, _time * 3.0, 0.4)
+		rock.scale = Vector3.ONE * 1.25
+		var view := fx.art.view_basis
+		var up := start - Vector3(0, 0.45, 0)
+		up = (up - view.z * up.dot(view.z)).normalized()
+		var basis := Basis(up.cross(view.z), up, view.z)
+		for i in 3:
+			var flame: MeshInstance3D = node.get_node("trail%d" % i)
+			flame.visible = falling
+			var long: float = [3.4, 2.5, 1.5][i] * (0.45 + 0.55 * fall) * (1.0 + 0.08 * sin(_time * 30.0 + i * 2.0))
+			var wide: float = [1.8, 1.35, 0.85][i]
+			# La boca ancha de la llama abraza la roca y la cola queda atrás.
+			flame.global_transform = Transform3D(basis * Basis.from_scale(Vector3(wide, long, 1.0)),
+					at + rock.position + up * (long * 0.5 - 0.5) + view.z * (0.02 * i - 0.6))
 		return
-	if rock.visible:
+	if not node.has_node("flame0"):
 		rock.visible = false
-		mark.visible = false
-		fill.visible = false
-		fx.art.shockwave(at, radius * 1.15, "fire", 0.45)
-		fx.art.cracks(at, radius, "ground", float(meteor["duration"]) - delay + 0.4)
-		fx.art.impact(at + Vector3.UP * 0.5, "fire", 2.4)
-		for i in 6:
-			fx.art.impact(at + Vector3(cos(i * TAU / 6.0), 0.3, sin(i * TAU / 6.0)) * radius * 0.65, "fire", 0.8)
-		fx.shake(0.14)
-		# Brasas: unas pocas llamas quietas, sin tapar a nadie.
-		for i in 7:
-			var ember := _mesh("flame", _material("ember", Color(1.0, 0.55, 0.12, 0.85), true))
-			var angle := i * 2.4
-			ember.position = Vector3(cos(angle), 0.0, sin(angle)) * radius * (0.25 + 0.6 * fmod(i * 0.37, 1.0))
-			ember.name = "ember%d" % i
-			node.add_child(ember)
-	var out: float = clampf((float(meteor["duration"]) - age) / 0.6, 0.0, 1.0)
-	for i in 7:
-		var ember: Node3D = node.get_node_or_null("ember%d" % i)
-		if ember != null:
-			var beat := 0.8 + 0.35 * sin(_time * 13.0 + i * 2.0)
-			ember.scale = Vector3(1.0, beat, 1.0) * out
+		for i in 3:
+			(node.get_node("trail%d" % i) as Node3D).visible = false
+		_land_meteor(node, at, radius)
+	# Brasas: borde vivo en el radio exacto del daño, fondo al rojo y llamas; todo se apaga con él.
+	var left := float(meteor["duration"]) - age
+	var out: float = clampf(left / 0.35, 0.0, 1.0)
+	var beat := 0.5 + 0.5 * sin(_time * 9.0)
+	shadow.set_instance_shader_parameter("data", Vector4(1, 0.9 * out, 0, 0.3))
+	mark.scale = Vector3(radius, 1.0, radius) * (1.0 + 0.025 * beat)
+	mark.visible = left > 0.35 or fmod(left, 0.12) < 0.07
+	# El filo amarillo por dentro del naranja: hasta aquí quema.
+	closing.visible = mark.visible
+	closing.scale = Vector3(radius, 1.0, radius) * (0.96 + 0.02 * beat)
+	fill.visible = false
+	for i in 12:
+		var flame: MeshInstance3D = node.get_node("flame%d" % i)
+		var angle := i * 2.4
+		var spot := Vector3(cos(angle), 0.0, sin(angle)) * radius * (0.58 + 0.38 * fmod(i * 0.37, 1.0))
+		var tall := (0.45 + 0.3 * fmod(i * 0.61, 1.0)) * (1.0 + 0.3 * sin(_time * 14.0 + i * 2.0)) * out
+		flame.transform = Transform3D(fx.art.view_basis * Basis.from_scale(Vector3(0.42 * out, tall, 1.0)), spot + Vector3.UP * tall * 0.45)
+
+
+func _land_meteor(node: Node3D, at: Vector3, radius: float) -> void:
+	var shadow: MeshInstance3D = node.get_node("shadow")
+	shadow.scale = Vector3.ONE * radius * 1.5
+	shadow.set_instance_shader_parameter("core", Color(0.5, 0.13, 0.03))
+	shadow.set_instance_shader_parameter("mid", Color(0.26, 0.07, 0.03))
+	shadow.set_instance_shader_parameter("edge", Color(0.12, 0.05, 0.04))
+	_flash(at + Vector3.UP * 0.5, radius * 2.2, 0.16, [Color("fff6d0"), Color("ffb02e"), Color("c9321a")])
+	fx.art.cracks(at, radius * 0.85, "fire", 0.9)
+	fx.art.shockwave(at, radius * 1.15, "fire", 0.45)
+	fx.art.dust(at, 2.2, "dust", 8)
+	# El estallido va en la corona: en el centro se ve a quién le ha dado.
+	for i in 8:
+		var side := Vector3(cos(i * TAU / 8.0), 0.0, sin(i * TAU / 8.0))
+		fx.art.impact(at + side * radius * 0.95 + Vector3.UP * 0.2, "fire", 0.9)
+		# Cascotes que saltan y caen.
+		var chip := MeshInstance3D.new()
+		chip.mesh = _rock()
+		chip.material_override = _rock_paint()
+		chip.scale = Vector3.ONE * (0.2 + 0.08 * (i % 3))
+		chip.position = side * radius * 0.3 + Vector3.UP * 0.2
+		node.add_child(chip)
+		var end := side * radius * (1.0 + 0.2 * (i % 2))
+		var throw := chip.create_tween()
+		throw.tween_method(func(t: float) -> void:
+			chip.position = (side * radius * 0.3).lerp(end, t) + Vector3.UP * (0.1 + sin(PI * t) * (0.9 + 0.35 * (i % 3)))
+			chip.rotation = Vector3(t * 7.0, t * 5.0, 0.0), 0.0, 1.0, 0.42)
+		throw.tween_property(chip, "scale", Vector3.ONE * 0.02, 0.3).set_delay(0.15)
+		throw.tween_callback(chip.queue_free)
+	fx.shake(0.18)
+	for i in 12:
+		var flame := _quad(0.0, [Color("fffbe0"), Color("ffc22e"), Color("e0441a")], 1.0)
+		flame.name = "flame%d" % i
+		flame.material_override = _over_paint()  # por delante del chamusco
+		node.add_child(flame)
 
 
 ## Dónde va a caer lo que está lanzando (para él y para el rival).
@@ -439,23 +765,141 @@ func _crown(at: Vector3, radius: float, count: int, size: float) -> void:
 		grow.tween_callback(shard.queue_free)
 
 
-func _ray(from: Vector3, to: Vector3, orbs: int, full: bool) -> void:
-	var start := from + (to - from).normalized() * 0.6 + Vector3.UP * 1.15
+## Grosor, duración, fogonazos y sacudida suben con cada orbe gastado; un hilo quebrado por orbe.
+func _ray(_from: Vector3, to: Vector3, orbs: int, full: bool) -> void:
+	var start := _tip()
 	var end := to + Vector3.UP * 1.15
-	var width := (0.12 if full else 0.07) + 0.07 * orbs
-	_beam([start, end], width * 2.4, Color(0.25, 0.55, 1.0, 0.55), 0.34, 0.0)
-	_beam([start, end], width, Color(0.92, 0.99, 1.0, 0.95), 0.26, 0.0)
-	if orbs > 0:
-		# Dos hilos que se enroscan en el rayo: se ve cuántos orbes llevaba.
-		_beam([start, end], 0.05, Color(0.55, 0.9, 1.0, 0.9), 0.3, 0.22 + 0.04 * orbs)
-		fx.shake(0.04 + 0.03 * orbs)
-	fx.art.impact(end, ARCANE, 0.9 + 0.4 * orbs)
-	fx.art.impact(start, FROST, 0.6)
+	var n := clampi(orbs, 0, 3)
+	var width: float = RAY_WIDTH[n] + (0.06 if full and n == 0 else 0.0)
+	var seconds: float = RAY_SECONDS[n]
+	_shaft(start, end, width, seconds)
+	for i in n:
+		_beam([start, end], 0.05 + 0.012 * n, Color(0.62, 0.92, 1.0, 0.95), seconds * 0.85, 0.16 + 0.09 * i)
+	_flash(start, RAY_FLASH[n], seconds * 0.7)
+	_flash(end, RAY_FLASH[n] * 1.25, seconds)
+	fx.art.impact(end, ARCANE, 0.8 + 0.45 * n)
+	fx.art.impact(start, FROST, 0.6 + 0.2 * n)
+	if n >= 2:
+		fx.art.shockwave(Vector3(end.x, 0.0, end.z), 0.45 * n, ARCANE, 0.35, false)
+	if n == 3:
+		# El grande: corazón blanco, nudos a lo largo y el suelo marcado.
+		_shaft(start, end, width * 0.4, seconds * 1.1, FROST)
+		var knots := int(start.distance_to(end) / 1.3)
+		for i in knots:
+			_flash(start.lerp(end, (i + 1.0) / (knots + 1.0)), 1.05, seconds * 0.8)
+		fx.art.cracks(Vector3(end.x, 0.0, end.z), 1.3, "knight", 1.2)
+	fx.shake(RAY_SHAKE[n])
+
+
+## Haz pintado entre dos puntos, de cara a la cámara.
+func _shaft(a: Vector3, b: Vector3, width: float, seconds: float, colors := ARCANE) -> void:
+	var view := fx.art.view_basis
+	var along := b - a
+	along -= view.z * along.dot(view.z)
+	var length := along.length()
+	if length < 0.01:
+		return
+	var x := along / length
+	var node := _quad(2.0, colors, 1.0)
+	add_child(node)
+	node.global_transform = Transform3D(Basis(x * (length + width), view.z.cross(x) * width, view.z), (a + b) * 0.5)
+	var span := length / (width * 0.5)
+	var fade := node.create_tween()
+	fade.tween_method(func(t: float) -> void:
+		node.set_instance_shader_parameter("data", Vector4(2, 1.0 - t * t, span, 0.2))
+		node.scale.y = width * (1.0 - 0.6 * t), 0.0, 1.0, seconds)  # la escala sustituye al grosor de la base
+	fade.tween_callback(node.queue_free)
+
+
+## Fogonazo redondo que se apaga.
+func _flash(at: Vector3, size: float, seconds: float, colors := ARCANE) -> void:
+	var node := _quad(3.0, colors, 1.0)
+	add_child(node)
+	_face(node, at + fx.art.view_basis.z * 0.3, Vector2.ONE * size)
+	var fade := node.create_tween().set_parallel()
+	fade.tween_property(node, "scale", node.scale * 0.2, seconds).set_ease(Tween.EASE_IN)
+	fade.chain().tween_callback(node.queue_free)
+
+
+## Cuadrado pintado con PAINT_CODE. `shape`: 0 llama, 1 mancha, 2 rayo, 3 orbe.
+func _quad(shape: float, colors: Array, alpha: float) -> MeshInstance3D:
+	if _paint_material == null:
+		var shader := Shader.new()
+		shader.code = PAINT_CODE
+		_paint_material = ShaderMaterial.new()
+		_paint_material.shader = shader
+		_paint_material.set_shader_parameter("brush_tex", ArtKit.brush_texture())
+		_paint_material.render_priority = 1
+		_meshes["quad"] = QuadMesh.new()
+	var node := MeshInstance3D.new()
+	node.mesh = _meshes["quad"]
+	node.material_override = _paint_material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for i in 3:
+		node.set_instance_shader_parameter(["core", "mid", "edge"][i], colors[i])
+	node.set_instance_shader_parameter("data", Vector4(shape, alpha, 0.0, randf()))
+	return node
+
+
+## Mancha redonda pegada al suelo, de radio 1 al escalarla.
+func _ground(color: Color, alpha: float) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	if not _meshes.has("floor"):
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(2, 2)
+		_meshes["floor"] = plane
+	var painted := _quad(1.0, [color, color, color], alpha)
+	painted.mesh = _meshes["floor"]
+	painted.position.y = 0.03
+	return painted
+
+
+func _face(node: Node3D, at: Vector3, size: Vector2) -> void:
+	node.global_transform = Transform3D(fx.art.view_basis * Basis.from_scale(Vector3(size.x, size.y, 1.0)), at)
+
+
+static func _over_paint() -> ShaderMaterial:
+	if _ember_material == null:
+		_ember_material = _paint_material.duplicate() as ShaderMaterial
+		_ember_material.render_priority = 3
+	return _ember_material
+
+
+static func _rock_paint() -> ShaderMaterial:
+	if _rock_material == null:
+		var shader := Shader.new()
+		shader.code = ROCK_CODE
+		_rock_material = ShaderMaterial.new()
+		_rock_material.shader = shader
+		_rock_material.set_shader_parameter("brush_tex", ArtKit.brush_texture())
+	return _rock_material
+
+
+## Peñasco de caras planas: una esfera basta con cada vértice movido por su sitio.
+static func _rock() -> Mesh:
+	if not _meshes.has("boulder"):
+		var sphere := SphereMesh.new()
+		sphere.radius = 0.5
+		sphere.height = 1.0
+		sphere.radial_segments = 8
+		sphere.rings = 4
+		var arrays := sphere.get_mesh_arrays()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tool.set_smooth_group(-1)
+		for index: int in arrays[Mesh.ARRAY_INDEX]:
+			var point := points[index]
+			var bump := sin(snappedf(point.x, 0.01) * 23.0) * sin(snappedf(point.y, 0.01) * 17.0 + 1.0) + sin(snappedf(point.z, 0.01) * 29.0 + 2.0)
+			tool.add_vertex(point * (1.0 + 0.16 * bump))
+		tool.generate_normals()
+		_meshes["boulder"] = tool.commit()
+	return _meshes["boulder"]
 
 
 func _chain(points: Array) -> void:
 	for i in range(1, points.size()):
-		var a := _at(points[i - 1]) + Vector3.UP * (1.3 if i == 1 else 1.0)
+		var a := _palm() if i == 1 else _at(points[i - 1]) + Vector3.UP
 		var b := _at(points[i]) + Vector3.UP * 1.0
 		_beam([a, b], 0.2, Color(0.3, 0.6, 1.0, 0.6), 0.32, 0.3)
 		_beam([a, b], 0.07, Color(0.95, 1.0, 1.0, 1.0), 0.28, 0.3)
@@ -535,20 +979,6 @@ static func _mesh(name: String, material: Material) -> MeshInstance3D:
 ## Formas pequeñas hechas a mano. Las planas miran arriba con radio o lado 1, para escalarlas.
 static func _build(name: String) -> Mesh:
 	match name:
-		"orb_core", "orb_halo":
-			var sphere := SphereMesh.new()
-			sphere.radius = 0.085 if name == "orb_core" else 0.16
-			sphere.height = sphere.radius * 2.0
-			sphere.radial_segments = 8
-			sphere.rings = 4
-			return sphere
-		"rock":
-			var rock := SphereMesh.new()
-			rock.radius = 0.42
-			rock.height = 0.74
-			rock.radial_segments = 7
-			rock.rings = 3
-			return rock
 		"plate":
 			var plate := CylinderMesh.new()
 			plate.top_radius = 0.23
@@ -567,8 +997,6 @@ static func _build(name: String) -> Mesh:
 			_spike(tool, Vector3(0, 0, 0.3), Vector3(0, 0, -0.14), 0.085, 4)
 		"tail":  # estela hacia -Z
 			_spike(tool, Vector3(0, 0, -0.75), Vector3(0, 0, -0.02), 0.075, 5)
-		"flame":
-			_spike(tool, Vector3(0, 0.55, 0), Vector3(0, 0.02, 0), 0.15, 5)
 		"shard":  # cristal: cuerpo de seis caras y punta
 			for i in 6:
 				var a := TAU * i / 6.0

@@ -13,6 +13,9 @@ var plays := {
 	"perfecto": {"dist": 190.0, "hold": [[6, 43, "basic"]], "shots": [8, 3, 30]},
 	"tensado_flojo": {"dist": 190.0, "hold": [[6, 26, "basic"]], "shots": [6, 3, 24]},
 	"corriendo": {"dist": 190.0, "move": "side", "press": {12: "basic", 43: "basic", 76: "basic"}, "shots": [2, 4, 30]},
+	"combo_abajo": {"dist": 110.0, "angle": 1.25, "press": {6: "basic", 37: "basic", 70: "basic"}, "shots": [30, 5, 18]},
+	"remate": {"dist": 170.0, "hold": [[6, 43, "basic"]], "press": {66: "s3"}, "shots": [70, 3, 24], "look": 0.55},
+	"remate_lluvia": {"dist": 170.0, "kit": {"S3": "arc_rain"}, "hold": [[6, 43, "basic"]], "press": {60: "s3"}, "shots": [76, 4, 24], "look": 0.55},
 	"atras": {"dist": 150.0, "move": "back", "press": {12: "basic", 43: "basic", 76: "basic"}, "shots": [12, 3, 24]},
 	"salto_disparo": {"dist": 180.0, "move": "side", "press": {10: "dodge"}, "hold": [[30, 52, "basic"]], "shots": [8, 3, 30]},
 	"gancho": {"dist": 200.0, "at": Vector2(-190, -40), "press": {6: "s1"}, "shots": [6, 3, 24]},
@@ -149,7 +152,7 @@ func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
-	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("at") or OS.get_environment("CLOSE") == "1" or current.begins_with("cerca") else 0.4) + Vector3.UP * 0.9
+	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("at") or OS.get_environment("CLOSE") == "1" or current.begins_with("cerca") else float(plays[current].get("look", 0.4))) + Vector3.UP * 0.9
 	var scale := image.get_height() / 720.0
 	var size := Vector2(CROP) * scale
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
