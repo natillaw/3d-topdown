@@ -52,6 +52,7 @@ func stage(distance: float, chosen := A, bandit := false, looks := Vector2.DOWN)
 		foe.data["stats"]["speed"] = 0.0
 		foe.data["attacks"] = []
 		foe.data["ai"].erase("retaliate")
+		foe.duel = null  # de blanco: ni se aparta, ni para, ni se enfurece
 		foe.health = 100000.0
 		foe.max_health = 100000.0
 	events = []

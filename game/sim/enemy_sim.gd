@@ -107,11 +107,10 @@ var opening := Opening.new()
 var z: float = 0.0
 var leap_target: Vector2 = Vector2.ZERO
 var _leap_from: Vector2 = Vector2.ZERO
-## Duelista (`ai.duelist`): ronda, elige distancia y castiga la pasividad.
-var _plan: String = "slash"
-var _pause: float = 0.0
-var _side: float = 1.0
-var _side_left: float = 1.0
+## Duelista (`ai.duelist`): la cabeza está en Duelist; null en los demás.
+var duel: Duelist
+var incoming: Dictionary = {}  # habilidad del jugador que está golpeando (la pone PlayerSim)
+signal deflected(at: Vector2, from: Vector2)
 var _quiet: float = 0.0  # segundos sin que el jugador le pegue
 var _hits_taken: int = 0  # golpes seguidos sin contestar (`ai.retaliate`)
 var current_attack: Dictionary = {}
@@ -139,6 +138,8 @@ func _init(p_world: Object, p_def_id: StringName, p_position: Vector2, rng_seed:
 	health = max_health
 	_rng = RandomNumberGenerator.new()
 	_rng.seed = rng_seed
+	if bool(data["ai"].get("duelist", false)):
+		duel = Duelist.new()
 
 
 ## Escala al enemigo segun el piso: vida x scale, dano x (1 + (scale - 1) / 2) y
@@ -260,6 +261,8 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 		else:
 			_attack_cooldowns[attack_id] = left
 
+	if duel != null:
+		duel.tick(delta)
 	opening.step(delta)
 	var dot := statuses.step(delta)
 	if dot > 0.0:
@@ -305,11 +308,12 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 				_maybe_chain(warrior)
 		State.RECOVER:
 			state_time += delta
-			if state_time >= float(current_attack["recovery"]):
+			if state_time >= _recovery_time():
 				state = State.CHASE
 				state_time = 0.0
 				current_attack = {}
-				_new_plan()
+				if duel != null:
+					duel.new_plan(self)
 		State.PHASE:
 			state_time += delta
 			if state_time >= phase_pause():
@@ -384,8 +388,8 @@ func _step_chase(delta: float, warrior: Object, target_alive: bool) -> void:
 	if distance > 0.001:
 		facing = to_target / distance
 
-	if bool(data["ai"].get("duelist", false)):
-		_step_duel(delta, warrior, distance)
+	if duel != null:
+		duel.step(self, delta, warrior, distance)
 		return
 	var sees_target: bool = world == null or world.line_of_sight(position, warrior.position)
 	var attack := _pick_attack(distance) if sees_target else {}
@@ -440,70 +444,15 @@ func _ready_attack(id: String) -> bool:
 	return not _attack_cooldowns.has(id) and not _attack(id).is_empty() and not statuses.has("disarm")
 
 
-func _new_plan() -> void:
-	_plan = "slash" if _rng.randf() < 0.6 else "lunge"
-	_pause = _rng.randf_range(0.3, 0.9)
-	_side = 1.0 if _rng.randf() < 0.5 else -1.0
-
-
-func _walk(heading: Vector2, speed: float, delta: float) -> void:
-	if world == null or heading.length_squared() < 0.0001:
-		return
-	var before := position
-	position = world.resolve_position(position + heading.normalized() * speed * delta, radius, self)
-	if position.distance_to(before) < speed * delta * 0.3:
-		_side = -_side  # pared: rodea por el otro lado
-
-
-## Duelista: mide la distancia, ronda, alterna tajo y estocada, y si el jugador no hace nada va a por él.
-func _step_duel(delta: float, warrior: Object, distance: float) -> void:
-	var speed := float(data["stats"]["speed"]) * _speed_mult() * statuses.speed_mult() * speed_boost
-	var to := facing
-	var around := to.orthogonal() * _side
-	_side_left -= delta
-	if _side_left <= 0.0:
-		_side_left = _rng.randf_range(0.7, 1.8)
-		_side = -_side
-	if world != null and not world.clear_shot(position, warrior.position):
-		# Una columna o un muro por medio: lo salta con aviso o lo rodea siempre por el mismo lado.
-		if _ready_attack("leap") and distance >= 90.0 and distance <= float(_attack("leap")["trigger_range"]):
-			leap_target = _landing(warrior.position)
-			_start_telegraph(_attack("leap"))
-		else:
-			_side_left = maxf(_side_left, 0.4)
-			_walk(around + to * 0.35, speed, delta)
-		return
-	# Aporrearlo sin leerlo se paga: tras varios golpes seguidos contesta, con su aviso.
-	var patience := int(data["ai"].get("retaliate", 0))
-	if patience > 0 and _hits_taken >= patience and distance <= float(_attack("backslash")["range"]) + WARRIOR_RADIUS:
-		_hits_taken = 0
-		_start_telegraph(_attack("backslash"))
-		return
-	var passive := _quiet > 3.0
-	if passive:
-		_pause = 0.0
-		speed *= 1.2
-	# Si el jugador carga algo grande cerca, se aparta.
-	if distance < 110.0 and warrior is PlayerSim and warrior.state == PlayerSim.AttackState.WINDUP \
-			and String(warrior.current_skill.get("slot", "")) in ["M2", "ULTIMATE"]:
-		_walk(-to + around * 0.5, speed, delta)
-		return
-	_pause -= delta
-	if _pause > 0.0:
-		_walk(around + to * clampf((distance - 85.0) / 30.0, -1.0, 1.0), speed * 0.65, delta)
-		return
-	if distance <= float(_attack("slash").get("trigger_range", 44.0)) and _ready_attack("slash"):
-		_start_telegraph(_attack("slash"))
-		return
-	if _ready_attack("lunge") and distance <= float(_attack("lunge")["trigger_range"]) \
-			and distance >= 70.0 and (_plan == "lunge" or passive):
-		_start_telegraph(_attack("lunge"))
-		return
-	var wanted := 95.0 if _plan == "lunge" and _ready_attack("lunge") else float(_attack("slash").get("trigger_range", 44.0)) - 4.0
-	if not _ready_attack("slash") and not _ready_attack("lunge"):
-		wanted = 80.0
-	var closing := clampf((distance - wanted) / 20.0, -0.7, 1.0)
-	_walk(to * closing + around * (0.45 if distance > 60.0 else 0.15), speed, delta)
+## Lo que dura la recuperación: fallar una estocada o un salto deja vendido más rato.
+func _recovery_time() -> float:
+	var normal := float(current_attack["recovery"])
+	if duel == null:
+		return normal
+	if duel.missed:
+		normal = float(current_attack.get("whiff_recovery", normal))
+	# Con el jugador lejos se recompone antes: a tiros no se le clava en el sitio.
+	return normal * duel.far_recovery(self)
 
 
 ## Cae al lado del jugador, no encima ni dentro de un muro.
@@ -515,7 +464,9 @@ func _landing(aim: Vector2) -> Vector2:
 func _maybe_chain(warrior: Object) -> void:
 	if not current_attack.has("chain") or warrior == null or not warrior.alive:
 		return
-	if _rng.randf() > float(current_attack.get("chain_chance", 0.0)) or position.distance_to(warrior.position) > 90.0:
+	# El duelista encadena cuando ha elegido el doble tajo; los demás, a suerte.
+	var wanted: bool = duel.plan == "double" if duel != null else _rng.randf() <= float(current_attack.get("chain_chance", 0.0))
+	if not wanted or position.distance_to(warrior.position) > 90.0:
 		return
 	facing = (warrior.position - position).normalized()
 	_start_telegraph(_attack(String(current_attack["chain"])))
@@ -537,6 +488,8 @@ func reel(duration: float) -> void:
 	if not alive or state not in [State.IDLE, State.CHASE, State.RECOVER]:
 		return
 	if statuses.apply("stagger", duration):
+		if duel != null:
+			duel.interrupt()
 		state = State.STUN
 		state_time = 0.0
 		current_attack = {}
@@ -584,6 +537,8 @@ func _pick_attack(distance: float) -> Dictionary:
 
 func _start_telegraph(attack: Dictionary) -> void:
 	current_attack = attack
+	if duel != null:
+		duel.missed = false
 	state = State.TELEGRAPH
 	state_time = 0.0
 	attack_direction = facing
@@ -594,7 +549,7 @@ func _activate(warrior: Object) -> void:
 	state = State.ACTIVE
 	state_time = 0.0
 	_dash_origin = position
-	_attack_cooldowns[String(current_attack["id"])] = float(current_attack["cooldown"])
+	_attack_cooldowns[String(current_attack["id"])] = float(current_attack["cooldown"]) * (duel.cooldown_mult(self) if duel != null else 1.0)
 	attack_active.emit(current_attack, attack_direction)
 	if current_attack.has("leap"):
 		_leap_from = position
@@ -634,6 +589,8 @@ func _spawn_zone() -> void:
 ## El golpe se evalua una sola vez, al caer, contra la zona que se marco.
 func _resolve_hit(warrior: Object) -> void:
 	if warrior == null or not warrior.alive or not _in_zone(warrior.position):
+		if duel != null:
+			duel.missed = true
 		attack_missed.emit()
 		return
 	var amount := float(data["stats"]["damage"]) * _damage_scale * float(current_attack["damage_mult"])
@@ -725,6 +682,8 @@ func apply_status(id: String, duration: float, strength: float = 0.0, source: Ve
 		push_from(source, strength)
 		return true
 	if applied and (id == "stun" or id == "stagger"):
+		if duel != null:
+			duel.interrupt()
 		state = State.STUN
 		state_time = 0.0
 		current_attack = {}
@@ -735,6 +694,8 @@ func apply_status(id: String, duration: float, strength: float = 0.0, source: Ve
 func open(seconds: float, immunity: float, force := false) -> bool:
 	if not alive or state == State.PHASE or bool(data.get("inert", false)) or not opening.open(seconds, immunity, force, not is_boss()):
 		return false
+	if duel != null:
+		duel.interrupt()
 	if not is_boss():
 		state = State.STUN
 		state_time = 0.0
@@ -782,9 +743,11 @@ func take_damage(amount: float) -> float:
 	if not alive or amount <= 0.0 or state == State.PHASE or invulnerable:
 		return 0.0
 	var armor := float(data["stats"].get("armor", 0.0))
-	if bool(data["ai"].get("duelist", false)):
+	if duel != null:
 		# Castigar un hueco se paga: de rodillas, tambaleado o recuperándose de su ataque, +25 %.
 		amount *= 1.25 if state in [State.STUN, State.RECOVER] else 1.0
+		amount *= duel.taken(self, incoming)    # guardia, aguante y cuenta de básicos
+		incoming = {}
 	var reduced := statuses.absorb(amount * (1.0 - armor / (armor + 100.0)))
 	if reduced <= 0.0:
 		hit_flash_ticks = 3
@@ -819,7 +782,8 @@ func revive() -> void:
 	health = max_health
 	position = spawn_position
 	z = 0.0
-	_pause = 0.5
+	if duel != null:
+		duel.reset()
 	_quiet = 0.0
 	state = State.IDLE
 	state_time = 0.0
@@ -853,9 +817,18 @@ func snapshot() -> Dictionary:
 		"phase": phase,
 		"statuses": statuses.snapshot(),
 		"opened": opening.left,
-		"reaction": "opened" if opening.helpless > 0.0 else ("stagger" if state == State.STUN else ""),
+		"reaction": "opened" if opening.helpless > 0.0 else ("stagger" if state == State.STUN or _sold() else ""),
+		"guard": duel != null and duel.guard_left > 0.0 and state == State.CHASE,
+		"enraged": duel != null and duel.enraged,
+		"dash": duel != null and duel.stepping(),
 		"drag": drag.view(),
 	}
+
+
+## Falló y sigue clavado más de lo normal: se le ve descompuesto.
+func _sold() -> bool:
+	return duel != null and duel.missed and state == State.RECOVER and current_attack.has("whiff_recovery") \
+			and state_time > float(current_attack["recovery"]) * 0.7
 
 
 ## Entre en la fase que toque segun la vida restante (solo jefes con `phases`).

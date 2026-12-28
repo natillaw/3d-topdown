@@ -112,8 +112,9 @@ func _drive(message: InputMessage) -> void:
 	elif tick == 3:
 		player.health = 4.0
 	if not setup.get("enemy", false):
-		enemy._pause = 1.0
-		enemy._attack_cooldowns = {"slash": 9.0, "lunge": 9.0, "leap": 9.0}
+		enemy.duel.reset()  # quieto: ni ronda ni se aparta
+		for attack: Dictionary in enemy.data["attacks"]:
+			enemy._attack_cooldowns[attack["id"]] = 9.0
 		if enemy.state == EnemySim.State.CHASE:
 			enemy.position = enemy.spawn_position
 	var to: Vector2 = enemy.position - player.position

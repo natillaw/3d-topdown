@@ -15,8 +15,8 @@ const RESPAWN_SECONDS := 3.0
 ## El espadachín de la arena persigue más deprisa que en el pixel art: el jugador corre a 5 m/s.
 const ARENA_FOE_SPEED := 130.0
 ## El espadachín de práctica: aguanta y pega bastante más que el de la torre.
-const ARENA_FOE_HEALTH := 8.5
-const ARENA_FOE_DAMAGE := 2.7
+const ARENA_FOE_HEALTH := 9.0
+const ARENA_FOE_DAMAGE := 5.2
 
 ## Sitio del muñeco de práctica.
 const DUMMY_SPAWN := Vector2(480, 520)
@@ -80,6 +80,8 @@ func _place_bandit() -> void:
 	enemy.data["stats"]["damage"] = float(enemy.data["stats"]["damage"]) * ARENA_FOE_DAMAGE
 	enemy.max_health *= ARENA_FOE_HEALTH
 	enemy.health = enemy.max_health
+	enemy.deflected.connect(func(at: Vector2, from: Vector2) -> void:
+		_events.append({"t": "deflect", "at": [at.x, at.y], "from": [from.x, from.y]}))
 	enemy.died.connect(func() -> void:
 		_events.append({"t": "enemy_died", "from": [player.position.x, player.position.y]}))
 
@@ -334,7 +336,7 @@ func _foe_view(enemy: EnemySim) -> Dictionary:
 			"range": float(attack.get("range", 40.0)), "arc": float(attack.get("arc", 360.0)),
 			"width": float(attack.get("width", 30.0)), "windup": float(attack.get("windup", 0.5)),
 			"active": float(attack.get("active", 0.1)), "recovery": float(attack.get("recovery", 0.5)),
-			"leap": attack.has("leap"), "at": [enemy.leap_target.x, enemy.leap_target.y],
+			"leap": attack.has("leap"), "feint_at": float(attack.get("feint_at", 0.0)), "at": [enemy.leap_target.x, enemy.leap_target.y],
 			"dir": [enemy.attack_direction.x, enemy.attack_direction.y]}
 	return foe
 

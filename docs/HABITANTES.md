@@ -6,7 +6,7 @@ Todo son reglas y textos escritos: funciona sin conexión, es igual en cada repe
 ## Qué tiene cada uno
 | Pieza | Para qué |
 |---|---|
-| **Deseo** | Algo que quiere y persigue aunque no estés: Brann quiere forjar algo que le sobreviva; Pip quiere subir la torre |
+| **Deseo** | Algo que quiere y persigue aunque no estés: Mira quiere saber quién fue antes de despertar; Pip quiere subir la torre |
 | **Carácter** | Dos o tres rasgos que deciden cómo reacciona: orgulloso, miedoso, agradecido, rencoroso, curioso |
 | **Opinión de ti** | Cariño, respeto y miedo, por separado. Se puede ser respetado y odiado |
 | **Memoria** | Hechos concretos con su piso: «me sacaste de aquella jaula». Los importantes no se olvidan; los pequeños, sí |
@@ -23,11 +23,11 @@ Todo son reglas y textos escritos: funciona sin conexión, es igual en cada repe
 - Un habitante importante **puede morir o irse para siempre**. Otro ocupa su sitio, distinto.
 
 ## Primeros ocho, a fondo
-Brann (herrero), Mira (alquimista), Lena (sastre), Tomás (carpintero), Ottis (taberna), Pip (el niño que quiere subir), Bram (guardia que sirvió con
+Los maestros de cada clase: Brann (guerrero), Mira (mago), Lena (pícaro) y Tomás (arquero); además, Ottis (taberna), Pip (el niño que quiere subir), Bram (guardia que sirvió con
 Garrick) e Ilaria (rival). El resto usa el mismo sistema con menos texto.
 
-Cadena de ejemplo: salvas a Brann (1) → forja tu primera arma y le pone nombre → si la vendes, se ofende y Bram se entera → en el 5 un
-Cuervo lleva esa arma → si se la devuelves, te enseña una receta que no enseña a nadie.
+Cadena de ejemplo: salvas a tu maestro (1) → te hace tu primera arma y le pone nombre → si la vendes, se ofende y Bram se entera → en el 5 un
+Cuervo la lleva → si se la devuelves, te confía el encargo que no confía a nadie. Vale para las cuatro clases.
 
 ## Reglas para escribir
 - Frases cortas, con voz propia. Nunca repetir el mismo saludo dos visitas seguidas.

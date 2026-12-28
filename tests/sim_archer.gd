@@ -81,6 +81,9 @@ class Archer:
 		if threatened and seen >= Warrior.REACTION and left <= 0.3 and distance < 170.0 and me.cooldown_dodge <= 0.0:
 			actions["dodge"] = clicks % 2 == 0
 			message.move_dir = (away + to.orthogonal().normalized() * side).normalized() if distance > 45.0 else away
+		if threatened and seen >= Warrior.REACTION and foe["shape"] == "line":
+			var across: Vector2 = (foe["dir"] as Vector2).orthogonal()
+			message.move_dir = across if across.dot(me.position - pos) >= 0.0 else -across
 		var pulse := clicks % 2 == 0
 		var focus := me.resource.get_current()
 		focus_log.append(focus)
@@ -154,6 +157,7 @@ func _enemy_view(enemy: EnemySim, me: PlayerSim) -> Dictionary:
 			view["at"] = enemy.leap_target
 			view["shape"] = "circle"
 			view["windup_left"] = float(view["windup_left"]) + float(enemy.current_attack["active"])
+		Warrior.human(view, enemy)
 	return view
 
 
@@ -186,7 +190,7 @@ func _count(stats: Dictionary, events: Array, who: int) -> void:
 			"hit":
 				var key := "dmg " + String(event.get("id", "?"))
 				stats[key] = stats.get(key, 0.0) + float(event["damage"])
-			"parry", "blocked", "evaded", "opened":
+			"parry", "blocked", "evaded", "opened", "hurt":
 				stats[event["t"]] = stats.get(event["t"], 0) + 1
 
 

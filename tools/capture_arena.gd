@@ -8,7 +8,8 @@ const COLUMNS := 6
 
 ## dist al rival (px); press {tick: botón}; hold [[desde, hasta, botón]...]; move: hacia dónde anda respecto al cursor
 ## ("forward", "side", "back"); shots [desde, cada cuántos ticks, cuántos]; kit: variantes; dummy: contra el muñeco;
-## enemy: el rival pelea.
+## enemy: el rival pelea. Para el bandido: class (clase del héroe), plan, life (parte de su vida), every (pulsa el clic cada N
+## ticks) y event "dash" o "guard" (empieza cuando se aparta o levanta la espada).
 const B := {"S1": "iron_counter", "S2": "ground_stomp", "S3": "whirlwind"}
 var plays := {
 	"combo": {"dist": 62.0, "press": {4: "basic", 16: "basic", 34: "basic"}, "shots": [4, 3, 24]},
@@ -28,6 +29,11 @@ var plays := {
 	"tajo_rival": {"dist": 50.0, "enemy": true, "event": "telegraph", "shots": [0, 4, 24]},
 	"estocada_rival": {"dist": 110.0, "enemy": true, "lunge": true, "event": "telegraph", "shots": [0, 4, 18]},
 	"salto_rival": {"dist": 130.0, "enemy": true, "wall": true, "event": "telegraph", "shots": [0, 4, 24]},
+	"bandido_acercarse": {"dist": 230.0, "enemy": true, "move": "back", "wide": 1.8, "shots": [10, 6, 24]},
+	"bandido_guardia": {"dist": 180.0, "enemy": true, "class": "mage", "every": 24, "event": "deflect", "shots": [0, 3, 18]},
+	"bandido_paso": {"dist": 180.0, "enemy": true, "class": "mage", "every": 40, "no_guard": true, "calm": true, "event": "dash", "shots": [0, 3, 12]},
+	"bandido_finta": {"dist": 55.0, "enemy": true, "plan": "feint", "event": "telegraph", "shots": [0, 4, 24]},
+	"bandido_furia": {"dist": 90.0, "enemy": true, "life": 0.35, "shots": [6, 6, 24]},
 	"muerte": {"dist": 62.0, "kill": true, "press": {4: "basic"}, "shots": [4, 6, 18]},
 }
 
@@ -66,6 +72,7 @@ func _next_play() -> void:
 	var server: LocalServer = arena.server
 	var player: PlayerSim = server.world.player
 	server.set_practice("dummy" if setup.get("dummy", false) else "bandit")
+	server._set_class(0, setup.get("class", "warrior"))
 	player.choose_kit(setup.get("kit", KitPanel.chosen()))
 	var enemy: Object = _rival()
 	player.reset(Vector2(520, 700))
@@ -82,7 +89,12 @@ func _next_play() -> void:
 		return
 	if setup.get("lunge", false):
 		enemy._attack_cooldowns["slash"] = 99.0
-		enemy._plan = "lunge"
+		enemy.duel.plan = "lunge"
+	if setup.has("plan"):
+		enemy.duel.plan = setup["plan"]
+		enemy.duel.pause = 0.0
+	if setup.has("life"):
+		enemy.health = enemy.max_health * float(setup["life"])
 	if setup.get("kill", false):
 		enemy.health = 5.0
 
@@ -103,10 +115,12 @@ func _drive(message: InputMessage) -> void:
 	var enemy: Object = _rival()
 	message.kit = setup.get("kit", KitPanel.chosen())
 	message.practice = "dummy" if setup.get("dummy", false) else "bandit"
+	message.hero = setup.get("class", "warrior")
 	player.health = player.max_health
 	if not setup.get("enemy", false) and enemy is EnemySim:
-		enemy._pause = 1.0
-		enemy._attack_cooldowns = {"slash": 9.0, "lunge": 9.0, "leap": 9.0}
+		enemy.duel.reset()  # quieto: ni ronda, ni se aparta, ni desvía
+		for attack: Dictionary in enemy.data["attacks"]:
+			enemy._attack_cooldowns[attack["id"]] = 9.0
 		enemy.position = enemy.position if enemy.state != EnemySim.State.CHASE else enemy.spawn_position
 		if tick == 1:
 			enemy.spawn_position = enemy.position
@@ -119,6 +133,14 @@ func _drive(message: InputMessage) -> void:
 		"back":
 			message.move_dir = -aim
 	var actions := {}
+	if setup.has("every") and tick % int(setup["every"]) < 4:
+		actions["basic"] = true
+	if setup.get("calm", false):
+		for attack: Dictionary in enemy.data["attacks"]:
+			enemy._attack_cooldowns[attack["id"]] = 9.0
+		enemy.speed_boost = 0.0
+	if setup.get("no_guard", false):
+		enemy.duel._guard_wait = 9.0
 	var press: Dictionary = setup.get("press", {})
 	for at: int in press:
 		if tick >= at and tick < at + 4:
@@ -148,6 +170,8 @@ func _watch(setup: Dictionary, enemy: Object) -> void:
 		var found := event == "" and tick >= int(shots[0])
 		if event == "telegraph":
 			found = enemy.state == EnemySim.State.TELEGRAPH
+		elif event == "dash":
+			found = enemy.duel.stepping()
 		for happened: Dictionary in arena.state["events"]:
 			found = found or happened["t"] == event
 		if not found:
@@ -164,8 +188,8 @@ func _shot() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
-	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.0 if plays[current].has("move") else 0.4) + Vector3.UP * 1.3
-	var size := Vector2(CROP) * (image.get_height() / 720.0)
+	var middle: Vector3 = arena.hero.position.lerp(arena._target().position, 0.5 if plays[current].has("wide") else 0.0 if plays[current].has("move") else 0.4) + Vector3.UP * 1.3
+	var size := Vector2(CROP) * (image.get_height() / 720.0) * float(plays[current].get("wide", 1.0))
 	var at := camera.unproject_position(middle) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
 	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
 	cut.blit_rect(image, Rect2i(Vector2i(at), Vector2i(size)), Vector2i.ZERO)
