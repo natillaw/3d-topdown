@@ -42,11 +42,20 @@ func _init(p_player: PlayerSim) -> void:
 ## Cuánto confía el maestro de `station_id` en el jugador. ÚNICO sitio donde se consulta: sale del cariño que el pueblo
 ## le tiene apuntado (tower.town); rescatarlo no basta para sus recetas buenas, hay que ganárselo hablando.
 static func master_trust(station_id: String, state: TowerState) -> int:
-	var head: NpcMind = state.town.minds.get(station_id)
-	if head == null:
+	var view := _opinion(station_id, state)
+	if view.is_empty() or view["trust"] == "frio":
 		return DEFAULT_TRUST
-	var affection := int(head.opinion[NpcMind.AFFECTION])
-	return DEFAULT_TRUST + int(affection >= 5) + int(affection >= 8)
+	return DEFAULT_TRUST + int(view["affection"] >= 5) + int(view["affection"] >= 8)
+
+
+## Lo que el maestro de ese taller piensa de ti (TownMind.master_opinion).
+static func _opinion(station_id: String, state: TowerState) -> Dictionary:
+	return TownMind.master_opinion(state, String(RecipeCatalog.station(station_id).get("class", "")))
+
+
+## Factor del pueblo sobre el precio de un encargo en el taller abierto.
+func _town_price() -> float:
+	return float(_opinion(station, tower).get("price", 1.0))
 
 
 func is_open(station_id: String) -> bool:
@@ -126,7 +135,7 @@ func _work(order: Dictionary) -> String:
 	# La suerte sale del mundo y de cuántos encargos llevas: volver a cargar no cambia el resultado.
 	rng.seed = hash([tower.world_seed, player.craft_serial, recipe["id"]])
 	var result := Crafting.enqueue(player, rng, recipe["id"], tier, max_tier(), float(clock.call()), reinforce,
-			floor_number, commission, author)
+			floor_number, commission, author, _town_price())
 	return "" if result["ok"] else String(result["reason"])
 
 
@@ -213,7 +222,7 @@ func _recipe_view(recipe: Dictionary, commission: bool, floor_number: int) -> Di
 	for material: String in needed:
 		cost.append({"name": MaterialCatalog.display_name(material), "need": int(needed[material]),
 			"have": player.material_count(material)})
-	var reason := Crafting.reason(player, id, tier, max_tier(), false, commission)
+	var reason := Crafting.reason(player, id, tier, max_tier(), false, commission, _town_price())
 	var product := {}
 	if recipe.has("item"):
 		var base := ItemCatalog.item(String(recipe["item"]))
@@ -236,7 +245,7 @@ func _recipe_view(recipe: Dictionary, commission: bool, floor_number: int) -> Di
 			reinforce_odds = _grades(Crafting.odds_for(player, recipe, true, floor_number))
 	view.merge({
 		"recipe": id, "common": String(recipe["station"]) == COMMON, "commission": commission, "cost": cost,
-		"gold": Crafting.commission_price(recipe, tier) if commission else RecipeCatalog.gold_at(recipe, tier),
+		"gold": Crafting.commission_price(recipe, tier, _town_price()) if commission else RecipeCatalog.gold_at(recipe, tier),
 		"seconds": RecipeCatalog.duration(recipe, tier, player.skill_of(String(recipe["station"]))),
 		"reason": reason, "locked": _locked(recipe),
 		"learn": RecipeCatalog.learn_price(recipe) if not known and not commission else 0,

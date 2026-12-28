@@ -5,6 +5,8 @@ Repositorio: `natillaw/3d-topdown` (público).
 Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAUDE.md`, `docs/ROADMAP.md`, `docs/CLASES_KITS.md`,
 `docs/MOVIMIENTO.md` y `docs/ESTILO.md`.
 
+**Prioridad actual: la alpha jugable, [ALPHA.md](ALPHA.md). No se añade nada fuera de ella.**
+
 ## Cómo trabaja el dueño
 - Habla español: responderle siempre en español, corto y claro. Quiere que se le avise al terminar cada cosa, con clip o imagen.
 - El hilo principal orquesta (Opus): escribe buenos encargos para subagentes Sonnet, revisa, une a `main`, prueba y enseña.
@@ -15,7 +17,7 @@ Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAU
 `bash tools/nube.sh` instala Godot para Linux e importa el proyecto (probado el 28 dic: las 9 pruebas pasan). Después, todo con
 `bash tools/godot.sh SEGUNDOS ...`. Para capturas hace falta pantalla virtual, por ejemplo
 `xvfb-run bash tools/godot.sh 60 --rendering-method gl_compatibility ...`; sin GPU los FPS no sirven como medida y el aspecto puede variar.
-Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town, craft, enemies, floor. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
+Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town, craft, enemies, floor, compile, shop, talents, story. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
 
 ## Lo que pidió en su última prueba (27 dic)
 1. HECHO en `main`: mantener clic carga de una vez, sin golpe previo (`_read_input`, `_show_raise` en `player_sim.gd`; toque < 0,18 s = básico).
@@ -37,6 +39,7 @@ Segunda y tercera vuelta en `main`: combos encadenados, revés del guerrero en b
 26 habitantes, rumores, diálogo con respuestas y talleres cerrados hasta `artisans_rescued`. Mentes en `data/npc_minds.json`, reglas en `game/world/npc_mind.gd` y `town_mind.gd`, crónicas con `tools/sim_town.gd`.
 Los pisos apuntan actos con `tower.memory.record(acto, piso, etiquetas)` y `tower.complete(n)`. El capitán del piso 1: `spared_captain` o `delivered_captain`.
 Encargos (8, dos a la vez, J para verlos) y sucesos del pueblo (4) en `data/town_jobs.json` y `game/world/town_jobs.gd`; dos encargos esperan las marcas `vado_water` y `vigia_whistle`, que deben poner los pisos 2 y 7. El maestro se consulta con `TownMind.master_opinion(torre, clase)`.
+La historia escrita del piso 1 está en `data/floors/floor_01_story.json` (se lee con `FloorStory`; el piso debe mostrarla: `tower.memory.record(opción.deed, 1)` y `tower.complete(1)`; las frases de vuelta ya las dice el pueblo). Ropa del pueblo en `data/town_clothes.json`. El precio del pueblo ya se aplica a los encargos de fabricación.
 
 ## Enemigos humanos del piso 1: HECHO en `main` (28 dic)
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
@@ -45,10 +48,14 @@ Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números de
 Se entra por la puerta de la Torre: `net/floor_server.gd`, `client/floor.gd`, `client/world/forest_scenery.gd`, `data/floors/floor_01.json`, sobre el mapa viejo (con puente, claro de la cascada, hogueras, cofres, vetas, notas y 22 bandidos). Color y hora por dato (`theme`). Prueba `tests/test_floor.gd`, capturas `tools/capture_floor.tscn`. Faltan: mapa grande, los cuatro actos como datos, avance del piso en disco (ahora dura lo que dure el juego abierto), `tower.complete(1)` y la decisión sobre el capitán.
 
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
-En marcha en `progreso`: clase `Lore` que falta (sin ella `tower_generator.gd` no compila), economía, tienda y niveles 1-10.
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
-Hecho en `progreso` (sin unir): elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios
-(`docs/OFICIOS.md`): talleres por clase con F junto a su puerta, encargos, confianza del maestro y cola (`net/craft_api.gd`).
+Elegir clase, prendas, armas a la vista y oficios (`docs/OFICIOS.md`, `net/craft_api.gd`): en `main`.
+Unido a `main` el 28 dic (en marcha en `progreso`: talentos que cambien el juego y armaduras de tela y cuero):
+- `game/lore.gd` y `tests/test_compile.gd`; pelo oculto bajo las prendas; la arena entra con tu clase.
+- Economía: bolsa de los bandidos (`items.json loot.humanoid_gold`, ~65 de oro por vuelta al piso 1), Tienda con compra y venta
+  (`net/shop_api.gd`, F junto a la puerta) y azul al 2,5 % como mucho al fabricar antes del piso 5.
+- Niveles 1-10: un talento en los niveles 2, 4, 6, 8 y 10 (tecla T en la ciudad). El piso aún no avisa de la subida ni abre talentos.
+  `tower.json completion_xp` no lo da nadie; si se conecta, hay que rebajar `kill_xp` o se llegará muy por encima del 10.
 
 ## Bandido espadachín: HECHO en `main` (28 dic)
 Persigue, desvía, finta, castiga el machaque y se enfurece. Números y medidas en `docs/kits/BANDIDO.md`. Solo clic pierde con las cuatro clases.

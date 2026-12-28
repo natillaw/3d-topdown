@@ -45,14 +45,14 @@
 		"spared_captain": {
 			"tags": ["mercy"],
 			"imp": 2,
-			"who": ["gate_guard_a", "blacksmith", ["tailor", 1], ["carpenter", 1], ["hunter", 1]],
+			"who": ["gate_guard_a", "blacksmith", "alchemist", "tailor", "carpenter", ["guild", 1], ["tavern", 1], ["hunter", 1]],
 			"gist": ["diste otra oportunidad al capitán del Cuervo", "perdonaste al capitán del Cuervo", "soltaste al capitán del Cuervo como si nada"],
 			"sets": "captain_spared"
 		},
 		"delivered_captain": {
 			"tags": ["justice"],
 			"imp": 2,
-			"who": ["gate_guard_a", "guild", ["tailor", 1]],
+			"who": ["gate_guard_a", "guild", "alchemist", "blacksmith", "tailor", "carpenter", ["tavern", 1], ["hunter", 1]],
 			"gist": ["pusiste al capitán del Cuervo ante la ley", "entregaste al capitán del Cuervo", "vendiste al capitán del Cuervo a la guardia"],
 			"sets": "captain_delivered"
 		},
@@ -931,7 +931,6 @@
 				[{}, "Sin novedad. Eso aquí es mucho decir."],
 				[{}, "Se entra de cara y se sale como se pueda."],
 				[{}, "No te pares en el umbral: trae mala guardia."],
-				[{"first": true}, "Bram, guardia. Nombre, oficio y no me cuentes tu vida."],
 				[{"floor": 1}, "Primer piso hecho. Ahora te creen capaz, que es peor."],
 				[{"floor": 3}, "Han llegado presos de la colina; dos eran de mi compañía, de antes."],
 				[{"floor": 5}, "Quien pasa el muro deja de ser recluta. Tú todavía lo eres, por costumbre."],
@@ -960,7 +959,8 @@
 				[{"mem": "allied_rask"}, "Con Rask no se hacen tratos; se hacen entierros."],
 				[{"mem": "opened_bridge"}, "Desertores dentro. Duermo con las botas puestas."],
 				[{"aff": 5}, "Te cubro la puerta aunque acabe mi turno."],
-				[{"aff_max": -3}, "Pasa. No te miro."]
+				[{"aff_max": -3}, "Pasa. No te miro."],
+				[{"first": true}, "Bram, guardia. Doce subieron con mi capitán. A ver si tú bajas.", ["heard_twelve"]]
 			],
 			"prompts": [
 				{
@@ -1182,7 +1182,6 @@
 			"traits": ["compasivo"],
 			"bonds": ["tavern", "child"],
 			"lines": [
-				[{}, "De joven, el bosque tenía nombre y cantaba; ahora solo grita."],
 				[{}, "Las bestias son animales, no monstruos; dejan buen cuero."],
 				[{"floor": 3}, "Si ves un cuervo en lo alto, no lo ignores."],
 				[{"floor": 6}, "Lo que arde en ese camino no es leña: son recuerdos."],
@@ -1190,7 +1189,8 @@
 				[{"mem": "sold_relic"}, "Ya no espero oírlo cantar; me sentaré igual."],
 				[{"night": true}, "De noche pienso más claro y duermo menos."],
 				[{"mem": "returned_relic", "flag": "hives_smoked", "not": ["hint_forest_voice"]}, "Ahumaste donde otros queman y devolviste lo ajeno... el bosque enseñaba su canto a gente así.", ["hint_forest_voice"]],
-				[{"flag": "hint_forest_voice"}, "Lo del canto no se aprende en un taller; busca donde el bosque calla."]
+				[{"flag": "hint_forest_voice"}, "Lo del canto no se aprende en un taller; busca donde el bosque calla."],
+				[{"first": true}, "De joven, el bosque tenía nombre y cantaba; ahora solo grita.", ["heard_singing"]]
 			],
 			"voice": "calla"
 		},
