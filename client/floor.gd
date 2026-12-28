@@ -362,7 +362,7 @@ func _process(delta: float) -> void:
 	var skills: Dictionary = (me["skills"] as Dictionary).duplicate()
 	for slot: Array in ArenaHud.SLOTS:  # a nivel bajo faltan habilidades por desbloquear
 		if slot[0] != "defence" and not skills.has(slot[0]):
-			skills[slot[0]] = {"name": "Bloqueada", "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
+			skills[slot[0]] = {"name": "Nivel %d" % int(PlayerSim.SLOT_UNLOCK.get(slot[0], 1)), "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
 	shown["skills"] = skills
 	hud.refresh(delta, shown, seen, threat)
 	_show_captain(delta)
