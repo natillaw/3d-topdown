@@ -180,7 +180,7 @@ func _median(values: Array) -> float:
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	var seeds := int(args[0]) if args else 20
+	var seeds := int(args[0]) if args else 4  # 40 por grupo y clase caben en un minuto, menos el capitán
 	var groups: PackedStringArray = args[1].split(",") if args.size() > 1 else PackedStringArray(GROUPS.keys())
 	var classes: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray(CLASSES.keys())
 	var skilled := not (args.size() > 3 and args[3] == "clic")
