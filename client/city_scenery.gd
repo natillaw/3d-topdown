@@ -51,6 +51,7 @@ const STYLES := {
 ## Copas de un árbol: [x, y, z, radio].
 const CLUMPS := [[0.0, 2.85, 0.0, 0.95], [-0.8, 2.5, 0.2, 0.68], [0.82, 2.46, -0.15, 0.66], [0.12, 2.4, 0.74, 0.62],
 		[-0.18, 2.55, -0.74, 0.6], [0.28, 3.4, 0.12, 0.55], [-0.5, 3.1, 0.3, 0.52]]
+const DARK_GLASS := Color("15141d")
 const WORKSHOPS := ["blacksmith", "tailor", "carpenter", "alchemist", "tavern", "guild", "merchant", "bank"]
 
 var _chunks := {}     # Vector2i -> Kit: todo lo fijo y macizo
@@ -62,6 +63,11 @@ var _rng := RandomNumberGenerator.new()
 var _layout: FloorLayout
 var _ponds: Array[Vector2] = []
 var _day := -1.0
+## Lo que solo se ve con un taller abierto (cristales, humo, brasas) y lo que lo sustituye cerrado (cristales a oscuras).
+var _live := {}  # id de taller -> [Node3D abierto, Node3D cerrado, [sus faroles]]
+var _glass: Kit = null  # mientras se levanta un taller, a dónde van sus luces
+var _dark: Kit = null
+var _off := {}  # farol -> true si su taller está cerrado
 
 
 func build(layout: FloorLayout) -> void:
@@ -146,9 +152,22 @@ func set_day(amount: float) -> void:
 	var night := 1.0 - amount
 	ArtKit.scenery_material().set_shader_parameter("night", night)
 	for lamp in _lamps:
-		lamp.visible = night > 0.05
+		lamp.visible = night > 0.05 and not _off.has(lamp)
 		lamp.light_energy = night * 1.5
 	_fireflies.visible = night > 0.4
+
+
+## Apaga los talleres cerrados: ventanas a oscuras, sin humo ni fuego.
+func set_closed(closed: Array) -> void:
+	_off.clear()
+	for id: String in _live:
+		var shut: bool = id in closed
+		(_live[id][0] as Node3D).visible = not shut
+		(_live[id][1] as Node3D).visible = shut
+		for lamp: OmniLight3D in _live[id][2]:
+			if shut:
+				_off[lamp] = true
+			lamp.visible = not shut and 1.0 - _day > 0.05
 
 
 ## Abre la ventana punteada en lo que quede entre la cámara y el héroe. Va en el material único
@@ -648,7 +667,9 @@ func _showcase() -> void:
 func _window(kit: Kit, at: Vector3, turn := 0.0, w := 0.46, h := 0.5, flowers := false) -> void:
 	var b := Basis(Vector3.UP, turn)
 	kit.box(at, Vector3(w + 0.14, h + 0.14, 0.08), WOOD, b)
-	kit.box(at + b * Vector3(0, 0, 0.035), Vector3(w, h, 0.04), GLASS, b, Kit.Kind.WINDOW)
+	(_glass if _glass else kit).box(at + b * Vector3(0, 0, 0.035), Vector3(w, h, 0.04), GLASS, b, Kit.Kind.WINDOW)
+	if _dark:
+		_dark.box(at + b * Vector3(0, 0, 0.035), Vector3(w, h, 0.04), DARK_GLASS, b)
 	kit.box(at + b * Vector3(0, 0, 0.06), Vector3(0.045, h, 0.03), WOOD, b)
 	kit.box(at + b * Vector3(0, 0, 0.06), Vector3(w, 0.045, 0.03), WOOD, b)
 	if flowers:
@@ -706,6 +727,22 @@ func _roof(kit: Kit, c: Vector3, hx: float, hz: float, eave: float, rise: float,
 
 
 func _building(spec: Dictionary) -> void:
+	var shop := String(spec["id"])
+	var lamps := _lamps.size()
+	if TownMind.data()["workshops"].has(shop):
+		_glass = Kit.new()
+		_dark = Kit.new()
+	_raise(spec)
+	if _glass:
+		var open := _instance(_glass.commit(), false)
+		var shut := _instance(_dark.commit(), false)
+		shut.visible = false
+		_live[shop] = [open, shut, _lamps.slice(lamps)]
+		_glass = null
+		_dark = null
+
+
+func _raise(spec: Dictionary) -> void:
 	var id: String = spec["id"]
 	var foot := _at(spec["foot"])
 	var style: Array = STYLES.get(id, STYLES["house"])
@@ -854,7 +891,7 @@ func _chimney(kit: Kit, at: Vector3, h: float, color := STONE) -> void:
 	kit.box(at + Vector3(0, h * 0.5, 0), Vector3(0.36, h, 0.36), color)
 	kit.box(at + Vector3(0, h + 0.05, 0), Vector3(0.46, 0.12, 0.46), STONE_DARK)
 	for i in 3:
-		kit.ball(at + Vector3(i * 0.08, h + 0.32 + i * 0.26, -i * 0.05), Vector3.ONE * (0.14 + i * 0.05), Color("d6d3da"), 0.15, 1, Kit.Kind.PLANT)
+		(_glass if _glass else kit).ball(at + Vector3(i * 0.08, h + 0.32 + i * 0.26, -i * 0.05), Vector3.ONE * (0.14 + i * 0.05), Color("d6d3da"), 0.15, 1, Kit.Kind.PLANT)
 
 
 func _barrel(kit: Kit, at: Vector3, size := 1.0) -> void:
@@ -906,7 +943,7 @@ func _smithy(kit: Kit, foot: Vector3, c: Vector3, front: float, eave: float, doo
 	kit.box(forge + Vector3(0, 0.3, 0), Vector3(0.74, 0.6, 0.34), Color("8a5a48"))
 	kit.box(forge + Vector3(0, 0.66, 0.02), Vector3(0.62, 0.14, 0.3), Color("2a1a16"))
 	for i in 9:
-		kit.ball(forge + Vector3(-0.22 + i * 0.055, 0.74 + (i % 3) * 0.03, 0.05), Vector3.ONE * 0.075, FLAME if i % 3 else Color("ffd35a"), 0.3, 0, Kit.Kind.GLOW)
+		_glass.ball(forge + Vector3(-0.22 + i * 0.055, 0.74 + (i % 3) * 0.03, 0.05), Vector3.ONE * 0.075, FLAME if i % 3 else Color("ffd35a"), 0.3, 0, Kit.Kind.GLOW)
 	kit.box(forge + Vector3(0, 1.62, -0.02), Vector3(0.82, 0.16, 0.42), STONE_DARK)
 	_lamp(forge + Vector3(0, 1.0, 0.45), 3.4)
 	# Yunque sobre su tocón.
@@ -996,9 +1033,9 @@ func _alchemy(kit: Kit, foot: Vector3, c: Vector3, front: float, h: float) -> vo
 		kit.box(pot + Vector3(cos(TAU * i / 3.0) * 0.2, 0.06, sin(TAU * i / 3.0) * 0.2), Vector3(0.07, 0.14, 0.07), IRON)
 	kit.ball(pot + Vector3(0, 0.32, 0), Vector3(0.29, 0.25, 0.29), Color("2c2e3a"), 0.0, 2, Kit.Kind.METAL)
 	kit.cyl(pot + Vector3(0, 0.5, 0), 0.23, 0.26, 0.07, IRON, 12, Kit.Kind.METAL)
-	kit.cyl(pot + Vector3(0, 0.53, 0), 0.21, 0.21, 0.04, Color("6de84a"), 12, Kit.Kind.GLOW)
+	_glass.cyl(pot + Vector3(0, 0.53, 0), 0.21, 0.21, 0.04, Color("6de84a"), 12, Kit.Kind.GLOW)
 	for i in 6:
-		kit.ball(pot + Vector3(kit.rng.randf_range(-0.13, 0.13), 0.62 + i * 0.09, kit.rng.randf_range(-0.1, 0.1)), Vector3.ONE * (0.045 - i * 0.004), Color("a8ff8a"), 0.0, 1, Kit.Kind.GLOW)
+		_glass.ball(pot + Vector3(kit.rng.randf_range(-0.13, 0.13), 0.62 + i * 0.09, kit.rng.randf_range(-0.1, 0.1)), Vector3.ONE * (0.045 - i * 0.004), Color("a8ff8a"), 0.0, 1, Kit.Kind.GLOW)
 	_lamp(pot + Vector3(0, 0.9, 0.2), 2.4)
 	for i in 5:  # manojos de hierbas colgando
 		var at := Vector3(foot.x - 0.95 + i * 0.2, 1.58, front + 0.1)

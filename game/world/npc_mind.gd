@@ -12,7 +12,7 @@ const LIMIT := 20
 const LASTS := {1: 2, 2: 4}
 
 var opinion: Array = [0, 0, 0]
-## [{deed: String, floor: int, step: int, imp: int, from: String ("" si lo vio), slant: int (-1 suaviza, 1 carga)}]
+## [{deed: String, floor: int, step: int, born: int (edad sin contar los días en blanco), imp: int, from: String ("" si lo vio), slant: int (-1 suaviza, 1 carga)}]
 var memories: Array = []
 ## Paso de su deseo en el que está.
 var desire := 0
@@ -41,7 +41,7 @@ func remembers(deed: String) -> Dictionary:
 ## Olvida lo pequeño. `keeps` = signos que no se le borran (un rencoroso no olvida lo malo).
 func forget(step: int, keeps: Array, signs: Callable) -> void:
 	memories = memories.filter(func(m: Dictionary) -> bool:
-		return int(m["imp"]) >= 3 or step - int(m["step"]) < int(LASTS.get(int(m["imp"]), 0)) or keeps.has(signs.call(m["deed"])))
+		return int(m["imp"]) >= 3 or step - int(m.get("born", m["step"])) < int(LASTS.get(int(m["imp"]), 0)) or keeps.has(signs.call(m["deed"])))
 
 
 func to_dict() -> Dictionary:
@@ -62,7 +62,7 @@ static func from_dict(data: Variant) -> NpcMind:
 		for entry: Variant in d["memories"]:
 			if entry is Dictionary and (entry as Dictionary).get("deed") is String:
 				mind.memories.append({"deed": entry["deed"], "floor": _num(entry.get("floor")), "step": _num(entry.get("step")),
-					"imp": _num(entry.get("imp")), "from": str(entry.get("from", "")), "slant": _num(entry.get("slant"))})
+					"born": _num(entry.get("born", entry.get("step"))), "imp": _num(entry.get("imp")), "from": str(entry.get("from", "")), "slant": _num(entry.get("slant"))})
 	mind.desire = maxi(_num(d.get("desire")), 0)
 	mind.craft = maxi(_num(d.get("craft")), 0)
 	if d.get("said") is Dictionary:

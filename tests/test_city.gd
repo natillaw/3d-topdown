@@ -51,7 +51,7 @@ func _initialize() -> void:
 	events = use(server, "to_arena")
 	check(events.size() == 1 and events[0].get("scene") == "res://client/menu.tscn", "el coliseo lleva al menú")
 	events = use(server, "door_tower")
-	check(events.size() == 1 and events[0]["line"] == "Pronto.", "la Torre aún no abre")
+	check(events.size() == 1 and events[0].get("scene") == "res://client/floor.tscn", "la puerta de la Torre lleva al piso 1")
 
 	# Se llega andando a todos los sitios desde la entrada.
 	var grid: TileGrid = server.layout.grid

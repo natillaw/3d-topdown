@@ -15,10 +15,10 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 |---|---|---|---|
 | 1 | **Combate cerrado**: bandido nuevo, cuatro clases equilibradas contra él y entre ellas | Jugar bien gana el 75-95 % y duelos 40-60 % | 🔨 |
 | 2 | **Progreso, inventario y equipo**: guardar, nivel y XP, mochila, ponerse piezas y verlas | Cierras el juego y al volver sigues igual | ✅ falta que lo juegues |
-| 3 | **Torre, piso 1** (Bosque del Cuervo) en cuatro actos, según [TORRE.md](TORRE.md) | Dura unos 30 minutos y no es solo matar | 🔨 rama `piso1` |
+| 3 | **Torre, piso 1** (Bosque del Cuervo) en cuatro actos, según [TORRE.md](TORRE.md) | Dura unos 30 minutos y no es solo matar | 🔨 bosque jugable; faltan mapa grande y actos (`piso1`) |
 | 4 | **Habitantes vivos**: deseos, memoria, opinión y rumores, según [HABITANTES.md](HABITANTES.md) | Vuelves de un piso y alguien te lo comenta, para bien o para mal | ✅ falta que lo juegues |
-| 5 | **Objetos y oficios**: grados con efectos y un oficio por clase, según [OFICIOS.md](OFICIOS.md) | Con lo del piso 1 fabricas algo mejor de tu clase y lo ves puesto | 🔨 rama `progreso` |
-| 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | ⬜ |
+| 5 | **Objetos y oficios**: grados con efectos y un oficio por clase, según [OFICIOS.md](OFICIOS.md) | Con lo del piso 1 fabricas algo mejor de tu clase y lo ves puesto | ✅ falta que lo juegues |
+| 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | 🔨 encargos y sucesos hechos; tienda en `progreso` |
 | 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | ⬜ |
 | 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | 🔨 humanos en `bandido` |
 | 9 | **Niveles 1-10 y evoluciones** de las cuatro clases | Al 10 eliges y tu forma de jugar cambia | ⬜ |
@@ -54,7 +54,7 @@ Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 
 | **1g** | **Optimizar**: sin tirones, ligero a 1080p y calidad gráfica baja, media y alta | 🔨 | 60 FPS a pantalla completa sin tirones ni calentar el PC |
 | 2 | Efectos de golpe: estelas, chispas, números grandes, contador de golpes | 🔨 funcionan; el aspecto final espera al 0 | Cada habilidad se reconoce por su efecto |
 | 3 | Luz cálida, agua viva y vegetación en la ciudad | ⏸️ espera al 0 | Una captura de la ciudad recuerda al video y mantiene 60 FPS |
-| 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | ✅ falta que lo juegues |
+| 4 | Interfaz de MMO: retrato, barras, habilidades con icono, minimapa | ⏸️ espera al 0 | Se entiende sin leer la ayuda |
 | 5 | Sonido básico: golpes, pasos, ambiente | ⬜ | Cada golpe suena |
 
 ## P1 · El juego de verdad

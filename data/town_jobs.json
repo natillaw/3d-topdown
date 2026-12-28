@@ -1,0 +1,515 @@
+{
+	"_doc": "Encargos y sucesos del pueblo (game/world/town_jobs.gd). jobs: giver, when (condiciones de TownMind.matches), offer, accept/decline [botón, respuesta], stages (with = a quién hablar, o follow + to [columna, fila] = acompañarle hasta allí; la primera es por la que se empieza), ends (text = crónica, feel = {habitante: [cariño, respeto, miedo]}, after = frases nuevas, prop = [cosa, columna, fila], flags). Cada final deja además la marca job_<id>_<final>. mission = tipo de data/missions.json del que sale. events: when_any = basta una de las condiciones, at = casilla de la plaza, source = suceso heredado (data/events.json) del que sale.",
+	"jobs": [
+		{
+			"id": "pip_stone",
+			"giver": "child",
+			"title": "La piedra con agujero",
+			"mission": "collect",
+			"when": {},
+			"offer": "¡Se me ha perdido la piedra con agujero, la de ver fantasmas! ¿Me ayudas a buscarla?",
+			"accept": ["Vamos a buscarla", "¡Bien! Pregunta a Maren, que lo ve todo desde su puesto."],
+			"decline": ["Ahora no puedo", "Vale... los fantasmas esperan, creo."],
+			"stages": {
+				"maren": {
+					"with": "fruit_seller",
+					"note": "Pregunta a Maren, la frutera, por la piedra de Pip.",
+					"line": "¿Una piedra con agujero? Se la llevó una urraca. O Orla, que para estas cosas se parecen mucho.",
+					"options": [{"text": "Iré a ver a Orla", "reply": "Llévale cara de pena; el dinero no se lo enseñes.", "next": "orla"}]
+				},
+				"orla": {
+					"with": "merchant",
+					"note": "Orla podría tener la piedra.",
+					"line": "¿Esta? La recogí del suelo. Desde ese momento es género.",
+					"options": [
+						{"text": "Es el tesoro de un niño", "reply": "Ay, por favor... toma, y que no se sepa que regalo cosas.", "next": "back"},
+						{"text": "Quédatela; no le digas nada", "reply": "Trato. Va al fondo del cajón.", "end": "hidden"}
+					]
+				},
+				"back": {
+					"with": "child",
+					"note": "Devuelve la piedra a Pip.",
+					"line": "¿La tienes? ¿La tienes, la tienes?",
+					"options": [
+						{"text": "Toma, es tuya", "reply": "¡Se ven tres fantasmas! Uno te saluda.", "end": "returned"},
+						{"text": "Que la guarde Maren contigo", "reply": "¿A medias? Vale, pero los fantasmas de los martes son míos.", "end": "shared"}
+					]
+				}
+			},
+			"ends": {
+				"returned": {
+					"text": "Pip pinta con tiza un mapa del tesoro en la plaza.",
+					"feel": {"child": [3, 0, 0], "merchant": [-1, 0, 0]},
+					"after": {"child": "Con la piedra he visto un fantasma bueno. Le he hablado de ti."},
+					"prop": ["chalk", 47, 36]
+				},
+				"shared": {
+					"text": "Maren cuelga la piedra en su puesto y Pip hace guardia debajo.",
+					"feel": {"child": [2, 0, 0], "fruit_seller": [2, 0, 0]},
+					"after": {"fruit_seller": "La piedra está colgada del toldo; desde entonces no me falta ni una pera."},
+					"prop": ["totem", 33, 30]
+				},
+				"hidden": {
+					"text": "Pip busca la piedra tres tardes seguidas y deja de hablar de fantasmas.",
+					"feel": {"child": [-3, 0, 0], "merchant": [2, 0, 0]},
+					"after": {"child": "Ya no busco la piedra. Los fantasmas serían mentira."}
+				}
+			}
+		},
+		{
+			"id": "remedy",
+			"giver": "gate_guard_b",
+			"title": "Un frasco para dos",
+			"mission": "errand",
+			"when": {},
+			"offer": "Queda un solo frasco de remedio y lo piden dos: Sorel y Perrin. Habla con ambos y decide tú, ¿puedes?",
+			"accept": ["Yo me encargo", "Gracias. Empieza por Sorel, que está peor de ánimo."],
+			"decline": ["Decídelo tú", "Me lo temía. Aguantarán un día más."],
+			"stages": {
+				"sorel": {
+					"with": "wounded",
+					"note": "Habla con Sorel sobre el remedio.",
+					"line": "Con ese frasco muevo la mano entera antes del viernes. Sin él... ya me apañaré, supongo.",
+					"options": [{"text": "Ahora hablo con Perrin", "reply": "Claro. Los viejos primero, dicen. Lo dicen los viejos.", "next": "perrin"}]
+				},
+				"perrin": {
+					"with": "old_man",
+					"note": "Falta oír a Perrin.",
+					"line": "No es por mí: es la tos. No me deja oír el bosque por la noche.",
+					"options": [{"text": "Voy a decidir", "reply": "Decide sin pena, que a mi edad ya se discute poco.", "next": "decide"}]
+				},
+				"decide": {
+					"with": "gate_guard_b",
+					"note": "Di a Hilda para quién es el frasco.",
+					"line": "Bueno. ¿Para quién?",
+					"options": [
+						{"text": "Para Sorel", "reply": "Se lo llevo ahora mismo.", "end": "sorel"},
+						{"text": "Para Perrin", "reply": "Se lo llevo. Sorel lo entenderá, o no.", "end": "perrin"},
+						{"text": "La mitad para cada uno", "reply": "Medio remedio es medio consuelo. Bueno.", "end": "split"}
+					]
+				}
+			},
+			"ends": {
+				"sorel": {
+					"text": "Sorel vuelve a cerrar el puño y sale a sentarse al sol.",
+					"feel": {"wounded": [4, 0, 0], "old_man": [-3, 0, 0]},
+					"after": {"wounded": "Mira: cinco dedos. El quinto va por ti."},
+					"prop": ["bench", 40, 37]
+				},
+				"perrin": {
+					"text": "Perrin deja de toser y vuelve a escuchar el bosque desde su silla.",
+					"feel": {"old_man": [4, 0, 0], "wounded": [-3, 0, 0]},
+					"after": {"old_man": "Anoche oí el bosque entero sin toser. Te lo debo."},
+					"prop": ["chair", 35, 37]
+				},
+				"split": {
+					"text": "Hilda reparte el frasco a medias; ninguno de los dos queda del todo bien.",
+					"feel": {"wounded": [1, 0, 0], "old_man": [1, 0, 0], "gate_guard_b": [-2, 0, 0], "lysa": [-1, 0, 0]},
+					"after": {"lysa": "Medias dosis... eso no cura, entretiene."}
+				}
+			}
+		},
+		{
+			"id": "bread",
+			"giver": "old_man",
+			"title": "La hogaza de cada noche",
+			"mission": "errand",
+			"when": {},
+			"offer": "Cada noche dejo una hogaza al pie de la Torre, por mi chico. Si alguien pregunta, tú no sabes nada: ¿hecho?",
+			"accept": ["Ni una palabra", "Bien. Ottis pregunta mucho; ten cuidado con él."],
+			"decline": ["No sé guardar secretos", "Por lo menos avisas. Olvida lo que he dicho."],
+			"stages": {
+				"ottis": {
+					"with": "tavern",
+					"note": "Ottis anda haciendo preguntas sobre el pan de Perrin.",
+					"line": "Perrin compra pan de más y tú sabes por qué. Venga: ¿a quién alimenta?",
+					"options": [
+						{"text": "No me toca a mí contarlo", "reply": "Uf. Qué cosa más antipática y más decente.", "end": "kept"},
+						{"text": "A su hijo, al pie de la Torre", "reply": "... Ah. Entonces ese pan no va a ir solo.", "end": "told"},
+						{"text": "A los gorriones", "reply": "Gorriones con corteza. Ya. Claro que sí.", "end": "lie"}
+					]
+				}
+			},
+			"ends": {
+				"kept": {
+					"text": "Junto a la puerta de la Torre aparece un farol que nadie dice haber puesto.",
+					"feel": {"old_man": [5, 1, 0], "tavern": [-1, 1, 0]},
+					"after": {"old_man": "No has dicho nada. Con eso duermo."},
+					"prop": ["lantern", 44, 18]
+				},
+				"told": {
+					"text": "Ottis pone una cesta al pie de la Torre y medio Albor deja pan para quienes no volvieron.",
+					"feel": {"old_man": [-4, 0, 0], "tavern": [3, 0, 0], "gate_guard_a": [1, 0, 0]},
+					"after": {"old_man": "Mi pena era mía. Ahora es de la plaza entera; aún no sé si me gusta.", "tavern": "La cesta de la Torre se llena cada noche. No me mires así, que yo pongo la primera hogaza."},
+					"prop": ["basket", 44, 18]
+				},
+				"lie": {
+					"text": "Ottis empieza a dejar migas por toda la plaza para unos gorriones que no llegan.",
+					"feel": {"old_man": [2, 0, 0], "tavern": [-2, 0, 0]},
+					"after": {"tavern": "Tus gorriones no aparecen. Ya hablaremos tú y yo de pájaros."}
+				}
+			}
+		},
+		{
+			"id": "walk",
+			"giver": "wounded",
+			"title": "Hasta la puerta",
+			"mission": "waypoints",
+			"when": {},
+			"offer": "No piso la puerta de la Torre desde que volví en parihuelas. ¿Me acompañas hasta allí?",
+			"accept": ["Vamos, a tu paso", "Despacio, ¿eh? Tú delante y yo detrás."],
+			"decline": ["Otro día", "Otro día. Llevo diciendo eso desde que volví."],
+			"stages": {
+				"gate": {
+					"follow": "wounded",
+					"to": [42, 19],
+					"note": "Acompaña a Sorel hasta la puerta de la Torre.",
+					"line": "Hasta aquí... me tiemblan las rodillas y hace calor para temblar.",
+					"options": [
+						{"text": "Por hoy basta", "reply": "Sí. Por hoy. Mañana puede que también baste.", "end": "rest"},
+						{"text": "Toca la puerta; estoy contigo", "reply": "Está fría. Creí que quemaba.", "end": "touch"},
+						{"text": "Nadie te obliga a volver a subir", "reply": "¿Nadie? ... Nadie. Qué descanso tan raro.", "end": "quit"}
+					]
+				}
+			},
+			"ends": {
+				"rest": {
+					"text": "Sorel pone un banco a medio camino de la Torre y lo llama «hasta aquí».",
+					"feel": {"wounded": [3, 0, 0]},
+					"after": {"wounded": "Mi banco está a medio camino. Cada día lo acerco un palmo."},
+					"prop": ["bench", 41, 24]
+				},
+				"touch": {
+					"text": "Sorel cuelga su muleta junto a la puerta de la Torre.",
+					"feel": {"wounded": [2, 2, 0], "gate_guard_b": [2, 0, 0], "lysa": [-2, 0, 0]},
+					"after": {"gate_guard_b": "La muleta de Sorel sigue colgada. Nadie la toca.", "lysa": "Sin muleta y con esa pierna: la próxima vez preguntadme antes."},
+					"prop": ["crutch", 40, 18]
+				},
+				"quit": {
+					"text": "Sorel abre un puesto de vendas al pie de la avenida.",
+					"feel": {"wounded": [4, -1, 0], "guild": [-2, 0, 0]},
+					"after": {"wounded": "Vendo vendas. Es raro cortar tela en vez de bichos, y me gusta.", "guild": "Me quitaste un nombre del tablón. No digo que hicieras mal."},
+					"prop": ["stall", 46, 41]
+				}
+			}
+		},
+		{
+			"id": "coins",
+			"giver": "bank",
+			"title": "La bolsa del mostrador",
+			"mission": "interrogate",
+			"when": {},
+			"offer": "Falta una bolsa de mi mostrador. Fenn, Maren y Jorik andaban cerca y alguien miente. ¿Lo averiguas?",
+			"accept": ["Preguntaré", "Discreción. El pánico baja el interés."],
+			"decline": ["No es asunto mío", "Ni mío el riesgo que corre tu cuenta."],
+			"stages": {
+				"fenn": {
+					"with": "bard",
+					"note": "Pregunta a Fenn dónde pasó la noche.",
+					"line": "¿Anoche? Canté en la taberna hasta el alba. Y vi a Jorik rondando el banco, si eso ayuda.",
+					"options": [{"text": "Gracias, Fenn", "reply": "De nada. Ponlo en verso si lo cuentas.", "next": "maren"}]
+				},
+				"maren": {
+					"with": "fruit_seller",
+					"note": "Pregunta a Maren qué vio.",
+					"line": "Yo solo sé que Ottis cerró pronto anoche y me quedé sin mi sidra.",
+					"options": [{"text": "Apuntado", "reply": "Apunta también que la sidra era buena.", "next": "jorik"}]
+				},
+				"jorik": {
+					"with": "hunter",
+					"note": "Falta oír a Jorik.",
+					"line": "Pasé por el banco a medianoche. Dentro alguien afinaba una cuerda, muy bajito.",
+					"options": [{"text": "Con eso me vale", "reply": "Pues úsalo. Yo no acuso a nadie.", "next": "accuse"}]
+				},
+				"accuse": {
+					"with": "bank",
+					"note": "Di a Tessin quién miente.",
+					"line": "Te escucho. ¿Quién miente?",
+					"options": [
+						{"text": "Fenn", "reply": "¿El de las canciones? Habla con él antes; quiero estar seguro.", "next": "confront"},
+						{"text": "Jorik", "reply": "Lo sospechaba. No me gustan los que callan.", "end": "wrong_jorik"},
+						{"text": "Maren", "reply": "¿La fruta? Bien. Le cobraré en fruta.", "end": "wrong_maren"}
+					]
+				},
+				"confront": {
+					"with": "bard",
+					"note": "Encara a Fenn: la taberna cerró pronto.",
+					"line": "... Vale, no canté hasta el alba. Cogí la bolsa: debo cuerdas, un laúd y media dignidad.",
+					"options": [
+						{"text": "Se lo diré a Tessin", "reply": "Claro. Es una rima que no me conviene, pero rima.", "end": "public"},
+						{"text": "Devuélvela esta noche y callo", "reply": "Esta noche. Y te debo una canción que no sea de burla.", "end": "quiet"}
+					]
+				}
+			},
+			"ends": {
+				"public": {
+					"text": "Tessin recupera la bolsa y clava el nombre de Fenn en la puerta del banco.",
+					"feel": {"bank": [4, 1, 0], "bard": [-5, 0, 0]},
+					"after": {"bank": "Bolsa en su sitio, nombre en la puerta. Así da gusto."},
+					"prop": ["notice", 22, 60]
+				},
+				"quiet": {
+					"text": "La bolsa aparece sola en el mostrador y Fenn ensaya una canción nueva.",
+					"feel": {"bank": [1, 0, 0], "bard": [4, 1, 0]},
+					"after": {"bard": "Tu canción va por la tercera estrofa. Aún no rima con tu nombre; ya lo arreglaré.", "bank": "La bolsa ha vuelto sola. No creo en milagros, creo en ti a medias."}
+				},
+				"wrong_jorik": {"text": "Bram registra la choza de Jorik y no encuentra nada.", "feel": {"hunter": [-6, 0, 0], "bank": [1, 0, 0]}, "after": {"hunter": "Me registraron la choza. No tengo nada que decirte."}},
+				"wrong_maren": {"text": "Maren paga en peras una deuda que no tiene.", "feel": {"fruit_seller": [-6, 0, 0], "bank": [1, 0, 0]}, "after": {"fruit_seller": "Sigo pagando en peras algo que no cogí. Que aproveche."}}
+			}
+		},
+		{
+			"id": "bronze",
+			"giver": "blacksmith",
+			"title": "Bronce para la campana",
+			"mission": "collect",
+			"when": {"flag": "artisans_rescued", "floor": 1},
+			"offer": "Me falta bronce para la campana. Yo no pido fiado ni de rodillas: ¿lo pides tú?",
+			"accept": ["Lo consigo", "Mmf. Tessin tiene. Que lo suelte."],
+			"decline": ["Pídelo tú", "Pues la campana esperará muda."],
+			"stages": {
+				"tessin": {
+					"with": "bank",
+					"note": "Habla con Tessin sobre el bronce de Brann.",
+					"line": "Bronce hay. Puede salir como préstamo, con tu firma, o puede pedírselo Brann al pueblo, que no interesa.",
+					"options": [
+						{"text": "Firmo el préstamo", "reply": "Excelente. Firma aquí, aquí y en el margen.", "end": "loan"},
+						{"text": "Haré una colecta", "reply": "Sin intereses no es economía, es cariño.", "next": "ottis"}
+					]
+				},
+				"ottis": {
+					"with": "tavern",
+					"note": "Pide a Ottis que ayude con la colecta.",
+					"line": "¿Colecta? Pongo el barril boca abajo y quien beba echa una cuchara de bronce.",
+					"options": [{"text": "Adelante", "reply": "¡Cucharas al barril, gandules!", "end": "collect"}]
+				}
+			},
+			"ends": {
+				"loan": {
+					"text": "Brann graba «prestado» en el molde y Tessin lo presume en la puerta del banco.",
+					"feel": {"blacksmith": [2, 1, 0], "bank": [3, 1, 0]},
+					"after": {"blacksmith": "La campana lleva tu firma por dentro. Y la de Tessin, por desgracia."},
+					"prop": ["plaque", 23, 30]
+				},
+				"collect": {
+					"text": "Albor llena un barril de cucharas viejas para la campana.",
+					"feel": {"blacksmith": [3, 0, 0], "tavern": [2, 0, 0], "bank": [-3, 0, 0]},
+					"after": {"tavern": "Comemos con las manos, pero habrá campana.", "bank": "Una colecta. He perdido un cliente y mi fe en el interés."},
+					"prop": ["barrel", 24, 30]
+				}
+			}
+		},
+		{
+			"id": "ford_water",
+			"giver": "alchemist",
+			"title": "Agua del Vado",
+			"mission": "relic",
+			"when": {"flag": "vado_water"},
+			"offer": "El frasco de agua del Vado que traes brilla por dentro. Puedo hacer remedio o puedo estudiarlo: ¿me ayudas?",
+			"accept": ["Te ayudo", "Apunto: ayuda ofrecida, una."],
+			"decline": ["Ahora no", "El agua no se evapora. Casi."],
+			"stages": {
+				"ysolde": {
+					"with": "seer",
+					"note": "Ysolde sabe algo del brillo del agua.",
+					"line": "Ese brillo es memoria. Quien la beba recordará; quien la cure olvidará.",
+					"options": [{"text": "Llevaré eso a Mira", "reply": "Llévalo con las dos manos.", "next": "mira"}]
+				},
+				"mira": {
+					"with": "alchemist",
+					"note": "Di a Mira qué hacer con el agua.",
+					"line": "Entonces, ¿remedio o estudio?",
+					"options": [
+						{"text": "Remedio para el pueblo", "reply": "Sensato. Me fastidia una cantidad medible.", "end": "cure"},
+						{"text": "Estúdialo para ti", "reply": "¿Para mí? Gracias. De verdad, gracias.", "end": "study"}
+					]
+				}
+			},
+			"ends": {
+				"cure": {
+					"text": "Mira reparte remedio del Vado en la plaza.",
+					"feel": {"alchemist": [1, 2, 0], "lysa": [3, 0, 0]},
+					"after": {"lysa": "El remedio del Vado funciona. No preguntes a Mira cuánto le costó."},
+					"prop": ["stall", 38, 26]
+				},
+				"study": {
+					"text": "Mira pasa la noche junto a la fuente con el frasco en el regazo.",
+					"feel": {"alchemist": [5, 0, 0], "lysa": [-2, 0, 0]},
+					"after": {"alchemist": "He recordado un nombre. No lo digo, para que no se gaste."},
+					"prop": ["lantern", 44, 33]
+				}
+			}
+		},
+		{
+			"id": "whistle",
+			"giver": "lookout",
+			"title": "El silbato de la Vigía",
+			"mission": "relic",
+			"when": {"flag": "vigia_whistle"},
+			"offer": "Has visto el silbato de mi padre allá arriba. No sé si quiero tenerlo: ¿me ayudas a decidir?",
+			"accept": ["Claro", "Habla primero con Ysolde. Yo no me atrevo."],
+			"decline": ["No puedo", "No pasa nada. Lleva años allí."],
+			"stages": {
+				"ysolde": {
+					"with": "seer",
+					"note": "Ysolde puede decir qué guarda el silbato.",
+					"line": "Guarda la última llamada. Si suena, alguien la oirá.",
+					"options": [{"text": "Volveré con Kael", "reply": "No le mientas.", "next": "kael"}]
+				},
+				"kael": {
+					"with": "lookout",
+					"note": "Cuenta a Kael lo que dijo Ysolde.",
+					"line": "¿Qué hago? Dímelo sin vueltas.",
+					"options": [{"text": "Hazlo sonar", "reply": "... A la de tres. No: ya.", "end": "blow"}, {"text": "Déjalo descansar", "reply": "Sí. Que descanse él también.", "end": "rest"}]
+				}
+			},
+			"ends": {
+				"blow": {
+					"text": "El silbato suena en la muralla y tres viejos vigías salen a la calle.",
+					"feel": {"lookout": [4, 1, 0], "gate_guard_a": [2, 0, 0]},
+					"after": {"lookout": "Contestaron tres. Yo esperaba uno."},
+					"prop": ["banner", 66, 33]
+				},
+				"rest": {
+					"text": "Kael entierra el silbato al pie de la muralla y planta flores encima.",
+					"feel": {"lookout": [3, 0, 0], "old_man": [2, 0, 0]},
+					"after": {"lookout": "Las flores de la muralla las riego yo. No hace falta que se sepa."},
+					"prop": ["flowers", 66, 33]
+				}
+			}
+		}
+	],
+	"events": [
+		{
+			"id": "festival",
+			"title": "Fiesta en la plaza",
+			"source": "echo_fair_word",
+			"when_any": [{"flag": "artisans_rescued"}],
+			"at": [42, 36],
+			"prop": "party",
+			"line": "Han sacado mesas y faroles por la vuelta de los maestros. Fenn pregunta cómo quieres que empiece.",
+			"note": "Hay fiesta en la plaza y falta decidir cómo empieza.",
+			"options": [
+				{"text": "Nombrando a quienes faltan", "reply": "Se hace un silencio largo y luego se bebe despacio.", "end": "memory"},
+				{"text": "Con música y sin discursos", "reply": "Fenn arranca antes de que termines la frase.", "end": "music"},
+				{"text": "Guardando la cerveza buena", "reply": "Abucheo general. El tonel vuelve a la bodega.", "end": "save"}
+			],
+			"ends": {
+				"memory": {
+					"text": "La fiesta empieza con los nombres de quienes no volvieron.",
+					"feel": {"old_man": [3, 1, 0], "gate_guard_a": [3, 1, 0], "child": [-2, 0, 0], "bard": [-1, 0, 0]},
+					"after": {"old_man": "Dijeron su nombre en la fiesta. En voz alta."},
+					"prop": ["candles", 42, 36]
+				},
+				"music": {
+					"text": "Albor baila hasta que se apagan los faroles.",
+					"feel": {"bard": [3, 0, 0], "child": [3, 0, 0], "tavern": [2, 0, 0], "gate_guard_a": [-2, 0, 0]},
+					"after": {"child": "¡Bailé hasta caerme! Dos veces."},
+					"prop": ["garland", 42, 36]
+				},
+				"save": {"text": "La fiesta se queda corta y el tonel, entero.", "feel": {"bank": [3, 0, 0], "tavern": [-3, 0, 0], "bard": [-2, 0, 0]}, "after": {"tavern": "El tonel sigue lleno. Mi alma, no."}}
+			}
+		},
+		{
+			"id": "refugees",
+			"title": "Gente en la puerta sur",
+			"source": "echo_stranded_guards",
+			"when_any": [{"floor": 3}, {"flag": "bridge_open"}, {"days": 4}],
+			"at": [46, 37],
+			"prop": "camp",
+			"line": "Han llegado familias con lo puesto. Preguntan si pueden quedarse en la plaza, y todo Albor te mira.",
+			"note": "Han llegado familias refugiadas y esperan respuesta en la plaza.",
+			"options": [
+				{"text": "Que acampen en la plaza", "reply": "Alguien suspira y alguien va a por mantas.", "end": "open"},
+				{"text": "Fuera de la muralla, con comida", "reply": "Recogen en silencio. Ottis les lleva una olla.", "end": "outside"},
+				{"text": "Que se presenten de uno en uno", "reply": "Dara saca la libreta. La cola llega hasta la fuente.", "end": "register"}
+			],
+			"ends": {
+				"open": {
+					"text": "Las familias se quedan y la plaza huele a guisos nuevos.",
+					"feel": {"carpenter": [3, 0, 0], "old_man": [2, 0, 0], "gate_guard_a": [-3, 0, 0], "tailor": [-3, 0, 0], "merchant": [-1, 0, 0]},
+					"after": {"carpenter": "Hay gente en la plaza. Tendré que hacer camas."},
+					"prop": ["tent", 46, 37]
+				},
+				"outside": {
+					"text": "Las familias acampan al otro lado de la muralla y Ottis cruza cada tarde con la olla.",
+					"feel": {"gate_guard_a": [2, 0, 0], "tavern": [-1, 1, 0], "carpenter": [-3, 0, 0], "old_man": [-2, 0, 0]},
+					"after": {"old_man": "Se ve su hoguera desde mi ventana. No me deja dormir."},
+					"prop": ["campfire", 6, 36]
+				},
+				"register": {
+					"text": "Dara apunta nombre y oficio de cada familia antes de abrirles la plaza.",
+					"feel": {"guild": [3, 1, 0], "tailor": [2, 0, 0], "tavern": [-2, 0, 0], "child": [-1, 0, 0]},
+					"after": {"guild": "Tengo una lista de gente nueva: dos tejedoras, una partera y un señor que dice ser cabra."},
+					"prop": ["tent", 46, 37]
+				}
+			}
+		},
+		{
+			"id": "robbery",
+			"title": "Robo en el puesto",
+			"source": "echo_debtors",
+			"when_any": [{"days": 1}],
+			"at": [44, 36],
+			"prop": "crates",
+			"line": "Han reventado las cajas de Orla en plena plaza. Unas huellas pequeñas van hacia la panadería.",
+			"note": "Han robado género de Orla; las cajas siguen tiradas en la plaza.",
+			"options": [
+				{"text": "Seguir las huellas", "reply": "Acaban en un crío con hambre y la boca llena de higos.", "end": "child"},
+				{"text": "Avisar a la guardia", "reply": "Bram llega, mira las huellas y pone cara de parte.", "end": "guard"},
+				{"text": "Montar rondas de vecinos", "reply": "Salen voluntarios con sartenes. Muchas sartenes.", "end": "watch"}
+			],
+			"ends": {
+				"child": {
+					"text": "El crío de los higos friega platos en la taberna y Orla no recupera lo suyo.",
+					"feel": {"tavern": [2, 0, 0], "old_man": [2, 0, 0], "merchant": [-3, 0, 0], "child": [1, 0, 0]},
+					"after": {"tavern": "El de los higos friega fatal, pero friega."}
+				},
+				"guard": {
+					"text": "La guardia recupera las cajas y en la plaza se habla más bajo.",
+					"feel": {"merchant": [3, 0, 0], "gate_guard_a": [2, 1, 0], "child": [-2, 0, 0], "old_man": [-1, 0, 0]},
+					"after": {"merchant": "Cajas recuperadas. Falta un higo, que descuento de tu próxima compra: es broma, o no."},
+					"prop": ["notice", 46, 35]
+				},
+				"watch": {
+					"text": "Albor hace rondas de noche y nadie duerme demasiado.",
+					"feel": {"gate_guard_b": [-1, 0, 0], "gate_guard_a": [-2, 0, 0], "merchant": [1, 1, 0], "guild": [2, 0, 0]},
+					"after": {"gate_guard_a": "Rondas de vecinos. He detenido tres sartenes."},
+					"prop": ["lantern", 46, 35]
+				}
+			}
+		},
+		{
+			"id": "fever",
+			"title": "Fiebre en Albor",
+			"source": "wounded_scout",
+			"when_any": [{"flag": "hives_burned", "days": 1}, {"days": 2, "not": ["hives_smoked"]}],
+			"at": [38, 36],
+			"prop": "sickbed",
+			"line": "Dos vecinos tiemblan de fiebre en un catre junto a la fuente. Hay que moverlos antes de que anochezca.",
+			"note": "Hay enfermos de fiebre en la plaza.",
+			"options": [
+				{"text": "A la taberna, con caldo", "reply": "Ottis aparta mesas y pone el puchero al fuego.", "end": "tavern"},
+				{"text": "A casa de cada cual", "reply": "Se van cuesta abajo apoyados en quien pueden.", "end": "home"},
+				{"text": "Cerrar la fuente por si acaso", "reply": "Nadie protesta hasta que tiene sed.", "end": "fountain"}
+			],
+			"ends": {
+				"tavern": {
+					"text": "La taberna se llena de catres y la fiebre baja en tres noches.",
+					"feel": {"wounded": [2, 0, 0], "alchemist": [2, 0, 0], "tavern": [-1, 1, 0], "merchant": [-2, 0, 0]},
+					"after": {"alchemist": "La fiebre cede. El caldo de Ottis no figura en ningún tratado, y debería."}
+				},
+				"home": {
+					"text": "Cada casa cuida a los suyos y la fiebre tarda en irse.",
+					"feel": {"bank": [1, 0, 0], "alchemist": [-3, 0, 0], "old_man": [-2, 0, 0]},
+					"after": {"alchemist": "Fiebre puerta a puerta. He gastado las suelas y la paciencia."}
+				},
+				"fountain": {
+					"text": "La fuente queda tapada con tablas y la fiebre no vuelve.",
+					"feel": {"alchemist": [2, 1, 0], "child": [-3, 0, 0], "bard": [-2, 0, 0], "fruit_seller": [-2, 0, 0]},
+					"after": {"child": "Has tapado la fuente. ¿Dónde hundo ahora mis barcos?"},
+					"prop": ["lid", 42, 31]
+				}
+			}
+		}
+	]
+}

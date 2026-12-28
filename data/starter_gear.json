@@ -1,5 +1,5 @@
 {
-	"_doc": "Piezas sencillas (comunes, tier 1) con las que empieza en la mochila un personaje sin partida guardada. Clase -> ids de data/items.json.",
+	"_doc": "Piezas sencillas (comunes, tier 1) que un personaje nuevo lleva puestas (las recibe al elegir por primera vez la clase). Clase -> ids de data/items.json.",
 	"warrior": ["iron_sword", "leather_cap", "leather_vest", "leather_pants", "worn_boots", "copper_ring"],
 	"rogue": ["hunting_knife", "leather_cap", "leather_vest", "leather_pants", "worn_boots", "copper_ring"],
 	"mage": ["oak_staff", "cloth_hood", "padded_robe", "cloth_trousers", "traveler_shoes", "copper_ring"],
