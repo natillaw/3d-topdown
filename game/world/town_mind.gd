@@ -426,6 +426,10 @@ func _candidates(id: String, tower: TowerState, ctx: Dictionary) -> Array:
 	# Cómo acabó lo que hicisteis.
 	for pair: Array in TownJobs.after_lines(self, id):
 		out.append([pair[0], pair[1], 40.0, []])
+	# Al volver del piso 1: cada frase una vez, por delante de la charla corriente.
+	for pair: Array in FloorStory.return_lines(self, id, tower):
+		if not mind(id).said.has(pair[0]):
+			out.append([pair[0], pair[1], 50.0, []])
 	# Lo que le han contado, con sus palabras.
 	for memory: Dictionary in mind(id).memories:
 		if String(memory["from"]).is_empty() or tower.has_flag("sub_" + id):

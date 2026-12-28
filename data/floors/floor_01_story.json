@@ -1,0 +1,328 @@
+{
+ "_doc": "Historia del piso 1 (textos; el mapa va en floor_01.json). Claves = los cuatro actos de docs/TORRE.md: arrival, crossroads, twist, trial; y return (al volver a Albor). Ids de artesano = los de data/npc_minds.json. Se lee con FloorStory. La decisión se apunta con tower.memory.record(option.deed, 1) y el piso con tower.complete(1): el pueblo hace el resto.",
+ "floor": 1,
+ "first_speaker": {
+  "warrior": "blacksmith",
+  "rogue": "tailor",
+  "archer": "carpenter",
+  "mage": "alchemist"
+ },
+ "names": {
+  "guide": "Nuno, el carretero",
+  "captain": "Capitán Ivo Salas",
+  "blacksmith": "Brann",
+  "tailor": "Lena",
+  "carpenter": "Tomás",
+  "alchemist": "Mira"
+ },
+ "arrival": {
+  "guide": {
+   "name": "Nuno, el carretero",
+   "lines": [
+    "Se los llevaron río arriba. A los cuatro, atados, y el carro detrás.",
+    "Beno, mi hermano, no soltó las riendas. Está ahí, bajo la manta.",
+    "No puedo andar. Tú sí. Sigue las rodadas."
+   ]
+  },
+  "traces": [
+   "track_wheels",
+   "track_apron",
+   "track_blood"
+  ]
+ },
+ "crossroads": {
+  "north": {
+   "quiet": "Ni un grito. Los guardias siguen mirando al fuego.",
+   "loud": "Ya saben que vienes: han doblado la guardia junto a la jaula.",
+   "artisans": {
+    "blacksmith": {
+     "waiting": "Llevo tres horas insultando al de la puerta. Ya no contesta: voy ganando.",
+     "as_master": [
+      "Ese brazo sabe de armas. Corta la cuerda y luego me dices quién te enseñó tan mal.",
+      "Sin mi martillo no me voy. Con él, tampoco me voy sin vengar el carro."
+     ],
+     "as_other": [
+      "Primero a los otros. Yo aún tengo saliva para rato.",
+      "Si ves un martillo con la cabeza torcida, es mío. No lo enderecéis."
+     ],
+     "loud": "¿Todo ese ruido era necesario? Bueno. Me ha gustado.",
+     "freed": "Mmf. Te debo una. No me gusta deber."
+    },
+    "tailor": {
+     "waiting": "Tengo una mano suelta desde el mediodía. Espero a que se duerman.",
+     "as_master": [
+      "Has mirado las sombras antes de acercarte. Bien: tú y yo vamos a entendernos.",
+      "Quítame la otra cuerda. Despacio: los nudos hacen ruido."
+     ],
+     "as_other": [
+      "No me mires a mí. Mira al de la ballesta.",
+      "Son siete, cambian cada hora. El cuarto bebe."
+     ],
+     "loud": "Con ese escándalo me has estropeado dos horas de paciencia.",
+     "freed": "No des las gracias aún. Alguien les dijo por dónde pasábamos."
+    },
+    "carpenter": {
+     "waiting": "Cuarenta y dos tablas tiene esta jaula. La tercera está podrida; no lo digas alto.",
+     "as_master": [
+      "Ese arco va flojo de cuerda. Sácame de aquí y lo arreglo antes de que te mate.",
+      "Respira. Primero la cerradura, luego la rabia, si queda."
+     ],
+     "as_other": [
+      "Sin prisa. Un mal tajo y se nos cae el techo encima.",
+      "A Beno lo conocí de crío. Luego. Ahora la puerta."
+     ],
+     "loud": "Vienen todos. Ponte de espaldas al poste, que aguanta.",
+     "freed": "Buen trabajo. Torcido, pero bueno."
+    },
+    "alchemist": {
+     "waiting": "Me han pedido que cure a alguien. No sé a quién; la fiebre sí la conozco.",
+     "as_master": [
+      "¡Ese orbe! Lo llevas como una sopera. Desátame, que me pongo mala de verlo.",
+      "Si tiemblas, cuenta latidos. Yo voy por nueve mil y funciona regular."
+     ],
+     "as_other": [
+      "Hay once en la tienda de atrás tosiendo sangre. No son prisioneros.",
+      "No rompas los frascos. Alguno es medicina; alguno, lo contrario."
+     ],
+     "loud": "Has despertado a los enfermos. Cuidado dónde pisas y dónde lanzas.",
+     "freed": "Gracias. Me llevo dos muestras. No preguntes de qué."
+    }
+   }
+  },
+  "south": {
+   "traces": [
+    "cargo_tools",
+    "cargo_medicine",
+    "order_black_hand"
+   ],
+   "quiet": "El cargamento, casi sin guardia. Faltan las cajas de medicinas.",
+   "loud": "Han apilado las cajas como parapeto. Te esperaban."
+  }
+ },
+ "twist": {
+  "start": [
+   {
+    "who": "carpenter",
+    "line": "Han cortado el puente. Cuatro tablones y lo cruzamos; yo mido."
+   },
+   {
+    "who": "tailor",
+    "line": "Y ellos vienen por detrás. Elige dónde te plantas."
+   }
+  ],
+  "mid": [
+   {
+    "who": "blacksmith",
+    "line": "¡Clavos! ¿Quién tiene clavos? Da igual, los saco del carro."
+   },
+   {
+    "who": "alchemist",
+    "line": "Si pisáis el círculo morado, quema. Aviso una vez."
+   }
+  ],
+  "end": [
+   {
+    "who": "carpenter",
+    "line": "Aguanta. No preguntes cuánto."
+   },
+   {
+    "who": "blacksmith",
+    "line": "Cruzad ya. El último que rompa el puente."
+   }
+  ]
+ },
+ "trial": {
+  "captain": {
+   "name": "Capitán Ivo Salas",
+   "before": [
+    "Pedí quien curase en vuestra puerta. De noche. Me la cerraron.",
+    "Once de los míos arden de fiebre. Me llevé a quien podía salvarlos.",
+    "Lo del mayoral no estaba en el plan. Sigue muerto, lo sé."
+   ],
+   "half": [
+    "Si caigo, ¿quién les lleva agua? ¿Tú?",
+    "No vuelvo a suplicar en una puerta."
+   ],
+   "defeated": [
+    "Basta. Las llaves. El carro. Todo.",
+    "Haz conmigo lo que quieras. A ellos no les cobres lo mío."
+   ]
+  },
+  "decision": {
+   "line": "El capitán espera de rodillas. Nuno ha llegado arrastrando la pierna.",
+   "voices": [
+    {
+     "who": "guide",
+     "side": "deliver",
+     "line": "Beno tenía dos críos. ¿Quién les explica que ese se fue andando?"
+    },
+    {
+     "who": "alchemist",
+     "side": "spare",
+     "line": "Sin alguien que mande ahí atrás, esos once no duran una semana."
+    },
+    {
+     "who": "tailor",
+     "side": "deliver",
+     "line": "Me tapó la boca con un trapo. Que responda donde se escriba."
+    },
+    {
+     "who": "carpenter",
+     "side": "spare",
+     "line": "Colgado no repara nada. Vivo, igual sí."
+    },
+    {
+     "who": "blacksmith",
+     "side": "deliver",
+     "line": "Si se va hoy, mañana hay otro carro. Tú decides; yo gruño."
+    }
+   ],
+   "options": [
+    {
+     "id": "spare",
+     "text": "Vete con los tuyos. No vuelvas a tocar un carro.",
+     "deed": "spared_captain",
+     "reply": "No lo olvidaré. Cuando haya que cruzar fuego, búscame.",
+     "after": [
+      {
+       "who": "guide",
+       "line": "Ya. Se lo cuentas tú a los críos."
+      },
+      {
+       "who": "alchemist",
+       "line": "Les dejo la receta. Que la sepan leer es cosa suya."
+      }
+     ]
+    },
+    {
+     "id": "deliver",
+     "text": "Vienes a Albor. Allí responderás por Beno.",
+     "deed": "delivered_captain",
+     "reply": "Justo. ¿Y por los once? ¿Quién responde?",
+     "after": [
+      {
+       "who": "guide",
+       "line": "Gracias. No me lo devuelve, pero gracias."
+      },
+      {
+       "who": "alchemist",
+       "line": "Pediré permiso para volver con jarabe. Si me lo niegan, ya veremos."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "notes": [
+  {
+   "id": "track_wheels",
+   "act": "arrival",
+   "title": "Rodadas",
+   "text": "Dos surcos hondos hacia el río. El carro iba cargado y deprisa."
+  },
+  {
+   "id": "track_apron",
+   "act": "arrival",
+   "title": "Delantal en una rama",
+   "text": "Cuero quemado, de fragua. Colgado a propósito, a la altura de los ojos."
+  },
+  {
+   "id": "track_blood",
+   "act": "arrival",
+   "title": "Trapo manchado",
+   "text": "Sangre vieja y olor a fiebre. No es de la pelea."
+  },
+  {
+   "id": "cargo_tools",
+   "act": "crossroads",
+   "title": "Caja de herramientas",
+   "text": "Sierras, pinzas y agujas, sin estrenar. No pensaban venderlas."
+  },
+  {
+   "id": "cargo_medicine",
+   "act": "crossroads",
+   "title": "Lista de boticario",
+   "text": "«Corteza, miel, paños. Once camas. Faltan dos desde ayer.»"
+  },
+  {
+   "id": "order_black_hand",
+   "act": "crossroads",
+   "title": "Orden con una mano negra",
+   "text": "«Los cofres que canten, sin abrir. Esos los rompo yo. —G.»"
+  },
+  {
+   "id": "guard_badge",
+   "act": "crossroads",
+   "title": "Insignia oxidada",
+   "text": "Guardia de Albor. Por detrás, rayado: «XII — 7».",
+   "knows": {
+    "flag": "heard_twelve",
+    "from": "gate_guard_a",
+    "text": "Los doce de Bram. Este era el séptimo, y alguien del Cuervo lo guardaba."
+   }
+  },
+  {
+   "id": "carved_tree",
+   "act": "twist",
+   "title": "Árbol tallado",
+   "text": "Muescas en filas, como para marcar un compás.",
+   "knows": {
+    "flag": "heard_singing",
+    "from": "old_man",
+    "text": "Perrin decía que el bosque cantaba. Alguien intentó apuntar la canción."
+   }
+  },
+  {
+   "id": "captain_letter",
+   "act": "trial",
+   "title": "Carta sin terminar",
+   "text": "«Capitán G.: sus órdenes dicen relicarios. Mi gente necesita un médico.»"
+  }
+ ],
+ "return": {
+  "masters": {
+   "blacksmith": {
+    "own": "La fragua está fría y quiero verte pegar. Trae el arma mañana, o ahora.",
+    "other": "Abro cuando barra la ceniza. A ti te hago precio de quien corta cuerdas.",
+    "spared_captain": "Le perdonaste. Mmf. Haré los cerrojos más gordos.",
+    "delivered_captain": "Encerrado. Bien. Lo de sus enfermos no lo arreglo con martillo."
+   },
+   "tailor": {
+    "own": "Cierra la puerta. Desde hoy lo que aprendas aquí no se cuenta.",
+    "other": "Si necesitas cuero, pasa. Si necesitas charla, al tabernero.",
+    "spared_captain": "Suelto. Dormiré con un cuchillo más, no es queja.",
+    "delivered_captain": "Entregado. Hoy he dormido sin mirar la puerta dos veces."
+   },
+   "carpenter": {
+    "own": "He cortado una vara para ti. Verde todavía; como tú, se cura con tiempo.",
+    "other": "Para arcos vienen otros. Para una puerta que cierre, ven tú.",
+    "spared_captain": "Vivo puede deshacer algo de lo que hizo. Puede. No apuesto.",
+    "delivered_captain": "La ley es un banco cojo, pero es el que hay."
+   },
+   "alchemist": {
+    "own": "He apuntado todo lo que haces mal al lanzar. Hay dos caras. Empezamos.",
+    "other": "Pasa por aquí si te envenenan. Antes también, pero sobre todo entonces.",
+    "spared_captain": "Ha venido un muchacho a por jarabe de su parte. Once. Siguen once.",
+    "delivered_captain": "El capitán pregunta cada mañana por los suyos. No sé qué decirle."
+   }
+  },
+  "notice": {
+   "gate_guard_a": {
+    "spared_captain": "A quien perdonas lo vigilo yo. De nada.",
+    "delivered_captain": "Me tocó ficharlo. Preguntó quién cierra la puerta de noche."
+   },
+   "tavern": {
+    "spared_captain": "El hermano del mayoral no brinda desde que volviste. Dale tiempo.",
+    "delivered_captain": "Nuno pagó una ronda por Beno. Dijo tu nombre."
+   },
+   "guild": {
+    "spared_captain": "La recompensa no se cobra por cabezas sueltas. Constará como clemencia.",
+    "delivered_captain": "Recompensa registrada. Firma aquí; la conciencia va aparte."
+   },
+   "hunter": {
+    "spared_captain": "He visto humo detrás del risco. Humo de sopa, no de asalto.",
+    "delivered_captain": "Hay un campamento sin mando tras el risco. Toses de noche."
+   }
+  }
+ }
+}
