@@ -138,9 +138,9 @@ func _initialize() -> void:
 	check(orbs() == 0, "duran 12 s")
 
 	print("-- destello")
-	stage(6.0)
+	stage(7.5)
 	run(0.1, {"dodge": true}, 0.05)
-	check(absf(me.position.distance_to(AT) / M - 3.8) < 0.4, "se teletransporta unos 3,8 m (%.1f)" % (me.position.distance_to(AT) / M))
+	check(absf(me.position.distance_to(AT) / M - 5.0) < 0.3, "se teletransporta unos 5 m (%.1f)" % (me.position.distance_to(AT) / M))
 	check(absf(me.resource.get_current() - 86.0) < 4.0, "cuesta 15 de maná")
 	var after := me.position
 	run(1.0, {"dodge": true}, 0.05)

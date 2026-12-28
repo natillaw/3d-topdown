@@ -66,7 +66,7 @@
 		"description": "Teletransporte de 3,8 m hacia donde te mueves (o al cursor). Si evita un golpe por poco, deja una copia de hielo que abre a quien golpeó.",
 		"dir": "move_aim",
 		"duration": 0.12,
-		"distance": 152,
+		"distance": 200,
 		"iframe_start": 0.0,
 		"iframe_end": 0.15,
 		"cooldown": 5.5,
