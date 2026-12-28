@@ -135,6 +135,11 @@
 		"arc_leap": {
 			"length": 0.8,
 			"loop": false,
+			"contact": [
+				0.33,
+				0.37
+			],
+			"reach": 0.43,
 			"chain": 0.4,
 			"upper": false,
 			"along": 0.27

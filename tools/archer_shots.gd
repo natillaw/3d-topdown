@@ -78,6 +78,9 @@ func _flush() -> void:
 
 
 func _drive(message: InputMessage) -> void:
+	# Sin GPU dibujar es lo caro: solo se dibujan los cuadros que se guardan. Necesita --fixed-fps; quitarlo si el juego
+	# llega a usar partículas de GPU, que solo avanzan en los cuadros dibujados.
+	RenderingServer.render_loop_enabled = false
 	if current == "" or taken >= int(plays[current]["shots"][2]) or tick > 1200:
 		_next()
 		if current == "":
@@ -137,6 +140,7 @@ func _drive(message: InputMessage) -> void:
 	var shots: Array = setup["shots"]
 	if tick >= int(shots[0]) and (tick - int(shots[0])) % int(shots[1]) == 0 and taken < int(shots[2]):
 		taken += 1
+		RenderingServer.render_loop_enabled = true
 		_shot()
 
 
