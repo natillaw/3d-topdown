@@ -102,8 +102,9 @@ func _drive(message: InputMessage) -> void:
 		old.queue_free()
 	if setup.get("chase", false) and enemy is EnemySim:
 		# Anda hacia el mago sin atacar (la escena base lo devolvería a su sitio).
-		enemy._pause = 0.0
-		enemy._attack_cooldowns = {"slash": 9.0, "lunge": 9.0, "leap": 9.0}
+		enemy.duel.pause = 0.0
+		for attack: Dictionary in enemy.data["attacks"]:
+			enemy._attack_cooldowns[attack["id"]] = 9.0
 		if tick == 1:
 			enemy._aggro()
 	if tick == 2:
