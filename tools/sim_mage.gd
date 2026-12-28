@@ -200,6 +200,15 @@ func _mage_fight(seed_value: int, how: String, stats: Dictionary, set_name: Stri
 		taken += maxf(0.0, health - me.health)
 		health = me.health
 		_count(stats, state["events"], me)
+		# Cuánto va seco de maná y cuántos dardos le salen flojos por tirarlos retrocediendo.
+		stats["ticks"] = stats.get("ticks", 0) + 1
+		if me.resource.get_current() < 15.0:
+			stats["seco"] = stats.get("seco", 0) + 1
+		for event: Dictionary in state["events"]:
+			if String(event["t"]) == "strike" and String(event["id"]) == "arcane_darts":
+				stats["dardos"] = stats.get("dardos", 0) + 1
+				if bool(me.current_skill.get("weak", false)):
+					stats["flojos"] = stats.get("flojos", 0) + 1
 		if not enemy.alive or not me.alive:
 			return {"win": me.alive, "time": tick / 60.0, "taken": taken / me.max_health, "over": true}
 	return {"win": false, "time": LIMIT, "taken": taken / me.max_health, "over": false}
@@ -241,6 +250,9 @@ func _summary(results: Array, stats: Dictionary) -> void:
 	print("   >> victorias %d/%d · mediana al ganar %.1f s · básicos %d %% · rayo %d %%" % [times.size(), results.size(),
 			times[times.size() / 2] if times else -1.0, roundi(100.0 * stats.get("dmg M1", 0.0) / maxf(total, 1.0)),
 			roundi(100.0 * stats.get("dmg M2", 0.0) / maxf(total, 1.0))])
+	if stats.has("ticks"):
+		print("   >> maná bajo 15: %d %% del tiempo · dardos flojos %d %%" % [roundi(100.0 * stats.get("seco", 0) / float(stats["ticks"])),
+				roundi(100.0 * stats.get("flojos", 0) / maxf(stats.get("dardos", 0), 1.0))])
 
 
 ## Tres bandidos a la vez, un minuto, sin que muera nadie: cuánto daño mete cada juego contra un grupo.
