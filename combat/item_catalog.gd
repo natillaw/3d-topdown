@@ -72,8 +72,8 @@ static func rarity_color(id: String) -> Color:
 	return Color(float(c[0]), float(c[1]), float(c[2]))
 
 
-## Oro que da vender el item: valor base x multiplicador de rareza x multiplicador de tier.
-## Los objetos unicos (uno por servidor) no se venden: valdrian ~25 veces un raro y romperian la economia.
+## Oro que da vender el objeto: lo marca su rareza (`items.json > rarities.sell`: común 6, poco común 18, raro 40),
+## escalado por tier; lo fabricado vale una fracción. Los únicos (uno por servidor) no se venden.
 static func can_sell(entry: Dictionary) -> bool:
 	if String(entry.get("rarity", "")) == "unique":
 		return false
@@ -81,13 +81,11 @@ static func can_sell(entry: Dictionary) -> bool:
 
 
 static func sell_value(entry: Dictionary) -> int:
-	var base := item(String(entry.get("id", "")))
 	var spec := rarity(String(entry.get("rarity", "common")))
-	if base.is_empty() or spec.is_empty():
+	if item(String(entry.get("id", ""))).is_empty() or spec.is_empty():
 		return 0
-	var effects_mult := 1.0 + 0.25 * float((entry.get("fx", []) as Array).size())       # cada efecto encarece el objeto
 	var crafted_mult := float(crafting().get("sell_mult", 1.0)) if bool(entry.get("crafted", false)) else 1.0   # lo fabricado se vende barato: no imprime oro
-	return maxi(1, int(round(float(base["value"]) * float(spec["value_mult"]) * tier_multiplier(int(entry.get("tier", 1))) * effects_mult * crafted_mult)))
+	return maxi(1, int(round(float(spec.get("sell", 1)) * tier_multiplier(int(entry.get("tier", 1))) * crafted_mult)))
 
 
 ## Manos que ocupa un item de arma: 1 (espada corta, daga, maza, varita) o 2 (espadon, arco, baston). Lo que no es arma, 0.

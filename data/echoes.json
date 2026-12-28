@@ -33,7 +33,7 @@
 				},
 				{
 					"type": "message",
-					"text": "Hay una fogata apagada con tu marca en la corteza: un explorador ha pasado por aqui."
+					"text": "Hay una fogata apagada con tu marca en la corteza: un explorador ha pasado por aquí."
 				}
 			]
 		},
@@ -109,7 +109,7 @@
 				},
 				{
 					"type": "message",
-					"text": "Ruedas de carro y olor a especias: una caravana de Albor ha subido hasta aqui."
+					"text": "Ruedas de carro y olor a especias: una caravana de Albor ha subido hasta aquí."
 				}
 			]
 		},
@@ -127,7 +127,7 @@
 				},
 				{
 					"type": "message",
-					"text": "Trapos granates colgados al reves de una cuerda: la senal de los que dejaron al Cuervo."
+					"text": "Trapos granates colgados al revés de una cuerda: la senal de los que dejaron al Cuervo."
 				}
 			]
 		},
@@ -257,7 +257,7 @@
 				},
 				{
 					"type": "message",
-					"text": "Una moneda suena sola en algun sitio. Tu mano ya sabe cual."
+					"text": "Una moneda suena sola en algún sitio. Tu mano ya sabe cual."
 				}
 			]
 		}

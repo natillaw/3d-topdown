@@ -3,9 +3,9 @@
 	"enemies": [
 		{
 			"id": "bandit_thug",
-			"name": "Maton del Cuervo",
+			"name": "Matón del Cuervo",
 			"tier": 1,
-			"role": "Maton de maza",
+			"role": "Matón de maza",
 			"description": "Un bruto del Cuervo con una maza. Golpes anchos con aviso largo que tiran al suelo: entra, pega y sal.",
 			"stats": {
 				"health": 260,
@@ -164,10 +164,10 @@
 		},
 		{
 			"id": "bandit_swordsman",
-			"name": "Espadachin del Cuervo",
+			"name": "Espadachín del Cuervo",
 			"tier": 1,
-			"role": "Espadachin",
-			"description": "Rapido con la espada: tajo en arco y, desde media distancia, una estocada con salto hacia delante.",
+			"role": "Espadachín",
+			"description": "Rápido con la espada: tajo en arco y, desde media distancia, una estocada con salto hacia delante.",
 			"stats": {
 				"health": 125,
 				"speed": 78,
@@ -1088,7 +1088,7 @@
 			"name": "Degollador del Cuervo",
 			"tier": 1,
 			"role": "Degollador veloz",
-			"description": "Veloz y fragil: una embestida en linea con daga envenenada y un doble tajo corto.",
+			"description": "Veloz y frágil: una embestida en línea con daga envenenada y un doble tajo corto.",
 			"stats": {
 				"health": 88,
 				"speed": 100,
@@ -1783,7 +1783,7 @@
 			"name": "Garrick Mano Negra",
 			"tier": 1,
 			"role": "Jefe del tier 1",
-			"description": "El jefe del Cuervo, enorme y con muchos recursos: elige el golpe segun la distancia (salto sobre ti si huyes, cuchillos a media distancia, torbellino y tajos si te pegas) y llama a su banda al entrar en cada fase (una pareja de apoyo, no una horda). Cada fase cambia uno o dos golpes: 1 base (cuerpo a cuerpo, salto, cuchillos), 2 embestida y grito de guerra, 3 torbellino y descarga de ballesta, 4 temblor del suelo.",
+			"description": "El jefe del Cuervo, enorme y con muchos recursos: elige el golpe según la distancia (salto sobre ti si huyes, cuchillos a media distancia, torbellino y tajos si te pegas) y llama a su banda al entrar en cada fase (una pareja de apoyo, no una horda). Cada fase cambia uno o dos golpes: 1 base (cuerpo a cuerpo, salto, cuchillos), 2 embestida y grito de guerra, 3 torbellino y descarga de ballesta, 4 temblor del suelo.",
 			"stats": {
 				"health": 1000,
 				"speed": 54,
@@ -2103,7 +2103,7 @@
 					]
 				},
 				{
-					"name": "Ultimo aliento",
+					"name": "Último aliento",
 					"hp_below": 0.25,
 					"speed_mult": 1.3,
 					"attacks": [
@@ -2186,7 +2186,7 @@
 			"name": "Cornelius el Desertor",
 			"tier": 1,
 			"role": "Elite errante del tier 1",
-			"description": "Un antiguo capitan que huyo del Cuervo y ahora vaga por el Bosque; aparece una sola vez y no perdona. Escudo, empujon y sangrado; al caer a la mitad llama a su vieja escolta.",
+			"description": "Un antiguo capitán que huyo del Cuervo y ahora vaga por el Bosque; aparece una sola vez y no perdona. Escudo, empujon y sangrado; al caer a la mitad llama a su vieja escolta.",
 			"stats": {
 				"health": 720,
 				"speed": 63,
@@ -2407,7 +2407,7 @@
 			"id": "crow_standard",
 			"name": "Portaestandarte del Cuervo",
 			"tier": 1,
-			"role": "Estandarte (mision de destruccion)",
+			"role": "Estandarte (misión de destrucción)",
 			"description": "Un portaestandarte inmovil del Cuervo: mientras viva llama refuerzos. Derribarlo corta su bandera.",
 			"stats": {
 				"health": 260,
@@ -2934,7 +2934,7 @@
 			"name": "Francotirador del Cuervo",
 			"tier": 1,
 			"role": "Tirador de largo alcance",
-			"description": "Se queda muy lejos y dispara un tiro certero cuyo carril marca con tiempo. Rompe su linea de vision o acercate en zigzag.",
+			"description": "Se queda muy lejos y dispara un tiro certero cuyo carril marca con tiempo. Rompe su línea de visión o acércate en zigzag.",
 			"stats": {
 				"health": 70,
 				"speed": 50,
@@ -3037,10 +3037,10 @@
 		},
 		{
 			"id": "bandit_berserker",
-			"name": "Frenetico del Cuervo",
+			"name": "Frenético del Cuervo",
 			"tier": 1,
 			"role": "Asaltante veloz",
-			"description": "Rapido y poco aguantador: golpea muy deprisa y se lanza sobre ti. Esquiva su carga y castiga cuando falla.",
+			"description": "Rápido y poco aguantador: golpea muy deprisa y se lanza sobre ti. Esquiva su carga y castiga cuando falla.",
 			"stats": {
 				"health": 125,
 				"speed": 82,
@@ -3145,7 +3145,7 @@
 			"materials": {
 				"hide": 0.5
 			},
-			"plural": "Freneticos del Cuervo"
+			"plural": "Frenéticos del Cuervo"
 		},
 		{
 			"id": "bandit_torchbearer",
@@ -3293,7 +3293,7 @@
 			"name": "Redero del Cuervo",
 			"tier": 1,
 			"role": "Redes que ralentizan",
-			"description": "Lanza redes que te dejan casi quieto y remata con un garrote. Cierra distancia o rompe su linea de tiro.",
+			"description": "Lanza redes que te dejan casi quieto y remata con un garrote. Cierra distancia o rompe su línea de tiro.",
 			"stats": {
 				"health": 115,
 				"speed": 62,
@@ -3418,10 +3418,10 @@
 		},
 		{
 			"id": "bandit_warcaller",
-			"name": "Griton del Cuervo",
+			"name": "Gritón del Cuervo",
 			"tier": 1,
 			"role": "Apoyo: prisa y fuerza a los aliados",
-			"description": "Grita ordenes que dan prisa y fuerza a todo el campamento. Es fragil: cae primero o los demas pegaran mucho mas.",
+			"description": "Grita ordenes que dan prisa y fuerza a todo el campamento. Es frágil: cae primero o los demas pegarán mucho más.",
 			"stats": {
 				"health": 105,
 				"speed": 58,
@@ -3557,7 +3557,7 @@
 			"name": "Mecha del Cuervo",
 			"tier": 1,
 			"role": "Suicida: corre y estalla",
-			"description": "Cargado de polvora, corre hacia ti y estalla (tambien al caer). Matalo de lejos o sal del circulo rojo.",
+			"description": "Cargado de polvora, corre hacia ti y estalla (también al caer). Mátalo de lejos o sal del círculo rojo.",
 			"stats": {
 				"health": 70,
 				"speed": 98,

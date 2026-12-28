@@ -56,9 +56,9 @@
 			"loadout": {"M1": "warrior_m1", "M2": "warrior_m2", "S1": "charge", "S2": "war_cry", "S3": "shockwave", "ULTIMATE": "war_gods_descent"},
 			"ai": {"aggro": 420, "leash": 760},
 			"dialogue": {
-				"enter": "Hollis: \"Quinto en el Tablero y subiendo. Yo soy el cuatro. Aqui todo se cobra: el paso, el consejo y la espalda cubierta. Tu me debes un poco de todo.\"",
-				"phase": "Hollis: \"Escolte a tres Despiertos hasta el piso veinte. Ninguno llego a la cima, pero ninguno murio sin pagarme antes.\"",
-				"death": "Hollis: \"Cuatro... cinco... el Tablero no se queda quieto. Cobra tu tambien, Despierto: aqui nadie sube gratis.\""
+				"enter": "Hollis: \"Quinto en el Tablero y subiendo. Yo soy el cuatro. Aquí todo se cobra: el paso, el consejo y la espalda cubierta. Tu me debes un poco de todo.\"",
+				"phase": "Hollis: \"Escolte a tres Despiertos hasta el piso veinte. Ninguno llego a la cima, pero ninguno murió sin pagarme antes.\"",
+				"death": "Hollis: \"Cuatro... cinco... el Tablero no se queda quieto. Cobra tu también, Despierto: aquí nadie sube gratis.\""
 			},
 			"reward": {"xp_mult": 0.0, "gold_per_floor": 12, "item_rarity": "rare", "flag": "rival_hollis_defeated"}
 		}

@@ -19,10 +19,10 @@ func _ready() -> void:
 	await _save("nivel")
 	await _wait(200)
 	await _save("nivel_aviso")
-	city.talents.visible = true
+	city.level_ui.toggle()
 	await _wait(10)
 	await _save("talentos")
-	city.talents.choose(1)
+	city.level_ui.panel.choose(1)
 	await _wait(10)
 	player.set_level(6)
 	await _wait(10)

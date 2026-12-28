@@ -8,7 +8,7 @@
 			"max_floor": 20,
 			"options": [
 				{
-					"label": "Tocarlo (maldicion a cambio de botin)",
+					"label": "Tocarlo (maldición a cambio de botín)",
 					"effects": [
 						{
 							"type": "remember",
@@ -29,7 +29,7 @@
 						},
 						{
 							"type": "message",
-							"text": "El altar te marca. Recibes mas dano un rato, pero el botin brilla."
+							"text": "El altar te marca. Recibes más daño un rato, pero el botín brilla."
 						}
 					]
 				},
@@ -102,7 +102,7 @@
 						},
 						{
 							"type": "message",
-							"text": "Sigues adelante. Sus gritos se pierden entre los arboles."
+							"text": "Sigues adelante. Sus gritos se pierden entre los árboles."
 						}
 					]
 				}
@@ -200,7 +200,7 @@
 								},
 								{
 									"type": "message",
-									"text": "No era trampa. Buen botin."
+									"text": "No era trampa. Buen botín."
 								}
 							],
 							"lose": [
@@ -303,7 +303,7 @@
 						},
 						{
 							"type": "message",
-							"text": "Sientes la fuerza de quienes cayeron aqui."
+							"text": "Sientes la fuerza de quienes cayeron aquí."
 						}
 					]
 				},
@@ -430,7 +430,7 @@
 						},
 						{
 							"type": "message",
-							"text": "Lo dejas atras. El no dice nada, pero te sigue con la mirada."
+							"text": "Lo dejas atrás. El no dice nada, pero te sigue con la mirada."
 						}
 					]
 				}
@@ -531,7 +531,7 @@
 		},
 		{
 			"id": "night_wisps",
-			"title": "Luces entre los arboles",
+			"title": "Luces entre los árboles",
 			"min_floor": 2,
 			"max_floor": 20,
 			"condition": {
@@ -589,10 +589,10 @@
 			"condition": {
 				"day": true
 			},
-			"fail": "El buhonero solo anda de dia. Ahora no se le ve.",
+			"fail": "El buhonero solo anda de día. Ahora no se le ve.",
 			"options": [
 				{
-					"label": "Comprarle un tonico ({pay} de oro)",
+					"label": "Comprarle un tónico ({pay} de oro)",
 					"effects": [
 						{
 							"type": "pay",
@@ -611,7 +611,7 @@
 						},
 						{
 							"type": "message",
-							"text": "El tonico sabe a menta y a hierro. Te sientes mejor."
+							"text": "El tónico sabe a menta y a hierro. Te sientes mejor."
 						}
 					]
 				},
@@ -823,7 +823,7 @@
 						},
 						{
 							"type": "message",
-							"text": "Alzan una mano en silencio. No olvidan quien les abrio el paso."
+							"text": "Alzan una mano en silencio. No olvidan quien les abrió el paso."
 						}
 					]
 				}
@@ -875,7 +875,7 @@
 						},
 						{
 							"type": "message",
-							"text": "Aquel puente cerrado les costo la huida. Vienen a cobrarselo."
+							"text": "Aquel puente cerrado les costo la huida. Vienen a cobrárselo."
 						}
 					]
 				}
@@ -920,7 +920,7 @@
 						},
 						{
 							"type": "message",
-							"text": "El barquero asiente. Otra vez sera."
+							"text": "El barquero asiente. Otra vez será."
 						}
 					]
 				}
@@ -949,7 +949,7 @@
 						},
 						{
 							"type": "message",
-							"text": "La fragua que reavivaste sigue ardiendo aqui, un eco de ceniza. Sientes fuerza en los brazos."
+							"text": "La fragua que reavivaste sigue ardiendo aquí, un eco de ceniza. Sientes fuerza en los brazos."
 						}
 					]
 				},
@@ -1008,7 +1008,7 @@
 						},
 						{
 							"type": "message",
-							"text": "'Guardala para quien la necesite', dices. Se rien."
+							"text": "'Guárdala para quien la necesite', dices. Se rien."
 						}
 					]
 				}
@@ -1113,7 +1113,7 @@
 			"echo": true,
 			"options": [
 				{
-					"label": "Jugarsela",
+					"label": "Jugársela",
 					"effects": [
 						{
 							"type": "remember",
@@ -1144,7 +1144,7 @@
 						},
 						{
 							"type": "message",
-							"text": "Una voz te ofrece doble o nada. Tu fama de codicioso viaja rapido."
+							"text": "Una voz te ofrece doble o nada. Tu fama de codicioso viaja rápido."
 						}
 					]
 				},
@@ -1160,7 +1160,7 @@
 						},
 						{
 							"type": "message",
-							"text": "El oro brilla un poco mas al darle la espalda."
+							"text": "El oro brilla un poco más al darle la espalda."
 						}
 					]
 				}

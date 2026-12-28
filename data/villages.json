@@ -15,7 +15,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Aqui no entran los del Cuervo. Descansa en la posada, que arriba no hay camas.",
+							"Aquí no entran los del Cuervo. Descansa en la posada, que arriba no hay camas.",
 							"Si vas a subir, lleva comida: la vida no se recupera sola."
 						]
 					}
@@ -29,8 +29,8 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Los cuervos de verdad ya no cantan por aqui. Los otros si.",
-							"Cada piso es mas largo que el anterior. Cuenta tus pociones."
+							"Los cuervos de verdad ya no cantan por aquí. Los otros si.",
+							"Cada piso es más largo que el anterior. Cuenta tus pociones."
 						]
 					}
 				},
@@ -43,8 +43,8 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Mi hermano era un Despierto, como tu. Subio hace un mes y no ha vuelto.",
-							"¿Es verdad que has matado a un capitan? ¡Cuentamelo!"
+							"Mi hermano era un Despierto, como tu. Subió hace un mes y no ha vuelto.",
+							"¿Es verdad que has matado a un capitán? ¡Cuéntamelo!"
 						]
 					}
 				}
@@ -72,7 +72,7 @@
 						]
 					},
 					{
-						"label": "Prometerle que buscaras a su hermano",
+						"label": "Prometerle que buscarás a su hermano",
 						"effects": [
 							{
 								"type": "xp",
@@ -80,7 +80,7 @@
 							},
 							{
 								"type": "message",
-								"text": "Nia sonrie por primera vez en semanas. Ahora tienes una razon mas para subir."
+								"text": "Nia sonrie por primera vez en semanas. Ahora tienes una razón más para subir."
 							}
 						]
 					}
@@ -170,11 +170,11 @@
 						]
 					},
 					"witness": true,
-					"clue": "Su capitan no esta aqui: lo vi marchar al puesto avanzado del piso 5 con la mitad de la banda."
+					"clue": "Su capitán no esta aquí: lo vi marchar al puesto avanzado del piso 5 con la mitad de la banda."
 				},
 				{
 					"id": "hond_ines",
-					"name": "Ines, la tabernera",
+					"name": "Inés, la tabernera",
 					"outfit": "guard_f",
 					"seed": 403,
 					"face": "down",
@@ -185,11 +185,11 @@
 						]
 					},
 					"witness": true,
-					"clue": "Pagaban con monedas del Cuervo y preguntaban por alguien que sube sin parar. Pregunta en el puesto avanzado: ahi hay un capitan que habla."
+					"clue": "Pagaban con monedas del Cuervo y preguntaban por alguien que sube sin parar. Pregunta en el puesto avanzado: ahí hay un capitán que habla."
 				},
 				{
 					"id": "hond_pau",
-					"name": "Pau, el sacristan",
+					"name": "Pau, el sacristán",
 					"outfit": "elder",
 					"seed": 404,
 					"face": "down",
@@ -231,7 +231,7 @@
 							},
 							{
 								"type": "message",
-								"text": "Marta te venda sin cobrarte. 'Ya me lo pagaras subiendo', dice."
+								"text": "Marta te venda sin cobrarte. 'Ya me lo pagarás subiendo', dice."
 							}
 						]
 					}
@@ -294,7 +294,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Duerme aqui y bajara la fiebre. Con el veneno de los charcos no se juega."
+							"Duerme aquí y bajara la fiebre. Con el veneno de los charcos no se juega."
 						]
 					}
 				},
@@ -307,13 +307,13 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Un buen filo vale mas que dos pociones. Mira los afijos de lo que sueltan los elites."
+							"Un buen filo vale más que dos pociones. Mira los afijos de lo que sueltan los elites."
 						]
 					}
 				},
 				{
 					"id": "bras_cor",
-					"name": "Cora, la vigia",
+					"name": "Cora, la vigía",
 					"outfit": "scout",
 					"seed": 603,
 					"face": "down",
@@ -330,7 +330,7 @@
 				"angle": 1.57,
 				"options": [
 					{
-						"label": "Afilar tu arma (60 de oro): +15 % de dano 5 min",
+						"label": "Afilar tu arma (60 de oro): +15 % de daño 5 min",
 						"effects": [
 							{
 								"type": "pay",
@@ -411,9 +411,9 @@
 			]
 		},
 		"8": {
-			"name": "El Ultimo Refugio",
-			"inn_label": "Posada del Ultimo Refugio",
-			"merchant_label": "Mercader del Ultimo Refugio",
+			"name": "El Último Refugio",
+			"inn_label": "Posada del Último Refugio",
+			"merchant_label": "Mercader del Último Refugio",
 			"villagers": [
 				{
 					"id": "ref_bruno",
@@ -424,7 +424,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Fui soldado en un mundo en guerra y la Torre me llamo cuando mas lo necesitaba. Garrick espera en el piso 10: llega con la vida llena y comida en la mochila."
+							"Fui soldado en un mundo en guerra y la Torre me llamo cuando más lo necesitaba. Garrick espera en el piso 10: llega con la vida llena y comida en la mochila."
 						]
 					}
 				},
@@ -437,7 +437,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"En mi mundo no habia musica; aqui la invento. Cantan que alguien sube sin parar: que sigas subiendo es lo unico que importa."
+							"En mi mundo no había musica; aquí la invento. Cantan que alguien sube sin parar: que sigas subiendo es lo único que importa."
 						]
 					}
 				},
@@ -450,7 +450,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"El asado del camino cura mientras peleas. Llevate un par antes de subir."
+							"El asado del camino cura mientras peleas. Llévate un par antes de subir."
 						]
 					}
 				}
@@ -479,7 +479,7 @@
 						]
 					},
 					{
-						"label": "Brindar con Bruno: +10 % de dano 4 min",
+						"label": "Brindar con Bruno: +10 % de daño 4 min",
 						"effects": [
 							{
 								"type": "status",
@@ -556,7 +556,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Aqui el eco repite lo que dices. Habla bajo y di cosas buenas: a veces responde igual."
+							"Aquí el eco repite lo que dices. Habla bajo y di cosas buenas: a veces responde igual."
 						]
 					}
 				},
@@ -606,7 +606,7 @@
 							},
 							{
 								"type": "message",
-								"text": "El trago sabe a sal y a hierro. Entras en calor aunque aqui no haya sol."
+								"text": "El trago sabe a sal y a hierro. Entras en calor aunque aquí no haya sol."
 							}
 						]
 					},
@@ -623,7 +623,7 @@
 							},
 							{
 								"type": "message",
-								"text": "Ilse cuenta lo que le devolvio el eco del canon. Aprendes algo que no esperabas."
+								"text": "Ilse cuenta lo que le devolvió el eco del cañón. Aprendes algo que no esperabas."
 							}
 						]
 					}
@@ -678,7 +678,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Es la unica agua limpia de la mina. Los goblins la quieren y nosotros la guardamos."
+							"Es la única agua limpia de la mina. Los goblins la quieren y nosotros la guardamos."
 						]
 					}
 				},
@@ -726,7 +726,7 @@
 							},
 							{
 								"type": "message",
-								"text": "El agua del pozo es fria y limpia. Te quita el polvo de la garganta."
+								"text": "El agua del pozo es fría y limpia. Te quita el polvo de la garganta."
 							}
 						]
 					},
@@ -811,13 +811,13 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Si te cae sal en la herida, lavala enseguida. Y no bebas de los charcos blancos."
+							"Si te cae sal en la herida, lávala enseguida. Y no bebas de los charcos blancos."
 						]
 					}
 				},
 				{
 					"id": "sal_3",
-					"name": "Ogo, el vigia",
+					"name": "Ogo, el vigía",
 					"outfit": "hunter",
 					"seed": 1603,
 					"face": "down",
@@ -830,11 +830,11 @@
 				}
 			],
 			"scene": {
-				"title": "El almacen de Tarn",
+				"title": "El almacén de Tarn",
 				"angle": 1.57,
 				"options": [
 					{
-						"label": "Comprar sal curada ({pay} de oro): +15 % de dano 5 min",
+						"label": "Comprar sal curada ({pay} de oro): +15 % de daño 5 min",
 						"effects": [
 							{
 								"type": "pay",
@@ -920,7 +920,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Aqui apuntalamos lo que se cae. Si hay derrumbe, el refugio aguanta."
+							"Aquí apuntalamos lo que se cae. Si hay derrumbe, el refugio aguanta."
 						]
 					}
 				},
@@ -946,7 +946,7 @@
 					"bubble": true,
 					"lines": {
 						"0": [
-							"Yo puse las cargas del paso. Perdon. Rodea las mechas verdes: esas son las trampas buenas."
+							"Yo puse las cargas del paso. Perdón. Rodea las mechas verdes: esas son las trampas buenas."
 						]
 					}
 				}
@@ -970,7 +970,7 @@
 							},
 							{
 								"type": "message",
-								"text": "Rama engrasa tus botas con sebo de la mina. Pisas mas ligero."
+								"text": "Rama engrasa tus botas con sebo de la mina. Pisas más ligero."
 							}
 						]
 					},
@@ -987,7 +987,7 @@
 							},
 							{
 								"type": "message",
-								"text": "Dibuja con carbon donde estan las cargas. Te sirve mas que un mapa de verdad."
+								"text": "Dibuja con carbón donde están las cargas. Te sirve más que un mapa de verdad."
 							}
 						]
 					}
