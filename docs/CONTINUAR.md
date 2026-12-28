@@ -33,6 +33,13 @@ En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de lo
 Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
 Segunda y tercera vuelta en `main`: combos encadenados, revés del guerrero en barrido, pies que no patinan, codos del arquero, grito con llamas bajas. Falta: el reposo del pícaro mirando abajo a la izquierda. Las evoluciones del guerrero tienen clips, pero `evolutions` está vacío en `warrior.json`: aún no se eligen.
 
+## Habitantes con memoria: HECHO en `main` (28 dic)
+26 habitantes, rumores, diálogo con respuestas y talleres cerrados hasta `artisans_rescued`. Mentes en `data/npc_minds.json`, reglas en `game/world/npc_mind.gd` y `town_mind.gd`, crónicas con `tools/sim_town.gd`.
+Los pisos apuntan actos con `tower.memory.record(acto, piso, etiquetas)` y `tower.complete(n)`. El capitán del piso 1: `spared_captain` o `delivered_captain`.
+
+## Enemigos humanos del piso 1: HECHO en `main` (28 dic)
+Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
+
 ## Progreso, inventario y equipo: HECHO en `main` (28 dic)
 Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
 En marcha en `progreso`: elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios (`docs/OFICIOS.md`).
