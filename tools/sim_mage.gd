@@ -1,7 +1,8 @@
 extends "res://tests/sim_combat.gd"
-## godot --headless --path . -s res://tools/sim_mage.gd -- all|pve|masher|flee|pvp [semillas] [kit: a|b|...]
+## godot --headless --path . -s res://tools/sim_mage.gd -- all|pve|masher|flee|group|pvp [semillas] [kit: a|b|...]
 ## Equilibrio del mago con bots (no es una prueba). "pve" juega bien: guarda distancia, rodea las columnas, busca línea
 ## de tiro, adelanta los tiros y combina sus hechizos. "masher" aporrea el clic casi quieto; "flee" huye y solo hace clic.
+## "group": juega bien contra tres bandidos a la vez durante un minuto (nadie muere) y mide el daño.
 
 const SETS := {"a": {"S1": "rime_nova", "S2": "arcane_vortex", "S3": "sky_meteor"},
 		"b": {"S1": "ice_wall", "S2": "arcane_shield", "S3": "chain_lightning"},
@@ -81,24 +82,29 @@ class Mage:
 			actions["m2"] = true
 			message.aim_dir = (at - me.position).normalized()
 		elif not threatened or left > 0.4:
+			# Juego con Cadena: primero abrir (muro sobre el rival, escudo pegado o rayo de tres orbes) y entonces la Cadena.
+			var chain: bool = kit["S3"] == "chain_lightning"
+			var mana: float = me.resource.get_current()
+			var soon: bool = chain and me.attack_cooldown_left("S3") <= 1.5
 			if distance < 100.0 and kit["S1"] == "rime_nova" and _ready(me, "S1"):
 				actions["s1"] = pulse
-			# Muro y escudo no hacen daño: solo cuando aprietan y sin quedarse sin maná para pegar.
-			elif kit["S1"] == "ice_wall" and distance < 110.0 and _ready(me, "S1") and me.resource.get_current() >= 50.0:
-				message.target_pos = me.position + to * 0.5
-				message.aim_dir = to.normalized()
+			elif chain and foe["opened"] > 0.25 and distance < 290.0 and _ready(me, "S3"):
+				actions["s3"] = pulse
+			elif kit["S1"] == "ice_wall" and distance < 230.0 and foe["opened"] <= 0.0 and _ready(me, "S1") and (soon and mana >= 50.0 or mana >= 75.0):
+				message.target_pos = lead
+				message.aim_dir = (lead - me.position).normalized()
 				actions["s1"] = pulse
 			elif kit["S3"] == "sky_meteor" and held and _ready(me, "S3"):  # la combinación: meteoro sobre el vórtice
 				message.target_pos = me.class_kit.vortices[0]["at"]
 				actions["s3"] = pulse
 			elif kit["S2"] == "arcane_vortex" and distance < 290.0 and _ready(me, "S2") and me.resource.get_current() >= 60.0:
 				actions["s2"] = pulse
-			elif kit["S2"] == "arcane_shield" and distance < 120.0 and _ready(me, "S2") and me.resource.get_current() >= 55.0:
+			elif kit["S2"] == "arcane_shield" and distance < 120.0 and _ready(me, "S2") and mana >= 55.0:
 				actions["s2"] = pulse
-			elif distance < 290.0 and _ready(me, "S3") and (kit["S3"] == "chain_lightning" or open or me.resource.get_current() >= 65.0):
+			elif distance < 290.0 and _ready(me, "S3") and (chain and _no_opener(me) and mana >= 60.0 or not chain and (open or mana >= 65.0)):
 				actions["s3"] = pulse
 			elif sight and distance < 270.0 and distance > 90.0 and me.attack_cooldown_left("M2") <= 0.0 \
-					and (orbs >= 3 or (orbs >= 2 and open)) and me.resource.get_current() >= 12.0:
+					and (orbs >= 3 or (orbs >= 2 and open and not chain)) and mana >= 12.0:
 				if me.state == 0:  # con un dardo en marcha no entra: se espera a que acabe
 					hold = 40
 					actions["m2"] = true
@@ -106,6 +112,10 @@ class Mage:
 				actions["basic"] = clicks % rhythm < 4
 		message.actions = actions
 		return message.to_dict()
+
+	## Sin nada con lo que abrir en los próximos segundos: la Cadena se tira sin más.
+	func _no_opener(me: PlayerSim) -> bool:
+		return me.attack_cooldown_left("S1") > 3.0 and me.attack_cooldown_left("S2") > 3.0 and me.class_kit.orbs.size() < 3
 
 	func _ready(me: PlayerSim, slot: String) -> bool:
 		return me.attack_cooldown_left(slot) <= 0.0 and me._afford_reason(slot).is_empty()
@@ -228,6 +238,32 @@ func _summary(results: Array, stats: Dictionary) -> void:
 			roundi(100.0 * stats.get("dmg M2", 0.0) / maxf(total, 1.0))])
 
 
+## Tres bandidos a la vez, un minuto, sin que muera nadie: cuánto daño mete cada juego contra un grupo.
+func _mage_group(seed_value: int, stats: Dictionary, set_name: String) -> float:
+	var server := LocalServer.new(seed_value)
+	server._set_class(0, "mage")
+	var me := server.world.player
+	var bot := _mage(seed_value, set_name)
+	me.choose_kit(bot.kit)
+	var first: EnemySim = server.world.enemies[0]
+	for i in 2:
+		server.world.add_enemy(first.def_id, first.position + Vector2(90.0 * (1 - 2 * i), 30.0 + bot.rng.randf_range(0.0, 40.0)))
+	var total := 0.0
+	for tick in int(60.0 * 60.0):
+		me.health = me.max_health
+		var near: EnemySim = null
+		for enemy: EnemySim in server.world.enemies:
+			enemy.health = enemy.max_health
+			if near == null or enemy.position.distance_squared_to(me.position) < near.position.distance_squared_to(me.position):
+				near = enemy
+		var state := server.tick(bot.act(me, _enemy_view(near, me), 1.0 / 60.0))
+		_count(stats, state["events"], me)
+		for event: Dictionary in state["events"]:
+			if String(event["t"]) == "hit" and int(event.get("who", 0)) == 0:
+				total += float(event["damage"])
+	return total
+
+
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var mode: String = args[0] if args else "all"
@@ -236,6 +272,17 @@ func _initialize() -> void:
 	for how: String in ["pve", "masher", "flee"] if mode == "all" else [mode]:
 		var stats := {}
 		var results: Array = []
+		if how == "group":
+			var total := 0.0
+			for i in seeds:
+				_rage = 100.0
+				total += _mage_group(100 + i, stats, set_name)
+			var parts := PackedStringArray()
+			for key: String in stats:
+				if key.begins_with("dmg "):
+					parts.append("%s %.0f" % [key.trim_prefix("dmg "), stats[key] / seeds])
+			print("== Mago contra 3 bandidos, kit %s: %.0f de daño por minuto (%s)" % [set_name, total / seeds, ", ".join(parts)])
+			continue
 		for i in seeds:
 			_rage = 100.0
 			if how == "pvp":

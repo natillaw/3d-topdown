@@ -8,6 +8,7 @@ const DRY_BELOW := 20.0
 const ORB_HEIGHT := 1.2
 const ORB_RADIUS := 0.62
 const ARCANE := [Color("f2fdff"), Color("63c8ff"), Color("2b4fc4")]  # núcleo, medio, borde
+const FADED := [Color("c3ccd8"), Color("7d8aa0"), Color("4a5468")]  # dardo flojo
 const FROST := [Color("ffffff"), Color("a9dcff"), Color("4b86c9")]
 const RAY_CHARGE := 0.84  # segundos desde que alza el bastón hasta la carga completa
 const CRYSTAL := 0.83     # dónde está el cristal, como parte del largo del bastón desde la mano
@@ -241,14 +242,17 @@ func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 func make_projectile(data: Dictionary) -> Node3D:
 	if not String(data["visual"]).begins_with("arcane"):
 		return null
-	var step := 3 if String(data["visual"]) == "arcane_dart_big" else 1 if fighter._clip.ends_with("bolt_1") else 2
+	var step := 3 if String(data["visual"]).begins_with("arcane_dart_big") else 1 if fighter._clip.ends_with("bolt_1") else 2
+	var weak := String(data["visual"]).ends_with("_weak")  # lanzado retrocediendo
 	var node := Node3D.new()
 	var body := Node3D.new()
 	body.top_level = true
 	body.visible = false
 	node.add_child(body)
 	var glow: Array = []  # [cuadrado de cara a la cámara, tamaño]
-	if step == 1:
+	if weak:  # flojo: una mota gris, sin cola ni esquirlas
+		glow = [[_quad(3.0, FADED, 0.8), 0.24]]
+	elif step == 1:
 		glow = [[_quad(3.0, ARCANE, 1.0), 0.46]]
 		_part(body, "tail", "tail", Color(0.3, 0.68, 1.0, 0.55), Vector3(1.2, 1.2, 0.75))
 	elif step == 2:
@@ -262,15 +266,15 @@ func make_projectile(data: Dictionary) -> Node3D:
 			_part(body, "dart", "dart", Color("eafcff"), Vector3.ONE * 0.85).name = "shard%d" % i
 	for pair: Array in glow:
 		body.add_child(pair[0])
-	var dart := {"node": node, "body": body, "step": step, "glow": glow, "age": 0.0}
+	var dart := {"node": node, "body": body, "step": step, "glow": glow, "age": 0.0, "weak": weak}
 	_flying.append(dart)
 	node.tree_exiting.connect(func() -> void:
 		# Aquí los hijos ya salieron del árbol: vale el último sitio donde se dibujó.
 		if not is_instance_valid(fx) or not is_inside_tree() or not dart.has("at"):
 			return
 		var at: Vector3 = dart["at"]
-		fx.art.impact(at, ARCANE, [0.6, 0.85, 1.6][step - 1])
-		if step == 3:
+		fx.art.impact(at, ARCANE, 0.3 if weak else [0.6, 0.85, 1.6][step - 1])
+		if step == 3 and not weak:
 			_flash(at, 1.5, 0.25)
 			fx.art.shockwave(Vector3(at.x, 0.0, at.z), 0.8, ARCANE, 0.35, false))
 	return node
@@ -294,8 +298,9 @@ func _process(delta: float) -> void:
 		if not dart.has("offset"):
 			var from := _palm() if step == 1 else _tip()
 			dart["offset"] = from - node.global_position
-			fx.art.impact(from, ARCANE, [0.35, 0.45, 0.9][step - 1])
-			_flash(from, [0.45, 0.6, 1.2][step - 1], 0.14)
+			var strength := 0.5 if dart["weak"] else 1.0
+			fx.art.impact(from, ARCANE, float([0.35, 0.45, 0.9][step - 1]) * strength)
+			_flash(from, float([0.45, 0.6, 1.2][step - 1]) * strength, 0.14)
 		dart["age"] += delta
 		var left := 1.0 - clampf(float(dart["age"]) / EMERGE, 0.0, 1.0)
 		body.global_transform = Transform3D(node.global_basis, node.global_position + (dart["offset"] as Vector3) * left * left)
@@ -303,7 +308,7 @@ func _process(delta: float) -> void:
 		dart["at"] = body.global_position
 		for pair: Array in dart["glow"]:
 			_face(pair[0], body.global_position, Vector2.ONE * float(pair[1]) * (1.0 + 0.1 * sin(_time * 40.0)))
-		if step == 3:
+		if step == 3 and not dart["weak"]:
 			for i in 3:
 				var shard: Node3D = body.get_node("shard%d" % i)
 				var angle := _time * 14.0 + i * TAU / 3.0

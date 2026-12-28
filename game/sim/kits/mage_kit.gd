@@ -12,6 +12,7 @@ const GHOST_SECONDS := 1.0     # lo que se ve la copia
 const ARRIVE_MARGIN := 0.2     # aparecer junto a alguien deja este margen antes de poder pegar
 const ARRIVE_NEAR := 60.0
 const COMBO_MANA := 6.0
+const RETREAT_DOT := -0.3     # andando más que esto en contra de donde apunta, el dardo sale flojo
 const WALL_TOUCH := 10.0
 const WALL_CRASH_SPEED := 100.0  # px/s hacia el muro para quedar abierto
 const DEFAULT_REACH := 160.0   # sin cursor (bots, pruebas) se lanza a esta distancia
@@ -62,6 +63,12 @@ func started(skill: Dictionary) -> void:
 
 func enter_active(skill: Dictionary) -> bool:
 	var id := String(skill["id"])
+	if id == "arcane_darts" and me.move_input.dot(me.attack_aim) < RETREAT_DOT:
+		# Lanzado mientras retrocede: el dardo sale flojo (y se ve flojo).
+		var spec: Dictionary = (skill["projectile"] as Dictionary).duplicate()
+		spec["visual"] = String(spec["visual"]) + "_weak"
+		skill["projectile"] = spec
+		skill["weak"] = true
 	if String(skill["kind"]) == "skill":
 		_gain_orb()
 	match id:
@@ -95,6 +102,9 @@ func enter_active(skill: Dictionary) -> bool:
 
 func roll_hit(target: Object, skill: Dictionary, hit: Dictionary) -> void:
 	match String(skill["id"]):
+		"arcane_darts":
+			if bool(skill.get("weak", false)):
+				hit["mult"] = float(hit["mult"]) * float(skill["retreat_mult"])
 		"arcane_ray":
 			hit["mult"] = float(hit["mult"]) + float(skill["per_orb"]) * float(skill.get("orbs_spent", 0))
 		"rime_nova":
@@ -253,6 +263,13 @@ func _raise_wall(skill: Dictionary) -> void:
 		var circle := {"position": point, "radius": radius, "wall": serial, "slot": i, "owner": me.get_instance_id()}
 		world.obstacles.append(circle)
 		circles.append(circle)
+	# Las púas salen de golpe: hieren y dejan abierto a quien pille la pared al levantarse.
+	var from := centre - side * length * 0.5
+	var to := centre + side * length * 0.5
+	for target: Object in _foes():
+		var near := Geometry2D.get_closest_point_to_segment(target.position, from, to)
+		if target.position.distance_to(near) <= float(spec["burst_reach"]) + float(target.radius):
+			_open_hit(target, skill, me._attack_damage_mult)
 	walls.append({"id": serial, "a": centre - side * length * 0.5, "b": centre + side * length * 0.5, "age": 0.0,
 			"duration": float(spec["duration"]), "circles": circles, "gaps": {}, "crashed": {}})
 
@@ -348,7 +365,8 @@ func _raise_shield(skill: Dictionary) -> void:
 	var spec: Dictionary = skill["shield"]
 	var cap := me.max_health * float(spec["fraction"])
 	me.statuses.apply("shield", float(spec["duration"]), cap)
-	shield = {"cap": me.statuses.strength("shield"), "left": me.statuses.strength("shield"), "age": 0.0, "spec": spec}
+	shield = {"cap": me.statuses.strength("shield"), "left": me.statuses.strength("shield"), "age": 0.0, "spec": spec,
+			"skill": skill, "mult": me._attack_damage_mult}
 
 
 func _step_shield(delta: float) -> void:
@@ -362,12 +380,15 @@ func _step_shield(delta: float) -> void:
 	var cap: float = shield["cap"]
 	var expired: bool = shield["age"] >= float(spec["duration"]) - 0.05
 	var absorbed: float = cap - float(shield["left"]) if expired else cap
+	var blow: Dictionary = shield["skill"]
+	var mult: float = shield["mult"]
 	shield = {}
 	if not me.alive or cap <= 0.0:
 		return
 	for i in int(absorbed / cap * 3.0 + 0.001):
 		_gain_orb()
 	for target: Object in _inside(me.position, float(spec["radius"])):
+		_open_hit(target, blow, mult)
 		if target.has_method("push_from"):
 			target.push_from(me.position, float(spec["push"]))
 	_effect("burst", me.position, {"radius": float(spec["radius"])})
@@ -397,15 +418,15 @@ func _chain(skill: Dictionary) -> void:
 	var jumps := int(spec["jumps"])
 	var done := {}
 	var current: Object = first
+	var power := 1.0  # cada salto pega una fracción del anterior
 	while current != null:
 		done[current.get_instance_id()] = true
 		points.append(_pair(current.position))
 		if current.opening.left > 0.0:
 			jumps += int(spec["extra_jumps"])
 		var from: Vector2 = current.position
-		# A un rival jugador le cae con menos fuerza: es instantánea y contra él no hay aviso que leer.
-		var soft := float(spec.get("rival_mult", 1.0)) if current is PlayerSim else 1.0
-		_hit(current, skill.duplicate(), me._attack_damage_mult * soft)
+		_hit(current, skill.duplicate(), me._attack_damage_mult * power)
+		power *= float(spec["falloff"])
 		current = null
 		if jumps <= 0:
 			break
@@ -478,7 +499,17 @@ func _aimable(target: Object) -> bool:
 	return not target is PlayerSim or target.class_kit.aimable()
 
 
+## Golpe que además deja abierto.
+func _open_hit(target: Object, skill: Dictionary, mult: float) -> void:
+	var blow := skill.duplicate()
+	blow["opens"] = true
+	_hit(target, blow, mult)
+
+
+## `rival_mult` (datos): contra un jugador, lo instantáneo que no se puede leer cae con menos fuerza.
 func _hit(target: Object, skill: Dictionary, mult: float) -> void:
+	if target is PlayerSim:
+		mult *= float(skill.get("rival_mult", 1.0))
 	me._apply_skill_hit(target, skill, mult, {"resource": 0.0, "ult": 0.0})
 
 
