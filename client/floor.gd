@@ -453,7 +453,7 @@ func _make_ui() -> void:
 	hint.add_theme_color_override("font_color", ArenaHud.DIM)
 	_choice = PanelContainer.new()
 	_choice.add_theme_stylebox_override("panel", back)
-	_choice.position = Vector2(340, 250)
+	_choice.position = Vector2(340, 430)
 	_choice.custom_minimum_size = Vector2(600, 0)
 	_choice.visible = false
 	hud.add_child(_choice)
