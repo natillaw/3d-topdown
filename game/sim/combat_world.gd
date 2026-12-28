@@ -531,7 +531,8 @@ func step(delta: float, tick_number: int = -1) -> void:
 		if not zone.alive:
 			zones.erase(zone)
 	for projectile: ProjectileSim in projectiles.duplicate():
-		projectile.step(self, delta)
+		if not _deflect(projectile, delta):
+			projectile.step(self, delta)
 		if not projectile.alive:
 			projectiles.erase(projectile)
 			if projectile.owner is PlayerSim:
@@ -543,6 +544,18 @@ func step(delta: float, tick_number: int = -1) -> void:
 	_step_gather(delta)
 	pending_input = null
 	tick_advanced.emit(tick)
+
+
+## Un duelista con la guardia alta aparta los proyectiles básicos que le llegan de frente.
+func _deflect(projectile: ProjectileSim, delta: float) -> bool:
+	if projectile.hostile:
+		return false
+	for enemy: EnemySim in enemies:
+		if enemy.alive and enemy.duel != null and enemy.duel.deflects(enemy, projectile, delta):
+			projectile.alive = false
+			enemy.deflected.emit(enemy.position, projectile.position)
+			return true
+	return false
 
 
 ## Los golpes de los jugadores caen a la vez: primero se mira a quién alcanza cada uno y después se aplican. Si dos se

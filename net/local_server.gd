@@ -76,6 +76,8 @@ func _place_bandit() -> void:
 	enemy.data["stats"]["damage"] = float(enemy.data["stats"]["damage"]) * ARENA_FOE_DAMAGE
 	enemy.max_health *= ARENA_FOE_HEALTH
 	enemy.health = enemy.max_health
+	enemy.deflected.connect(func(at: Vector2, from: Vector2) -> void:
+		_events.append({"t": "deflect", "at": [at.x, at.y], "from": [from.x, from.y]}))
 	enemy.died.connect(func() -> void:
 		_events.append({"t": "enemy_died", "from": [player.position.x, player.position.y]}))
 
@@ -318,7 +320,7 @@ func snapshot() -> Dictionary:
 				"range": float(attack.get("range", 40.0)), "arc": float(attack.get("arc", 360.0)),
 				"width": float(attack.get("width", 30.0)), "windup": float(attack.get("windup", 0.5)),
 				"active": float(attack.get("active", 0.1)), "recovery": float(attack.get("recovery", 0.5)),
-				"leap": attack.has("leap"), "at": [enemy.leap_target.x, enemy.leap_target.y],
+				"leap": attack.has("leap"), "feint_at": float(attack.get("feint_at", 0.0)), "at": [enemy.leap_target.x, enemy.leap_target.y],
 				"dir": [enemy.attack_direction.x, enemy.attack_direction.y]}
 		foes.append(foe)
 	for dummy: DummySim in world.dummies:
