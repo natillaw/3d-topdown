@@ -58,3 +58,18 @@ Kits B: guerrero Contragolpe + Pisotón + Torbellino; arquero Explosiva + Cepo +
 - Jugadas sueltas: `tools/capture_arena.gd` (`bandido_acercarse`, `bandido_guardia`, `bandido_paso`, `bandido_finta`,
   `bandido_furia`).
 - Pelea entera con los bots: `tools/record_bandit.gd` (`-- guerrero|arquero|mago|picaro`, `SEED`, `DRY=1`).
+
+## Los demás bandidos del piso 1
+
+- **Matón** (`bandit_thug`): lento y ancho, maza. Mazazo (0,95 s de aviso, tira y aturde), barrido de 220° y carga con el
+  hombro. Recupera 1-1,15 s: se le gana entrando y saliendo.
+- **Arquero** (`bandit_archer`): dispara de lejos con una línea de puntería (0,85 s); la andanada marca un abanico. Si te
+  acercas a menos de 75 px huye. No pega cuerpo a cuerpo.
+- **Capitán del Cuervo** (`crow_captain`, jefe menor): espadachín duelista con tajo encadenado, estocada, finta y salto. A
+  media vida llama a dos matones y gana su triple picado (tres saltos seguidos; tras el tercero queda 2 s abierto).
+- **Pandilla** (`ai.pack`): como mucho atacan dos a la vez (`max_melee_attackers`), el resto rodea; nunca dos avisos a
+  menos de 0,35 s ni un segundo golpe mientras estás aturdido.
+- **Números por piso**: `floors.<n>` en los datos (`health` y `damage` multiplican, `speed` sustituye); la arena no cambia.
+- **Aspecto**: `client/bandit_look.gd` (`BanditLook.dress`, `telegraph`, `strike`), usado por la arena y disponible para el piso.
+- **Comprobar**: `tests/test_enemies.gd`; `tests/sim_enemies.gd -- semillas grupos clases [clic]`; hojas con
+  `tools/capture_bandits.tscn`.

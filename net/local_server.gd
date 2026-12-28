@@ -335,10 +335,10 @@ func snapshot() -> Dictionary:
 func _projectile_views() -> Array:
 	return world.projectiles.map(func(p: ProjectileSim) -> Dictionary:
 		return {"id": p.id, "visual": p.visual, "position": [p.position.x, p.position.y], "z": p.z,
-			"direction": [p.direction.x, p.direction.y], "radius": p.radius, "owner": players.find(p.owner)})
+			"direction": [p.direction.x, p.direction.y], "radius": p.radius, "owner": players.find(p.owner) if p.owner is PlayerSim else -1})
 
 
 func _zone_views() -> Array:
 	return world.zones.map(func(zone: GroundZone) -> Dictionary:
 		return {"id": zone.id, "visual": zone.visual, "position": [zone.position.x, zone.position.y], "z": zone.z,
-			"radius": zone.radius, "age": zone.age, "duration": zone.duration, "owner": players.find(zone.owner)})
+			"radius": zone.radius, "age": zone.age, "duration": zone.duration, "owner": players.find(zone.owner) if zone.owner is PlayerSim else -1})
