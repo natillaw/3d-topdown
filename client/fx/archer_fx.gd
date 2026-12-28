@@ -136,10 +136,15 @@ func event(e: Dictionary) -> bool:
 		"clip":
 			return true  # sin estela de espada
 		"hit":
-			if e["id"] != "arc_rain":
-				return false
-			_rain_hit(e)
-			return true
+			if e["id"] == "arc_rain":
+				_rain_hit(e)
+				if e["finisher"]:
+					_payoff(e, false)
+				return true
+			if e["id"] == "arc_pierce" and e["finisher"]:
+				_payoff(e, true)
+				return true  # su número es el grande
+			return false
 		"strike":
 			var feet := Vector3(e["pos"][0] * PX, e["z"] * PX, e["pos"][1] * PX)
 			var dir := Vector3(e["dir"][0], 0, e["dir"][1])
@@ -460,6 +465,53 @@ func _tick_rains(kit: Dictionary) -> void:
 			_rains.erase(id)
 			(_rims[id] as Node3D).queue_free()
 			_rims.erase(id)
+
+
+## Remate sobre un abierto: pausa larga, sacudida, estallido de oro con esquirlas y un rótulo enorme.
+func _payoff(e: Dictionary, numbered: bool) -> void:
+	var victim: Node3D = get_parent().call("_opponent_of", fighter)
+	var chest := victim.position + Vector3.UP * 1.1
+	fx.art.impact(chest, "gold", 2.4)
+	fx.art.shockwave(victim.position, 2.8, "gold", 0.45, false)
+	fx.art.shockwave(victim.position, 1.6, "gold", 0.3, false)
+	fx.art.dust(victim.position, 1.4)
+	fx.shake(0.18)
+	fighter.hitstop(0.14)
+	if victim is Fighter:
+		(victim as Fighter).hitstop(0.14)
+		(victim as Fighter).flash(GOLD, 0.16)
+	# Esquirlas largas que salen en abanico, de cara a la cámara.
+	var view := get_viewport().get_camera_3d().global_basis
+	for i in 10:
+		var way := view * Vector3(cos(TAU * i / 10.0), sin(TAU * i / 10.0), 0.0)
+		var ray := Node3D.new()
+		var length := 1.1 if i % 2 == 0 else 0.7
+		ray.add_child(_part(_box(Vector3(0.16, 0.05, length)), DARK))
+		var light := _part(_box(Vector3(0.09, 0.09, length * 0.9)), GOLD)
+		light.position += view.z * 0.06
+		ray.add_child(light)
+		ray.basis = Basis.looking_at(way, view.z)
+		ray.position = chest + way * 0.45 + view.z * 0.6
+		add_child(ray)
+		var tween := ray.create_tween()
+		tween.tween_property(ray, "position", ray.position + way * 1.25, 0.34).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tween.parallel().tween_property(ray, "scale", Vector3(0.1, 0.1, 0.5), 0.34).set_ease(Tween.EASE_IN)
+		tween.tween_callback(ray.queue_free)
+	var shout: Label3D = fx._label(170, 48)
+	shout.text = "¡%d!" % roundi(e["damage"]) if numbered else "¡REMATE!"
+	shout.modulate = GOLD
+	shout.outline_modulate = DARK
+	shout.position = victim.position + Vector3.UP * (2.45 if numbered else 3.0)  # sobre el total de la lluvia
+	shout.scale = Vector3.ONE * 1.7
+	var grow := shout.create_tween()
+	grow.tween_property(shout, "scale", Vector3.ONE, 0.16)
+	grow.tween_interval(0.55)
+	grow.tween_property(shout, "position", shout.position + Vector3.UP * 0.5, 0.25)
+	grow.parallel().tween_property(shout, "modulate:a", 0.0, 0.25)
+	grow.parallel().tween_property(shout, "outline_modulate:a", 0.0, 0.25)
+	grow.tween_callback(shout.queue_free)
+	if numbered:
+		fx._count(victim, e["damage"])
 
 
 ## Cada impacto de la lluvia: una chispa pequeña, un destello grande cada 0,4 s como mucho y un solo total.

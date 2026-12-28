@@ -313,6 +313,8 @@ func roll_hit(target: Object, skill: Dictionary, hit: Dictionary) -> void:
 		hit["mult"] = float(hit["mult"]) * (1.0 + float(_cfg()["mark"]["step"]) * float(mark_stacks + 1))
 	if id == "arc_rain" and target.get("opening") != null and target.opening.left > 0.0:
 		hit["mult"] = float(hit["mult"]) * (1.0 + float(skill["opened_bonus"]))
+		if skill.get("cashes", false):
+			skill["finished"] = true
 
 
 func after_hit(target: Object, skill: Dictionary, dealt: float, _critical: bool) -> void:
@@ -620,6 +622,10 @@ func _step_rains(delta: float) -> void:
 					continue
 				var hit := skill.duplicate(true)
 				hit["from"] = rain["at"]
+				var opening: Variant = target.get("opening")
+				if not rain.has("cashed") and opening != null and opening.left > 0.0:
+					rain["cashed"] = true
+					hit["cashes"] = true  # el primer impacto sobre un abierto es el que se celebra
 				player._apply_skill_hit(target, hit, float(skill["damage_mult"]), rain["tracker"])
 	rains = rains.filter(func(r: Dictionary) -> bool: return int(r["done"]) < int(r["skill"]["hits"]))
 

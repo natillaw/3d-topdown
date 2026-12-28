@@ -430,6 +430,8 @@ func _rain() -> void:
 	foe.open(9.0, 4.0)
 	run(2.2, {"s3": true})
 	check(total() / weapon() > 2.9, "los abiertos atraen flechas (%.2f)" % (total() / weapon()))
+	var big := hits().filter(func(e: Dictionary) -> bool: return e["finisher"]).size()
+	check(big == 1, "la lluvia sobre un abierto celebra el remate una sola vez (%d)" % big)
 
 
 func _cover() -> void:
