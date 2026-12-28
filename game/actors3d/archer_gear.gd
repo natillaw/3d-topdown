@@ -18,6 +18,8 @@ const STRING_COLOR := Color(0.93, 0.89, 0.76)
 var character: LowpolyCharacter
 ## 0..1: cuánto está abierto el arco ahora mismo.
 var drawn := 0.0
+## 0..1: sin pulso, el arco le tiembla en la mano.
+var tremble := 0.0
 
 var _bow := Node3D.new()
 var _limbs: Array[Node3D] = []
@@ -32,6 +34,7 @@ var _twin: Node3D      # segunda flecha en la cuerda
 var _grip_right := Transform3D.IDENTITY
 var _snap := 1.0       # segundos desde que se soltó la cuerda (vibración)
 var _pulling := false
+var _shake := 0.0
 
 static var _string_mesh: BoxMesh
 
@@ -119,6 +122,7 @@ func _quiver() -> void:
 
 func _process(delta: float) -> void:
 	_snap += delta
+	_shake += delta
 	if not character is Fighter:
 		return
 	var fighter := character as Fighter
@@ -150,7 +154,9 @@ func update(pull: bool, arrow: bool) -> void:
 		var seen := (_bone_world(_left) * _grip_left).affine_inverse() * string
 		wanted = clampf(atan2(-seen.x, -seen.z), -MAX_TWIST, MAX_TWIST)
 	_twist = wanted if pull else _twist * 0.8
-	_bow.transform = _grip_left * Transform3D(Basis(Vector3.UP, _twist), Vector3.ZERO)
+	var jitter := Vector3(sin(_shake * 47.0), sin(_shake * 61.0), sin(_shake * 53.0)) * tremble
+	var grip := Transform3D(Basis.from_euler(jitter * 0.14) * _grip_left.basis, _grip_left.origin + jitter * 0.022)
+	_bow.transform = grip * Transform3D(Basis(Vector3.UP, _twist), Vector3.ZERO)
 	var bow := _bone_world(_left) * _bow.transform
 	var nock := Vector3(0, 0, -BRACE)
 	if pull:
