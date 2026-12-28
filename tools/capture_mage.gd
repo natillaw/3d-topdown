@@ -13,6 +13,10 @@ func _ready() -> void:
 	plays = {
 		"dardos": {"dist": 190.0, "press": {4: "basic", 26: "basic", 48: "basic"}, "shots": [8, 4, 20]},
 		"rayo": {"dist": 200.0, "orbs": 3, "hold": [[4, 60, "m2"]], "shots": [4, 4, 20]},
+		"rayo_0": {"dist": 200.0, "orbs": 0, "hold": [[4, 60, "m2"]], "shots": [40, 3, 10]},
+		"rayo_1": {"dist": 200.0, "orbs": 1, "hold": [[4, 60, "m2"]], "shots": [40, 3, 10]},
+		"rayo_2": {"dist": 200.0, "orbs": 2, "hold": [[4, 60, "m2"]], "shots": [40, 3, 10]},
+		"rayo_3": {"dist": 200.0, "orbs": 3, "hold": [[4, 60, "m2"]], "shots": [40, 3, 10]},
 		"nova": {"dist": 48.0, "press": {4: "s1"}, "shots": [6, 3, 20]},
 		"nova_lejos": {"dist": 92.0, "press": {4: "s1"}, "shots": [10, 3, 15]},
 		"muro": {"dist": 230.0, "kit": KB, "cursor": 0.55, "press": {4: "s1"}, "shots": [6, 9, 20]},
