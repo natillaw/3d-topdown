@@ -26,7 +26,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · F taller o tienda · I mochila · T talentos · J encargos · Esc menú"
+const HINT := "WASD moverse · F hablar, entrar, taller o tienda · I mochila · T talentos · J encargos · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -304,7 +304,9 @@ func _interface() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
-	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and (workshop.visible or shop.visible)):
+	# F abre taller o tienda; junto a lo demás habla o entra (_read_input).
+	var counter := workshop.visible or shop.visible or _near_shop() or not _near_workshop().is_empty()
+	if (event.physical_keycode == KEY_F and counter) or (event.physical_keycode == KEY_ESCAPE and (workshop.visible or shop.visible)):
 		toggle_workshop()
 	elif workshop.visible or shop.visible:
 		return
@@ -334,7 +336,8 @@ func _read_input() -> Dictionary:
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))).normalized().rotated(-CAM_YAW)
 	if message.move_dir != Vector2.ZERO:
 		message.aim_dir = message.move_dir
-	message.actions = {"interact": Input.is_physical_key_pressed(KEY_E)}
+	var use := Input.is_physical_key_pressed(KEY_F) and not _near_shop() and _near_workshop().is_empty()
+	message.actions = {"interact": use or Input.is_physical_key_pressed(KEY_E)}
 	return message.to_dict()
 
 
@@ -398,11 +401,12 @@ func _process(delta: float) -> void:
 	var near: Dictionary = state["near"]
 	_prompt.visible = not near.is_empty() and not _dialog.visible
 	if _prompt.visible:
-		_prompt.text = "E · " + String(near["label"])
 		if not _near_workshop().is_empty():
-			_prompt.text += "   F · Taller"
+			_prompt.text = "F · Taller   E · " + String(near["label"])
 		elif _near_shop():
-			_prompt.text += "   F · Comprar y vender"
+			_prompt.text = "F · Comprar y vender"
+		else:
+			_prompt.text = "F · " + String(near["label"])
 	_clock.text = "Es de día" if state["day"] else "Es de noche"
 
 
