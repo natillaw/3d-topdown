@@ -1,5 +1,7 @@
 # Continuar aquí (27 dic 2026)
 
+Repositorio: `natillaw/3d-topdown` (público).
+
 Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAUDE.md`, `docs/ROADMAP.md`, `docs/CLASES_KITS.md`,
 `docs/MOVIMIENTO.md` y `docs/ESTILO.md`.
 
