@@ -3,7 +3,6 @@ extends LocalServer
 ## (Dictionary) y recibe estado (Dictionary); para dibujar el mapa pide una vez `floor_view()`.
 ## El jugador, el kit, los eventos y los proyectiles son los de LocalServer.
 
-const PROGRESS := "res://net/progress_store.gd"
 ## Los enemigos más lejos que esto (px) no viajan al cliente: no caben en pantalla.
 const VIEW_RANGE := 800.0
 const RESPAWN_DELAY := 2.6
@@ -24,10 +23,11 @@ var since_fire: Dictionary = {}
 var _objects: Array = []  # {id, kind, pos, name, use: Interactable|ResourceNode|null, spec, done}
 var _focus: Dictionary = {}
 var _interact_prev := false
-var _store: Script
+var save_path := ""
 
 
-## `options`: "class" y "kit" elegidos, "progress" = true para leer y escribir el guardado del personaje.
+## `options`: "save_path" = la partida (se lee al entrar y se escribe al salir y en las hogueras). Sin partida (pruebas y
+## capturas) el héroe es de la clase "class", al nivel del piso. "kit" = habilidades elegidas en esta sesión.
 func _init(seed_value := 1, options := {}) -> void:
 	super(seed_value, false, false)
 	data = AuthoredFloor.meta(floor_number)
@@ -36,18 +36,19 @@ func _init(seed_value := 1, options := {}) -> void:
 	_link_objects()
 	var player := world.player
 	player.safe_zone = true
-	var wanted := String(options.get("class", "warrior"))
-	if wanted != player.class_id and class_ready(wanted):
-		player.switch_class(wanted)
-	player.set_level(int(data.get("level", 1)))
-	if options.get("progress", false) and ResourceLoader.exists(PROGRESS):
-		_store = load(PROGRESS)
-		_store.load_into(player)
+	save_path = String(options.get("save_path", ""))
+	if not save_path.is_empty():
+		ProgressStore.load_into(player, save_path)  # su clase, nivel y equipo, como en la ciudad
+	else:
+		var wanted := String(options.get("class", "warrior"))
 		if wanted != player.class_id and class_ready(wanted):
 			player.switch_class(wanted)
+		player.set_level(int(data.get("level", 1)))
 	player.safe_zone = false
-	player.choose_kit(options.get("kit", {}))
-	_kits[0] = options.get("kit", {})
+	var kit: Dictionary = options.get("kit", {})
+	if not kit.is_empty():
+		player.choose_kit(kit)
+	_kits[0] = kit
 	player.reset(layout.player_spawn)
 	for i in world.enemies.size():
 		var enemy: EnemySim = world.enemies[i]
@@ -63,8 +64,8 @@ func _init(seed_value := 1, options := {}) -> void:
 
 ## Guarda el personaje (si hay dónde).
 func save_progress() -> void:
-	if _store != null:
-		_store.save_from(world.player)
+	if not save_path.is_empty():
+		ProgressStore.save_from(world.player, save_path)
 
 
 ## El avance del piso, para volver a él: hogueras encendidas, enemigos caídos y cosas ya usadas.

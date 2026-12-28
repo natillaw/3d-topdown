@@ -78,11 +78,25 @@ func _initialize() -> void:
 	check(lost.is_empty(), "se llega a todos los bandidos: %s" % [lost])
 	check(near(seen, Vector2(view["exit"][0], view["exit"][1]), 24.0), "se llega a la salida")
 
+	_test_save()
 	_test_objects()
 	_test_death()
-	for spec: Array in [["warrior", 1], ["mage", 1]]:
+	for spec: Array in [["warrior", 1], ["rogue", 1]]:
 		_test_bot(spec[0], spec[1])
 	quit(1 if failures else 0)
+
+
+## La partida se lee al entrar y se escribe al salir, en una ruta de pruebas (nunca la del dueño).
+func _test_save() -> void:
+	const PATH := "user://test_floor_progress.json"
+	DirAccess.remove_absolute(PATH)
+	var first := FloorServer.new(1, {"save_path": PATH})
+	first.world.player.add_material("ore_t1", 3)
+	first.save_progress()
+	var second := FloorServer.new(1, {"save_path": PATH, "class": "mage"})
+	check(second.world.player.material_count("ore_t1") == 3 and second.world.player.class_id == first.world.player.class_id,
+			"la partida se guarda y se recupera (con su clase)")
+	DirAccess.remove_absolute(PATH)
 
 
 ## Coloca al héroe junto al objeto y mantiene E.

@@ -5,7 +5,7 @@
 	"rarities": [
 		{
 			"id": "common",
-			"name": "Comun",
+			"name": "Común",
 			"color": [
 				0.78,
 				0.78,
@@ -19,7 +19,7 @@
 		},
 		{
 			"id": "uncommon",
-			"name": "Poco comun",
+			"name": "Poco común",
 			"color": [
 				0.4,
 				0.85,
@@ -47,7 +47,7 @@
 		},
 		{
 			"id": "epic",
-			"name": "Epico",
+			"name": "Épico",
 			"color": [
 				0.72,
 				0.38,
@@ -61,7 +61,7 @@
 		},
 		{
 			"id": "unique",
-			"name": "Unico",
+			"name": "Único",
 			"color": [
 				0.25,
 				0.9,
@@ -184,7 +184,7 @@
 		},
 		{
 			"id": "oak_staff",
-			"name": "Baston de roble",
+			"name": "Bastón de roble",
 			"slot": "weapon",
 			"classes": [
 				"mage"
@@ -308,7 +308,7 @@
 		},
 		{
 			"id": "leather_vest",
-			"name": "Jubon de cuero",
+			"name": "Jubón de cuero",
 			"slot": "chest",
 			"stats": {
 				"armor": 8,
@@ -359,7 +359,7 @@
 		},
 		{
 			"id": "padded_robe",
-			"name": "Tunica acolchada",
+			"name": "Túnica acolchada",
 			"slot": "chest",
 			"stats": {
 				"armor": 4,
@@ -383,7 +383,7 @@
 		},
 		{
 			"id": "leather_pants",
-			"name": "Pantalon de cuero",
+			"name": "Pantalón de cuero",
 			"slot": "legs",
 			"stats": {
 				"armor": 6,
@@ -524,7 +524,7 @@
 		},
 		{
 			"id": "mystic_ring",
-			"name": "Anillo mistico",
+			"name": "Anillo místico",
 			"slot": "ring",
 			"stats": {
 				"spell_power_bonus": 3
@@ -605,7 +605,7 @@
 		},
 		{
 			"id": "crow_bandana",
-			"name": "Panuelo del Cuervo",
+			"name": "Pañuelo del Cuervo",
 			"slot": "head",
 			"stats": {
 				"armor": 3,
@@ -651,7 +651,7 @@
 		},
 		{
 			"id": "crow_vest",
-			"name": "Jubon del Cuervo",
+			"name": "Jubón del Cuervo",
 			"slot": "chest",
 			"stats": {
 				"armor": 6,
@@ -736,7 +736,7 @@
 		},
 		{
 			"id": "plain_tunic",
-			"name": "Tunica sencilla",
+			"name": "Túnica sencilla",
 			"slot": "chest",
 			"stats": {
 				"armor": 5,
@@ -865,7 +865,7 @@
 		},
 		{
 			"id": "silk_robe",
-			"name": "Tunica de seda",
+			"name": "Túnica de seda",
 			"slot": "chest",
 			"stats": {
 				"armor": 5,
@@ -1053,7 +1053,7 @@
 		},
 		{
 			"id": "moneda_ultimo_aliento",
-			"name": "Moneda del Ultimo Aliento",
+			"name": "Moneda del Último Aliento",
 			"slot": "ring",
 			"unique": true,
 			"passive": "last_breath",
@@ -1112,7 +1112,7 @@
 		},
 		{
 			"id": "great_sword",
-			"name": "Espadon de hierro",
+			"name": "Espadón de hierro",
 			"slot": "weapon",
 			"hands": 2,
 			"classes": [
@@ -1216,7 +1216,7 @@
 		},
 		{
 			"id": "barbarian_helm",
-			"name": "Yelmo de barbaro",
+			"name": "Yelmo de bárbaro",
 			"slot": "head",
 			"classes": [
 				"warrior"
@@ -1438,7 +1438,7 @@
 		},
 		{
 			"id": "scout_vest",
-			"name": "Jubon de explorador",
+			"name": "Jubón de explorador",
 			"slot": "chest",
 			"classes": [
 				"rogue",
@@ -1462,7 +1462,7 @@
 		},
 		{
 			"id": "nightwalker_tunic",
-			"name": "Tunica del noctambulo",
+			"name": "Túnica del noctambulo",
 			"slot": "chest",
 			"classes": [
 				"rogue"
@@ -1553,7 +1553,7 @@
 		},
 		{
 			"id": "scholar_robe",
-			"name": "Tunica de erudito",
+			"name": "Túnica de erudito",
 			"slot": "chest",
 			"classes": [
 				"mage"
@@ -1576,7 +1576,7 @@
 		},
 		{
 			"id": "scholar_trousers",
-			"name": "Pantalon de erudito",
+			"name": "Pantalón de erudito",
 			"slot": "legs",
 			"classes": [
 				"mage"
@@ -1642,7 +1642,7 @@
 		},
 		{
 			"id": "flanged_mace",
-			"name": "Maza de puas",
+			"name": "Maza de púas",
 			"slot": "weapon",
 			"hands": 1,
 			"classes": [
@@ -1753,7 +1753,7 @@
 		},
 		{
 			"id": "birch_staff",
-			"name": "Baston de abedul",
+			"name": "Bastón de abedul",
 			"slot": "weapon",
 			"hands": 2,
 			"classes": [
@@ -1775,7 +1775,7 @@
 		},
 		{
 			"id": "ember_staff",
-			"name": "Baston de brasas",
+			"name": "Bastón de brasas",
 			"slot": "weapon",
 			"hands": 2,
 			"classes": [
@@ -1962,7 +1962,7 @@
 		},
 		{
 			"id": "onyx_ring",
-			"name": "Anillo de onice",
+			"name": "Anillo de ónice",
 			"slot": "ring",
 			"stats": {
 				"strength": 2,
@@ -1977,7 +1977,7 @@
 		},
 		{
 			"id": "opal_ring",
-			"name": "Anillo de opalo",
+			"name": "Anillo de ópalo",
 			"slot": "ring",
 			"stats": {
 				"intellect": 2.5,
@@ -2286,7 +2286,7 @@
 		},
 		{
 			"id": "sara_tunic",
-			"name": "Tunica larga",
+			"name": "Túnica larga",
 			"slot": "chest",
 			"classes": [
 				"mage",
@@ -2447,7 +2447,7 @@
 		},
 		{
 			"id": "study_cardigan",
-			"name": "Cardigan de estudio",
+			"name": "Cárdigan de estudio",
 			"slot": "chest",
 			"classes": [
 				"mage"
@@ -2613,7 +2613,7 @@
 		},
 		{
 			"id": "formal_trousers",
-			"name": "Pantalon de corte",
+			"name": "Pantalón de corte",
 			"slot": "legs",
 			"classes": [
 				"mage"
@@ -2659,7 +2659,7 @@
 		},
 		{
 			"id": "cuffed_pants",
-			"name": "Pantalon vuelto",
+			"name": "Pantalón vuelto",
 			"slot": "legs",
 			"classes": [
 				"warrior",
@@ -2771,7 +2771,7 @@
 		},
 		{
 			"id": "rogue_kerchief",
-			"name": "Panuelo de bandolero",
+			"name": "Pañuelo de bandolero",
 			"slot": "head",
 			"classes": [
 				"rogue"
@@ -3127,7 +3127,7 @@
 		},
 		{
 			"id": "ragged_cloak",
-			"name": "Capa raida",
+			"name": "Capa raída",
 			"slot": "back",
 			"classes": [
 				"rogue",
@@ -3272,10 +3272,10 @@
 				"Armet de acero",
 				"Yelmo cerrado",
 				"Yelmo de legionario",
-				"Yelmo de centurion",
+				"Yelmo de centurión",
 				"Yelmo dorado",
 				"Gran yelmo dorado",
-				"Yelmo del campeon"
+				"Yelmo del campeón"
 			],
 			"shop": true
 		},
@@ -3384,7 +3384,7 @@
 				"Cota de malla de plata",
 				"Coraza de hierro",
 				"Coraza de acero",
-				"Coraza del campeon"
+				"Coraza del campeón"
 			],
 			"shop": true
 		},
@@ -3485,15 +3485,15 @@
 			},
 			"tier_names": [
 				"Calzas de soldado",
-				"Pantalon de guarnicion",
-				"Pantalon vuelto",
+				"Pantalón de guarnición",
+				"Pantalón vuelto",
 				"Falda de legionario",
 				"Grebas de cobre",
 				"Grebas de hierro",
 				"Grebas de acero",
 				"Grebas de plata",
 				"Grebas de oro",
-				"Grebas del campeon"
+				"Grebas del campeón"
 			],
 			"shop": true
 		},
@@ -3600,14 +3600,14 @@
 				"Botas de plata",
 				"Botas de oro",
 				"Botas reales",
-				"Botas del vigia",
-				"Botas del campeon"
+				"Botas del vigía",
+				"Botas del campeón"
 			],
 			"shop": true
 		},
 		{
 			"id": "line_warrior_shoulders",
-			"name": "Hombreras de laton",
+			"name": "Hombreras de latón",
 			"slot": "shoulders",
 			"classes": [
 				"warrior"
@@ -3701,7 +3701,7 @@
 				]
 			},
 			"tier_names": [
-				"Hombreras de laton",
+				"Hombreras de latón",
 				"Hombreras de bronce",
 				"Hombreras de hierro",
 				"Hombreras de acero",
@@ -3709,8 +3709,8 @@
 				"Hombreras de legion",
 				"Hombreras de oro",
 				"Hombreras reales",
-				"Hombreras del vigia",
-				"Hombreras del campeon"
+				"Hombreras del vigía",
+				"Hombreras del campeón"
 			],
 			"shop": true
 		},
@@ -3815,17 +3815,17 @@
 				"Capa gris",
 				"Capa azul",
 				"Capa granate",
-				"Capa purpura",
+				"Capa púrpura",
 				"Capa negra",
 				"Capa de gala",
 				"Capa dorada",
-				"Capa del campeon"
+				"Capa del campeón"
 			],
 			"shop": true
 		},
 		{
 			"id": "line_rogue_head",
-			"name": "Capucha de ladron",
+			"name": "Capucha de ladrón",
 			"slot": "head",
 			"classes": [
 				"rogue"
@@ -3918,14 +3918,14 @@
 				]
 			},
 			"tier_names": [
-				"Capucha de ladron",
+				"Capucha de ladrón",
 				"Capucha del bosque",
 				"Bandana negra",
 				"Tricornio oscuro",
 				"Visera de hierro",
 				"Visera de acero",
-				"Tricornio de capitan",
-				"Visera de jabali",
+				"Tricornio de capitán",
+				"Visera de jabalí",
 				"Visera dorada",
 				"Tricornio de sombra"
 			],
@@ -3933,7 +3933,7 @@
 		},
 		{
 			"id": "line_rogue_chest",
-			"name": "Camisa de callejon",
+			"name": "Camisa de callejón",
 			"slot": "chest",
 			"classes": [
 				"rogue"
@@ -4027,8 +4027,8 @@
 				]
 			},
 			"tier_names": [
-				"Camisa de callejon",
-				"Cuero de ladron",
+				"Camisa de callejón",
+				"Cuero de ladrón",
 				"Cuero oscuro",
 				"Tabardo negro",
 				"Malla ligera",
@@ -4042,7 +4042,7 @@
 		},
 		{
 			"id": "line_rogue_legs",
-			"name": "Pantalon de ladron",
+			"name": "Pantalón de ladrón",
 			"slot": "legs",
 			"classes": [
 				"rogue"
@@ -4135,22 +4135,22 @@
 				]
 			},
 			"tier_names": [
-				"Pantalon de ladron",
+				"Pantalón de ladrón",
 				"Mallas negras",
 				"Bombachos negros",
 				"Mallas de sombra",
-				"Calzas de ladron",
-				"Pantalon largo",
-				"Pantalon vuelto",
+				"Calzas de ladrón",
+				"Pantalón largo",
+				"Pantalón vuelto",
 				"Mallas granate",
-				"Bombachos purpura",
+				"Bombachos púrpura",
 				"Mallas del silencio"
 			],
 			"shop": true
 		},
 		{
 			"id": "line_rogue_feet",
-			"name": "Botas de ladron",
+			"name": "Botas de ladrón",
 			"slot": "feet",
 			"classes": [
 				"rogue"
@@ -4243,7 +4243,7 @@
 				]
 			},
 			"tier_names": [
-				"Botas de ladron",
+				"Botas de ladrón",
 				"Botas con vuelta",
 				"Botas reforzadas",
 				"Botas de campo",
@@ -4251,7 +4251,7 @@
 				"Botas de cuero negro",
 				"Botas granate",
 				"Botas de sombra",
-				"Botas purpura",
+				"Botas púrpura",
 				"Botas del silencio"
 			],
 			"shop": true
@@ -4357,8 +4357,8 @@
 				"Manto gris",
 				"Charreteras granate",
 				"Manto granate",
-				"Charreteras purpura",
-				"Manto purpura",
+				"Charreteras púrpura",
+				"Manto púrpura",
 				"Hombreras de sombra",
 				"Hombreras del silencio"
 			],
@@ -4366,7 +4366,7 @@
 		},
 		{
 			"id": "line_rogue_back",
-			"name": "Capa raida",
+			"name": "Capa raída",
 			"slot": "back",
 			"classes": [
 				"rogue"
@@ -4459,7 +4459,7 @@
 				]
 			},
 			"tier_names": [
-				"Capa raida",
+				"Capa raída",
 				"Capa de ceniza",
 				"Capa de noche",
 				"Capa negra",
@@ -4467,7 +4467,7 @@
 				"Capa granate",
 				"Capa de cuervo",
 				"Capa de gala",
-				"Capa purpura",
+				"Capa púrpura",
 				"Capa del silencio"
 			],
 			"shop": true
@@ -4573,7 +4573,7 @@
 				"Sombrero de cavalier",
 				"Casco ligero",
 				"Casco apuntado",
-				"Casco de vigia",
+				"Casco de vigía",
 				"Casco de plata",
 				"Casco dorado",
 				"Casco del cazador"
@@ -4691,7 +4691,7 @@
 		},
 		{
 			"id": "line_archer_legs",
-			"name": "Pantalon de cazador",
+			"name": "Pantalón de cazador",
 			"slot": "legs",
 			"classes": [
 				"archer"
@@ -4785,9 +4785,9 @@
 				]
 			},
 			"tier_names": [
-				"Pantalon de cazador",
+				"Pantalón de cazador",
 				"Bombachos verdes",
-				"Pantalon vuelto",
+				"Pantalón vuelto",
 				"Mallas del bosque",
 				"Bombachos de cuero",
 				"Calzas largas",
@@ -4900,7 +4900,7 @@
 				"Botas de campo",
 				"Botas de acero",
 				"Botas verdes",
-				"Botas de vigia",
+				"Botas de vigía",
 				"Botas de plata",
 				"Botas del cazador"
 			],
@@ -5007,8 +5007,8 @@
 				"Manto verde",
 				"Charreteras del bosque",
 				"Manto del bosque",
-				"Charreteras de vigia",
-				"Manto de vigia",
+				"Charreteras de vigía",
+				"Manto de vigía",
 				"Charreteras de plata",
 				"Manto de plata",
 				"Manto del cazador"
@@ -5116,7 +5116,7 @@
 				"Capa musgo",
 				"Capa verde oscuro",
 				"Capa turquesa",
-				"Capa de vigia",
+				"Capa de vigía",
 				"Capa de gala",
 				"Capa de plata",
 				"Capa del cazador"
@@ -5226,15 +5226,15 @@
 				"Sombrero lunar",
 				"Sombrero de hechicero",
 				"Sombrero estelar",
-				"Sombrero carmesi",
+				"Sombrero carmesí",
 				"Sombrero de archimago",
-				"Corona del vigia"
+				"Corona del vigía"
 			],
 			"shop": true
 		},
 		{
 			"id": "line_mage_chest",
-			"name": "Tunica de aprendiz",
+			"name": "Túnica de aprendiz",
 			"slot": "chest",
 			"classes": [
 				"mage"
@@ -5332,8 +5332,8 @@
 				}
 			},
 			"tier_names": [
-				"Tunica de aprendiz",
-				"Tunica larga",
+				"Túnica de aprendiz",
+				"Túnica larga",
 				"Blusa de erudito",
 				"Vestido de hechicera",
 				"Kimono de erudito",
@@ -5446,15 +5446,15 @@
 			},
 			"tier_names": [
 				"Calzas de aprendiz",
-				"Pantalon de corte",
+				"Pantalón de corte",
 				"Falda de erudito",
 				"Falda larga",
 				"Falda bordada",
-				"Pantalon de gala",
+				"Pantalón de gala",
 				"Falda estelar",
-				"Falda carmesi",
+				"Falda carmesí",
 				"Falda de archimago",
-				"Falda del vigia"
+				"Falda del vigía"
 			],
 			"shop": true
 		},
@@ -5561,9 +5561,9 @@
 				"Zapatos bordados",
 				"Zapatos de gala",
 				"Zapatos estelares",
-				"Zapatos carmesi",
+				"Zapatos carmesí",
 				"Zapatos de archimago",
-				"Zapatos del vigia"
+				"Zapatos del vigía"
 			],
 			"shop": true
 		},
@@ -5666,13 +5666,13 @@
 				"Manto de aprendiz",
 				"Manto azul",
 				"Manto de erudito",
-				"Manto purpura",
+				"Manto púrpura",
 				"Manto bordado",
 				"Manto de hechicero",
 				"Manto estelar",
-				"Manto carmesi",
+				"Manto carmesí",
 				"Manto de archimago",
-				"Manto del vigia"
+				"Manto del vigía"
 			],
 			"shop": true
 		},
@@ -5775,13 +5775,13 @@
 				"Capa de aprendiz",
 				"Capa azul",
 				"Capa de erudito",
-				"Capa purpura",
+				"Capa púrpura",
 				"Capa bordada",
 				"Capa de hechicero",
 				"Capa estelar",
-				"Capa carmesi",
+				"Capa carmesí",
 				"Capa de archimago",
-				"Capa del vigia"
+				"Capa del vigía"
 			],
 			"shop": true
 		}
@@ -5869,7 +5869,7 @@
 				"offhand",
 				"ring"
 			],
-			"text": "+{v} % de dano"
+			"text": "Todos tus golpes hacen un {v} % más de daño."
 		},
 		{
 			"id": "hunter",
@@ -5881,7 +5881,7 @@
 				"weapon",
 				"ring"
 			],
-			"text": "+{v} % de dano critico"
+			"text": "Tus golpes críticos hacen un {v} % más de daño."
 		},
 		{
 			"id": "finisher",
@@ -5893,18 +5893,18 @@
 				"weapon",
 				"offhand"
 			],
-			"text": "+{v} % de dano a enemigos casi muertos"
+			"text": "Haces un {v} % más de daño a los enemigos casi muertos."
 		},
 		{
 			"id": "vampiric",
-			"name": "Vampirico",
+			"name": "Vampírico",
 			"stat": "heal_on_hit_pct",
 			"min": 0.002,
 			"max": 0.004,
 			"slots": [
 				"weapon"
 			],
-			"text": "Te curas un {v} % de vida al golpear"
+			"text": "Cada golpe que das te cura un {v} % de tu vida."
 		},
 		{
 			"id": "colossus",
@@ -5920,7 +5920,7 @@
 				"legs",
 				"feet"
 			],
-			"text": "+{v} % de vida maxima"
+			"text": "Tienes un {v} % más de vida máxima."
 		},
 		{
 			"id": "bulwark",
@@ -5937,11 +5937,11 @@
 				"feet",
 				"offhand"
 			],
-			"text": "{v} % de dano recibido"
+			"text": "Aguantas más: {v} % de daño recibido."
 		},
 		{
 			"id": "scavenger",
-			"name": "del Carronero",
+			"name": "del Carroñero",
 			"stat": "kill_heal_pct",
 			"min": 0.004,
 			"max": 0.009,
@@ -5953,7 +5953,7 @@
 				"feet",
 				"ring"
 			],
-			"text": "Te curas un {v} % de vida al matar"
+			"text": "Cada enemigo que matas te cura un {v} % de tu vida."
 		},
 		{
 			"id": "condemned",
@@ -5967,7 +5967,7 @@
 				"ring",
 				"weapon"
 			],
-			"text": "+{v} % de dano con poca vida"
+			"text": "Con poca vida haces un {v} % más de daño."
 		},
 		{
 			"id": "apprentice",
@@ -5981,7 +5981,7 @@
 				"ring",
 				"offhand"
 			],
-			"text": "{v} % de enfriamiento de habilidades"
+			"text": "Tus habilidades vuelven antes: {v} % de enfriamiento."
 		},
 		{
 			"id": "fugitive",
@@ -5994,7 +5994,7 @@
 				"feet",
 				"ring"
 			],
-			"text": "{v} % de enfriamiento de movilidad"
+			"text": "Tu movimiento especial vuelve antes: {v} % de enfriamiento."
 		},
 		{
 			"id": "fury",
@@ -6008,11 +6008,11 @@
 				"chest",
 				"offhand"
 			],
-			"text": "+{v} % de carga de ultimate"
+			"text": "Tu definitiva carga un {v} % más rápido."
 		},
 		{
 			"id": "precision",
-			"name": "de Punteria",
+			"name": "de Puntería",
 			"stat": "crit_chance",
 			"min": 0.01,
 			"max": 0.02,
@@ -6021,7 +6021,7 @@
 				"ring",
 				"head"
 			],
-			"text": "+{v} % de probabilidad de critico"
+			"text": "Aciertas críticos más a menudo: +{v} % de probabilidad."
 		}
 	],
 	"shop": {

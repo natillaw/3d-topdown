@@ -24,6 +24,9 @@ const CHAT_COOLDOWN := 30.0
 
 var world: CombatWorld
 var layout: FloorLayout
+var inventory: InventoryApi
+## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
+var save_path := ""
 
 var _folk: Array = []
 var _strolls := {}  # id -> {t: su reloj de paseo, gain, chat, cool, to: con quién charla}
@@ -48,7 +51,22 @@ func _init(seed_value := 1) -> void:
 			for obstacle: Dictionary in world.obstacles:
 				if (obstacle["position"] as Vector2).is_equal_approx(npc["position"]):
 					_obstacle_by_resident[String(npc["id"]).trim_prefix("res_")] = obstacle
+	inventory = InventoryApi.new(world.player)
 	_apply_hours(GameClock.is_day())
+
+
+## Carga el progreso de `path` y a partir de ahí lo guarda ahí.
+func open_save(path: String) -> void:
+	save_path = path
+	ProgressStore.load_into(world.player, path)
+	world.player.reset(layout.player_spawn)
+	inventory.take_events()
+	save()  # un personaje nuevo se queda con sus piezas de inicio aunque salga sin hacer nada
+
+
+func save() -> void:
+	if not save_path.is_empty():
+		ProgressStore.save_from(world.player, save_path)
 
 
 ## Si un residente con ese horario está en la calle.
@@ -60,6 +78,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var message: InputMessage = InputMessage.from_dict(input)
 	message.move_dir = message.move_dir.limit_length(1.0)
 	var interact := bool(message.actions.get("interact", false))
+	if inventory.apply(message.actions.get("inventory")):
+		save()
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
 	world.step(delta)
@@ -71,6 +91,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	if interact and not _interact_prev and not near.is_empty():
 		_use(near)
 	_interact_prev = interact
+	_events.append_array(inventory.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -96,6 +117,7 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"day": _day,
 		"folk": folk,
 		"near": near,
+		"inventory": inventory.snapshot(),
 		"events": _events.duplicate(),
 	}
 

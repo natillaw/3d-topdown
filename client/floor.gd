@@ -33,7 +33,8 @@ var _veil: ColorRect
 
 
 func _ready() -> void:
-	floor_server = FloorServer.new(1, {"class": KitPanel.hero_class, "kit": KitPanel.chosen(), "progress": not scripted_input.is_valid()})
+	floor_server = FloorServer.new(1, {"class": KitPanel.hero_class,
+			"save_path": "" if scripted_input.is_valid() else ProgressStore.client_path()})
 	if not scripted_input.is_valid():
 		floor_server.restore(saved_advance)
 	server = floor_server
@@ -137,6 +138,8 @@ func _go(path: String) -> void:
 
 func _read_input() -> Dictionary:
 	var message := super()
+	if state["player"]["class"] != KitPanel.hero_class:
+		message["kit"] = {}  # el kit elegido es de otra clase: vale el que trae la partida
 	if not scripted_input.is_valid():
 		message["actions"]["interact"] = Input.is_physical_key_pressed(KEY_E)
 	return message
