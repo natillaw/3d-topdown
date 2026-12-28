@@ -15,6 +15,13 @@ const RAMP := ["fx_core", "grass_light", "foliage"]
 const LIFT := 0.3       # las flechas se dibujan a la altura del pecho (1,3 m) aunque el servidor las lleve a 1 m
 const DARK := Color("2e141c")
 const WARN := Color("e0624a")
+const STEEL := Color("a9b5c8")
+const RUST := Color("5c6780")
+const ACCENT := Color("c22b26")
+const TRAP_R := 0.5      # radio de las mandíbulas abiertas
+const PREY := 16.0       # medio cuerpo (px): la zona pintada es donde de verdad salta
+const RAIN_SIZE := Vector3(2.6, 1.5, 2.6)  # las de la lluvia, gruesas: a tamaño de juego se las ve caer
+const HELD := 1.6        # segundos que se ve la trampa cerrada en las piernas del preso
 const TRAILS := {  # visual -> [color, ancho, largo, corazón]
 	"arc_quick": [Color("e8b136"), 0.07, 0.9, Color("fff0c0")], "arc_weak": [Color("c4995b"), 0.055, 0.5, Color("e6d2a6")],
 	"arc_normal": [Color("e8b136"), 0.09, 1.2, PALE], "arc_perfect": [Color("ffaf35"), 0.2, 2.8, Color.WHITE],
@@ -40,6 +47,10 @@ var _rains := {}                    # id -> impactos ya dibujados
 var _rims := {}                     # id -> aro de la lluvia
 var _seen := {}                     # id de flecha terminada ya dibujada
 var _was_perfect := false
+var _star: Node3D                   # destello del tensado perfecto, en la punta de la flecha
+var _star_age := 0.0
+var _held: Node3D                   # cepo cerrado sobre quien lo pisó
+var _held_left := 0.0
 var _rng := RandomNumberGenerator.new()  # solo presentación
 var _total := 0.0                   # daño que lleva la lluvia, en un solo número
 var _total_left := 0.0
@@ -85,6 +96,23 @@ func _ready() -> void:
 		_broken.add_child(piece)
 	_broken.visible = false
 	add_child(_broken)
+
+	# Destello del perfecto: estrella de cuatro puntas, que no se parece a ningún impacto.
+	_star = Node3D.new()
+	for layer: Array in [[DARK, 0.11, 0.66, -0.02], [PALE, 0.065, 0.56, 0.0]]:
+		for i in 4:
+			var ray := _part(_cone(layer[1], layer[2]), layer[0])
+			var turn := Basis(Vector3.BACK, TAU * i / 4.0)
+			var length: float = layer[2] * (1.0 if i % 2 == 0 else 0.7)
+			ray.transform = Transform3D(turn * Basis.from_scale(Vector3(1, length / float(layer[2]), 0.3)),
+					turn * Vector3(0, length / 2.0, 0) + Vector3(0, 0, layer[3]))
+			_star.add_child(ray)
+	var core := _part(_box(Vector3(0.17, 0.17, 0.05)), Color.WHITE)
+	core.position.z = 0.03
+	core.rotation.z = PI / 4.0
+	_star.add_child(core)
+	_star.visible = false
+	add_child(_star)
 
 	_rope = _part(_box(Vector3(0.022, 0.022, 1.0)), Color("c4995b"))
 	_rope.visible = false
@@ -147,6 +175,7 @@ func tick(view: Dictionary, _foe: Dictionary, delta: float) -> void:
 	_tick_mark(kit)
 	_tick_rope(kit)
 	_tick_traps(kit)
+	_tick_held(delta)
 	_tick_rains(kit)
 	for gone: Dictionary in kit["ended"]:
 		if not _seen.has(gone["id"]):
@@ -181,6 +210,7 @@ func _tick_ring(kit: Dictionary) -> void:
 	_ring.visible = bool(kit["drawing"]) and float(kit["held"]) >= 0.17 and reticle != null
 	if not _ring.visible:
 		_was_perfect = false
+		_star.visible = false
 		return
 	var held := float(kit["held"])
 	var window: Array = kit["window"]
@@ -195,8 +225,19 @@ func _tick_ring(kit: Dictionary) -> void:
 	_ring_out.scale = Vector3(pulse, 1.0, pulse)
 	_ring_out.material_override = _material(PALE if perfect else (GREEN if u < 1.0 else GREY), true)
 	if perfect and not _was_perfect:
-		fx.art.impact(_bow_at() + Vector3.UP * 0.35, "gold", 0.55)
+		_star_age = 0.0
+		fighter.flash(GOLD, 0.1)
+		fx.art.shockwave(fighter.position, 1.1, "gold", 0.25, false)
 	_was_perfect = perfect
+	_star.visible = perfect
+	if perfect:
+		_star_age += get_process_delta_time()
+		var tip := _bow_at() + Vector3.UP * 0.3
+		if is_instance_valid(_gear) and _gear._nocked.visible:
+			tip = _gear._nocked.global_transform * Vector3(0, 0.66, 0)
+		var pop := 1.0 + 0.7 * maxf(0.0, 1.0 - _star_age / 0.07)  # entra de golpe y se asienta
+		_star.transform = Transform3D(fx.art.view_basis * Basis(Vector3.BACK, _star_age * 2.5) * Basis.from_scale(Vector3.ONE * pop),
+				tip + fx.art.view_basis.z * 0.7)
 
 
 ## El pulso se nota sin mirar la barra: sin él tiembla el arco y el cursor sale roto; un perfecto lo devuelve con
@@ -284,38 +325,108 @@ func _tick_traps(kit: Dictionary) -> void:
 		var node: Node3D = _traps.get(id)
 		if node == null:
 			node = _trap_node()
+			(node.get_node("Zone") as Node3D).scale = Vector3.ONE * (float(trap["radius"]) + PREY) * PX
 			_traps[id] = node
 			add_child(node)
 			var from := _bow_at()
-			var to := Vector3(trap["position"][0] * PX, trap["z"] * PX + 0.03, trap["position"][1] * PX)
+			var to := Vector3(trap["position"][0] * PX, trap["z"] * PX + 0.04, trap["position"][1] * PX)
 			node.position = from
 			create_tween().tween_method(func(u: float) -> void:
 					if is_instance_valid(node):
 						node.position = from.lerp(to, u) + Vector3.UP * sin(u * PI) * 1.2, 0.0, 1.0, 0.25)
-		var color := GOLD if trap["armed"] else GREY
-		for child: MeshInstance3D in node.get_children():
-			if child.has_meta("tint"):
-				child.material_override = _material(color)
+		# Armándose va en gris y sin zona; armado se abre del todo, con la placa roja y la zona pintada.
+		var armed := bool(trap["armed"])
+		(node.get_node("Zone") as Node3D).visible = armed
+		(node.get_node("Plate") as MeshInstance3D).material_override = _material(ACCENT if armed else RUST)
+		for jaw: String in ["JawA", "JawB"]:
+			var half := node.get_node(jaw) as Node3D
+			half.rotation.x = lerpf(half.rotation.x, 0.0 if armed else (-1.0 if jaw == "JawA" else 1.0), 0.3)
 	for id: int in _traps.keys():
 		if not seen.has(id):
 			(_traps[id] as Node3D).queue_free()
 			_traps.erase(id)
 
 
+## Una mandíbula dentada: medio aro en el suelo, hacia +Z (`side` 1) o -Z, que gira sobre el eje X para cerrarse.
+func _jaw(side: float) -> Node3D:
+	var jaw := Node3D.new()
+	for i in 6:
+		var angle := PI * (i + 0.5) / 6.0
+		var at := Vector3(cos(angle), 0.0, sin(angle) * side) * TRAP_R
+		var turn := Basis(Vector3.UP, -atan2(at.z, at.x) - PI / 2.0)
+		for layer: Array in [[DARK, Vector3(0.31, 0.06, 0.17), 0.0], [STEEL, Vector3(0.27, 0.07, 0.11), 0.02]]:
+			var bar := _part(_box(layer[1]), layer[0])
+			bar.transform = Transform3D(turn, at + Vector3.UP * float(layer[2]))
+			jaw.add_child(bar)
+	for i in 5:
+		var angle := PI * (i + 1.0) / 6.0
+		var at := Vector3(cos(angle), 0.0, sin(angle) * side) * TRAP_R
+		for layer: Array in [[DARK, 0.095, 0.31], [PALE, 0.065, 0.28]]:
+			var tooth := _part(_cone(layer[1], layer[2]), layer[0])
+			var lean := Basis(Vector3.UP.cross(-at.normalized()).normalized(), 0.35)  # hacia el centro
+			tooth.transform = Transform3D(lean, at + lean * Vector3(0, float(layer[2]) / 2.0, 0))
+			jaw.add_child(tooth)
+	return jaw
+
+
 func _trap_node() -> Node3D:
 	var node := Node3D.new()
-	node.add_child(_part(_torus(0.37, 0.47), DARK))
-	node.add_child(_part(_torus(0.21, 0.25), PALE))
-	var band := _part(_torus(0.28, 0.37), GREY)
-	band.set_meta("tint", true)
-	node.add_child(band)
-	for i in 7:
-		var tooth := _part(_cone(0.06, 0.2), GREY)
-		var turn := Basis(Vector3.UP, TAU * i / 7.0)
-		tooth.transform = Transform3D(turn, turn * Vector3(0, 0.1, 0.34))
-		tooth.set_meta("tint", true)
-		node.add_child(tooth)
+	var a := _jaw(1.0)
+	a.name = "JawA"
+	node.add_child(a)
+	var b := _jaw(-1.0)
+	b.name = "JawB"
+	node.add_child(b)
+	var bed := _part(_box(Vector3(TRAP_R * 2.5, 0.04, 0.12)), DARK)  # el muelle, con las orejas fuera del aro
+	node.add_child(bed)
+	var plate := _part(_cone(0.2, 0.08), ACCENT)
+	plate.name = "Plate"
+	plate.position.y = 0.05
+	node.add_child(plate)
+	var zone := Node3D.new()
+	zone.name = "Zone"
+	for i in 12:
+		var turn := Basis(Vector3.UP, TAU * i / 12.0)
+		for layer: Array in [[DARK, Vector3(0.34, 0.01, 0.13), 0.0], [GOLD, Vector3(0.3, 0.012, 0.08), 0.008]]:
+			var dash := _part(_box(layer[1]), layer[0])
+			dash.transform = Transform3D(turn, turn * Vector3(0, layer[2], 1.0))  # radio 1: se escala al de la zona
+			zone.add_child(dash)
+	node.add_child(zone)
 	return node
+
+
+## Salta: las mandíbulas se cierran en las piernas de quien lo pisó y se quedan con él mientras sigue abierto.
+func _spring(at: Vector3) -> void:
+	if is_instance_valid(_held):
+		_held.queue_free()
+	_held = _trap_node()
+	_held.get_node("Zone").free()
+	_held.position = at
+	add_child(_held)
+	_held_left = HELD
+	var tween := _held.create_tween().set_parallel()
+	tween.tween_property(_held.get_node("JawA"), "rotation:x", -1.25, 0.07)
+	tween.tween_property(_held.get_node("JawB"), "rotation:x", 1.25, 0.07)
+	var shout: Label3D = fx._label(72, 30)
+	shout.text = "¡Preso!"
+	shout.modulate = GOLD
+	shout.position = at + Vector3.UP * 2.6
+	var fade := create_tween()
+	fade.tween_interval(0.9)
+	fade.tween_property(shout, "modulate:a", 0.0, 0.3)
+	fade.parallel().tween_property(shout, "outline_modulate:a", 0.0, 0.3)
+	fade.tween_callback(shout.queue_free)
+
+
+func _tick_held(delta: float) -> void:
+	if not is_instance_valid(_held):
+		return
+	var prey: Node3D = get_parent().call("_target")
+	if _held.position.distance_to(prey.position) < 1.6:  # si se arrastra, la trampa va con él
+		_held.position = Vector3(prey.position.x, prey.position.y + 0.12, prey.position.z)
+	_held_left -= delta
+	if _held_left <= 0.0:
+		_held.queue_free()
 
 
 func _tick_rains(kit: Dictionary) -> void:
@@ -341,7 +452,8 @@ func _tick_rains(kit: Dictionary) -> void:
 			_rains[id] += 1
 			for i in 5:
 				var spot := center + Vector3(radius, 0, 0).rotated(Vector3.UP, _rng.randf() * TAU) * sqrt(_rng.randf())
-				_stick(spot + Vector3.UP * 0.12, Vector3(0.12, -1.0, 0.05).normalized(), 1.1, spot + Vector3(-0.5, 4.0, -0.2))
+				_stick(spot, Vector3(0.12, -1.0, 0.05).normalized(), 1.1, spot + Vector3(-0.4, 3.4, -0.2), RAIN_SIZE, 0.22)
+			fx.art.dust(center + Vector3(radius * 0.6, 0, 0).rotated(Vector3.UP, _rng.randf() * TAU), 0.45, "dust", 2)
 	for id: int in _rains.keys():
 		if not seen.has(id):
 			_rains.erase(id)
@@ -400,15 +512,21 @@ func _ended(gone: Dictionary) -> void:
 			_stick(tip, (dir + Vector3.DOWN * 0.12).normalized(), STUCK_TIME)
 			fx.art.impact(tip - dir * 0.2, "dust", 0.5)
 		"trap":
-			fx.art.impact(at + Vector3.UP * 0.3, "gold", 1.1)
-			fx.art.shockwave(at, 0.9, RAMP, 0.3)
+			_spring(at)
+			fx.art.impact(at + Vector3.UP * 0.5, "gold", 1.3)
+			fx.art.shockwave(at, 1.3, "gold", 0.3, false)
+			fx.shake(0.06)
 
 
 ## Flecha clavada con la punta en `tip` mirando a `dir`. Con `from`, antes cae desde allí.
-func _stick(tip: Vector3, dir: Vector3, seconds: float, from := Vector3.INF) -> void:
+func _stick(tip: Vector3, dir: Vector3, seconds: float, from := Vector3.INF, size := Vector3.ONE, fall := 0.14) -> void:
 	var item: Dictionary
 	if _stuck.size() < STUCK:
 		var node := _arrow()
+		var streak := _part(_box(Vector3(0.022, 0.8, 0.022)), PALE)  # la estela solo se ve mientras cae
+		streak.name = "Streak"
+		streak.position.y = -0.4
+		node.add_child(streak)
 		add_child(node)
 		item = {"node": node}
 		_stuck.append(item)
@@ -419,8 +537,11 @@ func _stick(tip: Vector3, dir: Vector3, seconds: float, from := Vector3.INF) -> 
 	across = across.normalized() if across.length_squared() > 0.001 else Vector3.RIGHT
 	var basis := Basis(across, dir, across.cross(dir).normalized())  # la punta de la flecha es su +Y
 	var node: Node3D = item["node"]
-	var to := tip - dir * 0.68
+	var to := tip - dir * 0.68 * size.y
 	node.transform = Transform3D(basis, to if from == Vector3.INF else from)
+	node.scale = size
+	item["size"] = size
+	item["fall"] = fall
 	node.visible = true
 	item["age"] = 0.0
 	item["life"] = seconds
@@ -435,12 +556,14 @@ func _tick_stuck(delta: float) -> void:
 			continue
 		item["age"] = float(item["age"]) + delta
 		var age: float = item["age"]
+		var falling: bool = item["from"] != Vector3.INF and age < float(item["fall"])
+		(node.get_node("Streak") as Node3D).visible = falling
 		if item["from"] != Vector3.INF:
-			node.position = (item["from"] as Vector3).lerp(item["to"], minf(1.0, age / 0.14))
+			node.position = (item["from"] as Vector3).lerp(item["to"], minf(1.0, age / float(item["fall"])))
 		if age > float(item["life"]):
 			node.visible = false
 		else:
-			node.scale = Vector3.ONE * clampf((float(item["life"]) - age) / 0.3, 0.05, 1.0)
+			node.scale = (item["size"] as Vector3) * clampf((float(item["life"]) - age) / 0.3, 0.05, 1.0)
 
 
 # --- Proyectiles ----------------------------------------------------------------
@@ -489,7 +612,7 @@ func make_projectile(data: Dictionary) -> Node3D:
 		# El disparo perfecto suena a la vista: fogonazo, lanza de luz y sacudida.
 		fx.art.impact(muzzle, "gold", 0.7)
 		fx.art.thrust(muzzle, dir, 2.2, "gold", 0.26, 0.2)
-		fx.art.dust(fighter.position, 1.0)
+		fx.art.dust(fighter.position, 0.6)
 		fx.shake(0.06)
 	elif visual != "arc_grapple":
 		fx.art.impact(muzzle, RAMP, 0.3)
