@@ -5,7 +5,7 @@ extends Node
 ## SEED elige la partida; DRY=1 solo la juega y dice cómo acaba.
 
 const EVERY := 4
-const TOP := 56                      # franja del marcador del rival
+const TOP := 84                      # franja del marcador del rival
 const ACTION := Vector2i(720, 480)
 const BOTTOM := 130                  # franja de nuestras barras y botones
 
@@ -49,6 +49,7 @@ func _ready() -> void:
 		"picaro":
 			bot = sim._rogue(seed_value, true, sim.RA)
 	enemy.position += Vector2.from_angle(bot.rng.randf() * TAU) * bot.rng.randf_range(0.0, 90.0)
+	arena.hud._help.visible = false  # la línea de controles saldría cortada
 	arena.server = server
 	arena.state = server.snapshot()
 	if OS.get_environment("DRY") == "":
