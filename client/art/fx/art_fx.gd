@@ -122,12 +122,13 @@ func shockwave(at: Vector3, radius: float, ramp: Variant = "gold", seconds := 0.
 			dust(at + side * radius * 0.7, 0.8, "dust", 1)
 
 
-## Aura de mejora: llamaradas a los lados y un anillo a los pies. Sigue a `target`.
-func aura(target: Node3D, ramp: Variant = "gold", seconds := 2.0, scale := 1.0) -> int:
+## Aura de mejora: llamaradas a los lados y un anillo a los pies. Sigue a `target`. Con `low`, llamas bajas, finas y
+## por detrás: para mejoras largas, que no tapen las piernas.
+func aura(target: Node3D, ramp: Variant = "gold", seconds := 2.0, scale := 1.0, low := false) -> int:
 	var piece := _spawn(Shape.AURA, target.global_position, view_basis, 1.0, seconds, ramp)
-	piece.node.basis = view_basis * Basis.from_scale(Vector3(0.8, 1.25, 1) * scale)
+	piece.node.basis = view_basis * Basis.from_scale((Vector3(0.95, 0.7, 1) if low else Vector3(0.8, 1.25, 1)) * scale)
 	piece.follow = target
-	piece.offset = Vector3.UP * 1.05 * scale + view_basis.z * 0.5
+	piece.offset = Vector3.UP * (0.6 if low else 1.05) * scale + view_basis.z * (-0.3 if low else 0.5)
 	piece.animate_arg = true
 	var ring := _spawn(Shape.RING, target.global_position, _flat_random(), 0.9 * scale, 0.5, ramp)
 	ring.follow = target

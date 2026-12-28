@@ -105,7 +105,7 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 			art.shockwave(feet, reach, "gold", 0.45, false)
 			if _auras.has(fighter):
 				art.stop(_auras[fighter])
-			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"], 0.8)
+			_auras[fighter] = art.aura(fighter, "gold", event["buff_time"], 0.8, true)
 			shake(0.04)
 
 
@@ -115,7 +115,8 @@ func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
 	var chest := target.position + Vector3.UP * 1.0 + _flat_dir(target.position, from) * 0.28
 	var strong: bool = event["slot"] != "M1" or event["combo"] >= 2
 	if event["finisher"]:
-		_finish(target, chest, from, event["damage"])
+		# El Meteoro ya trae su estallido y sus grietas: encima, la estrella y los tajos tapaban a quien lo recibe.
+		_finish(target, chest, from, event["damage"], event["id"] == "sky_meteor")
 		_count(target, event["damage"])
 		return
 	var big: bool = event["finisher"] or event["critical"]
@@ -130,18 +131,21 @@ func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
 
 ## Remate sobre un abierto: el golpe grande de cada combo. Estrella doble, tajo de oro, suelo roto, dos ondas, sacudida
 ## y el número en dorado; la pausa del golpe la pone el cliente.
-func _finish(target: Node3D, chest: Vector3, from: Vector3, damage: float) -> void:
+## `open_centre` deja libre el cuerpo (solo ondas, número y sacudida) para golpes que ya lo llenan.
+func _finish(target: Node3D, chest: Vector3, from: Vector3, damage: float, open_centre := false) -> void:
 	var feet := target.position
 	var dir := _flat_dir(from, feet)
-	art.impact(chest, "gold", 1.5)
-	art.slash(chest, dir, 1.7, 160.0, "gold", false, 0.6, 0.28)
-	art.slash(chest, dir, 1.7, 160.0, "fire", true, -0.6, 0.28)
-	art.cracks(feet, 1.2, "ground")
+	if not open_centre:
+		art.impact(chest, "gold", 1.5)
+		art.slash(chest, dir, 1.7, 160.0, "gold", false, 0.6, 0.28)
+		art.slash(chest, dir, 1.7, 160.0, "fire", true, -0.6, 0.28)
+		art.cracks(feet, 1.2, "ground")
+		_dust(feet, 1.6, 7)
 	art.shockwave(feet, 2.2, "gold", 0.4, false)
 	_later.append([0.1, func() -> void:
 			art.shockwave(feet, 1.5, "fire", 0.3, false)
-			art.impact(chest + Vector3.UP * 0.2, "fire", 1.2)])
-	_dust(feet, 1.6, 7)
+			if not open_centre:
+				art.impact(chest + Vector3.UP * 0.2, "fire", 1.2)])
 	shake(0.17)
 	# Ya no está abierto: su aviso sale al instante, y «¡Remate!» va pegado debajo del número (lejos del rótulo del combo).
 	for entry in _texts:

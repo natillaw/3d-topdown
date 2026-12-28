@@ -17,7 +17,9 @@ extends LowpolyCharacter
 const FOOT_DOWN := 0.025   # por debajo de esta altura el pie está apoyado
 const STEP_TIME := 0.13    # lo que tarda un paso de recolocación
 const ARMS_EASE := 0.085   # semivida de los brazos al cambiar de andar: de la guardia a la carrera cambian de lado entero
-const LEAVE_EASE := 0.06   # y al soltar un golpe para echar a correr
+const LEAVE_EASE := 0.06
+## Codo izquierdo hacia fuera y abajo al agarrar el mango: sin esto, a media mezcla el codo casi estirado salta de lado.
+const ELBOW_OUT := Vector3(0.5, -0.6, -0.2)   # y al soltar un golpe para echar a correr
 const DEATH := {"clip": "ual1/Death01", "length": 2.3, "rate": 1.35}
 const LOWER := ["root", "pelvis", "thigh_l", "calf_l", "foot_l", "ball_l", "ball_leaf_l",
 		"thigh_r", "calf_r", "foot_r", "ball_r", "ball_leaf_r"]
@@ -93,6 +95,7 @@ var _blend := 0.0      # mezcla pedida para este cuadro (semivida en segundos)
 var _half := 0.05
 var _arms := 0.0       # semivida aparte para torso y brazos en la mezcla pedida (0 = la misma)
 var _arms_half := 0.05
+var _posed_root := Quaternion.IDENTITY  # la raíz del último cuadro, ya inclinada
 var _off: PackedVector3Array  # por hueso: giro que falta (vector de rotación) y su velocidad
 var _off_speed: PackedVector3Array
 var _slide := Vector3.ZERO    # lo mismo para el sitio de la cadera
@@ -395,6 +398,7 @@ func _process(delta: float) -> void:
 		return
 	if _hitstop > 0.0:
 		_behind += delta
+		_finish_pose(delta)  # la pose se para, pero el cuerpo sigue: los pies apoyados no van con él
 		return
 	# Tras la pausa el golpe corre algo más hasta alcanzar al servidor.
 	var extra := minf(_behind, delta * 0.7)
@@ -629,6 +633,21 @@ func _compose(delta: float) -> void:
 			_swing_half = 0.03
 		_ahead = ahead
 		rotations[_root_bone] = tilt * Quaternion(_up, _swing_yaw + ahead) * (rotations[_root_bone] as Quaternion)
+	_posed_root = rotations[_root_bone]
+	_correct(delta, rotations, positions)
+
+
+## La última pose otra vez, con sus correcciones: en la pausa de un golpe.
+func _finish_pose(delta: float) -> void:
+	if _rotations.is_empty():
+		return
+	var rotations := _rotations.duplicate()
+	rotations[_root_bone] = _posed_root
+	_correct(maxf(delta, 0.001), rotations, _positions.duplicate())
+
+
+## Pies en el suelo y mano izquierda al mango, y a los huesos.
+func _correct(delta: float, rotations: Array, positions: Array) -> void:
 	_plant(delta, rotations, positions)
 	_hold_shown = move_toward(_hold_shown, _hold, delta * 14.0)
 	if GRIPS.has(class_id) and _hold_shown > 0.01:
@@ -896,7 +915,7 @@ func _place_of(bone: int, rotations: Array, positions: Array) -> Transform3D:
 
 ## Lleva el extremo de un miembro de dos huesos a `spot` con la orientación `facing`, sin cambiar hacia dónde dobla.
 ## Devuelve lo que le ha faltado para llegar.
-func _reach(chain: PackedInt32Array, spot: Vector3, facing: Basis, rotations: Array, positions: Array) -> float:
+func _reach(chain: PackedInt32Array, spot: Vector3, facing: Basis, rotations: Array, positions: Array, bias := Vector3.ZERO) -> float:
 	var trunk := _place_of(_parents[chain[0]], rotations, positions)
 	var a := trunk * Transform3D(Basis(rotations[chain[0]] as Quaternion), positions[chain[0]])
 	var b := a * Transform3D(Basis(rotations[chain[1]] as Quaternion), positions[chain[1]])
@@ -908,7 +927,7 @@ func _reach(chain: PackedInt32Array, spot: Vector3, facing: Basis, rotations: Ar
 	var short := maxf(0.0, line.length() - limit)
 	var span := clampf(line.length(), absf(upper - lower) + 0.01, limit)
 	line = line.normalized()
-	var pole := b.origin - a.origin
+	var pole := b.origin - a.origin + bias * upper
 	pole -= line * pole.dot(line)
 	if pole.length_squared() < 0.000001:
 		pole = a.basis.z - line * a.basis.z.dot(line)
@@ -937,7 +956,7 @@ func _grip(rotations: Array, positions: Array) -> void:
 		var palm := hand.basis * fist.basis
 		var facing := Basis(Quaternion.IDENTITY.slerp(Quaternion(palm.y.normalized(), weapon.basis.y.normalized()), _hold_shown)) * hand.basis
 		var wrist := weapon * (GRIPS[class_id] as Vector3) - facing * fist.origin
-		var short := _reach(left, hand.origin.lerp(wrist, _hold_shown), facing, rotations, positions)
+		var short := _reach(left, hand.origin.lerp(wrist, _hold_shown), facing, rotations, positions, ELBOW_OUT * _hold_shown)
 		if short < 0.002:
 			return
 		var shoulder := _place_of(left[0], rotations, positions).origin
@@ -1020,7 +1039,7 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 				sole["at"] = spot + sole["off"]
 				sole["yaw"] = yaw + sole["twist"]
 		var moved: Vector3 = world.basis.inverse() * (sole["off"] as Vector3) + _up * lift
-		var sunk := _ball_height - 0.012 - (ball + moved).dot(_up)  # las mezclas no pueden hundir el pie
+		var sunk := _ball_height - 0.012 + lift - (ball + moved).dot(_up)  # ni las mezclas hunden el pie ni le quitan el paso
 		if sunk > 0.0:
 			moved += _up * sunk
 		if moved.length_squared() < 0.000001 and absf(sole["twist"]) < 0.01:
