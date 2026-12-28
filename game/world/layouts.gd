@@ -6,10 +6,10 @@ extends RefCounted
 
 ## Edificios con taller (por orden de estacion); el resto de la ciudad es decoracion.
 const CITY_BUILDINGS := [
-	{"id": "blacksmith", "label": "Herreria"},
+	{"id": "blacksmith", "label": "Herrería"},
 	{"id": "alchemist", "label": "Alquimia"},
-	{"id": "carpenter", "label": "Carpinteria"},
-	{"id": "tailor", "label": "Sastreria"},
+	{"id": "carpenter", "label": "Carpintería"},
+	{"id": "tailor", "label": "Sastrería"},
 	{"id": "tavern", "label": "Taberna"},
 ]
 
@@ -186,13 +186,13 @@ static func city() -> FloorLayout:
 	_giant_tower(layout, grid)
 	var slots := [
 		# Fila norte (puertas hacia la calle de la plaza).
-		[8, 27, "house", "stone_house", "Casa"], [15, 27, "store", "general_store", "Tienda"], [22, 27, "blacksmith", "blacksmith", "Herreria"],
-		[62, 27, "tailor", "tailor", "Sastreria"], [69, 27, "library", "library", "Biblioteca"], [76, 27, "church", "church", "Iglesia"],
+		[8, 27, "house", "stone_house", "Casa"], [15, 27, "store", "general_store", "Tienda"], [22, 27, "blacksmith", "blacksmith", "Herrería"],
+		[62, 27, "tailor", "tailor", "Sastrería"], [69, 27, "library", "library", "Biblioteca"], [76, 27, "church", "church", "Iglesia"],
 		# Fila central.
-		[8, 43, "cottage_a", "cottage", "Casa"], [15, 43, "carpenter", "carpenter", "Carpinteria"], [22, 43, "alchemist", "herbalist", "Alquimia"],
+		[8, 43, "cottage_a", "cottage", "Casa"], [15, 43, "carpenter", "carpenter", "Carpintería"], [22, 43, "alchemist", "herbalist", "Alquimia"],
 		[62, 43, "tavern", "tavern", "Taberna"], [69, 43, "guild", "guild", "Gremio de aventureros"], [76, 43, "merchant", "merchant_house", "Mercader"],
 		# Fila sur.
-		[8, 58, "town_house", "town_house", "Casa"], [15, 58, "bakery", "bakery", "Panaderia"], [22, 58, "bank", "noble_house", "Banco"],
+		[8, 58, "town_house", "town_house", "Casa"], [15, 58, "bakery", "bakery", "Panadería"], [22, 58, "bank", "noble_house", "Banco"],
 		[62, 58, "guard", "guard_house", "Guardia"], [69, 58, "hall", "town_hall", "Ayuntamiento"], [76, 58, "wizard", "wizard_hut", "Mago"],
 	]
 	var functional := ["blacksmith", "tailor", "carpenter", "alchemist", "tavern", "guild", "merchant", "bank"]
