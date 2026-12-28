@@ -62,7 +62,8 @@ func _ready() -> void:
 
 func _sheet(class_id: String, equipment: Dictionary, shot: String) -> void:
 	var clips: Array = SHOTS[class_id]
-	var cells := [["idle", 20.0], ["idle", 180.0], ["run", 70.0], ["run", -40.0], [clips[0], 35.0], [clips[1], 60.0], [clips[2], -60.0]]
+	var cells := [["idle", 20.0], ["idle", 180.0], ["run", 70.0], ["run", -40.0], [clips[0], 35.0], [clips[1], 60.0], [clips[2], -60.0],
+			["war/rog_roll", 25.0]]  # la voltereta, la postura más difícil para faldas y capas
 	var sheet := Image.create(CELL.x * cells.size(), CELL.y * 2, false, Image.FORMAT_RGBA8)
 	var row := 0
 	for sex: String in ["male", "female"]:

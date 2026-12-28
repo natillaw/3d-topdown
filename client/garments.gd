@@ -29,13 +29,13 @@ static func cape(c: LowpolyCharacter, color: Color, lifted: bool) -> void:
 	var base: Color = ArtKit.PALETTE["cloth"]
 	var cloth := ArtKit.material("cloth", Color(color.r / base.r, color.g / base.g, color.b / base.b), true)
 	var drape := Drape.new(c, cloth, 0.4, 0.66, from - at.knee + 0.06)
-	drape.lift = 0.3 if lifted else 0.1
+	drape.lift = 0.3 if lifted else 0.24
 	var holder := BoneAttachment3D.new()
 	holder.bone_name = "spine_03"
 	holder.set_meta(GROUP, true)
 	c.skeleton.add_child(holder)
 	var rest := c.skeleton.get_bone_global_rest(c.skeleton.find_bone("spine_03"))
-	drape.transform = rest.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(0, from, -0.15))
+	drape.transform = rest.affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(0, from, -0.205))
 	holder.add_child(drape)
 
 
@@ -173,7 +173,8 @@ static func _bands(c: LowpolyCharacter, at: Dictionary, side: float, color: Colo
 
 static func _trousers(c: LowpolyCharacter, at: Dictionary, paint: Dictionary, style: String) -> void:
 	var color := Color(String(paint["acero_osc" if style == "robe" else "cuero"])).darkened(0.1)
-	_shell(c, ["Body_legs"], [_below(at.waist - 0.02), _above(0.1)], 0.007, "cloth", color)
+	# También la malla del torso: baja hasta las ingles y por delante asomaba el color del cuerpo.
+	_shell(c, ["Body_torso", "Body_legs"], [_below(at.waist - 0.02), _above(0.1)], 0.011, "cloth", color)
 
 
 ## Botas blandas: hasta media caña, con la vuelta doblada (la del arquero, más alta).
