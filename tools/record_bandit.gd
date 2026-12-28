@@ -1,137 +1,101 @@
 extends Node
-## CAPTURE_DIR=... godot --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/record_bandit.tscn -- arquero guerrero
-## El bandido peleando en la arena de verdad, en cuadros sueltos a 15 por segundo (CAPTURE_DIR/<pelea>/NNN.png).
+## CAPTURE_DIR=... godot --path . --fixed-fps 60 --position 12000,12000 --audio-driver Dummy res://tools/record_bandit.tscn -- guerrero
+## Una pelea de verdad contra el bandido, en cuadros sueltos a 15 por segundo (CAPTURE_DIR/<clase>/NNN.png): la misma
+## partida y el mismo bot que los simuladores, con marcador y sin inmortalidad. Una pelea por proceso.
+## SEED elige la partida; DRY=1 solo la juega y dice cómo acaba.
 
-const CROP := Vector2i(720, 540)
 const EVERY := 4
+const TOP := 56                      # franja del marcador del rival
+const ACTION := Vector2i(720, 480)
+const BOTTOM := 130                  # franja de nuestras barras y botones
 
-## hero, dist al bandido (px), segundos, semilla del bandido y vida con la que empieza (1 = entera).
-var fights := {
-	"arquero": {"hero": "archer", "dist": 200.0, "seconds": 12.0, "seed": 3, "life": 1.0},
-	"guerrero": {"hero": "warrior", "dist": 150.0, "seconds": 12.0, "seed": 9, "life": 0.47, "plan": "feint"},
-}
+const SIMS := {"guerrero": "res://tests/sim_combat.gd", "arquero": "res://tests/sim_archer.gd",
+		"mago": "res://tools/sim_mage.gd", "picaro": "res://tests/sim_rogue.gd"}
 
 var arena: Node
 var dir := OS.get_environment("CAPTURE_DIR")
-var queue: Array = []
-var current := ""
+var hero := "guerrero"
+var sim: Object                      # el guion del simulador, para usar su bot y lo que ese bot ve
+var bot: Object
+var seed_value := 100
 var tick := 0
-var pending: Array = []
-var seen := {}      # lo que ha pasado en la toma, para comprobarla sin mirar todos los cuadros
-var _wait := 0.0    # aviso visto
+var after := 90                      # ticks que se sigue grabando tras el final
+var frames: Array[Image] = []
 var _focus := Vector3.INF
 
 
 func _ready() -> void:
-	queue = Array(OS.get_cmdline_user_args())
-	if queue.is_empty():
-		queue = fights.keys()
+	var args := OS.get_cmdline_user_args()
+	hero = args[0] if args else "guerrero"
+	if OS.get_environment("SEED") != "":
+		seed_value = int(OS.get_environment("SEED"))
+	sim = load(SIMS[hero]).new()
 	arena = load("res://client/arena.tscn").instantiate()
 	arena.scripted_input = _drive
 	add_child(arena)
-	for layer in arena.find_children("*", "CanvasLayer", true, false):
-		layer.visible = false  # sin marcador: que se vea la pelea
-
-
-func _next() -> void:
-	for i in pending.size():
-		(pending[i] as Image).save_png("%s/%s/%03d.png" % [dir, current, i])
-	if current != "":
-		print("pelea ", current, ": ", pending.size(), " cuadros ", seen)
-	pending = []
-	seen = {}
-	if queue.is_empty():
-		current = ""
-		get_tree().quit()
-		return
-	current = queue.pop_front()
-	tick = 0
-	if fights[current]["hero"] == "warrior":
-		for slot: String in ["chest", "hands", "legs", "boots"]:
-			arena.hero.equip(slot, "knight")  # sin partida guardada saldría sin ropa
-	_focus = Vector3.INF
-	DirAccess.make_dir_recursive_absolute("%s/%s" % [dir, current])
-
-
-func _note(what: String) -> void:
-	if not seen.has(what):
-		seen[what] = []
-	if seen[what].size() < 6:
-		seen[what].append(snappedf(tick / 60.0, 0.1))
+	var server := LocalServer.new(seed_value)
+	var enemy: EnemySim = server.world.enemies[0]
+	match hero:
+		"guerrero":
+			bot = sim._bot(true, seed_value, 0)
+			for slot: String in ["chest", "hands", "legs", "boots"]:
+				arena.hero.equip(slot, "knight")  # sin partida guardada saldría sin ropa
+		"arquero":
+			bot = sim._archer(seed_value)
+		"mago":
+			server._set_class(0, "mage")
+			bot = sim._mage(seed_value, "a")
+			server.world.player.choose_kit(bot.kit)
+		"picaro":
+			bot = sim._rogue(seed_value, true, sim.RA)
+	enemy.position += Vector2.from_angle(bot.rng.randf() * TAU) * bot.rng.randf_range(0.0, 90.0)
+	arena.server = server
+	arena.state = server.snapshot()
+	if OS.get_environment("DRY") == "":
+		DirAccess.make_dir_recursive_absolute("%s/%s" % [dir, hero])
 
 
 func _drive(message: InputMessage) -> void:
 	# Sin GPU dibujar es lo caro: solo se dibujan los cuadros que se guardan.
 	RenderingServer.render_loop_enabled = false
-	if current == "" or tick >= int(float(fights[current]["seconds"]) * 60.0):
-		_next()
-		if current == "":
-			return
-	var setup: Dictionary = fights[current]
 	var server: LocalServer = arena.server
-	var player: PlayerSim = server.world.player
-	message.hero = setup["hero"]
-	message.kit = {"S1": "arc_grapple", "S2": "arc_mark", "S3": "arc_pierce"} if setup["hero"] == "archer" \
-			else {"S1": "charge", "S2": "war_cry", "S3": "piercing_thrust"}
-	message.practice = "bandit"
-	tick += 1
-	if tick <= 2:
-		return
+	var me := server.world.player
 	var enemy: EnemySim = server.world.enemies[0]
-	if tick == 3:
-		player.reset(Vector2(520, 700))
-		enemy.revive()
-		enemy._rng.seed = int(OS.get_environment("SEED")) if OS.get_environment("SEED") != "" else setup["seed"]
-		enemy.position = player.position + Vector2(0.9, -0.45).normalized() * float(setup["dist"])
-		enemy.health = enemy.max_health * float(setup["life"])
-		enemy.duel.pause = 0.2
-		enemy.duel.plan = setup.get("plan", "slash")
-		player.resource.generate(100.0)
-	player.health = maxf(player.health, player.max_health * 0.6)  # es una muestra: nadie muere
-	var to: Vector2 = enemy.position - player.position
-	var distance := to.length()
-	message.aim_dir = to.normalized()
-	message.target_pos = enemy.position
-	_wait = _wait + 1.0 / 60.0 if enemy.state == EnemySim.State.TELEGRAPH else 0.0
-	if setup["hero"] == "archer":
-		# Retrocede disparando, de lado y sin salirse del centro.
-		var move := -to.normalized() + to.normalized().orthogonal() * (1.0 if tick % 360 < 180 else -1.0)
-		var home: Vector2 = Vector2(480, 600) - player.position
-		if home.length() > 190.0:
-			move += home.normalized() * 1.8
-		if distance < 250.0 and tick > 40:
-			message.move_dir = move.normalized()
-		message.actions = {"basic": tick % 28 < 4}
+	if not me.alive or not enemy.alive or tick > 90 * 60:
+		after -= 1
+	if after <= 0:
+		_finish(me, enemy)
+		return
+	var view: Dictionary = sim._enemy_view(enemy, me)
+	var data: Dictionary
+	if not me.alive or not enemy.alive:
+		data = InputMessage.new().to_dict()
+		data["class"] = me.class_id
+	elif hero == "arquero":
+		data = bot.act(me, view)
 	else:
-		if distance > 52.0:
-			message.move_dir = to.normalized()
-		var actions := {}
-		if _wait > 0.22 and enemy.threatens(player.position):
-			message.move_dir = -to.normalized() if String(enemy.current_attack["shape"]) != "line" else to.normalized().orthogonal()
-		elif _wait == 0.0:
-			if distance < 80.0:
-				actions["basic"] = tick % 26 < 4
-			if tick % 250 < 4:
-				actions["s3"] = true
-		message.actions = actions
-	if enemy.state == EnemySim.State.TELEGRAPH:
-		_note("aviso_" + String(enemy.current_attack["id"]))
-	if enemy.duel.guard_left > 0.0:
-		_note("guardia")
-	if enemy.duel.stepping():
-		_note("paso")
-	if enemy.duel.rushing:
-		_note("carrera")
-	for event: Dictionary in arena.state.get("events", []):
-		if event["t"] in ["deflect", "hurt"]:
-			_note(event["t"])
-	if tick % EVERY == 0 and OS.get_environment("DRY") == "":   # DRY=1: sin dibujar, para elegir la semilla
+		data = bot.act(me, view, 1.0 / 60.0)
+	var wanted: InputMessage = InputMessage.from_dict(data)
+	for field: String in ["move_dir", "aim_dir", "target_pos", "actions", "kit", "practice", "hero"]:
+		message.set(field, wanted.get(field))
+	tick += 1
+	if tick % EVERY == 0 and OS.get_environment("DRY") == "":
 		RenderingServer.render_loop_enabled = true
 		_shot()
 
 
+func _finish(me: PlayerSim, enemy: EnemySim) -> void:
+	set_process(false)
+	for i in frames.size():
+		frames[i].save_png("%s/%s/%03d.png" % [dir, hero, i])
+	print("pelea %s semilla %d: %s a los %.1f s, vida %d %% contra %d %%" % [hero, seed_value,
+			"gana" if not enemy.alive else "pierde", (tick - 90) / 60.0, roundi(100.0 * me.health / me.max_health),
+			roundi(100.0 * maxf(enemy.health, 0.0) / enemy.max_health)])
+	arena.scripted_input = Callable()
+	get_tree().quit()
+
+
 func _shot() -> void:
-	var into := pending
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var camera: Camera3D = arena.camera
@@ -140,10 +104,14 @@ func _shot() -> void:
 	if _focus == Vector3.INF:
 		_focus = middle
 	var off := middle - _focus
-	if off.length() > 1.6:
-		_focus += off.normalized() * minf(off.length() - 1.6, 0.35)
-	var scale := image.get_height() / 720.0
-	var size := Vector2(CROP) * scale
-	var at := camera.unproject_position(_focus) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
-	at = at.clamp(Vector2.ZERO, Vector2(image.get_size()) - size)
-	into.append(image.get_region(Rect2i(Vector2i(at), Vector2i(size))))
+	if off.length() > 1.9:
+		_focus += off.normalized() * minf(off.length() - 1.9, 0.35)
+	var size := image.get_size()
+	var at := Vector2i(camera.unproject_position(_focus) * (size.x / get_viewport().get_visible_rect().size.x)) - ACTION / 2
+	at = at.clamp(Vector2i(0, TOP), size - ACTION - Vector2i(0, BOTTOM))
+	var left := (size.x - ACTION.x) / 2
+	var frame := Image.create(ACTION.x, TOP + ACTION.y + BOTTOM, false, image.get_format())
+	frame.blit_rect(image, Rect2i(left, 0, ACTION.x, TOP), Vector2i.ZERO)
+	frame.blit_rect(image, Rect2i(at, ACTION), Vector2i(0, TOP))
+	frame.blit_rect(image, Rect2i(left, size.y - BOTTOM, ACTION.x, BOTTOM), Vector2i(0, TOP + ACTION.y))
+	frames.append(frame)

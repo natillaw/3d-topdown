@@ -184,7 +184,7 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 		foe.position = world.resolve_position(foe.position + _dash * delta, foe.radius, foe)
 		return
 	var fury := _cfg(foe, "fury")
-	if not enraged and not fury.is_empty() and foe.health < foe.max_health * float(fury["below"]):
+	if not enraged and not fury.is_empty() and foe.health < foe.max_health * float(fury["below"]) and not foe._attack("fury").is_empty():
 		enraged = true
 		guard_left = 0.0
 		foe._start_telegraph(foe._attack("fury"))
