@@ -3,7 +3,7 @@
 	"stations": [
 		{
 			"id": "blacksmith",
-			"name": "Herreria"
+			"name": "Herrería"
 		},
 		{
 			"id": "alchemist",
@@ -11,11 +11,11 @@
 		},
 		{
 			"id": "carpenter",
-			"name": "Carpinteria"
+			"name": "Carpintería"
 		},
 		{
 			"id": "tailor",
-			"name": "Sastreria"
+			"name": "Sastrería"
 		},
 		{
 			"id": "tavern",

@@ -341,8 +341,8 @@ func _sync_class(fighter: Fighter, view: Dictionary) -> void:
 	var id := String(view.get("class", "warrior"))
 	if id == fighter.class_id:
 		return
+	fighter.set_class(id)  # primero: al cambiar de clase se quita todo lo que cuelga de los huesos
 	_dress(fighter, id)
-	fighter.set_class(id)
 	var old: ClassFx = _class_fx.get(fighter)
 	if old != null:
 		old.queue_free()
@@ -443,7 +443,7 @@ func _dress(fighter: Fighter, id: String) -> void:
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	# El héroe enseña su equipo guardado; sin él, el guerrero va en ropa interior y las demás con su atuendo.
 	if fighter == hero and (_wardrobe.has(id) or not look.has("gear")):
-		GearLook.dress(hero, _wardrobe.get(id, {}))
+		GearLook.dress(hero, _wardrobe.get(id, {}), id != "mage")  # el mago ya lleva su sombrero
 		return
 	var gear: Array = look.get("gear", ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:

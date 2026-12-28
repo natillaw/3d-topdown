@@ -332,6 +332,7 @@ func _show_inventory() -> void:
 	_dressed = equipment.duplicate(true)
 	hero.set_meta("dressed", true)
 	GearLook.dress(hero, equipment)
+	Wearables.carry(hero, equipment)
 
 
 func _exit_tree() -> void:

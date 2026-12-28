@@ -10,21 +10,27 @@ const DEFAULT := {
 }
 
 
+## PATH, o la de la variable PIXELCOMBAT_CHARACTER (pruebas: la partida del dueño no se toca).
+static func path() -> String:
+	var other := OS.get_environment("PIXELCOMBAT_CHARACTER")
+	return PATH if other.is_empty() else other
+
+
 static func exists() -> bool:
-	return FileAccess.file_exists(PATH)
+	return FileAccess.file_exists(path())
 
 
 static func load_character() -> Dictionary:
 	var data := DEFAULT.duplicate(true)
 	if exists():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path()))
 		if parsed is Dictionary:
 			data.merge(parsed, true)
 	return data
 
 
 static func save_character(data: Dictionary) -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
+	var file := FileAccess.open(path(), FileAccess.WRITE)
 	if file != null:
 		file.store_string(JSON.stringify(data))
 
