@@ -1,8 +1,11 @@
 extends SceneTree
 ## godot --headless --path . -s res://tests/test_floor.gd
-## Piso 1: carga, todo se alcanza, hogueras, muerte, objetos, y el bot (FloorBot) lo limpia con dos clases.
+## Piso 1: carga, todo se alcanza, hogueras, muerte, objetos, el acto 1 entero y los bots de clase (los de
+## test_enemies) peleando la ruta con un personaje nuevo. Argumento opcional: clases ("warrior,rogue").
 
 const FloorServer := preload("res://net/floor_server.gd")
+const Sim := preload("res://tests/sim_enemies.gd")
+const PATH := "user://test_floor_progress.json"
 var failures := 0
 
 
@@ -58,13 +61,17 @@ func near(seen: Dictionary, point: Vector2, distance: float) -> bool:
 
 func _initialize() -> void:
 	var server := FloorServer.new()
-	check(server.world.enemies.size() == 22, "carga el piso: %d bandidos" % server.world.enemies.size())
+	check(server.world.enemies.size() == 32, "carga el piso: %d bandidos" % server.world.enemies.size())
 	var view: Dictionary = server.floor_view()
-	check(view["cols"] == 84 and view["rows"] == 58 and bytes_to_var(var_to_bytes(view)) is Dictionary, "el mapa viaja como datos")
+	check(view["cols"] == 160 and view["rows"] == 120 and bytes_to_var(var_to_bytes(view)) is Dictionary, "el mapa viaja como datos")
 	var state: Dictionary = server.tick(input())
 	check(state["player"]["alive"] and bytes_to_var(var_to_bytes(state)) is Dictionary, "el estado se puede enviar por red")
 	check(server.world.enemies.all(func(e: EnemySim) -> bool: return e.state == EnemySim.State.IDLE), "nadie despierta en la entrada")
 
+	var exit := Vector2(view["exit"][0], view["exit"][1])
+	check(not near(reachable(server), exit, 24.0), "con el puente roto no se pasa al otro lado")
+	for bridge: Dictionary in server.data["bridges"]:
+		_mend(server, bridge["rect"])
 	var seen := reachable(server)
 	var lost: Array = []
 	for object: Dictionary in server._objects:
@@ -81,14 +88,50 @@ func _initialize() -> void:
 	_test_save()
 	_test_objects()
 	_test_death()
-	for spec: Array in [["warrior", 1], ["rogue", 1]]:
-		_test_bot(spec[0], spec[1])
+	_test_act_one()
+	var args := OS.get_cmdline_user_args()
+	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue"])):
+		_test_bot(hero, 1)
+	DirAccess.remove_absolute(PATH)
 	quit(1 if failures else 0)
+
+
+func _mend(server: RefCounted, rect: Array) -> void:
+	var grid: TileGrid = server.layout.grid
+	for r in range(rect[1], rect[1] + rect[3]):
+		for c in range(rect[0], rect[0] + rect[2]):
+			grid.set_cell(c, r, TileGrid.FLOOR)
+
+
+func _test_act_one() -> void:
+	DirAccess.remove_absolute(PATH)
+	var server := FloorServer.new(1, {"save_path": PATH})
+	_calm(server)
+	var view := server.tick(input())
+	check(view["objective"]["act"] == server.acts.act_title() and server.acts.index == 0, "empieza en el acto 1")
+	check(_step_objects(server, "tracks").all(func(o: Dictionary) -> bool: return not server._on(o)), "las huellas no salen antes de hablar con el guía")
+	var events := use(server, "npc")
+	check(has_event(events, "dialog") and server.acts.is_active("tracks"), "el guía cuenta lo ocurrido y manda seguir las huellas")
+	for i in 3:
+		events = use(server, "clue", i)
+		check(has_event(events, "note"), "huella %d" % (i + 1))
+	check(server.acts.is_active("overlook"), "con las tres, toca subir al alto")
+	var at: Array = server._step("overlook")["at"]
+	server.world.player.position = server._cell(server.layout.grid, at)
+	events = []
+	for i in 5:
+		events.append_array(server.tick(input())["events"])
+	check(server.acts.index == 1 and has_event(events, "dialog"), "el acto 1 se termina en el alto")
+	var again := FloorServer.new(1, {"save_path": PATH})
+	check(again.acts.index == 1 and not again.acts.is_active("guide"), "y el avance queda en disco")
+
+
+func _step_objects(server: RefCounted, step: String) -> Array:
+	return server._objects.filter(func(o: Dictionary) -> bool: return o.get("step", "") == step)
 
 
 ## La partida se lee al entrar y se escribe al salir, en una ruta de pruebas (nunca la del dueño).
 func _test_save() -> void:
-	const PATH := "user://test_floor_progress.json"
 	DirAccess.remove_absolute(PATH)
 	var first := FloorServer.new(1, {"save_path": PATH})
 	first.world.player.add_material("ore_t1", 3)
@@ -169,30 +212,162 @@ func _test_death() -> void:
 	check(not dead.alive, "los bandidos caídos no vuelven")
 
 
-## El bot recorre el piso (conoce el mapa) hasta que no queda ningún bandido.
+## Distancia en pasos de 8 px desde cada punto transitable hasta `goal`.
+func _field(seen: Dictionary, goal: Vector2) -> Dictionary:
+	var start := Vector2i((goal / 8.0).round())
+	for radius in range(0, 12):  # el objetivo puede estar sobre algo macizo
+		for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if not seen.has(start) and seen.has(start + dir * radius):
+				start += dir * radius
+	var field := {start: 0}
+	var queue: Array = [start]
+	var head := 0
+	while head < queue.size():
+		var at: Vector2i = queue[head]
+		head += 1
+		for dir: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := at + dir
+			if seen.has(next) and not field.has(next):
+				field[next] = int(field[at]) + 1
+				queue.append(next)
+	return field
+
+
+## Hacia dónde andar desde `from`: unos pasos cuesta abajo por el campo de distancias.
+func _walk(field: Dictionary, from: Vector2) -> Vector2:
+	var at := Vector2i((from / 8.0).round())
+	if not field.has(at):
+		for y in range(-2, 3):
+			for x in range(-2, 3):
+				if field.has(at + Vector2i(x, y)):
+					return (Vector2(at + Vector2i(x, y)) * 8.0 - from).normalized()
+		return Vector2.ZERO
+	var next := at
+	for i in 2:
+		for dir: Vector2i in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1), Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if field.has(next + dir) and field.has(next + Vector2i(dir.x, 0)) and field.has(next + Vector2i(0, dir.y)) \
+					and int(field[next + dir]) < int(field[next]):
+				next += dir
+				break
+	return (Vector2(next) * 8.0 - from).normalized()
+
+
+## ¿Hay línea recta andable? (para no pegarle a un árbol con el enemigo detrás)
+func _clear(server: RefCounted, from: Vector2, to: Vector2) -> bool:
+	for i in range(1, int(from.distance_to(to) / 16.0) + 1):
+		if not server.layout.grid.is_walkable_point(from.move_toward(to, i * 16.0)):
+			return false
+	return true
+
+
+## La ruta principal con un personaje nuevo (nivel 1, piezas de inicio puestas): hace los pasos que ya se
+## juegan y vence a los grupos del camino hasta el capitán, sin saltarse ninguna pelea que le salga al paso.
+## Defender el puente aún no está, así que la prueba lo da por arreglado.
 func _test_bot(hero: String, seed_value: int) -> void:
-	var server := FloorServer.new(seed_value, {"class": hero})
-	# FloorBot solo pega y avanza: con el Capitán del Cuervo (jefe duelista) no basta al nivel de entrada, así que
-	# aquí juega a nivel 10. Lo que se comprueba es que el piso se puede limpiar entero, no su dificultad.
-	server.world.player.set_level(10)
-	server.world.player.reset(server.layout.player_spawn)
-	var bot := FloorBot.new()
-	bot.knows_map = true
-	var deaths := 0
-	var attacking := 0
+	DirAccess.remove_absolute(PATH)
+	ProgressStore.choose_class(hero, PATH)
+	var server := FloorServer.new(seed_value, {"save_path": PATH})
+	server.save_path = ""  # sin escribir a cada paso
+	var me: PlayerSim = server.world.player
+	var start_level := me.level
+	for bridge: Dictionary in server.data["bridges"]:
+		_mend(server, bridge["rect"])
+	var seen := reachable(server)
+	var sim := Sim.new()
+	var bot: Object = sim._bot(hero, seed_value, true)
+	if hero == "mage":
+		me.choose_kit(bot.kit)
+	var deaths := {}
+	var total := 0
 	var ticks := 0
-	var left := server.world.enemies.size()
-	while ticks < 60 * 900 and left > 0:
-		var state: Dictionary = server.tick(bot.decide(server.world).to_dict())
-		ticks += 1
-		left = state["bandits"]
-		for event: Dictionary in state["events"]:
-			deaths += int(event["t"] == "respawn")
-		var busy := 0
-		for enemy: EnemySim in server.world.enemies:
-			busy += int(enemy.alive and enemy.state in [EnemySim.State.TELEGRAPH, EnemySim.State.ACTIVE]
-					and String(enemy.current_attack.get("shape", "")) != "projectile")
-		attacking = maxi(attacking, busy)
-	check(server.world.player.class_id == hero, "juega con %s" % hero)
-	check(left == 0, "el bot (%s) limpia el piso: quedan %d, %.1f min, %d muertes, hasta %d atacando a la vez" % [
-			hero, left, ticks / 3600.0, deaths, attacking])
+	var fighting := 0
+	var walked := 0.0
+	var missed := {}
+	var swings := {}
+	var stuck: Array = []
+	var goals: Array = ["guide", "tracks", "g:rodada", "g:jiron", "g:brasas", "g:emboscada", "overlook",
+			"g:norte_a", "g:norte_b", "prisoners", "g:sur_a", "g:sur_b", "tools", "planks",
+			"g:boca_puente", "g:orilla_este", "g:subida", "g:capitan"]
+	var captain_level := 0
+	for goal: String in goals:
+		if goal == "g:capitan":
+			captain_level = me.level
+		var field := {}
+		var aim := Vector2.INF
+		var limit := ticks + 60 * 600
+		while ticks < limit:
+			var at := Vector2.INF
+			var holding := false
+			if goal.begins_with("g:"):
+				var group: Array = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.alive and e.group == goal.substr(2))
+				if group.is_empty():
+					break
+				at = group[0].position
+			elif server.acts.done.has(goal):
+				break
+			else:
+				var left: Array = _step_objects(server, goal).filter(func(o: Dictionary) -> bool: return not server._is_done(o) or o["kind"] == "npc")
+				at = left[0]["pos"] if not left.is_empty() else server._cell(server.layout.grid, server._step(goal)["at"])
+				holding = not left.is_empty() and me.position.distance_to(at) < 52.0
+			# ¿Hay alguien encima? Primero eso.
+			var target: EnemySim = null
+			for enemy: EnemySim in server.world.enemies:
+				if enemy.alive and enemy.state != EnemySim.State.IDLE and enemy.position.distance_to(me.position) < 330.0 \
+						and (target == null or enemy.position.distance_squared_to(me.position) < target.position.distance_squared_to(me.position)):
+					target = enemy
+			if target == null and goal.begins_with("g:") and me.position.distance_to(at) < 220.0:
+				target = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.alive and e.group == goal.substr(2))[0]
+			var data: Dictionary
+			if target != null and _clear(server, me.position, target.position):
+				fighting += 1
+				for enemy: EnemySim in server.world.enemies:
+					if enemy.alive and enemy.state == EnemySim.State.TELEGRAPH and enemy.state_time < Sim.DT * 1.5:
+						swings[enemy] = int(swings.get(enemy, 0)) + 1
+						missed[enemy] = enemy.duel == null and (swings[enemy] + seed_value) % 6 == 4
+				var view: Dictionary = sim._look(server, target, missed)
+				data = bot.act(me, view) if hero == "archer" else bot.act(me, view, Sim.DT)
+				# Los bots que disparan retroceden sin mirar: si acaban en el monte, vuelven al claro.
+				if goal.begins_with("g:") and hero in ["mage", "archer"]:
+					for group: Dictionary in server.data["groups"]:
+						var home: Vector2 = server._cell(server.layout.grid, group["at"])
+						if group["id"] == goal.substr(2) and me.position.distance_to(home) > 260.0:
+							var back := (home - me.position).normalized()
+							data["move_dir"] = [back.x, back.y]
+			else:
+				if target != null:
+					at = target.position
+				if aim.distance_to(at) > 48.0:
+					aim = at
+					field = _field(seen, at)
+				var message := InputMessage.new()
+				message.move_dir = Vector2.ZERO if holding else _walk(field, me.position)
+				message.aim_dir = message.move_dir if message.move_dir != Vector2.ZERO else Vector2.RIGHT
+				message.actions = {"interact": holding}
+				data = message.to_dict()
+			data["class"] = hero
+			if me.health < me.max_health * 0.45 and ticks % 20 == 0:
+				data["actions"]["quick_health"] = true
+			var before := me.position
+			var state: Dictionary = server.tick(data)
+			ticks += 1
+			walked += minf(before.distance_to(me.position), 20.0)
+			for event: Dictionary in state["events"]:
+				if event["t"] == "respawn":
+					total += 1
+					deaths[goal] = int(deaths.get(goal, 0)) + 1
+					aim = Vector2.INF
+			if total > 12:
+				break
+		if ticks >= limit or total > 12:
+			stuck.append(goal)
+			print("  atascado en %s, casilla %s, vida %d, xp %d" % [goal, Vector2i(me.position / 32.0), me.health, me.xp])
+			for e: EnemySim in server.world.enemies:
+				if e.alive and e.state != EnemySim.State.IDLE:
+					print("    %s %s casilla %s vida %d estado %d" % [e.def_id, e.group, Vector2i(e.position / 32.0), e.health, e.state])
+			break
+	sim.free()
+	var captain_dead := not server.world.enemies.any(func(e: EnemySim) -> bool: return e.alive and e.def_id == &"crow_captain")
+	print("  %s: nivel %d -> %d, %.1f min (%.1f peleando), %.0f m andados, muertes %d %s" % [hero, start_level, me.level,
+			ticks / 3600.0, fighting / 3600.0, walked / 40.0, total, deaths])
+	check(stuck.is_empty() and captain_dead and total <= 5 and captain_level >= 2,
+			"%s nuevo llega al capitán con nivel %d y lo vence, %d muertes en todo el camino" % [hero, captain_level, total])

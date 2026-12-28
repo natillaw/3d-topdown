@@ -219,7 +219,9 @@ func _say(key: String) -> void:
 
 
 func _finish(step: Dictionary) -> void:
+	var act: Dictionary = acts.acts[mini(acts.index, acts.acts.size() - 1)]
 	if acts.complete(step["id"]):
+		world.player.grant_xp(int(act.get("xp", 0)), world.player.position)
 		_events.append({"t": "notice", "text": acts.text("notices", "act_done")})
 	save_progress()
 
