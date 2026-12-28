@@ -204,6 +204,28 @@ func dye(color: Color) -> void:
 			mi.set_surface_override_material(i, copy)
 
 
+## Repinta la armadura por material ("tela", "acero"…) o por pieza y material ("legs.tela") con un color
+## exacto y el acabado de cuero o tela, no de metal. Con {} vuelve al color de fábrica.
+func repaint(colors: Dictionary) -> void:
+	if colors.is_empty() and not get_meta("painted", false):
+		return  # no quita un tinte que no sea suyo (el rival de práctica)
+	set_meta("painted", not colors.is_empty())
+	for mi in meshes:
+		if not String(mi.name).begins_with("Armor_"):
+			continue
+		var slot := String(mi.name).trim_prefix("Armor_")
+		for i in mi.mesh.get_surface_count():
+			var base := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			var id := base.resource_name
+			var hex := String(colors.get(slot + "." + id, colors.get(id, "")))
+			var copy: StandardMaterial3D = null
+			if not hex.is_empty():
+				copy = base.duplicate() as StandardMaterial3D
+				copy.albedo_color = Color(hex)
+				copy.resource_name = "role:" + ("leather" if id in ["cuero", "acero_osc"] else "cloth")
+			mi.set_surface_override_material(i, copy)
+
+
 # --- Órdenes -----------------------------------------------------------------
 
 ## El servidor cambia de animación: entra `clip` por el segundo `at`. "" corta la que hubiera.

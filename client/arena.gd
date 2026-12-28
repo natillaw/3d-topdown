@@ -325,12 +325,13 @@ func _tick_class(fighter: Fighter, view: Dictionary, rival: Dictionary, delta: f
 		own.tick(view, rival, delta)
 
 
-## Ropa de cada clase: `gear` = piezas puestas y `dye` su color. Sin ello, el guerrero: la del personaje.
+## Ropa de cada clase: `gear` = piezas puestas, `dye` un tinte sobre todas o `paint` un color por material. Sin ello, el guerrero: la del personaje.
 func _dress(fighter: Fighter, id: String) -> void:
 	var look: Dictionary = ClassCatalog.class_def(id).get("arena_look", {})
 	var gear: Array = look.get("gear", _hero_gear if fighter == hero else ["chest", "hands", "legs", "boots"])
 	for slot: String in LowpolyCharacter.SLOTS:
 		fighter.equip(slot, "knight" if slot in gear else "")
+	fighter.repaint(look.get("paint", {}))
 	if look.has("dye"):
 		fighter.dye(Color(look["dye"]))
 

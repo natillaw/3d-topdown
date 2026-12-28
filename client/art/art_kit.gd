@@ -241,6 +241,9 @@ static func _looks(character: LowpolyCharacter, mi: MeshInstance3D) -> Array:
 			var id := current.resource_name
 			if character != null and id in ["piel", "sombra", "labio", "pelo", "iris"]:  # color elegido
 				color = _character_color(role, current.albedo_color)
+			elif id.begins_with("role:"):  # repaint(): color exacto y acabado propio (cuero, tela)
+				role = id.trim_prefix("role:")
+				color = current.albedo_color
 			elif id.is_empty():  # repintado con un color exacto (tela de los habitantes)
 				color = current.albedo_color
 			else:  # dye(): copia del original oscurecida
