@@ -8,8 +8,8 @@ hacer las evoluciones. Todo lo que pasa de moverse a atacar y al revés debe sen
 - La izquierda agarra cerca del pomo (canal `two` y `along` de `tools/anim/pose_solver.gd`).
 - La mano izquierda **no se despega nunca** del mango, salvo en gestos que la sueltan a propósito. Las mezclas entre
   clips la separan, así que se corrige con IK al final de `Fighter._compose()`, con entrada y salida suaves.
-- Más peso que la espada corta: anticipación clara, el cuerpo tira de la hoja y la hoja llega tarde. El ritmo sigue
-  siendo rápido: el peso sale del cuerpo y de la pausa del golpe, no de alargar las esperas.
+- Más peso que la espada corta: anticipación clara, el cuerpo tira de la hoja y la hoja llega tarde. El ritmo
+  general lo marca `combat.pace` ([ALPHA.md](ALPHA.md)): el peso sale del cuerpo y de la pausa del golpe, no de alargar las esperas.
 - Alcance algo mayor; el servidor y la animación usan el mismo número.
 - Las evoluciones cambian de arma: Berserker dos espadas, Muro escudo, Caballero esgrima.
 
