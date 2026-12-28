@@ -26,6 +26,10 @@ var _dash_left := 0.0
 var _dash := Vector2.ZERO
 var _step_wait := 0.0
 var _guard_wait := 0.0
+var _lights := 0          # básicos seguidos que le han entrado o ha parado
+var _lights_left := 0.0
+var _shots := 0           # disparos seguidos que ha visto venir
+var _shots_left := 0.0
 var _shot_timer := -1.0   # reacción en marcha ante un proyectil
 var _shot: Object = null
 var _seen := {}           # id de proyectil ya visto
@@ -49,6 +53,8 @@ func reset() -> void:
 	_dash_left = 0.0
 	_step_wait = 0.0
 	_guard_wait = 0.0
+	_lights = 0
+	_shots = 0
 	_shot_timer = -1.0
 	_shot = null
 	_seen = {}
@@ -69,6 +75,12 @@ func interrupt() -> void:
 func tick(delta: float) -> void:
 	_step_wait = maxf(0.0, _step_wait - delta)
 	_guard_wait = maxf(0.0, _guard_wait - delta)
+	_lights_left = maxf(0.0, _lights_left - delta)
+	_shots_left = maxf(0.0, _shots_left - delta)
+	if _lights_left <= 0.0:
+		_lights = 0
+	if _shots_left <= 0.0:
+		_shots = 0
 
 
 func stepping() -> bool:
@@ -101,6 +113,43 @@ func new_plan(foe: EnemySim) -> void:
 	if enraged:
 		pause *= float(_cfg(foe, "fury").get("pause_mult", 1.0))
 	_side = 1.0 if rng.randf() < 0.5 else -1.0
+
+
+## Cuánto del golpe le entra. Un básico (M1) lo para de frente con la guardia y lo aguanta mientras avisa o pega; a base
+## de básicos levanta la guardia. Una habilidad o un pesado le rompe la guardia y entra entero.
+func taken(foe: EnemySim, skill: Dictionary) -> float:
+	if String(skill.get("kind", "")) != "basic" or String(skill.get("slot", "")) != "M1":
+		if not skill.is_empty():
+			guard_left = 0.0
+		return 1.0
+	var cfg := _cfg(foe, "guard")
+	var front: bool = foe.world != null and foe.world.player != null \
+			and absf(foe.facing.angle_to(foe.world.player.position - foe.position)) <= deg_to_rad(float(cfg.get("arc", 120.0))) * 0.5
+	_lights += 1
+	_lights_left = 1.5
+	if guard_left > 0.0 and foe.state == EnemySim.State.CHASE and front:
+		foe.deflected.emit(foe.position, foe.world.player.position)
+		return float(cfg.get("parried", 0.25))
+	# El aguante es de cuerpo a cuerpo: de lejos, mientras avisa, el tiro sí le hace todo.
+	if (foe.state == EnemySim.State.TELEGRAPH or foe.state == EnemySim.State.ACTIVE) and foe.world != null and foe.world.player != null \
+			and foe.position.distance_to(foe.world.player.position) <= 120.0:
+		return float(foe.data["ai"].get("poise", 1.0))
+	if _lights >= int(cfg.get("after_hits", 99)) and _guard_wait <= 0.0 and front and foe.state in [EnemySim.State.CHASE, EnemySim.State.RECOVER]:
+		_raise_guard(cfg)
+	return 1.0
+
+
+func _raise_guard(cfg: Dictionary) -> void:
+	guard_left = float(cfg["seconds"])
+	_guard_wait = float(cfg["cooldown"])
+
+
+## Lejos del jugador la recuperación se acorta.
+func far_recovery(foe: EnemySim) -> float:
+	var rush := _cfg(foe, "rush")
+	if foe.world == null or foe.world.player == null or foe.position.distance_to(foe.world.player.position) <= float(rush.get("far", INF)):
+		return 1.0
+	return float(rush.get("recovery_mult", 1.0))
 
 
 ## Desvía un proyectil que va a tocarle este tick: solo básicos, de frente y con la guardia alta.
@@ -148,12 +197,23 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 			return
 	if _read_floor(foe, delta, warrior, speed, held):
 		return
+	# Aporrearlo sin leerlo se paga: al tercer golpe seguido contesta, esté como esté, con su aviso.
+	var patience := int(foe.data["ai"].get("retaliate", 0))
+	if patience > 0 and foe._hits_taken >= patience and foe._ready_attack("riposte") \
+			and distance <= float(foe._attack("riposte")["range"]) + EnemySim.WARRIOR_RADIUS:
+		foe._hits_taken = 0
+		# Ni el castigo se repite tres veces seguidas.
+		var id := "backslash" if _history == (["riposte", "riposte"] as Array[String]) else "riposte"
+		_attack(foe, id, id)
+		return
 	if guard_left > 0.0:
 		guard_left -= delta
-		if distance <= _trigger(foe, "slash") and foe._ready_attack("slash"):
+		if distance <= _trigger(foe, "slash") and foe._ready_attack("slash") and _lights == 0:
 			guard_left = 0.0
 		else:
-			_walk(foe, to, speed * float(_cfg(foe, "guard").get("walk", 0.45)), delta, warrior)
+			var guard := _cfg(foe, "guard")
+			var pace := float(guard.get("far_walk" if distance > 120.0 else "walk", 0.45))
+			_walk(foe, to if distance > _trigger(foe, "slash") - 8.0 else Vector2.ZERO, speed * pace, delta, warrior)
 			return
 
 	var rush := _cfg(foe, "rush")
@@ -175,17 +235,14 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 		return
 	_detour_left = 0.0
 
-	# Aporrearlo sin leerlo se paga: tras varios golpes seguidos contesta, con su aviso.
-	var patience := int(foe.data["ai"].get("retaliate", 0))
-	if patience > 0 and foe._hits_taken >= patience and distance <= float(foe._attack("backslash")["range"]) + EnemySim.WARRIOR_RADIUS:
-		foe._hits_taken = 0
-		_attack(foe, "backslash", "backslash")
-		return
-
 	if rushing:
 		_step_rush(foe, delta, warrior, distance, speed, rush)
 		return
 
+	# Se le escapa: a por él ya, sin esperar a que esté lejos.
+	if distance > 70.0 and _target_velocity.dot(to) > 90.0:
+		rushing = true
+		return
 	var passive := foe._quiet > 3.0
 	if passive:
 		pause = 0.0
@@ -220,11 +277,14 @@ func step(foe: EnemySim, delta: float, warrior: Object, distance: float) -> void
 ## A por el que se aleja: en zigzag, más deprisa, cortando hacia donde va, y con salto o estocada para cerrar.
 func _step_rush(foe: EnemySim, delta: float, warrior: Object, distance: float, speed: float, rush: Dictionary) -> void:
 	var rng := foe._rng
+	# La estocada a la carrera y el salto apuntan adonde va a estar; fijado el rumbo al avisar, ya no gira.
+	if foe._ready_attack("dash_cut") and distance >= 45.0 and distance <= _trigger(foe, "dash_cut"):
+		var spot: Vector2 = warrior.position + _target_velocity * float(foe._attack("dash_cut")["windup"])
+		foe.facing = (spot - foe.position).normalized()
+		_attack(foe, "dash_cut", "lunge")
+		return
 	if foe._ready_attack("leap") and distance >= float(rush.get("leap_from", 130.0)) and distance <= _trigger(foe, "leap"):
 		_leap(foe, warrior)
-		return
-	if foe._ready_attack("lunge") and distance >= 60.0 and distance <= _trigger(foe, "lunge"):
-		_attack(foe, "lunge", "lunge")
 		return
 	if distance <= _trigger(foe, "slash") and foe._ready_attack("slash"):
 		rushing = false
@@ -241,11 +301,14 @@ func _step_rush(foe: EnemySim, delta: float, warrior: Object, distance: float, s
 	# Cerca ya no zigzaguea: va recto a por él.
 	if distance > 110.0:
 		heading = heading.rotated(deg_to_rad(float(rush.get("zigzag", 35.0))) * _zig)
-	_walk(foe, heading, speed * float(rush.get("speed", 1.0)), delta, warrior)
+	# Si está disparando o pegando, aprieta más.
+	var busy: bool = warrior is PlayerSim and warrior.state != PlayerSim.AttackState.IDLE
+	_walk(foe, heading, speed * float(rush.get("speed_busy" if busy else "speed", 1.0)), delta, warrior)
 
 
 func _leap(foe: EnemySim, warrior: Object) -> void:
-	var aim: Vector2 = warrior.position + _target_velocity * float(_cfg(foe, "rush").get("leap_lead", 0.0))
+	var flight := float(foe._attack("leap")["windup"]) + float(foe._attack("leap")["active"])
+	var aim: Vector2 = warrior.position + _target_velocity * flight * float(_cfg(foe, "rush").get("leap_lead", 0.0))
 	foe.leap_target = foe._landing(aim.clamp(foe.world.bounds.position, foe.world.bounds.end))
 	_attack(foe, "leap", "leap")
 
@@ -339,10 +402,12 @@ func _answer_shot(foe: EnemySim, warrior: Object) -> void:
 		return
 	var guard := _cfg(foe, "guard")
 	var basic := String(shot.skill.get("kind", "")) == "basic"
+	_shots += 1
+	_shots_left = 2.0
+	# Al tercer tiro seguido ya no se lo piensa.
 	if basic and not guard.is_empty() and _guard_wait <= 0.0 and foe.position.distance_to(warrior.position) > _trigger(foe, "slash") \
-			and rng.randf() < float(guard["chance"]):
-		guard_left = float(guard["seconds"])
-		_guard_wait = float(guard["cooldown"])
+			and rng.randf() < (1.0 if _shots >= 3 else float(guard["chance"])):
+		_raise_guard(guard)
 		return
 	var cfg := _cfg(foe, "sidestep")
 	if cfg.is_empty() or _step_wait > 0.0 or rng.randf() >= float(cfg["chance"]):

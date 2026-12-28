@@ -5,7 +5,7 @@ extends SceneTree
 ## Simulación de equilibrio (no es una prueba): un jugador que pelea bien y uno que solo aporrea
 ## el clic contra el espadachín de la arena, y duelos entre dos que pelean bien.
 
-const REACTION := 0.22  # segundos que tarda en ver un aviso
+const REACTION := 0.2   # segundos que tarda en ver un aviso
 const LIMIT := 90.0
 
 
@@ -120,7 +120,19 @@ func _enemy_view(enemy: EnemySim, me: PlayerSim) -> Dictionary:
 			view["at"] = enemy.get("leap_target")
 			view["shape"] = "circle"
 			view["windup_left"] = float(view["windup_left"]) + float(enemy.current_attack["active"])
+		human(view, enemy)
 	return view
+
+
+## Ningún bot es perfecto: uno de cada seis avisos no lo ve a tiempo, y la mitad de las fintas se las cree (responde al amago).
+static func human(view: Dictionary, enemy: EnemySim) -> void:
+	if enemy.duel == null:
+		return
+	if enemy.duel.swings % 6 == 4:
+		view["threatens"] = false
+	var feint := float(enemy.current_attack.get("feint_at", 0.0))
+	if feint > 0.0 and enemy.duel.swings % 2 == 0 and enemy.state_time < feint:
+		view["windup_left"] = feint + 0.05 - enemy.state_time
 
 
 func _rival_view(rival: PlayerSim, me: PlayerSim) -> Dictionary:

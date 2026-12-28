@@ -109,6 +109,7 @@ var leap_target: Vector2 = Vector2.ZERO
 var _leap_from: Vector2 = Vector2.ZERO
 ## Duelista (`ai.duelist`): la cabeza está en Duelist; null en los demás.
 var duel: Duelist
+var incoming: Dictionary = {}  # habilidad del jugador que está golpeando (la pone PlayerSim)
 signal deflected(at: Vector2, from: Vector2)
 var _quiet: float = 0.0  # segundos sin que el jugador le pegue
 var _hits_taken: int = 0  # golpes seguidos sin contestar (`ai.retaliate`)
@@ -446,7 +447,12 @@ func _ready_attack(id: String) -> bool:
 ## Lo que dura la recuperación: fallar una estocada o un salto deja vendido más rato.
 func _recovery_time() -> float:
 	var normal := float(current_attack["recovery"])
-	return float(current_attack.get("whiff_recovery", normal)) if duel != null and duel.missed else normal
+	if duel == null:
+		return normal
+	if duel.missed:
+		normal = float(current_attack.get("whiff_recovery", normal))
+	# Con el jugador lejos se recompone antes: a tiros no se le clava en el sitio.
+	return normal * duel.far_recovery(self)
 
 
 ## Cae al lado del jugador, no encima ni dentro de un muro.
@@ -740,6 +746,8 @@ func take_damage(amount: float) -> float:
 	if duel != null:
 		# Castigar un hueco se paga: de rodillas, tambaleado o recuperándose de su ataque, +25 %.
 		amount *= 1.25 if state in [State.STUN, State.RECOVER] else 1.0
+		amount *= duel.taken(self, incoming)    # guardia, aguante y cuenta de básicos
+		incoming = {}
 	var reduced := statuses.absorb(amount * (1.0 - armor / (armor + 100.0)))
 	if reduced <= 0.0:
 		hit_flash_ticks = 3
@@ -749,8 +757,6 @@ func take_damage(amount: float) -> float:
 	hit_flash_ticks = 6
 	_quiet = 0.0
 	_hits_taken += 1
-	if duel != null:
-		duel.guard_left = 0.0                   # lo que le entra le rompe la guardia
 	if state == State.IDLE:
 		_aggro()
 	health_changed.emit(health, max_health)

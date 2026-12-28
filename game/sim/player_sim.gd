@@ -2190,6 +2190,8 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	if critical:
 		damage *= CRIT_MULTIPLIER + float(_talent_bonus.get("crit_damage_pct", 0.0))
 	# Un rival (PvP) recibe el golpe con su origen, para que el bloqueo y la esquiva funcionen como siempre.
+	if target is EnemySim:
+		target.incoming = skill                     # un duelista no se toma igual un básico que una habilidad
 	var dealt: float = target.take_damage(damage, skill.get("from", position)) if target is PlayerSim else target.take_damage(damage)
 	if dealt <= 0.0:
 		return                                      # parado, esquivado o inmune: quien lo recibe ya ha avisado

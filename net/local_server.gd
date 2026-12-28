@@ -15,8 +15,8 @@ const RESPAWN_SECONDS := 3.0
 ## El espadachín de la arena persigue más deprisa que en el pixel art: el jugador corre a 5 m/s.
 const ARENA_FOE_SPEED := 130.0
 ## El espadachín de práctica: aguanta y pega bastante más que el de la torre.
-const ARENA_FOE_HEALTH := 8.5
-const ARENA_FOE_DAMAGE := 2.7
+const ARENA_FOE_HEALTH := 9.0
+const ARENA_FOE_DAMAGE := 5.2
 
 ## Sitio del muñeco de práctica.
 const DUMMY_SPAWN := Vector2(480, 520)

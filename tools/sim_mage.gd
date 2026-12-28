@@ -32,7 +32,7 @@ class Mage:
 		var distance := to.length()
 		var lead := at + speed.limit_length(220.0) * (distance / 520.0)
 		message.aim_dir = (lead - me.position).normalized()
-		message.target_pos = at
+		message.target_pos = at + speed.limit_length(220.0) * 0.35  # el vórtice y el meteoro, adonde va
 		var actions := {}
 		clicks += 1
 		if clicks % 50 == 0 and rng.randf() < 0.4:
@@ -59,6 +59,10 @@ class Mage:
 		var threatened: bool = left >= 0.0 and foe["threatens"] and seen >= REACTION
 		if threatened:
 			message.move_dir = (away + side).normalized()
+			if foe["shape"] == "line":
+				var across: Vector2 = (foe["dir"] as Vector2).orthogonal()
+				side = across if across.dot(me.position - at) >= 0.0 else -across
+				message.move_dir = side
 			if left <= 0.16 and me.cooldown_dodge <= 0.0:
 				message.move_dir = (side + away * 0.4).normalized()
 				actions["dodge"] = true
