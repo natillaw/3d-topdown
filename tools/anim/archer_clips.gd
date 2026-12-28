@@ -94,7 +94,7 @@ static func _shooting(c: Dictionary) -> void:
 	# --- Tres flechas, tres cuerpos ---
 	var start := pose(GRAB, {"pull": [-0.28, 1.46, 0.02, 1], "bow": [0.17, 1.16, 0.44, 1], "chest": [7, -38, -3]})
 	# 1: seca y erguida; paso corto adelante y la mano sale recta hacia atrás.
-	c["quick_1"] = {"length": 1.0, "contact": [0.30, 0.34], "chain": 0.65, "upper": true, "draw": [0.155, 0.30], "arrow": [0.06, 0.30], "keys": [
+	c["quick_1"] = {"length": 1.0, "leave": 0.36, "contact": [0.30, 0.34], "chain": 0.65, "upper": true, "draw": [0.155, 0.30], "arrow": [0.06, 0.30], "keys": [
 		[0.0, start],
 		[0.06, pose(GRAB)],
 		[0.155, pose(NOCK)],
@@ -110,7 +110,7 @@ static func _shooting(c: Dictionary) -> void:
 	# 2: abre el pie de atrás y tira de frente, arco tumbado a la izquierda y cuerda al pecho.
 	var open := {"hip": [0.03, -0.17, 0.0], "hipr": [6, -22, 3], "chest": [6, -50, 9], "head": [6, -2, 6], "fl": [0.20, 0.34, 0, 0, 0], "fr": [-0.30, -0.12, -52, 0, 0],
 			"bow": [0.02, 1.36, 0.67, 1], "bl": [82, 48], "pull": [-0.17, 1.38, 0.02, 1], "br": [80, -20], "er": [12]}
-	c["quick_2"] = {"length": 1.0, "contact": [0.30, 0.34], "chain": 0.65, "upper": true, "draw": [0.155, 0.30], "arrow": [0.06, 0.30], "after": "quick_1", "keys": [
+	c["quick_2"] = {"length": 1.0, "leave": 0.36, "contact": [0.30, 0.34], "chain": 0.65, "upper": true, "draw": [0.155, 0.30], "arrow": [0.06, 0.30], "after": "quick_1", "keys": [
 		[0.0, pose(GRAB, {"pull": [-0.31, 1.58, -0.14, 1]})],
 		[0.06, pose(GRAB)],
 		[0.155, pose(NOCK, {"fl": [0.18, 0.34, -6, 0, 0], "fr": [-0.24, -0.19, -62, 20, 0.05], "bl": [50, 66], "bow": [0.05, 1.37, 0.62, 1], "pull": [-0.02, 1.36, 0.40, 1]})],
@@ -124,7 +124,7 @@ static func _shooting(c: Dictionary) -> void:
 	# 3: paso largo atrás, dos flechas, arco casi tumbado y una coz que lo echa sobre el talón.
 	var deep := {"hip": [-0.02, -0.29, -0.10], "hipr": [2, -58, 0], "chest": [6, -84, -8], "head": [6, 0, -6], "fl": [0.14, 0.44, -20, 0, 0], "fr": [-0.20, -0.52, -84, 0, 0],
 			"bow": [0.04, 1.16, 0.66, 1], "bl": [-84, 16], "pull": [-0.16, 1.22, -0.04, 1], "br": [80, 50], "er": [30]}
-	c["quick_3"] = {"length": 1.15, "contact": [0.38, 0.42], "chain": 0.76, "upper": true, "draw": [0.17, 0.38], "arrow": [0.06, 0.38], "arrows": 2, "after": "quick_2", "keys": [
+	c["quick_3"] = {"length": 1.15, "leave": 0.44, "contact": [0.38, 0.42], "chain": 0.76, "upper": true, "draw": [0.17, 0.38], "arrow": [0.06, 0.38], "arrows": 2, "after": "quick_2", "keys": [
 		[0.0, pose(GRAB, {"pull": [-0.33, 1.56, -0.12, 1]})],
 		[0.07, pose(GRAB)],
 		[0.17, pose(NOCK, {"bl": [-60, 46], "hip": [0, -0.20, -0.04], "bow": [0.05, 1.24, 0.60, 1], "pull": [-0.04, 1.26, 0.38, 1], "fr": [-0.19, -0.40, -76, 20, 0.07]})],
@@ -159,7 +159,7 @@ static func _shooting(c: Dictionary) -> void:
 				"pull": [-0.11, 1.54 + side * shake, -0.04, 1], "bow": [-0.02 - side * shake * 0.6, 1.52 - side * shake * 0.8, 0.68, 1]})])
 	c["draw_hold"] = {"length": 1.5, "upper": true, "draw": [0.0, 9.0], "arrow": [0.0, 9.0], "after": "draw", "keys": hold}
 	var tense := pose(FULL, {"chest": [-7, -86, 0], "hip": [-0.01, -0.15, -0.10], "er": [40], "pull": [-0.11, 1.54, -0.04, 1]})
-	c["release"] = {"length": 0.85, "contact": [0.04, 0.08], "chain": 0.34, "upper": true, "draw": [0.0, 0.04], "arrow": [0.0, 0.04], "after": "draw_hold", "keys": [
+	c["release"] = {"length": 0.85, "leave": 0.10, "contact": [0.04, 0.08], "chain": 0.34, "upper": true, "draw": [0.0, 0.04], "arrow": [0.0, 0.04], "after": "draw_hold", "keys": [
 		[0.0, tense],
 		[0.04, tense],
 		[0.10, {"chest": [-9, -98, 0], "hipr": [-2, -62, 0], "hip": [0, -0.09, -0.05], "bow": [0.02, 1.51, 0.71, 1], "bl": [0, 44], "pull": [-0.26, 1.58, -0.36, 1], "br": [40, 40], "er": [46]}],
@@ -168,7 +168,7 @@ static func _shooting(c: Dictionary) -> void:
 		[0.85, pose({})],
 	]}
 	# El tiro perfecto: el pecho revienta hacia fuera, la mano vuela, el pie de atrás resbala y el arco cae girando.
-	c["release_perfect"] = {"length": 1.0, "contact": [0.04, 0.08], "chain": 0.34, "upper": true, "draw": [0.0, 0.04], "arrow": [0.0, 0.04], "after": "draw_hold", "keys": [
+	c["release_perfect"] = {"length": 1.0, "leave": 0.18, "contact": [0.04, 0.08], "chain": 0.34, "upper": true, "draw": [0.0, 0.04], "arrow": [0.0, 0.04], "after": "draw_hold", "keys": [
 		[0.0, tense],
 		[0.04, pose(FULL, {"hip": [-0.01, -0.18, -0.11], "chest": [-6, -87, 0], "pull": [-0.11, 1.54, -0.05, 1], "er": [42]})],
 		[0.09, {"chest": [-20, -110, 0], "hipr": [-9, -70, 0], "head": [0, 6, 0], "hip": [-0.02, -0.08, -0.18], "bow": [0.04, 1.57, 0.68, 1],

@@ -25,7 +25,8 @@
 			"arrow": [
 				0.06,
 				0.3
-			]
+			],
+			"leave": 0.36
 		},
 		"arc_quick_2": {
 			"length": 1.0,
@@ -44,7 +45,8 @@
 			"arrow": [
 				0.06,
 				0.3
-			]
+			],
+			"leave": 0.36
 		},
 		"arc_quick_3": {
 			"length": 1.15,
@@ -64,7 +66,8 @@
 				0.06,
 				0.38
 			],
-			"arrows": 2
+			"arrows": 2,
+			"leave": 0.44
 		},
 		"arc_draw": {
 			"length": 0.34,
@@ -111,7 +114,8 @@
 			"arrow": [
 				0.0,
 				0.04
-			]
+			],
+			"leave": 0.1
 		},
 		"arc_release_perfect": {
 			"length": 1.0,
@@ -130,7 +134,8 @@
 			"arrow": [
 				0.0,
 				0.04
-			]
+			],
+			"leave": 0.18
 		},
 		"arc_leap": {
 			"length": 0.8,

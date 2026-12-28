@@ -437,7 +437,8 @@ func _advance_clip(delta: float) -> void:
 		if not _info["air"]:
 			_weight -= delta / 0.08
 	# Pasado el golpe, el resto del clip vuelve a la guardia; si se echa a andar, el torso lo suelta detrás de las piernas.
-	elif _clip_time > minf(chain, lerpf(_contact_end(), chain, 0.6)) and _velocity.length() > 0.4:
+	# `leave`: segundo desde el que, andando, el torso ya suelta el gesto (el arco no sigue hacia atrás tras darse la vuelta).
+	elif _clip_time > float(_info.get("leave", minf(chain, lerpf(_contact_end(), chain, 0.6)))) and _velocity.length() > 0.4:
 		_weight -= delta / 0.16
 	if _clip_time >= float(_info["length"]) or _weight <= 0.0:
 		var ended := _weight > 0.0
