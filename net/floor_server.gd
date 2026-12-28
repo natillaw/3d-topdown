@@ -219,7 +219,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	world.pending_input = message
 	_set_kit(0, message.kit)
 	_use(interact)
-	world.step(delta)
+	world.step(delta * world.pace)
 	time += delta
 	_watch_enemies(_known)
 	_pick_up()

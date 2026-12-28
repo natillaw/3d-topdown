@@ -7,7 +7,7 @@ extends Node
 ## Detecta solo: pies apoyados que patinan más de 3 cm en un paso, giros de más de 40° entre dos cuadros fuera de un
 ## golpe, pies que atraviesan el suelo y poses congeladas (ningún hueso se mueve 0,2° en 0,3 s). Además mide el salto
 ## máximo de giro en cada enlace y la distancia de la mano izquierda al mango.
-## `tira=` guarda esos tramos cuadro a cuadro (cada 2) y `ocho` enseña el reposo mirando a las ocho direcciones.
+## `ritmo=0.85` mide con el combate frenado. `tira=` guarda esos tramos cuadro a cuadro (cada 2) y `ocho` enseña el reposo mirando a las ocho direcciones.
 
 const LIMBS := ["pelvis", "spine_01", "spine_03", "Head", "upperarm_r", "lowerarm_r", "hand_r", "upperarm_l", "lowerarm_l",
 		"hand_l", "thigh_l", "calf_l", "foot_l", "thigh_r", "calf_r", "foot_r"]
@@ -61,6 +61,7 @@ var _rest := {}
 var _spot := Vector3.ZERO
 var _dir := OS.get_environment("CAPTURE_DIR")
 var _rows := {}          # tramo -> Array[Image]
+var slow := 1.0           # `ritmo=`: ritmo del combate
 var every_strip := 2     # `cada=N`: cuadros entre fotos de una tira (1 = seguidos)
 var _frames := 0         # `gif`: fotos sueltas numeradas en CAPTURE_DIR/gif
 
@@ -76,6 +77,8 @@ func _ready() -> void:
 				class_id = value
 			"sex":
 				sex = value
+			"ritmo":
+				slow = float(value)
 			"cada":
 				every_strip = int(value)
 			"tira":
@@ -98,6 +101,7 @@ func _ready() -> void:
 	KitPanel.hero_class = class_id
 	arena = load("res://client/arena.tscn").instantiate()
 	arena.scripted_input = _drive
+	arena.pace = slow
 	add_child(arena)
 	if "cerca" in args:
 		arena.camera.size = 6.5

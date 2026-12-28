@@ -118,16 +118,16 @@ func input(message: Object, actions: Dictionary, _delta: float) -> void:
 		return
 	if _queued and not pressed:
 		player.buffered_slot = "M1"
-		player.buffer_timer = PlayerSim.BUFFER_SECONDS
+		player.buffer_timer = player.hand_time(PlayerSim.BUFFER_SECONDS)
 	_queued = false
 	if pressed and _lock <= 0.0 and player.loadout.has(SLOT_DRAW):
 		var can_draw: bool = player.attack_cooldown_left(SLOT_DRAW) <= 0.0
 		if not _pressed:
 			player.buffered_slot = SLOT_DRAW if can_draw else "M1"
-			player.buffer_timer = PlayerSim.BUFFER_SECONDS
+			player.buffer_timer = player.hand_time(PlayerSim.BUFFER_SECONDS)
 		elif can_draw and player.state == PlayerSim.AttackState.IDLE and player.buffered_slot == "":
 			player.buffered_slot = SLOT_DRAW
-			player.buffer_timer = PlayerSim.BUFFER_SECONDS
+			player.buffer_timer = player.hand_time(PlayerSim.BUFFER_SECONDS)
 		actions["m2"] = true
 	# Que el motor no vuelva a apuntarlo por su cuenta.
 	player._slot_prev[SLOT_DRAW] = bool(actions.get("m2", false))

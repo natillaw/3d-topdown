@@ -137,7 +137,7 @@ func _read_input() -> Dictionary:
 func _physics_process(delta: float) -> void:
 	if _leaving:
 		return
-	state = floor_server.tick(_read_input(), delta)
+	state = floor_server.tick(_read_input(), delta / Engine.time_scale)  # el servidor aplica su ritmo
 	_sync_class(hero, state["player"])
 	var before := _shown
 	_shown = {}
