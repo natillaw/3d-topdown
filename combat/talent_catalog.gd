@@ -73,11 +73,40 @@ static func subclass_flag() -> String:
 	return String(_data.get("subclass_flag", "garrick_defeated"))
 
 
-## Puntos ganados por llegar a `level` (1 por nivel desde el primero); 0 antes de abrir el arbol.
+## Niveles en los que se elige un talento (data/talents.json > pick_levels).
+static func pick_levels() -> Array:
+	_ensure_loaded()
+	return (_data.get("pick_levels", []) as Array).map(func(v: Variant) -> int: return int(v))
+
+
+## Puntos ganados por llegar a `level`: uno en cada nivel señalado y, pasado el último, uno por nivel.
 static func points_for_level(level: int) -> int:
-	if level < unlock_level():
+	var levels := pick_levels()
+	if levels.is_empty():
 		return 0
-	return maxi(level - first_point_level() + 1, 0)
+	return levels.filter(func(v: int) -> bool: return v <= level).size() + maxi(level - int(levels[-1]), 0)
+
+
+## Lo que se ofrece ahora: de cada rama de la clase (las de las subclases), su primer notable sin coger.
+static func offer(class_id: String, ranks: Dictionary) -> Array:
+	var ids := (_graph(class_id)["nodes"] as Dictionary).keys()
+	ids.sort()
+	var out: Array = []
+	for sub: Dictionary in subclasses(class_id):
+		var prefix := "%s_%s_" % [class_id, sub["id"]]
+		for id: String in ids:
+			if id.begins_with(prefix) and String(node(class_id, id)["kind"]) == "notable" and not ranks.has(id):
+				out.append(id)
+				break
+	return out
+
+
+## Nombre visible de la rama de un nodo ("" si no es de una subclase).
+static func branch_name(class_id: String, node_id: String) -> String:
+	for sub: Dictionary in subclasses(class_id):
+		if node_id.begins_with("%s_%s_" % [class_id, sub["id"]]):
+			return String(sub["name"])
+	return ""
 
 
 static func root_id(class_id: String) -> String:
@@ -213,13 +242,18 @@ static func bonuses(class_id: String, ranks: Dictionary) -> Dictionary:
 
 ## Texto corto de un efecto para el tooltip ("+0.6 % de dano", "-12 % de vida maxima").
 static func effect_text(key: String, value: float) -> String:
-	var names := {"strength": "Fuerza", "agility": "Agilidad", "intellect": "Intelecto", "stamina": "Vigor", "armor": "Armadura", "crit_chance": "probabilidad de critico", "crit_damage_pct": "dano critico", "max_health_pct": "vida maxima", "damage_pct": "dano", "damage_taken_pct": "dano recibido", "mobility_cooldown_pct": "recarga de movilidad", "cooldown_pct": "recarga de habilidades", "kill_heal_pct": "vida al matar", "low_health_damage_pct": "dano con menos del 40 % de vida", "execute_damage_pct": "dano a enemigos por debajo del 30 %", "ult_charge_pct": "carga de la ultimate", "gather_time_pct": "tiempo de recoleccion", "craft_time_pct": "tiempo de fabricacion", "craft_quality_pct": "calidad al fabricar"}
+	var names := {"strength": "Fuerza", "agility": "Agilidad", "intellect": "Intelecto", "stamina": "Aguante", "armor": "Armadura", "crit_chance": "probabilidad de crítico", "crit_damage_pct": "daño crítico", "max_health_pct": "vida máxima", "damage_pct": "daño", "damage_taken_pct": "daño recibido", "mobility_cooldown_pct": "recarga de movilidad", "cooldown_pct": "recarga de habilidades", "kill_heal_pct": "vida al matar", "low_health_damage_pct": "daño con menos del 40 % de vida", "execute_damage_pct": "daño a enemigos por debajo del 30 %", "ult_charge_pct": "carga de la ultimate", "gather_time_pct": "tiempo de recolección", "craft_time_pct": "tiempo de fabricación", "craft_quality_pct": "calidad al fabricar"}
 	var label := String(names.get(key, key))
 	if key in ["strength", "agility", "intellect", "stamina", "armor"]:
-		return "%+d %s" % [int(round(value)), label]
+		return "%s %s" % [_signed(value), label]
 	var percent := value * 100.0
-	var text := "%+.1f" % percent if absf(percent - roundf(percent)) > 0.05 else "%+d" % int(round(percent))
-	return "%s %% %s" % [text, label]
+	return "%s %% %s" % [_signed(percent), label]
+
+
+## "+2", "+2,4", "-1,5": con signo y coma, sin decimales de sobra.
+static func _signed(value: float) -> String:
+	var text := "%+.2f" % value
+	return text.rstrip("0").rstrip(".").replace(".", ",")
 
 
 ## Errores de forma de los datos (vacio = bien).

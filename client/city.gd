@@ -8,6 +8,7 @@ const GearLook := preload("res://client/gear_look.gd")
 const InventoryPanel := preload("res://client/inventory_panel.gd")
 const CraftPanel := preload("res://client/craft_panel.gd")
 const ShopPanel := preload("res://client/shop_panel.gd")
+const TalentPanel := preload("res://client/talent_panel.gd")
 const XpBar := preload("res://client/xp_bar.gd")
 const LevelUpToast := preload("res://client/level_up_toast.gd")
 const DialogPanel := preload("res://client/dialog_panel.gd")
@@ -22,7 +23,7 @@ const CAM_DISTANCE := 30.0
 const NPC_RANGE := 13.0
 ## Distancia (metros) a la que se lee el nombre de un habitante.
 const NAME_RANGE := 7.0
-const HINT := "WASD moverse · E hablar o entrar · F taller o tienda · I mochila · Esc menú"
+const HINT := "WASD moverse · E hablar o entrar · F taller o tienda · I mochila · T talentos · Esc menú"
 
 const SKINS: Array[Color] = [Color(0.91, 0.75, 0.64), Color(0.81, 0.63, 0.51), Color(0.62, 0.43, 0.30), Color(0.38, 0.25, 0.18)]
 const HAIR_TONES := {"black": Color(0.09, 0.08, 0.08), "dark_brown": Color(0.22, 0.14, 0.09), "chestnut": Color(0.40, 0.22, 0.12),
@@ -48,6 +49,8 @@ var look: Dictionary = {}
 var inventory := InventoryPanel.new()
 var workshop := CraftPanel.new()
 var shop := ShopPanel.new()
+var talents := TalentPanel.new()
+var _talent_hint := Label.new()
 var _craft_orders: Array = []  # órdenes del taller pendientes de mandar
 var _shop_orders: Array = []  # y las de la tienda
 var toast := LevelUpToast.new()
@@ -246,12 +249,21 @@ func _interface() -> void:
 	_dialog.chosen.connect(func(index: int) -> void: _choice = index)
 	_xp.position = Vector2(14, 56)
 	_hud.add_child(_xp)
+	_talent_hint.text = "Talento por elegir (T)"
+	_talent_hint.position = Vector2(14, 82)
+	_talent_hint.add_theme_color_override("font_color", Color("ffd47a"))
+	_talent_hint.add_theme_font_size_override("font_size", 14)
+	_talent_hint.add_theme_constant_override("outline_size", 4)
+	_talent_hint.add_theme_color_override("font_outline_color", Color("101018"))
+	_hud.add_child(_talent_hint)
 	layer.add_child(toast)
 	layer.add_child(inventory)
 	inventory.setup(look)
 	inventory.order.connect(func(command: Dictionary) -> void: _orders.append(command))
 	layer.add_child(workshop)
 	workshop.order.connect(func(command: Dictionary) -> void: _craft_orders.append(command))
+	layer.add_child(talents)
+	talents.order.connect(func(command: Dictionary) -> void: _orders.append(command))
 	layer.add_child(shop)
 	shop.order.connect(func(command: Dictionary) -> void: _shop_orders.append(command))
 
@@ -262,6 +274,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.physical_keycode == KEY_F or (event.physical_keycode == KEY_ESCAPE and (workshop.visible or shop.visible)):
 		toggle_workshop()
 	elif workshop.visible or shop.visible:
+		return
+	elif event.physical_keycode == KEY_T or (event.physical_keycode == KEY_ESCAPE and talents.visible):
+		talents.visible = not talents.visible
+		inventory.visible = false
+	elif talents.visible:
 		return
 	elif event.physical_keycode == KEY_I:
 		inventory.visible = not inventory.visible
@@ -275,7 +292,7 @@ func _read_input() -> Dictionary:
 	if scripted_input.is_valid():
 		return scripted_input.call()
 	var message := InputMessage.new()
-	if inventory.visible or workshop.visible or shop.visible:
+	if inventory.visible or talents.visible or workshop.visible or shop.visible:
 		return message.to_dict()  # con la mochila abierta, el personaje se queda quieto
 	message.move_dir = Vector2(
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
@@ -309,7 +326,7 @@ func _physics_process(delta: float) -> void:
 				_dialog.show_talk(event["name"], event["line"], event["options"])
 				_talk_at = Vector2(state["player"]["position"][0], state["player"]["position"][1])
 			"level_up":
-				toast.show_level(int(event["level"]))
+				toast.show_level(int(event["level"]), event["gains"], event["pick"])
 			"inventory_denied":
 				inventory.deny(String(event["reason"]))
 			"craft_denied":
@@ -328,7 +345,9 @@ func _process(delta: float) -> void:
 	_show_inventory()
 	workshop.show_state(state["craft"])
 	shop.show_state(state["shop"])
-	_hud.visible = not (inventory.visible or workshop.visible or shop.visible)
+	talents.show_state(state["inventory"]["talents"])
+	_talent_hint.visible = state["inventory"]["talents"]["free"] > 0 and not (state["inventory"]["talents"]["offer"] as Array).is_empty()
+	_hud.visible = not (inventory.visible or talents.visible or workshop.visible or shop.visible)
 	_place_hero(delta)
 	_update_npcs(delta)
 	_daylight()

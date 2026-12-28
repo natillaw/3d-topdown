@@ -42,16 +42,13 @@ func denied(state: Dictionary) -> String:
 	return ""
 
 
-## Oro que dejan los bandidos de una vuelta entera al piso 1.
+## Oro que dejan los bandidos de una vuelta al bosque del piso 1: 21 rasos y el Capitán del Cuervo.
 func floor_gold(seed_value: int) -> int:
-	var generator: GDScript = load("res://game/world/tower_generator.gd")
-	var layout: FloorLayout = generator.generate(1, seed_value)
 	var world := CombatWorld.new()
 	world.loot_rng.seed = seed_value
-	world.load_layout(layout)
-	world.loot_rng.seed = seed_value
-	for enemy: EnemySim in world.enemies:
-		world._drop_purse(enemy)
+	for i in 22:
+		var id: StringName = &"crow_captain" if i == 0 else [&"bandit_thug", &"bandit_archer", &"bandit_swordsman"][i % 3]
+		world._drop_purse(EnemySim.new(world, id, Vector2.ZERO))
 	return world.player.gold
 
 

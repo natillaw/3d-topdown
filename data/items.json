@@ -5844,7 +5844,7 @@
 			"event_reward": 1.2
 		},
 		"gold_per_xp": 0.0,
-		"humanoid_gold": {"chance": 0.8, "min": 4, "max": 8, "boss": [20, 30]},
+		"humanoid_gold": {"chance": 0.5, "min": 3, "max": 6, "boss": [15, 25]},
 		"rarity_gates": {
 			"rare": {"floor": 5, "mult": 0.15, "bypass": ["mid_boss", "boss", "floor_chest_mid_boss", "floor_chest_boss", "chest_iron", "chest_vault"]},
 			"epic": {"floor": 8, "mult": 0.0, "bypass": ["boss", "floor_chest_boss", "chest_vault"]}
