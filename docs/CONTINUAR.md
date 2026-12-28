@@ -33,6 +33,10 @@ En `main`: primera vuelta común a las cuatro clases (pies, brazos, salida de lo
 Se mide con `tools/fluidez.tscn -- class=rogue sex=female` (patinaje, giros bruscos, pies bajo el suelo, poses congeladas).
 Segunda y tercera vuelta en `main`: combos encadenados, revés del guerrero en barrido, pies que no patinan, codos del arquero, grito con llamas bajas. Falta: el reposo del pícaro mirando abajo a la izquierda. Las evoluciones del guerrero tienen clips, pero `evolutions` está vacío en `warrior.json`: aún no se eligen.
 
+## Progreso, inventario y equipo: HECHO en `main` (28 dic)
+Guardado en `user://progress.json` (`net/progress_store.gd`), órdenes en `net/inventory_api.gd`, pantalla con la tecla I. Solo existe un set 3D (`knight`), teñido.
+En marcha en `progreso`: elegir clase, gorros y capuchas sin yelmo, armas a la vista en la ciudad y oficios (`docs/OFICIOS.md`).
+
 ## Bandido espadachín: HECHO en `main` (28 dic)
 Persigue, desvía, finta, castiga el machaque y se enfurece. Números y medidas en `docs/kits/BANDIDO.md`. Solo clic pierde con las cuatro clases.
 Fuera de meta: el mago A gana solo el 51 % (se queda sin maná); se ajusta en `mago`. Después, duelos entre clases.
