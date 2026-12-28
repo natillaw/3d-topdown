@@ -10,7 +10,7 @@ const STOPS := [
 	["combate", Vector2(30.0, 23.0), 100, true], ["capitan", Vector2(30.0, 22.0), 190, true], ["claro", Vector2(50.0, 14.0), 60, false],
 	["cofre", Vector2(27.0, 46.0), 60, false], ["salida", Vector2.ZERO, 60, false],
 ]
-const ROUTE := [Vector2(11, 45), Vector2(18, 42), Vector2(23, 39), Vector2(30, 37), Vector2(36, 36), Vector2(41, 36), Vector2(44, 31)]
+const ROUTE := [Vector2(11.5, 47), Vector2(20.5, 45), Vector2(26.5, 42.5), Vector2(32.5, 39.5), Vector2(35.5, 37), Vector2(38, 36), Vector2(41, 34), Vector2(44.5, 30), Vector2(50.5, 25.5)]
 
 var floor: Node3D
 var dir := OS.get_environment("CAPTURE_DIR")
@@ -108,6 +108,7 @@ func _top() -> void:
 
 func _walk() -> void:
 	var world: CombatWorld = floor.floor_server.world
+	world.enemies.clear()  # el paseo enseña el escenario; los combates, las paradas
 	world.player.position = (ROUTE[0] as Vector2) * 32.0
 	for i in 30:
 		await get_tree().process_frame
