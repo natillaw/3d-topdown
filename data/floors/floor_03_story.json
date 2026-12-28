@@ -1,0 +1,341 @@
+{
+	"_doc": {
+		"que_es": "Textos del piso. Los actos (quién, dónde y cuándo) están en docs/pisos/PISO_03.md; aquí solo se escribe.",
+		"quien": "who: id -> nombre en pantalla. En los diálogos, cada línea es [id de who, frase].",
+		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con E. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
+		"objetivos": "objectives.<clave>: lo que se ve arriba, 60 letras como mucho. {n} y {total} se sustituyen por el recuento; no los quites donde ya están.",
+		"avisos": "notices.<clave>: una línea que aparece unos segundos, 90 letras como mucho.",
+		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla E, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
+		"decision": "choices.<id> = {prompt, <salida>: {label (30 letras), reply}}; las salidas son las de `outcomes` del paso.",
+		"claves": {
+			"dialogs": "sabela_intro, sabela_again, inside, banners_down, ledger_read, fire_starts, at_mill, basket_ready, who_first, cell_found, exit_open",
+			"choices": "first (children, apothecary), cell (free, leave)"
+		},
+		"variantes": "Claves nuevas: dialogs.<clave>_spared / <clave>_delivered y notices.<clave>_spared / _delivered sustituyen a <clave> si la torre tiene la marca captain_spared / captain_delivered.",
+		"vuelta": "return (lo lee el pueblo, FloorStory): notice.<habitante>.<acto|done> = frase al volver (done = basta con completar el piso); props = [{kind, at:[columna, fila], deed?}] cosas que aparecen en la ciudad (kinds de client/town_props.gd)."
+	},
+	"who": {
+		"sabela": "Sabela, de la aldea",
+		"nela": "Nela Salas",
+		"gil": "Gil el Tuerto",
+		"aurel": "Aurel, el boticario",
+		"lucia": "Lucía",
+		"deserter": "Un desertor",
+		"hero": "Tú"
+	},
+	"acts": {
+		"a1": "Con el viento en contra",
+		"a2": "Dentro",
+		"a3": "El fuego",
+		"a4": "La polea"
+	},
+	"objectives": {
+		"a1_village": "Habla con la mujer de la puerta rota",
+		"a1_wind": "Averigua por dónde sopla ({n}/{total})",
+		"a1_postern": "Llega al portillo sin que te vean",
+		"a2_choose": "Dentro: elige por dónde",
+		"a2_banners": "Tumba los estandartes ({n}/{total})",
+		"a2_ledger": "Roba el libro de la cárcel",
+		"a3_flee": "Huye colina arriba: que no te alcance",
+		"a3_mill": "Refúgiate en el molino",
+		"a4_sacks": "Carga el contrapeso ({n}/{total})",
+		"a4_first": "Decide quién baja primero",
+		"a4_exit": "Baja por la cuerda"
+	},
+	"dialogs": {
+		"sabela_intro": [
+			[
+				"sabela",
+				"Se llevaron a nueve críos y al boticario. Arriba, tras la empalizada."
+			],
+			[
+				"sabela",
+				"Mi puerta la rompieron ellos. Mi hija iba detrás."
+			],
+			[
+				"sabela",
+				"Mirad las banderas: si ondean hacia vosotros, no os oyen."
+			]
+		],
+		"sabela_intro_spared": [
+			[
+				"sabela",
+				"Soltaste a quien los mandaba. No te voy a fiar ni el fuelle: sesenta de oro."
+			],
+			[
+				"sabela",
+				"Arriba está su hermana. Dice que te espera. Yo no me fío."
+			],
+			[
+				"sabela",
+				"Mirad las banderas: si ondean hacia vosotros, no os oyen."
+			]
+		],
+		"sabela_intro_delivered": [
+			[
+				"sabela",
+				"Entregaste a Salas. Toma tres frascos de mi despensa."
+			],
+			[
+				"sabela",
+				"Su lugarteniente juró cobrárselo. Vigila la espalda."
+			],
+			[
+				"sabela",
+				"Mirad las banderas: si ondean hacia vosotros, no os oyen."
+			]
+		],
+		"sabela_again": [
+			[
+				"sabela",
+				"¿Sigues aquí? El viento está cambiando."
+			]
+		],
+		"inside": [
+			[
+				"hero",
+				"Dentro. Tres estandartes y un pabellón con luz."
+			]
+		],
+		"inside_spared": [
+			[
+				"nela",
+				"El portillo está abierto. La ronda del norte no viene: la he mandado a beber."
+			],
+			[
+				"nela",
+				"Ivo dice que con esto van dos. La tercera, ya veremos."
+			]
+		],
+		"inside_delivered": [
+			[
+				"hero",
+				"Han doblado la ronda. Alguien dijo que vendrías."
+			]
+		],
+		"banners_down": [
+			[
+				"hero",
+				"Sin banderas no saben dónde juntarse."
+			]
+		],
+		"ledger_read": [
+			[
+				"hero",
+				"«Nueve pequeños, para pedir rescate. Un boticario, para curar. No soltar.»"
+			],
+			[
+				"hero",
+				"Abajo, otra letra: «Albor no paga. Avisó quien sabía la ruta.»"
+			]
+		],
+		"fire_starts": [
+			[
+				"hero",
+				"Alguien ha volcado un brasero. La hierba seca y el viento hacen lo demás."
+			]
+		],
+		"fire_starts_delivered": [
+			[
+				"gil",
+				"Ivo duerme entre rejas por tu culpa. Aquí arriba no hay rejas."
+			],
+			[
+				"gil",
+				"Si no te coge el fuego, te cojo yo."
+			]
+		],
+		"at_mill": [
+			[
+				"lucia",
+				"Somos nueve. El pequeño no quiere soltarme la falda."
+			],
+			[
+				"aurel",
+				"La cesta aguanta un viaje antes de que el fuego llegue a la cuerda. Quizá dos."
+			]
+		],
+		"basket_ready": [
+			[
+				"aurel",
+				"Con ese peso baja suave. Decide ya."
+			]
+		],
+		"who_first": [
+			[
+				"aurel",
+				"Yo sé curar esta fiebre, y abajo hay quien arde. Pero son niños."
+			],
+			[
+				"lucia",
+				"Él prometió que bajábamos primero. Lo prometió."
+			]
+		],
+		"cell_found": [
+			[
+				"deserter",
+				"Me encerraron por abrirles la jaula a dos. No me creas si no quieres."
+			],
+			[
+				"deserter",
+				"Si me dejas, no diré nada. Ni podré."
+			]
+		],
+		"exit_open": {
+			"warrior": [
+				[
+					"lucia",
+					"¿Nos enseñas a coger la espada? Cuando dejes de oler a humo."
+				]
+			],
+			"rogue": [
+				[
+					"lucia",
+					"No te hemos oído llegar. ¿Nos enseñas?"
+				]
+			],
+			"archer": [
+				[
+					"lucia",
+					"Has mirado las banderas todo el rato. ¿Qué te dicen?"
+				]
+			],
+			"mage": [
+				[
+					"lucia",
+					"¿Puedes apagar el fuego? ¿No? ¿Y encender la lumbre?"
+				]
+			]
+		}
+	},
+	"clues": {
+		"sign_banner": {
+			"name": "Mirar el estandarte",
+			"text": "Ondea hacia el barranco. Por ese lado el ruido se va con el aire."
+		},
+		"sign_dogs": {
+			"name": "Ver los perros",
+			"text": "Atados a barlovento. Huelen lo que sube, no lo que baja."
+		},
+		"ledger": {
+			"name": "Coger el libro",
+			"text": "Tapas de cuero granate. Nombres, edades y un precio al lado de cada uno."
+		}
+	},
+	"notes": {
+		"guard_log": {
+			"title": "Turno de guardia",
+			"text": "«El de los perros no duerme. El del portillo, solo duerme.»"
+		},
+		"child_drawing": {
+			"title": "Dibujo en la pared",
+			"text": "Nueve monigotes y una cesta. Abajo, un sol con cara."
+		},
+		"garrick_3": {
+			"title": "Atado al aspa",
+			"text": "«Simón Rey. Contaba chistes malos para que no oyéramos el viento. —G.»",
+			"knows": {
+				"flag": "heard_twelve",
+				"from": "gate_guard_a",
+				"text": "Tercer nombre de los doce de Bram. Alguien los va dejando donde pasó."
+			}
+		},
+		"mill_marks": {
+			"title": "Marcas en la muela",
+			"text": "Rayas de contar días. Paran en veintiuno."
+		}
+	},
+	"choices": {
+		"first": {
+			"prompt": "La cuerda humea. Un viaje seguro, y luego el que se pueda.",
+			"children": {
+				"label": "Primero los niños",
+				"reply": "Bajan apretados. El boticario sale después, con las manos quemadas."
+			},
+			"apothecary": {
+				"label": "Primero el boticario",
+				"reply": "Él baja y prepara abajo. Los pequeños esperan tosiendo, y bajan."
+			}
+		},
+		"cell": {
+			"prompt": "La cerradura está oxidada. Él no mira.",
+			"free": {
+				"label": "Abrirle",
+				"reply": "No te pediré perdón por lo de antes. Me voy a pedirlo a quien toca."
+			},
+			"leave": {
+				"label": "Dejarlo encerrado",
+				"reply": "Ya. Cierra al menos la de arriba, que entra frío."
+			}
+		}
+	},
+	"notices": {
+		"act_done": "El viento cambia.",
+		"seen": "¡Te han visto!",
+		"camp_alerted": "Suena el tambor: se juntan bajo los estandartes.",
+		"ambush": "¡Fuego en la hierba!",
+		"ambush_delivered": "¡Emboscada! Son los de Salas.",
+		"banner_down": "Cae un estandarte.",
+		"checkpoint": "Avance guardado.",
+		"secret_found": "Un rincón que no sale en ningún mapa."
+	},
+	"return": {
+		"notice": {
+			"tavern": {
+				"done": "Desde hoy abro de noche: hay gente nueva que no duerme.",
+				"freed_children_first": "Nueve bocas nuevas. He puesto leche en la carta, no preguntes."
+			},
+			"child": {
+				"freed_children_first": "¡Son nueve! Ya somos diez y yo mando, que llegué antes.",
+				"freed_apothecary_first": "Los de la colina tosen. No me dejan jugar con ellos todavía."
+			},
+			"alchemist": {
+				"freed_apothecary_first": "Aurel ha puesto frascos donde yo tenía los míos. Vamos a discutir.",
+				"freed_children_first": "El boticario no puede coger ni una cuchara. Las manos."
+			},
+			"gate_guard_a": {
+				"done": "Ese estandarte lo he visto ondear demasiado. Que se quede ahí, caído.",
+				"left_prisoner": "Dicen que quedó alguien en un sótano. No pregunto."
+			},
+			"guild": {
+				"freed_prisoner": "Un desertor pide trabajo y dice que le abriste. Lo tengo barriendo.",
+				"left_prisoner": "Falta un testigo que pudo contar quién avisaba."
+			},
+			"hunter": {
+				"left_prisoner": "La colina aún humea. Quien quedara abajo ya no llama."
+			}
+		},
+		"props": [
+			{
+				"kind": "trophy",
+				"at": [
+					45,
+					34
+				]
+			},
+			{
+				"kind": "lantern",
+				"at": [
+					61,
+					45
+				]
+			},
+			{
+				"kind": "newcomers",
+				"at": [
+					37,
+					28
+				],
+				"deed": "freed_children_first"
+			},
+			{
+				"kind": "apothecary",
+				"at": [
+					37,
+					28
+				],
+				"deed": "freed_apothecary_first"
+			}
+		]
+	}
+}

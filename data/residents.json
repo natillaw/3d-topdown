@@ -167,7 +167,7 @@
 				]
 			},
 			"hours": "day",
-			"sleeping": "El puesto de fruta esta cubierto con una lona. Su duena vuelve al amanecer."
+			"sleeping": "El puesto de fruta está cubierto con una lona. Su dueña vuelve al amanecer."
 		},
 		{
 			"id": "hunter",
@@ -369,13 +369,13 @@
 				"¡Mi botiquin! Gracias por traerlo de vuelta... o por guardarlo. Hoy me hace más falta que a ti."
 			],
 			"cache": {
-				"label": "Botiquin de Lysa",
+				"label": "Botiquín de Lysa",
 				"note": "Vendas, un frasco medio vacío y una nota: 'Cura primero a quien sube, luego al que baja. -Lysa'"
 			}
 		},
 		{
 			"id": "tob",
-			"name": "Tob, cartografo de un mundo sin norte",
+			"name": "Tob, cartógrafo de un mundo sin norte",
 			"cell": [
 				45,
 				32
@@ -457,7 +457,7 @@
 		},
 		{
 			"id": "grix",
-			"name": "Grix, ingeniero de las galerias",
+			"name": "Grix, ingeniero de las galerías",
 			"cell": [
 				48,
 				44

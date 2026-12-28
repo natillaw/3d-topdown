@@ -3,6 +3,9 @@ extends RefCounted
 ## Lo que el pueblo lee de la historia de un piso (data/floors/floor_NN_story.json): qué dicen en Albor al volver y qué
 ## notas entiende mejor quien habló antes. Los diálogos del propio piso los pasa net/floor_acts.gd.
 
+## Pisos con historia escrita.
+const WRITTEN := 3
+
 static var _cache: Dictionary = {}
 
 
@@ -27,19 +30,44 @@ static func note(id: String, flags: Dictionary, floor_number := 1) -> Dictionary
 	return {"title": spec["title"], "text": text, "known": known}
 
 
-## [[id de frase, texto]] de lo que dice ese habitante al volver del piso: cada maestro según sea el tuyo o no,
-## y quien se haya enterado de lo que hiciste con el capitán.
+## [[id de frase, texto, piso]] de lo que dice ese habitante al volver de cada piso escrito: los maestros según sea el tuyo
+## o no, lo que se dice de haberlo completado ("done") y de lo que hiciste allí.
 static func return_lines(town: TownMind, id: String, tower: TowerState) -> Array:
 	var out: Array = []
-	if not tower.has_flag(TownMind.RESCUE_FLAG) or tower.has_flag("sub_" + id):
+	if tower.has_flag("sub_" + id):
 		return out
-	var back: Dictionary = data().get("return", {})
-	var master: Dictionary = back.get("masters", {}).get(id, {})
-	if not master.is_empty():
-		var side := "own" if id == town.master() else "other"
-		out.append(["s1:%s:%s" % [id, side], master[side]])
-	var reactions: Dictionary = master if not master.is_empty() else back.get("notice", {}).get(id, {})
-	for deed: String in ["spared_captain", "delivered_captain"]:
-		if reactions.has(deed) and not town.mind(id).remembers(deed).is_empty():
-			out.append(["s1:%s:%s" % [id, deed], reactions[deed]])
+	for n in range(1, WRITTEN + 1):
+		if not _back_from(n, tower):
+			continue
+		var back: Dictionary = data(n).get("return", {})
+		var master: Dictionary = back.get("masters", {}).get(id, {})
+		if not master.is_empty():
+			var side := "own" if id == town.master() else "other"
+			out.append(["s%d:%s:%s" % [n, id, side], master[side], n])
+		var said: Dictionary = master if not master.is_empty() else back.get("notice", {}).get(id, {})
+		for key: String in said:
+			if key == "own" or key == "other":
+				continue
+			if key == "done" or _did(tower, key, n):
+				out.append(["s%d:%s:%s" % [n, id, key], said[key], n])
 	return out
+
+
+## Las cosas que quedan a la vista en la ciudad: [{kind, at}].
+static func return_props(tower: TowerState) -> Array:
+	var out: Array = []
+	for n in range(1, WRITTEN + 1):
+		if not _back_from(n, tower):
+			continue
+		for prop: Dictionary in data(n).get("return", {}).get("props", []):
+			if not prop.has("deed") or _did(tower, prop["deed"], n):
+				out.append({"kind": prop["kind"], "at": prop["at"]})
+	return out
+
+
+static func _back_from(floor_number: int, tower: TowerState) -> bool:
+	return tower.has_flag(TownMind.RESCUE_FLAG) if floor_number == 1 else tower.is_completed(floor_number)
+
+
+static func _did(tower: TowerState, deed: String, floor_number: int) -> bool:
+	return tower.memory.deeds.any(func(d: Dictionary) -> bool: return String(d["id"]) == deed and int(d["floor"]) == floor_number)
