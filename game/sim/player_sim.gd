@@ -257,7 +257,7 @@ var _force_crit: bool = false
 signal block_ended()
 signal attack_parried(source_position: Vector2)
 ## Huecos de la clase que se desbloquean por nivel (solo clases con `slot_gates`).
-const SLOT_UNLOCK := {"S1": 2, "S2": 4, "S3": 8, "ULTIMATE": 6}
+const SLOT_UNLOCK := {"S1": 1, "S2": 1, "S3": 2, "ULTIMATE": 6}
 var _stance_spent: bool = false
 var _slot_prev: Dictionary = {}
 var _actions: Dictionary = {}

@@ -7,12 +7,12 @@
 	"controls_title": "Cómo se juega",
 	"controls": [
 		"W A S D · moverse",
-		"E · hablar y entrar",
-		"F · taller o tienda",
+		"F · hablar, entrar, coger, taller y tienda",
 		"I · mochila   T · talentos   J · encargos",
 		"Esc · cerrar, y luego el menú",
 		"En la Torre: clic ataca, clic derecho defiende,",
-		"Q E R son tus habilidades"
+		"Q y E son tus habilidades; la R, al nivel 2,",
+		"1 2 3 pociones y comida"
 	],
 	"close": "Entendido"
 }

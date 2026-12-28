@@ -20,7 +20,7 @@
 		},
 		{
 			"title": "El Cuervo",
-			"text": "Algo se agita en los primeros pisos. Una banda de saqueadores, el Cuervo, lleva años acampando en el Bosque, con el mando de un antiguo capitán llamado Garrick Mano Negra. Se visten de granate, asaltan a los Despiertos y roban lo que la Torre escupe. Las bestias del Bosque huyen de ellos o los siguen. El Gremio de Aventureros paga bien a quien los detenga, y el herrero Brann, la alquimista Mira, el carpintero Tomas y la sastre Lena fabricarán lo que haga falta para el que traiga materiales."
+			"text": "Algo se agita en los primeros pisos. Una banda de saqueadores, el Cuervo, lleva años acampando en el Bosque, con el mando de un antiguo capitán llamado Garrick Mano Negra. Se visten de granate, asaltan a los Despiertos y roban lo que la Torre escupe. Las bestias del Bosque huyen de ellos o los siguen. El Gremio de Aventureros paga bien a quien los detenga, y el herrero Brann, la alquimista Mira, el carpintero Tomás y la sastre Lena fabricarán lo que haga falta para el que traiga materiales."
 		},
 		{
 			"title": "Tu historia",
@@ -101,10 +101,10 @@
 			"Mira: \"Con Garrick fuera, los relicarios me dan miedo y me dan ganas. Solo voy a olerlos.\""
 		],
 		"carpenter": [
-			"Tomas: \"Arcos, bastones, cuchillos. Madera que aguanta la Torre es madera que ha visto cosas.\"",
-			"Tomas: \"Un leñador me contó que las hachas del sendero llevan el nombre raspado. Mala señal.\"",
-			"Tomas: \"Hice los postes de la Vigía, hace años. Ahora el Cuervo los usa de empalizada.\"",
-			"Tomas: \"Si el bosque calla, será por algo bueno. Esta vez creo que sí.\""
+			"Tomás: \"Arcos, bastones, cuchillos. Madera que aguanta la Torre es madera que ha visto cosas.\"",
+			"Tomás: \"Un leñador me contó que las hachas del sendero llevan el nombre raspado. Mala señal.\"",
+			"Tomás: \"Hice los postes de la Vigía, hace años. Ahora el Cuervo los usa de empalizada.\"",
+			"Tomás: \"Si el bosque calla, será por algo bueno. Esta vez creo que sí.\""
 		],
 		"tailor": [
 			"Lena: \"Cuero curtido y tela limpia. Que tu ropa sea lo único sencillo de tu vida, Despierto.\"",

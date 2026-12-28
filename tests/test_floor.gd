@@ -5,7 +5,7 @@ extends SceneTree
 
 const FloorServer := preload("res://net/floor_server.gd")
 const Sim := preload("res://tests/sim_enemies.gd")
-const PATH := "user://test_floor_progress.json"
+var PATH := "user://test_floor_%s.json" % "_".join(OS.get_cmdline_user_args())  # cada proceso, la suya
 var failures := 0
 
 
@@ -92,6 +92,7 @@ func _initialize() -> void:
 	_test_talents()
 	_test_story()
 	_test_finish()
+	_test_mercy()
 	var args := OS.get_cmdline_user_args()
 	for hero: String in (args[0].split(",") if args else PackedStringArray(["warrior", "rogue", "mage", "archer"])):
 		_test_bot(hero, 2 if hero in ["rogue", "archer"] else 1)
@@ -185,6 +186,27 @@ func _test_story() -> void:
 	captain.health = captain.max_health * 0.4
 	events.append_array(server.tick(input())["events"])
 	check(events.filter(func(e: Dictionary) -> bool: return e["t"] == "dialog").size() == 2, "el capitán habla al empezar y a media vida")
+
+
+## Red de seguridad: cada derrota ante Ivo le quita vida, con un tope, y se recuerda al volver.
+func _test_mercy() -> void:
+	DirAccess.remove_absolute(PATH)
+	var server := FloorServer.new(1, {"save_path": PATH})
+	var captain: EnemySim = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain")[0]
+	var full := captain.max_health
+	for i in 6:
+		server.world.player.position = captain.position + Vector2(-100, 60)
+		captain._aggro(false)
+		server.tick(input())
+		server.world.player.take_damage(100000.0, captain.position, false)
+		for t in 200:
+			server.tick(input())
+		if i == 0:
+			check(is_equal_approx(captain.health, full * 0.88), "vencido una vez, Ivo vuelve con un 12 % menos")
+	check(is_equal_approx(captain.health, full * 0.5), "como mucho, hasta la mitad")
+	var again := FloorServer.new(1, {"save_path": PATH})
+	var same: EnemySim = again.world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain")[0]
+	check(is_equal_approx(same.max_health, full * 0.5), "y se recuerda al volver a entrar")
 
 
 func _step_objects(server: RefCounted, step: String) -> Array:
@@ -448,5 +470,5 @@ func _test_bot(hero: String, seed_value: int) -> void:
 	var captain_dead: bool = server.finished() and server.deed == ["spared_captain", "delivered_captain"][seed_value % 2]
 	print("  %s: nivel %d -> %d, %.1f min (%.1f peleando), %.0f m andados, muertes %d %s" % [hero, start_level, me.level,
 			ticks / 3600.0, fighting / 3600.0, walked / 40.0, total, deaths])
-	check(stuck.is_empty() and captain_dead and total <= 8 and captain_level >= 2,
+	check(stuck.is_empty() and captain_dead and total <= 3 and captain_level >= 2,
 			"%s nuevo completa el piso (capitán a nivel %d, decisión tomada), %d muertes" % [hero, captain_level, total])

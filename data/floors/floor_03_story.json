@@ -2,10 +2,10 @@
 	"_doc": {
 		"que_es": "Textos del piso. Los actos (quién, dónde y cuándo) están en docs/pisos/PISO_03.md; aquí solo se escribe.",
 		"quien": "who: id -> nombre en pantalla. En los diálogos, cada línea es [id de who, frase].",
-		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con E. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
+		"dialogos": "dialogs.<clave>: lista de líneas, o un objeto con las cuatro clases (warrior, rogue, archer, mage) cuando cambia según el maestro del héroe. Se pasa de línea con F. Frases de 140 letras como mucho; 6 líneas como mucho por diálogo.",
 		"objetivos": "objectives.<clave>: lo que se ve arriba, 60 letras como mucho. {n} y {total} se sustituyen por el recuento; no los quites donde ya están.",
 		"avisos": "notices.<clave>: una línea que aparece unos segundos, 90 letras como mucho.",
-		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla E, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
+		"pistas_y_notas": "clues.<clave> = {name (lo que dice la tecla F, 30 letras), text}. notes.<clave> = {title, text de 400 letras como mucho}.",
 		"decision": "choices.<id> = {prompt, <salida>: {label (30 letras), reply}}; las salidas son las de `outcomes` del paso.",
 		"claves": {
 			"dialogs": "sabela_intro, sabela_again, inside, banners_down, ledger_read, fire_starts, at_mill, basket_ready, who_first, cell_found, exit_open",
