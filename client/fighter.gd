@@ -385,8 +385,7 @@ func face_to(direction: Vector2, sharp := false) -> void:
 
 ## Andando de lado con el arco no hay pausa de impacto: la pose se quedaba quieta mientras el cuerpo seguía y patinaba.
 func hitstop(seconds: float) -> void:
-	# El mago pega de lejos: congelarlo mientras corre solo lo hacía patinar.
-	if (strafing or class_id == "mage") and _velocity.length() > 0.5:
+	if strafing and _velocity.length() > 0.5:
 		return
 	super(seconds)
 
