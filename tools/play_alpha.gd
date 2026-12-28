@@ -413,9 +413,9 @@ func _play_floor(floor: Node, opened: int) -> bool:
 			await _press("T")
 			await _wait(10)
 			await _shoot("piso_talentos")
-			var panel = floor.level_ui.panel
-			if panel._cards[0].is_visible_in_tree():
-				await _click(panel._cards[0].get_global_rect().get_center())
+			var pick := _find_button("Elegir")
+			if pick != null:
+				await _click(pick.get_global_rect().get_center())
 				await _wait(10)
 				await _shoot("piso_talento_cogido")
 			await _press("T")
@@ -467,6 +467,7 @@ func _play_floor(floor: Node, opened: int) -> bool:
 			path = []
 			var view: Dictionary = sim._look(server, target, {})
 			data = bot.act(me, view) if _class == "archer" else bot.act(me, view, Sim.DT)
+			data["at"] = target.position  # el cursor, sobre el enemigo (los hechizos caen donde está)
 		else:
 			if target != null:
 				at = target.position
@@ -508,7 +509,8 @@ func _drive(floor: Node, me: PlayerSim, data: Dictionary) -> void:
 	var aim := Vector2(data["aim_dir"][0], data["aim_dir"][1])
 	var actions: Dictionary = data["actions"]
 	if aim != Vector2.ZERO:
-		var point := me.position + aim.normalized() * 120.0
+		var reach: float = me.position.distance_to(data["at"]) if data.has("at") else 120.0
+		var point := me.position + aim.normalized() * maxf(reach, 40.0)
 		_mouse(floor.camera.unproject_position(Vector3(point.x, 0.0, point.y) / 40.0))
 	_hold_button(MOUSE_BUTTON_LEFT, actions.get("basic", false))
 	_hold_button(MOUSE_BUTTON_RIGHT, actions.get("dodge", false))
