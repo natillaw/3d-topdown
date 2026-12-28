@@ -229,7 +229,7 @@ func _initialize() -> void:
 	point = foe.position + Vector2.RIGHT * 1.6 * M
 	var gap: float = foe.position.distance_to(point)
 	var mark: Array = []
-	var toward := foe.position.direction_to(point)
+	var toward: Vector2 = foe.position.direction_to(point)
 	for i in 54:
 		run(TICK, {"s2": true} if i < 3 else {}, TICK)
 		if mark.is_empty():
