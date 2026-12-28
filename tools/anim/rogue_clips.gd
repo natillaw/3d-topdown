@@ -17,6 +17,8 @@ const AFTER := {
  "rog_death": "rog_stagger",
 }
 
+const RISE := 0.62  # cuánto se hunde la cadera respecto a lo escrito en las claves
+
 const GUARD := {
 	"root": [0, 0], "hip": [0, -0.20, 0], "hipr": [10, -20, 0], "chest": [26, -12, 0], "head": [2, 8, 0],
 	"fl": [0.19, 0.24, 10, 20, 0], "fr": [-0.22, -0.20, -40, 34, 0],
@@ -42,6 +44,12 @@ static func all() -> Dictionary:
 	_body(clips)
 	for id: String in clips:
 		var clip: Dictionary = clips[id]
+		if not id in ["rog_roll", "rog_opened", "rog_death"]:  # agazapado sobre las puntas, sin llegar a arrodillarse
+			for row: Array in clip["keys"]:
+				if row[1].has("hip"):
+					var hip: Array = row[1]["hip"].duplicate()
+					hip[1] = float(hip[1]) * RISE
+					row[1]["hip"] = hip
 		clip["reverse_l"] = true
 		clip["tip"] = 0.56  # largo de dagger.glb
 		if AFTER.has(id):
@@ -57,15 +65,18 @@ static func all() -> Dictionary:
 
 static func _move(c: Dictionary) -> void:
 	# Quieto: rebota sobre las puntas y cambia el peso de pie; las hojas nunca se paran.
-	c["rog_idle"] = {"length": 1.6, "loop": true, "upper": true, "keys": [
+	c["rog_idle"] = {"length": 1.2, "loop": true, "upper": true, "keys": [
 		[0.0, guard()],
-		[0.4, {"hip": [0.035, -0.235, 0.01], "hipr": [12, -24, 3], "chest": [28, -10, 0], "head": [2, 4, 0],
-				"hr": [-32, -44, 0.66], "br": [2, -4], "hl": [22, -27, 0.60], "bl": [122, -22]}],
-		[0.8, {"hip": [0.0, -0.19, 0.0], "hipr": [9, -19, 0], "chest": [24, -13, 0], "hr": [-28, -38, 0.68], "br": [10, 10],
-				"hl": [26, -32, 0.60], "bl": [112, -32]}],
-		[1.2, {"hip": [-0.035, -0.235, -0.01], "hipr": [12, -16, -3], "chest": [28, -16, 0], "head": [3, 12, 0],
-				"hr": [-33, -43, 0.64], "br": [0, 2], "hl": [21, -28, 0.58], "bl": [126, -26]}],
-		[1.6, guard()],
+		[0.15, {"hip": [0.04, -0.34, 0.01], "chest": [30, -10, 0], "hr": [-38, -52, 0.62], "br": [-6, -14], "hl": [21, -34, 0.60], "bl": [126, -36]}],
+		[0.30, {"hip": [0.07, -0.13, 0.01], "hipr": [9, -26, 4], "chest": [22, -8, 2], "head": [1, 4, 0], "hr": [-22, -24, 0.74], "br": [26, 16],
+				"hl": [28, -24, 0.64], "bl": [108, -16]}],
+		[0.45, {"hip": [0.03, -0.34, 0.0], "chest": [30, -12, 0]}],
+		[0.60, {"hip": [0.0, -0.14, 0.0], "hipr": [9, -19, 0], "chest": [23, -13, 0], "hr": [-27, -36, 0.70], "br": [22, 16], "hl": [30, -28, 0.62], "bl": [104, -28]}],
+		[0.75, {"hip": [-0.04, -0.34, -0.01], "chest": [30, -15, 0]}],
+		[0.90, {"hip": [-0.07, -0.13, -0.01], "hipr": [9, -13, -4], "chest": [22, -18, -2], "head": [3, 14, 0], "hr": [-40, -28, 0.60], "br": [-10, 18],
+				"hl": [20, -24, 0.60], "bl": [132, -18]}],
+		[1.05, {"hip": [-0.03, -0.34, 0.0], "chest": [30, -14, 0]}],
+		[1.20, guard()],
 	]}
 	# Carrera: muy inclinado, brazos atrás con las hojas rozando el aire, zancada larga y sobre las puntas. Las
 	# zancadas salen de la misma receta que las del guerrero (en 0 pisa el pie izquierdo).

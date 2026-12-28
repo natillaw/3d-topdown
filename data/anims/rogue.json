@@ -3,9 +3,9 @@
 	"library": "res://assets/models/anims/rogue_%s.res",
 	"clips": {
 		"rog_idle": {
-			"length": 1.6,
+			"length": 1.2,
 			"loop": true,
-			"chain": 1.6,
+			"chain": 1.2,
 			"upper": true,
 			"grip": 0.0
 		},
@@ -428,7 +428,7 @@
 				0.15,
 				0.18
 			],
-			"reach": 0.68,
+			"reach": 0.66,
 			"chain": 0.38,
 			"upper": false,
 			"grip": 0.0

@@ -111,11 +111,7 @@ func make_projectile(data: Dictionary) -> Node3D:
 	blade.rotation.x = PI / 2.0
 	blade.scale = Vector3.ONE * 1.3
 	holder.add_child(blade)
-	fx.art.trail(func() -> Array:
-			if not is_instance_valid(blade) or not blade.is_inside_tree():
-				return []
-			var xf := blade.global_transform
-			return [xf * Vector3(-0.02, -0.05, 0), xf * Vector3(0.02, 0.42, 0)], VIOLET, 0.35)
+	_wake(blade.find_children("*", "MeshInstance3D", true, false)[0], Vector3(-0.02, -0.05, 0), Vector3(0.02, 0.42, 0), VIOLET, 0.35)
 	return holder
 
 
@@ -162,11 +158,18 @@ func _clip(clip: String, at: float) -> void:
 func _trail(blade: MeshInstance3D, ramp: Array, seconds: float) -> void:
 	if not is_instance_valid(blade):
 		return
+	_wake(blade, Vector3(0, 0.12, 0), Vector3(0, 0.56, 0), ramp, seconds)
+
+
+## Estela de una hoja. Guarda su número y no el nodo: la daga puede desaparecer antes que la estela.
+func _wake(blade: Node3D, from: Vector3, to: Vector3, ramp: Array, seconds: float) -> void:
+	var id := blade.get_instance_id()
 	fx.art.trail(func() -> Array:
-			if not is_instance_valid(blade):
+			var node := instance_from_id(id) as Node3D
+			if node == null or not node.is_inside_tree():
 				return []
-			var xf := blade.global_transform
-			return [xf * Vector3(0, 0.12, 0), xf * Vector3(0, 0.56, 0)], ramp, seconds)
+			var xf := node.global_transform
+			return [xf * from, xf * to], ramp, seconds)
 
 
 func _strike(e: Dictionary) -> void:
@@ -185,7 +188,7 @@ func _strike(e: Dictionary) -> void:
 		"rog_throat":
 			fx.art.slash(feet + Vector3.UP * 1.15 + dir * 0.25, dir, reach + 0.45, 170.0, VIOLET, false, 0.12, 0.26)
 			fx.art.slash(feet + Vector3.UP * 1.18 + dir * 0.25, dir, reach + 0.25, 150.0, STEEL, false, 0.12, 0.18)
-			fx.shake(0.04)
+			fx.shake(0.08)
 		"rog_m2", "rog_anchor_dash":
 			var from := Vector3(e["pos"][0] * PX, feet.y, e["pos"][1] * PX)
 			_puff(from, 1.1)
