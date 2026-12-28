@@ -19,6 +19,13 @@ const WARM := Color(1.0, 0.68, 0.36)
 ## La gente de cada escena (solo se ve; no se habla con ella): rutina de data/npc_life.json, sitio [x, z] en metros
 ## desde el centro, hacia dónde mira (grados) y ropa con la paleta de ArtKit.
 const FIGURES := {
+	"newcomers": [
+		["extra_dance_b", -0.45, 0.3, 80, "child", ["roof", "wall", "leather"]],
+		["extra_toast_b", 0.45, 0.35, -90, "child", ["water_deep", "dirt", "wood"]],
+	],
+	"apothecary": [
+		["extra_stand", 0.0, -0.55, 0, "male", ["flower_white", "leaves", "wood"]],
+	],
 	"party": [
 		["extra_dance_a", -1.55, 1.7, 90, "female", ["flower_red", "flower_yellow", "leather"]],
 		["extra_dance_b", -0.65, 1.7, -90, "male", ["holy_deep", "wall", "wood"]],
@@ -160,6 +167,46 @@ func _shape(kit: Kit, kind: String) -> void:
 	match kind:
 		"party":
 			_party(kit)
+		"goods":  # el género de Orla, recién bajado de la barcaza
+			for spot: Vector3 in [Vector3(-0.3, 0.2, 0), Vector3(0.2, 0.2, 0.15), Vector3(-0.05, 0.56, 0.05)]:
+				kit.box(spot, Vector3(0.4, 0.4, 0.4), PALE)
+				kit.box(spot, Vector3(0.43, 0.07, 0.43), WOOD)
+			_barrel(kit, Vector3(0.7, 0, -0.1))
+			for i in 3:
+				kit.cyl(Vector3(-0.7, 0.05 + i * 0.13, 0.2 - i * 0.05), 0.07, 0.07, 0.6, [RED, BLUE, GREEN][i], 8, 0, Basis(Vector3.BACK, PI / 2))
+		"honey":  # mesa con tarros de miel y una colmena de paja
+			_table(kit, Vector3.ZERO, 1.0)
+			for i in 6:
+				kit.cyl(Vector3(-0.38 + i * 0.13, 0.5, 0.1 - (i % 2) * 0.16), 0.055, 0.055, 0.15, Color("e8a52c"), 8, Kit.Kind.GLOW if i == 2 else 0)
+				kit.cyl(Vector3(-0.38 + i * 0.13, 0.65, 0.1 - (i % 2) * 0.16), 0.06, 0.06, 0.04, CLOTH, 8)
+			for i in 4:
+				kit.ball(Vector3(0.8, 0.12 + i * 0.14, 0), Vector3(0.26 - i * 0.045, 0.1, 0.26 - i * 0.045), Color("d9a84a"), 0.05, 1)
+		"burnt_hive":  # lo que queda: una colmena tiznada sobre un tocón y ceniza
+			kit.cyl(Vector3.ZERO, 0.3, 0.26, 0.35, DARK, 9)
+			for i in 4:
+				kit.ball(Vector3(0, 0.45 + i * 0.13, 0), Vector3(0.24 - i * 0.04, 0.09, 0.24 - i * 0.04), Color("3a2c22"), 0.2, 1)
+			for i in 9:
+				kit.ball(Vector3(kit.rng.randf_range(-0.6, 0.6), 0.03, kit.rng.randf_range(-0.4, 0.6)), Vector3(0.11, 0.04, 0.1), DARK, 0.3, 0)
+		"trophy":  # el estandarte del Cuervo, clavado boca abajo
+			kit.cyl(Vector3(0, 0, 0), 0.05, 0.05, 1.5, WOOD, 6, 0, Basis(Vector3.BACK, 0.18))
+			kit.box(Vector3(-0.05, 0.85, 0.04), Vector3(0.6, 0.8, 0.03), Color("7d1f2a"), Basis(Vector3.BACK, 0.18))
+			kit.ball(Vector3(-0.04, 0.82, 0.07), Vector3(0.13, 0.09, 0.02), DARK, 0.2, 0)
+			for x: float in [-0.35, 0.25]:
+				_sack(kit, Vector3(x, 0, 0.15))
+		"newcomers":  # la peonza y la manta de los críos nuevos
+			kit.box(Vector3(0, 0.015, 0.35), Vector3(1.3, 0.02, 0.9), BLUE)
+			kit.ball(Vector3(0.0, 0.1, 0.4), Vector3(0.09, 0.09, 0.09), RED, 0.0, 1)
+			for i in 3:
+				kit.box(Vector3(-0.35 + i * 0.13, 0.07, 0.6), Vector3(0.1, 0.1, 0.1), [FLAME, GREEN, RED][i])
+		"apothecary":  # puesto de Aurel: mostrador, frascos y hierbas colgadas
+			_table(kit, Vector3.ZERO, 1.1)
+			for i in 6:
+				kit.cyl(Vector3(-0.42 + i * 0.17, 0.5, 0.05), 0.045, 0.045, 0.12 + (i % 3) * 0.04, [GREEN, BLUE, RED][i % 3], 7)
+			for x: float in [-0.6, 0.6]:
+				kit.cyl(Vector3(x, 0, -0.2), 0.035, 0.035, 1.5, WOOD, 6)
+			kit.box(Vector3(0, 1.5, -0.2), Vector3(1.25, 0.04, 0.04), WOOD)
+			for i in 5:
+				kit.ball(Vector3(-0.45 + i * 0.22, 1.34, -0.2), Vector3(0.06, 0.15, 0.06), GREEN, 0.25, 0)
 		"candles":
 			for i in 9:
 				var at := Vector3(cos(i * 0.7) * 0.45, 0, sin(i * 0.7) * 0.45)

@@ -5,8 +5,8 @@
 			"id": "slime",
 			"name": "Limo",
 			"tier": 1,
-			"role": "Melee lento",
-			"description": "Lento y predecible. Un golpe frontal con aviso largo: ideal para aprender a leer el telegraph.",
+			"role": "Salta y se parte",
+			"description": "Se hincha antes de saltar. Al morir se parte en dos pequeños, y si lo aporreas sin mirar, revienta a su alrededor.",
 			"stats": {
 				"health": 90,
 				"speed": 53,
@@ -16,8 +16,11 @@
 				"xp": 20
 			},
 			"ai": {
-				"aggro_range": 190,
-				"leash": 1.6
+				"aggro_range": 200,
+				"leash": 1.6,
+				"pack": true,
+				"retaliate": 3,
+				"wait_distance": 80
 			},
 			"respawn_seconds": 8,
 			"sprite": {
@@ -29,24 +32,103 @@
 			},
 			"attacks": [
 				{
-					"id": "smash",
-					"shape": "cone",
-					"range": 42,
-					"arc": 100,
-					"windup": 0.75,
-					"active": 0.1,
-					"recovery": 0.6,
-					"cooldown": 1.4,
-					"damage_mult": 1,
-					"trigger_range": 36,
+					"id": "hop",
+					"shape": "circle",
+					"windup": 0.8,
+					"active": 0.35,
+					"recovery": 0.9,
+					"cooldown": 2.2,
+					"damage_mult": 1.0,
+					"trigger_range": 110,
+					"range": 34,
+					"leap": 34,
 					"weight": 1
+				},
+				{
+					"id": "pulse",
+					"shape": "circle",
+					"windup": 0.55,
+					"active": 0.12,
+					"recovery": 0.9,
+					"cooldown": 3.0,
+					"damage_mult": 0.9,
+					"trigger_range": 60,
+					"range": 52,
+					"weight": 1,
+					"special": true,
+					"on_hit": [
+						{
+							"id": "knockback",
+							"duration": 0.2,
+							"strength": 90
+						}
+					]
 				}
 			],
 			"materials": {
 				"gel": 0.6,
 				"essence": 0.35
 			},
-			"plural": "Limos"
+			"plural": "Limos",
+			"floors": {
+				"1": {
+					"health": 1.0,
+					"damage": 0.8,
+					"speed": 55
+				}
+			},
+			"on_death": {
+				"split": {
+					"id": "slime_small",
+					"count": 2,
+					"apart": 52
+				}
+			}
+		},
+		{
+			"id": "slime_small",
+			"name": "Limo pequeño",
+			"tier": 1,
+			"role": "Cría de limo",
+			"description": "Lo que queda al partir un limo: poca cosa, pero son dos.",
+			"stats": {
+				"health": 28,
+				"speed": 74,
+				"radius": 8,
+				"damage": 7,
+				"armor": 0,
+				"xp": 4
+			},
+			"ai": {
+				"aggro_range": 220,
+				"leash": 2.0,
+				"pack": true,
+				"wait_distance": 70
+			},
+			"respawn_seconds": 0,
+			"sprite": {
+				"sheet": "res://assets/pixel/enemies/spritepilot_creatures/32px/slime-32px_strip10.png",
+				"frame": 32,
+				"frames": 10,
+				"fps": 8,
+				"scale": 0.7
+			},
+			"attacks": [
+				{
+					"id": "hop",
+					"shape": "circle",
+					"windup": 0.6,
+					"active": 0.28,
+					"recovery": 0.7,
+					"cooldown": 1.8,
+					"damage_mult": 1.0,
+					"trigger_range": 80,
+					"range": 24,
+					"leap": 20,
+					"weight": 1
+				}
+			],
+			"plural": "Limos pequeños"
 		},
 		{
 			"id": "bat",
@@ -100,8 +182,8 @@
 			"id": "spider",
 			"name": "Araña",
 			"tier": 1,
-			"role": "Zona y salto",
-			"description": "Alterna una explosión alrededor de sí misma (hay que alejarse) con un salto frontal estrecho (hay que apartarse).",
+			"role": "Tela y salto de lado",
+			"description": "Rápida y frágil: escupe tela que frena, rodea y salta desde el lado. Hay que moverse.",
 			"stats": {
 				"health": 110,
 				"speed": 72,
@@ -111,8 +193,15 @@
 				"xp": 28
 			},
 			"ai": {
-				"aggro_range": 220,
-				"leash": 1.6
+				"aggro_range": 240,
+				"leash": 1.8,
+				"pack": true,
+				"wait_distance": 110,
+				"skitter": {
+					"distance": 100,
+					"before_pounce": 1.1,
+					"web_from": 70
+				}
 			},
 			"respawn_seconds": 8,
 			"sprite": {
@@ -124,36 +213,48 @@
 			},
 			"attacks": [
 				{
-					"id": "burst",
-					"shape": "circle",
-					"range": 58,
-					"windup": 0.9,
+					"id": "web",
+					"shape": "projectile",
+					"windup": 0.6,
 					"active": 0.1,
-					"recovery": 0.7,
-					"cooldown": 2.2,
-					"damage_mult": 1,
-					"trigger_range": 50,
-					"weight": 1
-				},
-				{
-					"id": "pounce",
-					"shape": "cone",
-					"range": 92,
-					"arc": 40,
-					"windup": 0.5,
-					"active": 0.1,
-					"recovery": 0.5,
-					"cooldown": 2,
-					"damage_mult": 0.8,
-					"trigger_range": 86,
+					"recovery": 0.45,
+					"cooldown": 4.0,
+					"damage_mult": 0.5,
+					"trigger_range": 200,
 					"weight": 1,
+					"special": true,
+					"range": 220,
+					"width": 18,
+					"projectile": {
+						"speed": 230,
+						"range": 220,
+						"radius": 8,
+						"count": 1,
+						"spread": 0,
+						"pierce": 0,
+						"visual": "web"
+					},
 					"on_hit": [
 						{
 							"id": "slow",
-							"duration": 1.5,
-							"strength": 0.5
+							"duration": 2.0,
+							"strength": 0.45
 						}
 					]
+				},
+				{
+					"id": "pounce",
+					"shape": "circle",
+					"windup": 0.55,
+					"active": 0.28,
+					"recovery": 0.8,
+					"cooldown": 2.4,
+					"damage_mult": 1.0,
+					"trigger_range": 150,
+					"range": 28,
+					"leap": 30,
+					"weight": 1,
+					"special": true
 				}
 			],
 			"materials": {
@@ -162,7 +263,14 @@
 				"venom": 0.08,
 				"fang": 0.06
 			},
-			"plural": "Arañas"
+			"plural": "Arañas",
+			"floors": {
+				"1": {
+					"health": 0.55,
+					"damage": 0.7,
+					"speed": 112
+				}
+			}
 		},
 		{
 			"id": "beetle",

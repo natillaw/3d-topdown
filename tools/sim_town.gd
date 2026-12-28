@@ -11,6 +11,8 @@ const DEEDS := {
 	"indiferente": [["delivered_captain"], ["ignored_scout"], ["freed_apothecary_first"], ["hushed_culprit", "gambled"],
 		["fought_both"], ["sold_relic"], ["kept_lookouts_blind"], ["closed_bridge"], ["sent_friend_danger"], ["exiled_garrick"]],
 }
+## Marcas que se ganan explorando (no son actos): el manantial del piso 2 y el silbato de la Vigía en el 7.
+const FOUND := {"bondadoso": {2: "vado_water", 7: "vigia_whistle"}, "cruel": {2: "vado_water"}, "indiferente": {}}
 ## Qué respuesta da cada estilo a cada decisión.
 const ANSWERS := {
 	"bondadoso": {"gift": 0, "gift_back": 0, "brann_bell": 0, "mira_relic": 0, "lena_dye": 0, "lena_informer": 1, "tomas_wood": 0,
@@ -43,12 +45,28 @@ func _play(style: String) -> void:
 	for n: int in range(1, 11):
 		for deed: String in DEEDS[style][n - 1]:
 			tower.memory.record(deed, n, TownMind.data()["deeds"][deed]["tags"])
+		if FOUND[style].has(n):
+			tower.set_flag(FOUND[style][n])
+		var seen_props := FloorStory.return_props(tower).map(func(o: Dictionary) -> String: return o["kind"])
 		tower.complete(n)
 		town.sync(tower)
 		print("\n--- Tras el piso %d ---" % n)
 		for entry: Dictionary in town.chronicle.slice(told):
 			print("  · " + String(entry["text"]))
 		told = town.chronicle.size()
+		if n <= FloorStory.WRITTEN:
+			var fresh := FloorStory.return_props(tower).map(func(o: Dictionary) -> String: return o["kind"]) \
+					.filter(func(k: String) -> bool: return not k in seen_props)
+			print("  [se ve] %s" % [", ".join(fresh)])
+			for id: String in TownMind.people():
+				if town.is_absent(id, tower):
+					continue
+				for pair: Array in FloorStory.return_lines(town, id, tower):
+					if pair[2] == n:
+						print("  [se oye] %s: «%s»" % [TownMind.short(id), pair[1]])
+		var waiting: Array = town.jobs.keys().filter(func(k: String) -> bool: return String(town.jobs[k].get("at", "")) == "offer")
+		if not waiting.is_empty():
+			print("  [encargos a la espera] %s" % ", ".join(waiting))
 		# El indiferente solo pasa por el pueblo de vez en cuando.
 		if style == "indiferente" and not n in [1, 3, 5, 8, 10]:
 			continue

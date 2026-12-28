@@ -18,6 +18,9 @@ func _init() -> void:
 	_check_shape(story)
 	_check_knows(story)
 	_check_return()
+	for n in [2, 3]:
+		_check_floor(n)
+	_check_town_changes()
 	_check_commission()
 	print("test_story: %d fallos" % _fails)
 	quit(1 if _fails > 0 else 0)
@@ -60,6 +63,84 @@ func _long(value: Variant, limit: int, out: Array[String]) -> void:
 			_long(item, limit, out)
 	elif value is String and value.length() > limit:
 		out.append(value)
+
+
+## Pisos 2 y 3: la misma forma que el 1, y todo lo que piden sus actos (docs/pisos/) está escrito.
+func _check_floor(n: int) -> void:
+	var story := FloorStory.data(n)
+	var tag := "piso %d: " % n
+	var first := FloorStory.data(1)
+	for section: String in first:
+		_check(story.has(section), tag + "tiene " + section)
+	var raw := FileAccess.get_file_as_string("res://data/floors/floor_%02d_story.json" % n)
+	_check(RegEx.create_from_string("\"\\[[^\"\\[\\]]+\\]").search(raw) == null, tag + "sin huecos")
+	for section: String in LIMITS:
+		var long: Array[String] = []
+		_long(story[section], LIMITS[section], long)
+		_check(long.is_empty(), "%s%s cabe: %s" % [tag, section, str(long)])
+	for key: String in story["dialogs"]:
+		var talk: Variant = story["dialogs"][key]
+		if talk is Dictionary:
+			_check(CLASSES.all(func(c: String) -> bool: return talk.has(c)), tag + "las cuatro clases en " + key)
+		for list: Array in (talk.values() if talk is Dictionary else [talk]):
+			_check(list.size() >= 1 and list.size() <= 6 and list.all(func(l: Array) -> bool: return story["who"].has(l[0])), tag + "diálogo " + key)
+	var doc := FileAccess.get_file_as_string("res://docs/pisos/PISO_%02d.md" % n)
+	var block := doc.get_slice("```json", 1).get_slice("```", 0)
+	var parsed: Variant = JSON.parse_string(block)
+	_check(parsed is Array and parsed.size() == 4, tag + "el documento trae los cuatro actos como datos")
+	if not parsed is Array:
+		return
+	var old_types := ["talk", "collect", "reach", "defend", "boss", "choice"]
+	for act: Dictionary in parsed:
+		_check(story["acts"].has(act["id"]), tag + "título del acto " + act["id"])
+		_check(not act.has("objective") or story["objectives"].has(act["objective"]), tag + "objetivo del acto " + act["id"])
+		_check(act["steps"].any(func(s: Dictionary) -> bool: return not s["type"] in old_types), tag + "el acto %s se juega distinto que en el piso 1" % act["id"])
+		for step: Dictionary in act["steps"]:
+			var where: String = tag + String(step["id"])
+			_check(story["objectives"].has(step["objective"]), where + ": objetivo")
+			for key: String in [step.get("dialog", ""), step.get("again", "")]:
+				_check(key.is_empty() or story["dialogs"].has(key), where + ": diálogo " + key)
+			_check(not step.has("who") or story["who"].has(step["who"]), where + ": quién")
+			for item: Dictionary in step.get("items", []):
+				_check(not item.has("clue") or story["clues"].has(item["clue"]), where + ": pista")
+			if step.has("choice"):
+				var choice: Dictionary = story["choices"].get(step["choice"], {})
+				for side: String in step["outcomes"]:
+					_check(TownMind.data()["deeds"].has(step["outcomes"][side]["deed"]) and choice.has(side)
+							and String(choice[side]["label"]).length() <= 30 and String(choice[side]["reply"]).length() <= 140, where + ": salida " + side)
+	for key: String in story["dialogs"]:
+		if key.ends_with("_spared"):
+			_check(story["dialogs"].has(key.trim_suffix("_spared") + "_delivered"), tag + "Ivo cambia %s en los dos sentidos" % key)
+	_check(story["dialogs"].keys().any(func(k: String) -> bool: return k.ends_with("_spared")), tag + "lo de Ivo se oye dentro")
+
+
+## Al volver de cada piso, con cualquier decisión, hay al menos tres cosas nuevas que ver u oír en Albor.
+func _check_town_changes() -> void:
+	var runs := [[["spared_captain"], ["smoked_hives", "paid_merchant", "helped_scout"], ["freed_children_first", "freed_prisoner"]],
+			[["delivered_captain"], ["burned_hives", "robbed_merchant", "ignored_scout"], ["freed_apothecary_first", "left_prisoner"]]]
+	for run: Array in runs:
+		var tower := TowerState.new()
+		var town := tower.town
+		town.sync(tower)
+		for n in [1, 2, 3]:
+			for deed: String in run[n - 1]:
+				tower.memory.record(deed, n, TownMind.data()["deeds"][deed]["tags"])
+			var before := FloorStory.return_props(tower).size()
+			tower.complete(n)
+			town.sync(tower)
+			var things := FloorStory.return_props(tower).size() - before
+			var heard := 0
+			for id: String in TownMind.people():
+				if town.is_absent(id, tower):
+					continue
+				for pair: Array in FloorStory.return_lines(town, id, tower):
+					if pair[2] == n:
+						heard += 1
+			_check(things + heard >= 3 and heard >= 3, "piso %d: se ven %d cosas y se oyen %d" % [n, things, heard])
+			if n > 1:
+				_check(things >= 2, "piso %d: algo cambia a la vista (%d)" % [n, things])
+				var view: Dictionary = town.view(tower)
+				_check(FloorStory.return_props(tower).all(func(p: Dictionary) -> bool: return view["props"].any(func(q: Dictionary) -> bool: return q["kind"] == p["kind"])), "piso %d: llega a la ciudad" % n)
 
 
 ## Las dos notas que solo entiende quien habló antes: la marca la deja una frase del pueblo.
