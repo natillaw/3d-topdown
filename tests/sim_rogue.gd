@@ -8,6 +8,7 @@ const RB := {"S1": "rog_anchor", "S2": "rog_smoke", "S3": "rog_dance"}
 
 
 class RogueBot extends Bot:
+	var roll_at := 0.1  # con cuánto aviso por delante rueda: varía de una vez a otra, como una persona
 	func act(me: PlayerSim, foe: Dictionary, delta: float) -> Dictionary:
 		var message := InputMessage.new()
 		message.hero = "rogue"
@@ -37,6 +38,7 @@ class RogueBot extends Bot:
 				plan = "roll" if roll < 0.65 else "move"
 				if foe["shape"] == "circle":
 					plan = "move"
+				roll_at = rng.randf_range(0.04, 0.34)  # unas veces tarde, otras pronto: no siempre esquiva
 			var away: Vector2 = -to.normalized()
 			if foe["shape"] == "line":
 				away = (foe["dir"] as Vector2).orthogonal()
@@ -44,7 +46,7 @@ class RogueBot extends Bot:
 				away = (me.position - (foe["at"] as Vector2)).normalized()
 			match plan:
 				"roll":
-					actions["dodge"] = left <= 0.1
+					actions["dodge"] = left <= roll_at
 					message.move_dir = to.normalized()  # atraviesa y sale a su espalda
 				"move":
 					message.move_dir = away
@@ -149,14 +151,20 @@ func rogue_fight(seed_value: int, skilled: bool, kit: Dictionary, damage: Dictio
 	enemy.position += Vector2.from_angle(bot.rng.randf() * TAU) * bot.rng.randf_range(0.0, 90.0)
 	var taken := 0.0
 	var last := -1.0
+	var enemy_last := enemy.health
 	for tick in int(LIMIT * 60.0):
 		var state := server.tick(bot.act(me, _enemy_view(enemy, me), 1.0 / 60.0))
 		if last >= 0.0:
 			taken += maxf(0.0, last - me.health)
 		last = me.health
+		var direct := 0.0
 		for event: Dictionary in state["events"]:
 			if event["t"] == "hit":
 				damage[event["id"]] = float(damage.get(event["id"], 0.0)) + float(event["damage"])
+				direct += float(event["damage"])
+		if enemy_last - enemy.health - direct > 0.001:  # lo que no viene de un golpe es el veneno
+			damage["rog_veneno"] = float(damage.get("rog_veneno", 0.0)) + enemy_last - enemy.health - direct
+		enemy_last = enemy.health
 		if not enemy.alive or not me.alive:
 			return {"win": me.alive, "time": tick / 60.0, "taken": taken / me.max_health, "over": true}
 	return {"win": false, "time": LIMIT, "taken": taken / me.max_health, "over": false}

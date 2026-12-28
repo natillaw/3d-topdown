@@ -24,7 +24,7 @@
 			"implemented": true,
 			"unlock_level": 1,
 			"damage_type": "physical",
-			"damage_mult": 0.28,
+			"damage_mult": 0.25,
 			"shape": "cone",
 			"move": {
 				"windup": 0.8,
@@ -50,7 +50,7 @@
 					},
 					{
 						"clip": "rog_basic_4",
-						"damage_mult": 0.55,
+						"damage_mult": 0.5,
 						"range": 62,
 						"arc": 100
 					}
@@ -80,7 +80,7 @@
 			"implemented": true,
 			"unlock_level": 1,
 			"damage_type": "physical",
-			"damage_mult": 1.5,
+			"damage_mult": 1.65,
 			"shape": "line",
 			"move": {
 				"windup": 0.4,
@@ -345,7 +345,7 @@
 			"implemented": true,
 			"unlock_level": 1,
 			"damage_type": "physical",
-			"damage_mult": 0.65,
+			"damage_mult": 0.7,
 			"shape": "circle",
 			"move": {
 				"windup": 0,

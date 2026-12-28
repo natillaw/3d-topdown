@@ -25,7 +25,7 @@
 				},
 				"rogue": {
 					"health": 2.2,
-					"damage": 0.8
+					"damage": 0.87
 				},
 				"mage": {
 					"health": 1.0,
