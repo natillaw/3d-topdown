@@ -2161,6 +2161,8 @@ func _apply_skill_hit(target: Object, skill: Dictionary, mult: float, tracker: D
 	var critical: bool = rolled["critical"]
 	var roll: float = stats.roll_spell_damage(_rng) if String(skill.get("damage_type", "physical")) == "magic" else stats.roll_weapon_damage(_rng)
 	var damage: float = roll * mult * (1.0 + statuses.strength("might") + statuses.strength("warcry")) * pvp_tuning("damage")
+	if target is PlayerSim:   # solo entre jugadores: la habilidad (datos) y el cruce de clases (data/rules.json)
+		damage *= float(skill.get("rival_mult", 1.0)) * versus_mult(target)
 	var marked: Variant = target.get("marked_until")
 	if marked != null and int(marked) > tick:
 		damage *= float(UniqueRegistry.passive("scraped_name").get("mark_mult", 1.2))     # marcado por Tajanombres
@@ -2805,6 +2807,13 @@ func pvp_tuning(key: String) -> float:
 		return 1.0
 	var tuning: Dictionary = RuleSet.rules(rule_mode).get("class_tuning", {})
 	return float((tuning.get(class_id, {}) as Dictionary).get(key, 1.0))
+
+
+## class_tuning.<clase>.vs.<rival>: multiplicador de daño contra esa clase en concreto (ver tools/sim_duels.gd).
+func versus_mult(target: Object) -> float:
+	var tuning: Dictionary = RuleSet.rules(rule_mode).get("class_tuning", {})
+	var versus: Dictionary = (tuning.get(class_id, {}) as Dictionary).get("vs", {})
+	return float(versus.get(target.class_id, 1.0))
 
 
 func rule(key: String) -> bool:
