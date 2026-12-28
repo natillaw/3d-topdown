@@ -60,6 +60,7 @@ var _dialog := DialogPanel.new()
 var _choice := -1  # respuesta elegida pendiente de mandar
 var _signs := TownSigns.new()
 var _talk_at := Vector2.ZERO
+var _shut: Array = []  # talleres que se ven apagados
 
 
 func _ready() -> void:
@@ -86,7 +87,7 @@ func _ready() -> void:
 	_place_hero(0.0)
 	for npc: Dictionary in _npcs:
 		_build_npc(npc)
-	_signs.apply(state["town"])
+	_show_town()
 	_update_npcs(0.0)
 
 
@@ -94,6 +95,14 @@ func _lights() -> void:
 	_art = ArtKit.environment(GameClock.light())
 	_art.day_glow = false  # en la ciudad de día casi no se ve y cuesta lo mismo
 	add_child(_art)
+
+
+## Puertas, ventanas y humo según quién esté.
+func _show_town() -> void:
+	_signs.apply(state["town"])
+	if state["town"]["closed"] != _shut:
+		_shut = (state["town"]["closed"] as Array).duplicate()
+		scenery.set_closed(_shut)
 
 
 ## La hora del mundo solo cambia la luz.
@@ -151,7 +160,7 @@ func _loop(character: LowpolyCharacter, anims: Array) -> void:
 ## Aspecto de un habitante, siempre el mismo para el mismo id.
 func _resident(data: Dictionary) -> LowpolyCharacter:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = String(data["id"]).hash()
+	rng.seed = String(data.get("seed_id", data["id"])).hash()
 	var look: Dictionary = data["look"]
 	var character := LowpolyCharacter.new()
 	character.sex = "female" if String(look.get("body", "male")) == "female" else "male"
@@ -167,6 +176,8 @@ func _resident(data: Dictionary) -> LowpolyCharacter:
 		character.scale = Vector3.ONE * 0.68
 		character.beard = "sin"
 		character.refresh()
+	elif data.has("scale"):
+		character.scale = Vector3.ONE * float(data["scale"])
 	var equipment: Dictionary = data["equipment"]
 	var armored: bool = equipment.has("head") and String(equipment["head"][0]).begins_with("helmet")
 	var wear := {"chest": "chest", "legs": "legs", "boots": "feet"}
@@ -281,7 +292,7 @@ func _physics_process(delta: float) -> void:
 		input["actions"]["choose"] = _choice
 		_choice = -1
 	state = server.tick(input, delta)
-	_signs.apply(state["town"])
+	_show_town()
 	for event: Dictionary in state["events"]:
 		match String(event["t"]):
 			"talk":
@@ -349,15 +360,18 @@ func _place_hero(delta: float) -> void:
 ## Todos se construyen al cargar: crearlos al acercarse daba tirones al caminar.
 func _build_npc(npc: Dictionary) -> void:
 	var data: Dictionary = npc["data"]
+	if npc.get("sub", false):
+		data = _stand_in(data)
 	var node := _resident(data)
 	npc["node"] = node
 	for mi in node.meshes:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	npc["label"] = _label3d(String(data["name"]), 2.15, 40)
+	(npc["label"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su nombre y su signo, no
 	node.add_child(npc["label"])
 	if not data.has("wander"):
-		npc["mood"] = _label3d("", 2.45, 72)
-		(npc["mood"] as Label3D).pixel_size /= node.scale.x  # Pip es pequeño; su signo, no
+		npc["mood"] = _label3d("", 2.15 + 0.3 / node.scale.x, 72)
+		(npc["mood"] as Label3D).pixel_size /= node.scale.x
 		node.add_child(npc["mood"])
 	var life := NpcLife.new()
 	life.setup(node, String(data["id"]), {"down": 0.0, "up": PI, "left": -PI / 2, "right": PI / 2}.get(String(data.get("face", "down")), 0.0))
@@ -366,6 +380,18 @@ func _build_npc(npc: Dictionary) -> void:
 	var paint := node.get_node("ArtPaint")
 	paint.update()
 	paint.set_process(false)
+
+
+## Quien ocupa el puesto de otro no es la misma persona: sin yelmo, otra cara, pelirrojo y más menudo.
+func _stand_in(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	out["seed_id"] = "rufo"
+	out["look"]["beard"] = ""
+	out["look"]["hair_color"] = "ginger"
+	out["equipment"].erase("head")
+	out["equipment"]["chest"] = ["armour_leather", "forest"]
+	out["scale"] = 0.9
+	return out
 
 
 ## Muestra y mueve a los habitantes cercanos.
@@ -384,6 +410,12 @@ func _update_npcs(delta: float) -> void:
 		var at := Vector3(spot.x * PX, 0.0, spot.y * PX) + life.offset
 		var who := CityServer.mind_id(id)
 		var town: Dictionary = state["town"]
+		if bool(npc.get("sub", false)) != (who in town["subs"]):
+			npc["sub"] = who in town["subs"]
+			(npc["node"] as Node).queue_free()
+			npc.erase("mood")
+			_build_npc(npc)
+			life = npc["life"]
 		var shown: bool = CityServer.present(String(data.get("hours", "always")), state["day"]) \
 				and not who in town["absent"] \
 				and at.distance_to(hero.position) < NPC_RANGE

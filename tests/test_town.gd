@@ -54,6 +54,8 @@ func _initialize() -> void:
 	_test_rumors()
 	_test_memory()
 	_test_workshops()
+	_test_opinions()
+	_test_days()
 	_test_city()
 	_test_panel.call_deferred()
 
@@ -238,8 +240,53 @@ func _test_workshops() -> void:
 	check(other.has_flag("artisans_rescued"), "completar el piso 1 basta para rescatarlos")
 
 
+## Caer bien a todos es difícil: jugando con bondad, dos o tres de los ocho quedan tibios o en contra.
+func _test_opinions() -> void:
+	var tower: TowerState = play("bondadoso")[0]
+	var cold := MAIN.filter(func(id: String) -> bool: return int(tower.town.mind(id).opinion[0]) <= 2)
+	check(cold.size() >= 2 and cold.size() <= 3, "jugando con bondad quedan tibios o en contra: %s" % [cold])
+	var best := TowerState.new()
+	best.town.mind("tavern").feel([20, 0, 0])
+	check(is_equal_approx(best.town.price("tavern", best), 0.85), "el descuento no pasa del 15 %")
+	var frames := {}
+	for id: String in TownMind.people():
+		for deed: String in ["opened_bridge", "returned_relic"]:
+			var line := TownMind.rumor_line(id, {"deed": deed, "floor": 2, "from": "tavern", "slant": 0})
+			if line.is_empty() or line.contains("{") or line.contains("Me dice"):
+				check(false, "%s cuenta un rumor a su manera: %s" % [id, line])
+			frames[line] = true
+	check(frames.size() >= 24, "los rumores suenan distintos según quién los cuente (%d formas)" % frames.size())
+
+
+## El pueblo se mueve un poco cada día del juego, sin castigar a quien no vuelve en una semana.
+func _test_days() -> void:
+	var tower := TowerState.new()
+	var town := tower.town
+	tower.set_flag("artisans_rescued")
+	town.sync(tower)
+	town.pass_day(tower, 100)
+	town.witness(tower, "ignored_scout", 1)
+	town.witness(tower, "opened_bridge", 1)
+	var feelings := func() -> Array: return town.minds.keys().map(func(id: String) -> int: return int(town.mind(id).opinion[0]))
+	var chronicle := town.chronicle.size()
+	town.pass_day(tower, 100)
+	check(town.chronicle.size() == chronicle, "el mismo día no pasa nada")
+	for today: int in range(101, 111):
+		town.pass_day(tower, today)
+	check(not town.mind("blacksmith").remembers("opened_bridge").is_empty(), "con los días, los rumores llegan")
+	check(town.chronicle.size() > chronicle, "y queda alguna estampa del pueblo")
+	town.advance(tower)
+	check(not town.mind("lookout").remembers("ignored_scout").is_empty(), "descansar no hace que olviden antes")
+	var before: Array = feelings.call()
+	town.pass_day(tower, 500)
+	check(feelings.call().size() >= before.size() and town.day == 500 and town.done == 0, "faltar mucho vale como un día")
+	var back := TownMind.from_dict(JSON.parse_string(JSON.stringify(town.to_dict())))
+	check(back.day == 500 and back.rested == town.rested, "los días se guardan")
+
+
 func _test_city() -> void:
 	var server := CityServer.new()
+	check(server.tower.town.day == CityServer.today(), "la ciudad le dice al pueblo qué día es")
 	var use := func(portal_id: String) -> Array:
 		for portal: Dictionary in server.layout.portals:
 			if portal["id"] == portal_id:

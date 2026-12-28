@@ -52,7 +52,13 @@ func set_tower(p_tower: TowerState) -> void:
 	tower = p_tower
 	tower.town.hero_class = world.player.class_id
 	tower.town.sync(tower)
+	tower.town.pass_day(tower, today())
 	_refresh_town()
+
+
+## Número del día del juego. El pueblo no mira el reloj: se lo dice el servidor.
+static func today() -> int:
+	return int(GameClock.now() / GameClock.cycle_seconds())
 
 
 ## "npc_tailor" o "res_child" -> "tailor", "child": el nombre con el que lo conoce TownMind.
@@ -99,7 +105,9 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	_stroll(delta)
 	var day := GameClock.is_day()
 	if day != _day:
-		_apply_hours(day)
+		tower.town.pass_day(tower, today())  # anochece o amanece: puede haber empezado otro día
+		_day = day
+		_refresh_town()
 	var near := _nearest_portal()
 	if not _asking.is_empty() and world.player.position.distance_to(_asking["at"]) > 40.0:
 		_asking = {}
