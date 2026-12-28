@@ -51,7 +51,7 @@
 			"buffer_seconds": 0.4,
 			"recovery_cut": 0.35,
 			"crit_multiplier": 1.5,
-			"basic_hold": 0.3,
+			"basic_hold": 0.18,
 			"block_parry_window": 0.18,
 			"block_cooldown": 0.35,
 			"block_weak_reduction": 0.45,

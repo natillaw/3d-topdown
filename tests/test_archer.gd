@@ -132,18 +132,18 @@ func _setup() -> void:
 func _quick() -> void:
 	stage(5.0)
 	run(0.6, {"basic": true}, 0.08)
-	check(hits().size() == 1 and absf(mult(hits()[0]) - 0.38) < 0.08, "clic: una flecha de 0,38 (%s)" % [hits().map(mult)])
+	check(hits().size() == 1 and absf(mult(hits()[0]) - 0.6) < 0.12, "clic: una flecha de 0,6 (%s)" % [hits().map(mult)])
 	check(me.cooldown_dodge == 0.0 and not me.cooldowns.has("arc_draw"), "el clic no gasta el tensado")
 	stage(5.0)
 	for i in 3:
-		run(0.37, {"basic": true}, 0.07)
+		run(0.67, {"basic": true}, 0.07)
 	run(0.8)
 	check(hits().size() == 4, "tres clics: la tercera son dos flechas (%d aciertos)" % hits().size())
 	var last: int = hits()[-1]["tick"] - hits()[0]["tick"]
-	check(last * TICK < 1.0, "las tres salen en menos de 1,1 s")
+	check(absf(last * TICK - 1.32) < 0.12, "de la primera a la tercera, 1,3 s (%.2f)" % (last * TICK))
 	stage(1.3)
 	run(0.6, {"basic": true}, 0.08)
-	check(hits().size() == 1 and mult(hits()[0]) < 0.34, "a menos de 2 m pega un 25 %% menos (%.2f)" % mult(hits()[0]))
+	check(hits().size() == 1 and mult(hits()[0]) < 0.53, "a menos de 2 m pega un 25 %% menos (%.2f)" % mult(hits()[0]))
 
 
 func _draw_window() -> void:
@@ -276,11 +276,11 @@ func _mark() -> void:
 	check(kit_view()["mark"].get("stacks", -1) == 0 and me.resource.get_current() == 75.0, "marca puesta por 25")
 	var seen: Array = []
 	for i in 5:
-		run(0.45, {"basic": true}, 0.07)
+		run(0.67, {"basic": true}, 0.07)
 		seen.append(snappedf(mult(hits()[-1]), 0.01) if hits() else 0.0)
 	run(0.3)
 	check(foe.opening.left > 0.0 or me.class_kit.mark == null, "la quinta abre y gasta la marca")
-	check(hits().size() >= 6 and mult(hits()[4]) > 0.38 * 1.33 and mult(hits()[5]) < 0.46, "cada flecha crece %s" % [hits().map(mult)])
+	check(hits().size() >= 6 and mult(hits()[4]) > 0.6 * 1.33 and mult(hits()[5]) < 0.7, "cada flecha crece %s" % [hits().map(mult)])
 	stage(5.0, {"S2": "arc_mark"})
 	aim = Vector2.DOWN
 	run(0.5, {"s2": true})

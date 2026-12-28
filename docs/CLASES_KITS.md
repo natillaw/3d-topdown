@@ -72,7 +72,7 @@ combo que acierta entero, también. Mantener clic los gasta todos en un rayo. Lo
 |---|---|---|
 | Clic | **Dardos arcanos** | Tres proyectiles en 1,2 s, 7 m; 0,42, 0,42 y el tercero, mayor y con salpicadura de 0,8 m, 0,65 |
 | Mantener | **Rayo de orbes** | Carga 0,7 s y dispara una línea de 7 m: 1,3 más 0,75 por orbe gastado. Con 3, atraviesa y **abre**. 3 s |
-| Clic der. | **Destello** | Se teletransporta 3,8 m hacia donde se mueve; 15 de maná, 5,5 s. Si evita un golpe por poco (0,15 s) deja una copia de hielo que estalla y **abre** a quien la golpeó |
+| Clic der. | **Destello** | Se teletransporta 5 m hacia donde se mueve; 15 de maná, 5,5 s. Si evita un golpe por poco (0,15 s) deja una copia de hielo que estalla y **abre** a quien la golpeó |
 | Q · A | **Nova de escarcha** | A su alrededor, 2,6 m: empuja 1,2 m y ralentiza. A quien estaba a menos de 1,3 m lo congela: **abierto**. 9 s |
 | Q · B | **Muro de hielo** | Pared de 3,2 m donde apunta, 2,5 s: corta paso y proyectiles. Quien choca contra ella empujado o corriendo queda **abierto**. 11 s |
 | E · A | **Vórtice** | Círculo de 2,2 m a distancia: atrae 1 s y al cerrarse **abre** a quien siga dentro. Se escapa con movilidad o saliendo antes de que cierre. 12 s |
@@ -104,7 +104,7 @@ atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que 
 
 | Botón | Habilidad | Qué hace |
 |---|---|---|
-| Clic | **Flechas rápidas** | Tres en 1,85 s (0,55 + 0,55 + 0,75; antes 1,1 s, al dueño le parecían demasiado rápidas), 7 m; 0,6, 0,6 y la tercera, doble, 0,5 × 2. A menos de 2 m, -25 % |
+| Clic | **Flechas rápidas** | Tres en 2,06 s (0,65 + 0,65 + 0,76; antes 1,1 s, al dueño le parecían demasiado rápidas), 7 m; 0,6, 0,6 y la tercera, doble, 0,5 × 2. A menos de 2 m, -25 % |
 | Mantener | **Tensado** | 0,9 flojo, 1,7 normal, 2,6 perfecto; 8 m; 1,5 s |
 | Clic der. | **Salto con disparo** | Voltereta de 2,8 m hacia donde se mueve, intocable 0,15 s; 5,5 s. El siguiente Tensado llega al punto en la mitad de tiempo. Esquivar por poco: llega ya perfecto |
 | Q · A | **Flecha gancho** | Se clava en suelo, muro o columna (6,5 m) y tira de él. Sobre un enemigo, tira de los dos hasta la mitad. 8 s |
