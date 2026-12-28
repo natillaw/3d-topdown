@@ -37,6 +37,10 @@ En marcha: rama `pulido` (combos encadenados de guerrero y pícaro) y rama `band
 Jugable, con sus 10 habilidades; números en `docs/kits/PICARO.md`. Para el pulido: en reposo parece ir a la pata coja vista de lado, en la Danza
 se solapa con el enemigo y corriendo de espaldas se distingue poco. Duelo contra el guerrero: 38 % (juego A) y 62 % (juego B), justo en el borde.
 
+## Mago: HECHO en `main` (28 dic)
+Meteoro, dardos, rayo por orbes, orbes que no atraviesan el sombrero, Cadena que premia abrir antes. Números en `docs/kits/MAGO.md`.
+Por revisar: el dardo lanzado retrocediendo pega x0,22 (quizá demasiado poco cuando esté el bandido nuevo) y la Cadena se ve fina para lo que pega.
+
 ## Arquero: HECHO en `main` (28 dic)
 Concentración 10 por disparo, castigo al quedarse sin ella, animaciones nuevas, cepo, lluvia y perfecto legibles. Números en `docs/kits/ARQUERO.md`.
 Segunda vuelta también en `main`: verde propio, retrocede mirando al blanco, pies que no patinan y remate grande. Queda: patina el despegue del salto si viene de correr.
@@ -44,7 +48,6 @@ Segunda vuelta también en `main`: verde propio, retrocede mirando al blanco, pi
 ## Ramas a medias (sin revisar ni probar; se cortaron por el límite de uso)
 | Rama | Qué es | Qué falta |
 |---|---|---|
-| `worktree-agent-a8665b078d8da7254` | Pulido del mago: meteoro, dardos desde la mano, rayo, orbes, muñecas | Terminar, capturas, medir equilibrio con bots que rodeen columnas |
 | `worktree-agent-aeda77197152888b2` | Interfaz pintada, en pausa | Más adelante |
 
 El resto de ramas `worktree-agent-*` ya están unidas a `main`.
