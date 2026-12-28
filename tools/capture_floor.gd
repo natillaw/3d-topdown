@@ -12,6 +12,11 @@ const STOPS := [
 	["sur", Vector2(67.0, 95.0), 60, ""], ["puente", Vector2(82.0, 56.0), 60, ""],
 	["cascada", Vector2(93.0, 11.0), 60, ""], ["soto", Vector2(12.0, 17.0), 60, ""],
 	["claro_alto", Vector2(132.0, 33.0), 70, ""], ["salida", Vector2(149.0, 14.0), 60, ""],
+	# Con los actos ya avanzados (quinto dato: el acto en curso y los pasos hechos).
+	["oleadas", Vector2(81.0, 57.0), 110, "pelea", [2, "planks"]],
+	["puente_hecho", Vector2(83.0, 56.0), 60, "", [3, "planks", "defend"]],
+	["duelo", Vector2(133.0, 31.0), 200, "pelea", [3, "planks", "defend"]],
+	["decide", Vector2(137.0, 29.0), 90, "habla", [3, "planks", "defend", "duel"]],
 ]
 const ROUTE := [Vector2(16, 104), Vector2(27, 101), Vector2(35, 93), Vector2(30, 85), Vector2(22, 76), Vector2(27, 66),
 		Vector2(38, 65), Vector2(46, 72), Vector2(56, 68), Vector2(55, 56)]
@@ -64,6 +69,20 @@ func _tour() -> void:
 	for stop: Array in STOPS:
 		if not only.is_empty() and not String(stop[0]) in only:
 			continue
+		if stop.size() > 4:
+			var server: RefCounted = floor.floor_server
+			server.acts.index = stop[4][0]
+			for id: String in (stop[4] as Array).slice(1):
+				server.acts.done[id] = true
+			if "defend" in stop[4]:
+				server._mend()
+				floor.scenery.mend_bridge()
+			if stop[0] == "decide":
+				for enemy: EnemySim in server.world.enemies:
+					if enemy.def_id == &"crow_captain":
+						enemy.alive = false
+						enemy.state = EnemySim.State.DEAD
+						server._move_object(server._boss_object(), Vector2(stop[1].x + 1.0, stop[1].y - 0.5) * 32.0)
 		floor._lines = []  # sin el diálogo de la parada anterior
 		floor._next_line()
 		var at: Vector2 = (stop[1] as Vector2) * 32.0

@@ -376,7 +376,7 @@ func _process(delta: float) -> void:
 	var skills: Dictionary = (me["skills"] as Dictionary).duplicate()
 	for slot: Array in ArenaHud.SLOTS:  # a nivel bajo faltan habilidades por desbloquear
 		if slot[0] != "defence" and not skills.has(slot[0]):
-			skills[slot[0]] = {"name": "Bloqueada", "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
+			skills[slot[0]] = {"name": "Nivel %d" % int(PlayerSim.SLOT_UNLOCK.get(slot[0], 1)), "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
 	shown["skills"] = skills
 	hud.refresh(delta, shown, seen, threat)
 	_show_captain(delta)
@@ -468,7 +468,7 @@ func _make_ui() -> void:
 	hint.add_theme_color_override("font_color", ArenaHud.DIM)
 	_choice = PanelContainer.new()
 	_choice.add_theme_stylebox_override("panel", back)
-	_choice.position = Vector2(340, 250)
+	_choice.position = Vector2(340, 430)
 	_choice.custom_minimum_size = Vector2(600, 0)
 	_choice.visible = false
 	hud.add_child(_choice)

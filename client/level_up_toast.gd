@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	draw_style_box(UiTheme.box(UiTheme.NAVY, UiTheme.GOLD, 16, 3), Rect2(Vector2.ZERO, size))
 	UiTheme.text(self, Vector2(0, 46), "¡Subes de nivel!", 30, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER, size.x)
-	UiTheme.text(self, Vector2(0, 72), "Ahora eres de nivel %d" % _level, 17, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	UiTheme.text(self, Vector2(0, 72), ("Ahora eres de nivel %d" % _level) + (" · nueva habilidad: R" if _level == int(PlayerSim.SLOT_UNLOCK["S3"]) else ""), 17, UiTheme.TEXT, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	UiTheme.text(self, Vector2(0, 94), _gains, 14, UiTheme.BETTER, HORIZONTAL_ALIGNMENT_CENTER, size.x)
 	if _pick:
 		UiTheme.text(self, Vector2(0, 112), "Talento por elegir: pulsa T", 13, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER, size.x)

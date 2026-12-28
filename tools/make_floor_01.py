@@ -80,6 +80,7 @@ for points, width, road in PATHS:
 for p in spline(RIVER):
     disc(p, 2.6, '~', 0.5)
 disc((103, 9), 3.0, '~')
+disc((136, 29), 17.0, '.', 0.15, only='#')  # el claro del capitán: ancho y sin recovecos, para moverse
 grid[104][16] = 'S'
 grid[10][151] = 'X'
 open(os.path.join(ROOT, 'data/floors/floor_01.txt'), 'w').write('\n'.join(''.join(row) for row in grid) + '\n')
