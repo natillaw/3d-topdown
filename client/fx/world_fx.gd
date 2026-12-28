@@ -9,6 +9,8 @@ const HEIGHT := 1.0  # a qué altura vuela un proyectil sobre su suelo (m)
 var _projectiles := {}  # id -> Node3D
 var _zones := {}
 var _labels: Array = []
+var _named := {}  # nombre del talento -> cuándo se escribió (ms)
+const NAME_EVERY := 3000  # el nombre sale como mucho una vez cada 3 s; el efecto, siempre
 
 
 ## `owners`: índice del jugador -> ClassFx (o null).
@@ -154,21 +156,31 @@ func _trait(event: Dictionary) -> void:
 			if event["kind"] in ["heal", "shield", "empower"]:
 				tween.tween_property(node, "position:y", 1.6, time)
 	tween.tween_property(paint, "albedo_color:a", 0.0, time).set_ease(Tween.EASE_IN)
+	_name(event, to, color)
+	tween.chain().tween_callback(node.queue_free)
+
+
+
+## El nombre, por encima de donde salen los números de daño.
+func _name(event: Dictionary, at: Vector3, color: Color) -> void:
+	var talent := String(event["name"])
+	var now := Time.get_ticks_msec()
+	if now - int(_named.get(talent, -NAME_EVERY)) < NAME_EVERY:
+		return
+	_named[talent] = now
 	var label := Label3D.new()
-	label.text = String(event["name"])
+	label.text = talent
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
 	label.modulate = color
-	label.font_size = 48
-	label.outline_size = 10
+	label.font_size = 58
+	label.outline_size = 14
 	label.pixel_size = 0.006
 	# Los avisos que saltan a la vez se apilan en vez de pisarse.
 	_labels = _labels.filter(func(other) -> bool: return is_instance_valid(other) and not other.is_queued_for_deletion())
-	label.position = to + Vector3.UP * (2.1 + 0.4 * _labels.size())
-	_labels.append(label)
+	label.position = at + Vector3.UP * (3.1 + 0.45 * _labels.size())
 	add_child(label)
+	_labels.append(label)
 	var rise := label.create_tween()
-	rise.tween_property(label, "position:y", label.position.y + 0.4, 0.8)
+	rise.tween_property(label, "position:y", label.position.y + 0.4, 0.9)
 	rise.tween_callback(label.queue_free)
-	tween.chain().tween_callback(node.queue_free)
-
