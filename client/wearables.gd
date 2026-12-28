@@ -23,7 +23,8 @@ static func clear(character: LowpolyCharacter, group: String) -> void:
 			child.queue_free()
 
 
-## `kind`: "hood", "cap", "hat", "feather", "band", "bandana" o "wizard". `gem`: color de la rareza o null.
+## `kind`: "hood", "cap", "hat", "feather", "band", "bandana", "wizard" o, según la clase, "cowl" (capucha de cuero),
+## "point" (gorro de punta con pluma) o "coif" (cofia de malla con casquete). `gem`: color de la rareza o null.
 ## Deja la cara a la vista y recorta el pelo que atravesaría la prenda.
 static func headwear(character: LowpolyCharacter, kind: String, color: Color, dark: Color, gem: Variant) -> void:
 	var holder := _holder(character, "Head", HEAD)
@@ -40,6 +41,28 @@ static func headwear(character: LowpolyCharacter, kind: String, color: Color, da
 			_add(holder, character, "Head", _hood(), cloth, Vector3(0, 0.135, -0.012) * size, Basis.from_scale(Vector3.ONE * size))
 			_add(holder, character, "Head", _tube(0.105, 0.2, 0.11), cloth, Vector3(0, -0.075, -0.02) * size, Basis.from_scale(Vector3(size, size, size * 0.82)))
 			front = Vector3(0, 0.287, 0.11)
+		"cowl", "coif":
+			var mail := kind == "coif"
+			var skin := _paint("metal" if mail else "leather", color)
+			_add(holder, character, "Head", _hood(), skin, Vector3(0, 0.135, -0.012) * size, Basis.from_scale(Vector3.ONE * size * 1.02))
+			_add(holder, character, "Head", _tube(0.105, 0.15 if mail else 0.2, 0.09 if mail else 0.11), skin, Vector3(0, -0.065, -0.02) * size,
+					Basis.from_scale(Vector3(size, size, size * 0.82)))
+			if mail:  # casquete de acero encima de la malla
+				var steel := _paint("metal", dark)
+				_add(holder, character, "Head", _dome(0.162, 0.125), steel, Vector3(0, 0.19, -0.012) * size, Basis.from_scale(Vector3(size, size, size * 1.04)))
+				_add(holder, character, "Head", _ring(0.15, 0.172), steel, Vector3(0, 0.195, -0.012) * size, Basis.from_scale(Vector3(size, size * 0.8, size * 1.04)))
+			else:  # pico que cae hacia atrás
+				_add(holder, character, "Head", _tube(0.006, 0.085, 0.15), skin, Vector3(0, 0.215, -0.17) * size, Basis(Vector3.RIGHT, -2.0))
+			front = Vector3(0, 0.3, 0.115)
+		"point":  # gorro de punta, sin visera, con la vuelta doblada y una pluma
+			var felt := _paint("leather", color)
+			var scale := Basis.from_scale(Vector3(size, size, size * 1.06))
+			_add(holder, character, "Head", _dome(0.142, 0.11), felt, Vector3(0, 0.17, 0.004) * size, scale)
+			_add(holder, character, "Head", _tube(0.01, 0.13, 0.23), felt, Vector3(0, 0.3, -0.06) * size, Basis(Vector3.RIGHT, -0.55))
+			_add(holder, character, "Head", _tube(0.152, 0.148, 0.045), trim, Vector3(0, 0.185, 0.004) * size, scale)
+			_add(holder, character, "Head", _box(Vector3(0.012, 0.21, 0.05)), _paint("accent", ArtKit.PALETTE["accent"]),
+					Vector3(0.145, 0.29, -0.05) * size, Basis(Vector3.RIGHT, -0.7))
+			front = Vector3(0, 0.19, 0.162)
 		"cap", "feather":
 			_add(holder, character, "Head", _dome(0.142, 0.128), cloth, Vector3(0, 0.172, 0.004) * size, Basis.from_scale(Vector3(size, size, size * 1.06)))
 			_add(holder, character, "Head", _tube(0.146, 0.148, 0.03), trim, Vector3(0, 0.178, 0.004) * size, Basis.from_scale(Vector3(size, size, size * 1.06)))
@@ -77,7 +100,7 @@ static func _tuck_hair(character: LowpolyCharacter, kind: String) -> void:
 		if String(mi.name) != "Hair_" + character.hair or not mi.visible:
 			continue
 		mi.visible = false
-		if kind == "hood":
+		if kind in ["hood", "cowl", "coif"]:
 			return
 		var mesh := _trim(mi.mesh, head, HAIR_CUT + 0.02 if kind == "wizard" else HAIR_CUT)
 		if mesh.get_surface_count() == 0:

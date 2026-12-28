@@ -2,6 +2,11 @@
 	"_doc": "Cómo se ve cada objeto puesto: a qué pieza 3D va (según su ranura) y de qué material se pinta. El set 3D knight son las placas; la tela, el cuero y la malla ('mail') tienen forma propia (client/garments.gd). 'materials': color por nombre de material de la malla (acero, acero_osc, tela, cuero, oro, rojo); 'finish' metal/leather/cloth; 'gloves': el peto de ese material trae guanteletes. 'items': material -> ids de data/items.json. La rareza no tiñe la armadura: solo se ve en una gema de la prenda de cabeza. 'headwear': prendas de cabeza hechas por código (client/wearables.gd); lo que no esté ahí es un yelmo. Arma y escudo se ven guardados en la ciudad; la capa ondea (client/drape.gd); los anillos, solo en el inventario.",
 	"set": "knight",
 	"mail": ["chain_hauberk", "mail_leggings"],
+	"cap_by_class": {
+		"rogue": {"kind": "cowl", "color": "#342c3a", "dark": "#241d29"},
+		"archer": {"kind": "point", "color": "#4f6a3a", "dark": "#5f4029"},
+		"warrior": {"kind": "coif", "color": "#2a2e37", "dark": "#474e5e"}
+	},
 	"slots": {"head": "head", "shoulders": "shoulders", "chest": "chest", "legs": "legs", "feet": "boots"},
 	"headwear": {
 		"hood": ["cloth_hood", "silk_hood", "seer_hood", "veil_hood", "crow_hood", "shadow_hood", "line_rogue_head", "line_mage_head"],
