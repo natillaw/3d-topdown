@@ -111,17 +111,38 @@ func strike(event: Dictionary, fighter: Node3D) -> void:
 func hit(target: Node3D, from: Vector3, event: Dictionary) -> void:
 	# En el costado por el que entra la hoja, por debajo de la cara.
 	var chest := target.position + Vector3.UP * 1.0 + _flat_dir(target.position, from) * 0.28
-	var strong: bool = event["slot"] != "M1" or event["combo"] == 2
+	var strong: bool = event["slot"] != "M1" or event["combo"] >= 2
+	if event["finisher"]:
+		_finish(target, chest, from, event["damage"])
+		_count(target, event["damage"])
+		return
 	var big: bool = event["finisher"] or event["critical"]
 	art.impact(chest, "gold" if event["ramp"] == "steel" else event["ramp"], 0.8 if big else (0.65 if strong else 0.5))
-	if event["finisher"]:
-		art.shockwave(target.position, 1.1, "gold", 0.3, false)
 	if strong:
 		_dust(target.position, 0.8)
 	shake(0.07 if big else (0.045 if strong else 0.0))
 	_number(target.position + Vector3.UP * 1.7, ("%d!" if event["critical"] else "%d") % roundi(event["damage"]), WHITE,
 			1.0 if big else (0.85 if strong else 0.7))
 	_count(target, event["damage"])
+
+
+## Remate sobre un abierto: el golpe grande de cada combo. Estrella doble, tajo de oro, suelo roto, dos ondas, sacudida
+## y el número en dorado; la pausa del golpe la pone el cliente.
+func _finish(target: Node3D, chest: Vector3, from: Vector3, damage: float) -> void:
+	var feet := target.position
+	var dir := _flat_dir(from, feet)
+	art.impact(chest, "gold", 1.5)
+	art.slash(chest, dir, 1.7, 160.0, "gold", false, 0.6, 0.28)
+	art.slash(chest, dir, 1.7, 160.0, "fire", true, -0.6, 0.28)
+	art.cracks(feet, 1.2, "ground")
+	art.shockwave(feet, 2.2, "gold", 0.4, false)
+	_later.append([0.1, func() -> void:
+			art.shockwave(feet, 1.5, "fire", 0.3, false)
+			art.impact(chest + Vector3.UP * 0.2, "fire", 1.2)])
+	_dust(feet, 1.6, 7)
+	shake(0.17)
+	_number(feet + Vector3.UP * 2.0, "%d!" % roundi(damage), GOLD, 1.8)
+	note(feet, "¡Remate!")
 
 
 ## Daño recibido por nuestro personaje.
@@ -160,6 +181,11 @@ func landed(at: Vector3) -> void:
 func opened(target: Node3D, left: float) -> void:
 	if left > 0.0 and not _marks.has(target):
 		_marks[target] = art.vulnerable(target, left, "gold")
+		# Se abre: que se vea desde lejos antes de rematar.
+		art.impact(target.position + Vector3.UP * 1.3, "gold", 1.2)
+		art.shockwave(target.position, 1.4, "gold", 0.35, false)
+		note(target.position, "¡Abierto!")
+		shake(0.06)
 	elif left <= 0.0 and _marks.has(target):
 		art.stop(_marks[target])
 		_marks.erase(target)
