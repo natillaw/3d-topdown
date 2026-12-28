@@ -150,23 +150,29 @@ static func _ray(c: Dictionary) -> void:
 		[0.10, {"chest": [-4, -30, 0], "hr": [-55, -10, 0.70], "br": [40, 55], "hip": [0, -0.08, -0.04], "two": [0.3]}],
 		[0.24, wound],
 	]}
-	c["mag_ray_hold"] = {"length": 0.32, "loop": true, "upper": false, "keys": [
-		[0.0, wound],
-		[0.08, {"hr": [-51, -39, 0.62], "br": [57, 9], "hip": [-0.03, -0.206, -0.08], "chest": [8, -59, 0]}],
-		[0.16, {"hr": [-53, -41, 0.62], "br": [55, 7], "hip": [-0.034, -0.214, -0.085], "chest": [9, -57, 0]}],
-		[0.24, {"hr": [-51, -39, 0.62], "br": [57, 9], "hip": [-0.03, -0.206, -0.08], "chest": [8, -59, 0]}],
-		[0.32, wound],
-	]}
+	# Sostenido: se va hundiendo sobre la pierna de atrás y el bastón tiembla cada vez más; a los 0,6 s está lleno.
+	var keys := [[0.0, wound]]
+	for k in range(1, 40):
+		var t := k * 0.06
+		var sink := smoothstep(0.0, 0.6, t)
+		var shake := (1.0 if k % 2 == 0 else -1.0) * (0.3 + 1.2 * sink)
+		keys.append([t, {"hip": [-0.03 - 0.03 * sink, -0.20 - 0.13 * sink, -0.08 - 0.10 * sink], "hipr": [4 - 8 * sink, -46 - 8 * sink, 0],
+				"chest": [8 - 20 * sink, -58 - 10 * sink, 0], "head": [6 + 8 * sink, -4, 0], "fl": [0.17, 0.38 + 0.08 * sink, 6, -10 * sink, 0],
+				"fr": [-0.21, -0.24 - 0.12 * sink, -60, 0, 0], "hr": [-52 + 1.6 * shake, -40 + shake, 0.62 - 0.08 * sink], "br": [56 + 2.0 * shake, 8 + 1.5 * shake]}])
+	keys.append([2.4, wound])
+	c["mag_ray_hold"] = {"length": 2.4, "loop": true, "upper": false, "keys": keys}
 	# Disparo: todo el cuerpo detrás del cristal y el retroceso lo echa atrás.
 	c["mag_ray_release"] = {"length": 0.86, "contact": [0.07, 0.17], "chain": 0.44, "upper": false, "keys": [
 		[0.0, wound],
 		[0.07, {"hipr": [12, -6, 0], "hip": [0.02, -0.30, 0.18], "chest": [18, 4, 0], "hr": [2, -6, 0.96], "br": [-4, 3],
 				"hl": [14, 6, 0.96], "two": [0], "head": [4, 0, 0], "fl": [0.18, 0.56, 6, 0, 0]}],
-		[0.14, {"hip": [-0.02, -0.25, 0.02], "chest": [-8, 0, 0], "hr": [2, 10, 0.80], "br": [-4, 22], "head": [-4, 0, 0],
-				"hl": [44, 30, 0.90]}],
-		[0.26, {"chest": [-11, -4, 0], "hr": [0, 14, 0.74], "br": [-4, 28], "hl": [56, 30, 0.86]}],
+		# El culatazo: el cristal salta hacia arriba y él patina un paso atrás sobre la pierna derecha.
+		[0.15, {"hip": [-0.04, -0.20, -0.22], "hipr": [-8, -12, 0], "chest": [-26, -6, 0], "hr": [-6, 30, 0.62], "br": [-6, 62], "head": [-10, 0, 0],
+				"hl": [64, 44, 0.92], "fl": [0.17, 0.30, 6, -18, 0.06], "fr": [-0.22, -0.52, -54, 16, 0]}],
+		[0.28, {"hip": [-0.03, -0.26, -0.18], "chest": [-18, -8, 0], "hr": [-2, 22, 0.66], "br": [-6, 48], "hl": [66, 30, 0.84],
+				"fl": [0.16, 0.28, 6, 0, 0], "fr": [-0.22, -0.52, -54, 0, 0]}],
 		[0.44, {"hipr": [2, -30, 0], "hip": [0, -0.14, -0.02], "chest": [4, -28, 0], "hr": [-48, -36, 0.72], "br": [12, 56],
-				"hl": [50, -40, 0.72], "two": [0], "fl": [0.16, 0.38, 6, 0, 0]}],
+				"hl": [50, -40, 0.72], "two": [0], "fl": [0.16, 0.30, 6, 0, 0], "fr": [-0.20, -0.36, -54, 0, 0]}],
 		[0.86, guard()],
 	]}
 
