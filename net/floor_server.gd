@@ -267,9 +267,8 @@ func _say(key: String) -> void:
 
 
 func _finish(step: Dictionary) -> void:
-	var act: Dictionary = acts.acts[mini(acts.index, acts.acts.size() - 1)]
 	if acts.complete(step["id"]):
-		world.player.grant_xp(int(act.get("xp", 0)), world.player.position)
+		world.player.grant_floor_xp(floor_number, 1.0 / acts.acts.size())
 		_events.append({"t": "notice", "text": acts.text("notices", "act_done")})
 	save_progress()
 
@@ -339,11 +338,6 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	_captain_talks()
 	_run_step()
 	_touch_fires()
-	# Los talentos solo se eligen junto a una hoguera.
-	var order: Variant = message.actions.get("inventory")
-	if at_fire() and order is Dictionary and order.get("op") == "talent" and inventory.apply(order):
-		save_progress()
-	_events.append_array(inventory.take_events())
 	for step: Dictionary in acts.active():
 		if step["type"] == "reach" and world.player.alive and world.player.position.distance_to(_cell(layout.grid, step["at"])) <= float(step.get("radius", 4)) * 32.0:
 			if step.get("complete", false):
@@ -354,6 +348,11 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	_respawn(delta)
 	var state := snapshot()
 	_events = []
+	# Los talentos solo se eligen junto a una hoguera.
+	var order: Variant = message.actions.get("inventory")
+	var allowed: bool = at_fire() and order is Dictionary and order.get("op") == "talent"
+	if inventory.serve(order if allowed else null, state):
+		save_progress()
 	return state
 
 
@@ -552,7 +551,7 @@ func snapshot() -> Dictionary:
 		left += int(enemy.alive)
 	return {"tick": world.tick, "player": _view(player), "enemies": foes, "projectiles": _projectile_views(), "zones": _zone_views(),
 		"objects": objects, "drops": drops, "focus": focus, "materials": materials, "bandits": left, "time": time,
-		"objective": _objective(), "talents": inventory.snapshot()["talents"], "at_fire": at_fire(),
+		"objective": _objective(), "inventory": inventory.snapshot(), "at_fire": at_fire(),
 		"events": _events.duplicate()}
 
 

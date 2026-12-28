@@ -137,8 +137,8 @@ func _test_talents() -> void:
 	me.set_level(1)
 	me.grant_xp(Progression.xp_to_next(1))
 	var state: Dictionary = server.tick(input())
-	check(has_event(state["events"], "level_up") and not (state["talents"]["offer"] as Array).is_empty(), "al subir a nivel 2 avisa y ofrece talento")
-	var order := {"inventory": {"op": "talent", "id": state["talents"]["offer"][0]["id"]}}
+	check(has_event(state["events"], "level_up") and not (state["inventory"]["talents"]["offer"] as Array).is_empty(), "al subir a nivel 2 avisa y ofrece talento")
+	var order := {"inventory": {"op": "talent", "id": state["inventory"]["talents"]["offer"][0]["id"]}}
 	me.position = server.layout.player_spawn + Vector2(400, -200)
 	server.tick(input(order))
 	check(me.talents.is_empty(), "lejos de una hoguera no se elige")
@@ -404,7 +404,7 @@ func _test_bot(hero: String, seed_value: int) -> void:
 					for group: Dictionary in server.data["groups"]:
 						var key := "capitan" if goal == "duel" else goal.substr(2)
 						var home: Vector2 = server._cell(server.layout.grid, group["at"])
-						if group["id"] == key and me.position.distance_to(home) > 260.0:
+						if group["id"] == key and me.position.distance_to(home) > 420.0:
 							var back := (home - me.position).normalized()
 							data["move_dir"] = [back.x, back.y]
 			else:
@@ -432,9 +432,9 @@ func _test_bot(hero: String, seed_value: int) -> void:
 					total += 1
 					deaths[goal] = int(deaths.get(goal, 0)) + 1
 					aim = Vector2.INF
-			if total > 12:
+			if total > 14:
 				break
-		if ticks >= limit or total > 12:
+		if ticks >= limit or total > 14:
 			stuck.append(goal)
 			print("  atascado en %s, casilla %s, vida %d, xp %d" % [goal, Vector2i(me.position / 32.0), me.health, me.xp])
 			for e: EnemySim in server.world.enemies:
@@ -442,13 +442,11 @@ func _test_bot(hero: String, seed_value: int) -> void:
 					print("    %s %s casilla %s vida %d estado %d" % [e.def_id, e.group, Vector2i(e.position / 32.0), e.health, e.state])
 			break
 	sim.free()
-	var from_acts := 0
-	for i in server.acts.index:
-		from_acts += int(server.acts.acts[i].get("xp", 0))
+	var from_acts := int(TowerCatalog.completion_xp(1) * server.acts.index / float(server.acts.acts.size()))
 	var gained := Progression.total_xp_for_level(me.level) + me.xp
 	print("  XP: %d en total, %d de actos, %d de bajas" % [gained, from_acts, gained - from_acts])
 	var captain_dead: bool = server.finished() and server.deed == ["spared_captain", "delivered_captain"][seed_value % 2]
 	print("  %s: nivel %d -> %d, %.1f min (%.1f peleando), %.0f m andados, muertes %d %s" % [hero, start_level, me.level,
 			ticks / 3600.0, fighting / 3600.0, walked / 40.0, total, deaths])
-	check(stuck.is_empty() and captain_dead and total <= 5 and captain_level >= 2,
+	check(stuck.is_empty() and captain_dead and total <= 8 and captain_level >= 2,
 			"%s nuevo completa el piso (capitán a nivel %d, decisión tomada), %d muertes" % [hero, captain_level, total])

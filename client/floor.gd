@@ -3,8 +3,7 @@ extends "res://client/arena.gd"
 ## Manda la entrada a net/floor_server.gd y dibuja lo que devuelve. Para usar el código de la arena, que habla de
 ## un solo rival (`foe`), antes de cada cosa se "pone delante" al bandido del que se trata.
 
-const TalentPanel := preload("res://client/talent_panel.gd")
-const LevelUpToast := preload("res://client/level_up_toast.gd")
+const LevelUi := preload("res://client/level_ui.gd")
 const FloorServer := preload("res://net/floor_server.gd")
 const Forest := preload("res://client/world/forest_scenery.gd")
 const Loading := preload("res://client/art/loading.gd")
@@ -35,9 +34,7 @@ var _talk: PanelContainer
 var _talk_name: Label
 var _talk_line: Label
 var _lines: Array = []
-var talents := TalentPanel.new()
-var toast := LevelUpToast.new()
-var _order: Variant = null  # talento elegido, pendiente de mandar
+var level_ui := LevelUi.new()  # aviso de nivel y talentos (T, solo junto a una hoguera)
 var _people: Array[Fighter] = []  # quien habla en el piso (el guía herido)
 var _key_before := false
 var _talk_time := 0.0  # peleando, las líneas pasan solas
@@ -153,12 +150,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.physical_keycode == KEY_ESCAPE:
 			_choice.visible = false
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
-		talents.visible = not talents.visible and state["at_fire"]
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		if talents.visible:
-			talents.visible = false
-		elif _talk.visible:
+		if _talk.visible:
 			_lines = []
 			_next_line()
 		elif _note.visible:
@@ -222,15 +215,13 @@ func _read_input() -> Dictionary:
 			message["actions"].erase("s2")
 		message["actions"]["interact"] = key and not _talk.visible
 		_key_before = key
-		if talents.visible or _choice.visible:  # eligiendo, el héroe se queda quieto
+		if level_ui.is_open() or _choice.visible:  # eligiendo, el héroe se queda quieto
 			message["move_dir"] = [0.0, 0.0]
 			message["actions"] = {}
 	if _chosen >= 0:
 		message["actions"]["choose"] = _chosen
 		_chosen = -1
-	if _order != null:
-		message["actions"]["inventory"] = _order
-		_order = null
+	level_ui.put_order(message)
 	return message
 
 
@@ -255,6 +246,7 @@ func _physics_process(delta: float) -> void:
 			fighter.visible = on
 			fighter.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 			foes[uid]["_foe_spot"] = Vector3.INF
+	level_ui.show_state({"events": state["events"]})
 	for event: Dictionary in state["events"]:
 		_on_floor_event(event)
 	for uid: int in _shown:
@@ -276,8 +268,6 @@ func _physics_process(delta: float) -> void:
 
 func _on_floor_event(event: Dictionary) -> void:
 	match String(event["t"]):
-		"level_up":
-			toast.show_level(int(event["level"]), event["gains"], event["pick"])
 		"choice":
 			_choice_prompt.text = String(event["prompt"])
 			for i in 2:
@@ -435,13 +425,12 @@ func _make_ui() -> void:
 	_goal = _label(19, hud)
 	_goal.position = Vector2(14, 62)
 	_bag = _label(14, hud)
-	_bag.position = Vector2(14, 120)
+	_bag.position = Vector2(14, 142)
 	_arrow = _label(26, hud)
 	_arrow.text = "➤"
 	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
-	hud.add_child(toast)
-	hud.add_child(talents)
-	talents.order.connect(func(command: Dictionary) -> void: _order = command)
+	level_ui.hint.position = Vector2(14, 118)
+	hud.add_child(level_ui)
 	_talk = PanelContainer.new()
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(ArenaHud.PANEL, 0.94)
@@ -511,15 +500,15 @@ func _refresh_ui(me: Dictionary) -> void:
 		_talk_time -= get_process_delta_time()
 		if _talk_time <= 0.0:
 			_next_line()
-	talents.show_state(state["talents"])
-	if not state["at_fire"]:
-		talents.visible = false
+	level_ui.show_state({"inventory": state["inventory"]})
+	level_ui.blocked = not state["at_fire"]
+	if level_ui.blocked and level_ui.is_open():
+		level_ui.toggle()
+	level_ui.hint.text = "Talento por elegir " + ("(T)" if state["at_fire"] else "(T, junto a una hoguera)")
 	var lines := PackedStringArray()
 	var materials: Dictionary = state["materials"]
 	for name: String in materials:
 		lines.append("%s  %d" % [name, materials[name]])
-	if state["talents"]["free"] > 0 and not (state["talents"]["offer"] as Array).is_empty():
-		lines.append("Talento por elegir: T " + ("aquí, en la hoguera" if state["at_fire"] else "junto a una hoguera"))
 	_bag.text = "\n".join(lines)
 	var focus: Dictionary = state["focus"]
 	_prompt.visible = not focus.is_empty()
