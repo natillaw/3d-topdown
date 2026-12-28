@@ -92,12 +92,12 @@ se reconoce de lejos: clavar el bastón, tirar hacia sí, bajar el brazo del cie
 **Fantasía:** siempre a un paso de más. Dispara corriendo, y cuando se planta, tiembla el que está delante.
 **Ritmo:** dos marchas. Disparo rápido al 75 % de velocidad; tensado al 35 %, con toda la recompensa.
 **Recurso:** Concentración, el **pulso** del arquero (rehecho el 27 dic: antes solo subía y nunca se acababa). Empieza llena, 100.
-- **Gastan:** cada disparo rápido 10 (el combo entero, 30), tensar 15 y las habilidades lo suyo. Recibir un golpe quita 10.
+- **Gastan:** cada disparo rápido 10 (el combo entero, 30), tensar 10 y las habilidades lo suyo. Recibir un golpe quita 10.
 - **Devuelve:** el Tensado perfecto da 30: se paga solo y sobra. Es la forma de no parar nunca de disparar.
 - **Respirar:** tras 0,6 s sin disparar ni tensar vuelve a 25/s; moverse no la frena.
-- **Sin pulso (0):** la flecha rápida sale floja, a la mitad de daño, y no hay Tensado perfecto hasta volver a 20. Se nota sin mirar la barra:
+- **Sin pulso (0):** la flecha rápida sale floja, al 15 % del daño, se anda un 35 % más despacio y no hay Tensado perfecto hasta volver a 20. Se nota sin mirar la barra:
   le tiembla el arco, el anillo del cursor sale roto y jadea.
-- El ritmo que se busca: ráfaga, respirar corriendo, tensado perfecto. Machacar el clic la vacía en unos 6 s.
+- El ritmo que se busca: ráfaga, respirar corriendo, tensado perfecto. Machacar el clic la vacía en unos 6,6 s.
 
 **Regla propia, el Tensado perfecto:** al mantener clic, el arco destella 0,18 s cuando llega al punto (0,55 s). Soltar ahí es perfecto:
 atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que se cierra sobre el cursor lo enseña.
@@ -110,14 +110,17 @@ atraviesa, crítico y **abre**. Antes, flojo; después, normal. Un círculo que 
 | Q · A | **Flecha gancho** | Se clava en suelo, muro o columna (6,5 m) y tira de él. Sobre un enemigo, tira de los dos hasta la mitad. 8 s |
 | Q · B | **Flecha de rebufo** | Dispara al suelo a sus pies: él sale 3 m hacia atrás y los de cerca (1,8 m) 1,5 m hacia el otro lado. Contra un muro quedan **abiertos**. 9 s |
 | E · A | **Marca de presa** | 6 s sobre uno: cada flecha que acierta crece un 10 %; la quinta lo **abre** y consume la marca. 25 de concentración, 12 s |
-| E · B | **Cepo** | Lo lanza a 5 m, se arma en 0,5 s y dura 12 s (máximo 2). Quien lo pisa queda **abierto**. En PvP se ve un brillo. 10 s |
+| E · B | **Cepo** | Lo lanza a 5 m, se arma en 0,7 s y dura 12 s (máximo 2). Quien lo pisa queda **abierto**. En PvP se ve un brillo. 10 s |
 | R · A | **Flecha perforante** | Línea de 8 m que atraviesa todo: 1,9; al abierto +60 %. El retroceso lo echa 0,8 m atrás. 30 de concentración, 6 s |
 | R · B | **Lluvia de flechas** | Zona de 2,2 m durante 1,4 s: 7 impactos de 0,3. Los abiertos atraen flechas: +60 %. 35 de concentración, 9 s |
 
 **Combos:** Tensado perfecto → Perforante · Cepo en la puerta → Lluvia encima · Marca → flechas → salto → Tensado instantáneo.
+Abren la marca, el cepo y el perfecto; rematan la Perforante (+60 %) y la Lluvia (+60 %), con un remate que se ve grande:
+pausa, sacudida, estallido de oro y el número o «¡Remate!».
 **Se le gana:** pegándose después de su salto, moviéndose de lado (sus flechas viajan) y cortándole la concentración a golpes.
+**Al disparar** (y 0,5 s después) sigue mirando a la puntería y anda de lado o hacia atrás.
 **Animación:** postura de tiro de perfil, la cuerda de verdad va a la mejilla y el arco se dobla; carcaj a la espalda, saca flecha cada vez.
-**Color:** verde bosque y oro claro. Huella: flechas que quedan clavadas 3 s y una estela fina.
+**Color:** verde bosque con cuero y un acento naranja en la ropa; oro claro en los efectos. Huella: flechas que quedan clavadas 3 s y una estela fina.
 
 ---
 
