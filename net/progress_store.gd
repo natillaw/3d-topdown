@@ -29,6 +29,7 @@ static func load_into(player: PlayerSim, path := PATH) -> void:
 	if data.has("state"):  # hay jugador, pero no se entiende
 		_set_aside(path)
 	_give_starter(player)
+	_give_supplies(player)
 
 
 static func save_from(player: PlayerSim, path := PATH) -> void:
@@ -58,6 +59,8 @@ static func choose_class(class_id: String, path := PATH) -> void:
 		player.progress.erase("warrior")  # el guerrero de fábrica no se ha jugado
 	if not known:
 		_give_starter(player)
+	if fresh:
+		_give_supplies(player)
 	save_from(player, path)
 
 
@@ -139,6 +142,14 @@ static func _put(key: String, value: Dictionary, path: String) -> void:
 
 static func _move(from: String, to: String) -> int:
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(from), ProjectSettings.globalize_path(to))
+
+
+## Lo que lleva en la bolsa quien empieza (starter_gear.json > consumables): para que descubra las teclas rápidas.
+static func _give_supplies(player: PlayerSim) -> void:
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(STARTER))
+	if table is Dictionary:
+		for id: String in (table as Dictionary).get("consumables", {}):
+			player.add_consumable(id, int(table["consumables"][id]))
 
 
 static func _give_starter(player: PlayerSim) -> void:

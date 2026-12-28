@@ -7,7 +7,7 @@ extends LocalServer
 const VIEW_RANGE := 800.0
 const RESPAWN_DELAY := 2.6
 const Acts := preload("res://net/floor_acts.gd")
-## Distancia (px) a la que E usa un objeto.
+## Distancia (px) a la que F usa un objeto.
 const USE_RANGE := 56.0
 const PICKUP_RANGE := 30.0
 ## Círculos de colisión de lo que hay en los campamentos (px).
@@ -29,9 +29,13 @@ var _focus: Dictionary = {}
 var _known := 0  # bandidos ya vigilados
 var _placed := 0  # bandidos del mapa; los que llegan después los ha llamado un jefe
 var _interact_prev := false
+var _drank := false  # en este tick se ha bebido o comido algo
 var save_path := ""
 var deed := ""          # lo que se decidió sobre el capitán en esta sesión
 var choosing := false   # la pregunta sobre el capitán está en pantalla
+var captain_defeats := 0 # veces que Ivo ha vencido: cada una le quita vida para el siguiente intento
+var _captain_health := 0.0
+var _dueling := false  # se estaba peleando con él (mientras el héroe vivía)
 var _wave := -1         # oleada del puente en curso (-1: sin empezar)
 var _wave_foes: Array = []
 
@@ -62,9 +66,15 @@ func _init(seed_value := 1, options := {}) -> void:
 	_kits[0] = kit
 	player.reset(layout.player_spawn)
 	_placed = world.enemies.size()
+	for enemy: EnemySim in world.enemies:
+		if enemy.def_id == &"crow_captain":
+			_captain_health = enemy.max_health
 	_watch_enemies(0)
 	player.material_gained.connect(_on_material)
 	inventory = InventoryApi.new(player)
+	player.flask_used.connect(func() -> void: _drank = true)
+	player.consumable_used.connect(func(_id: String) -> void: _drank = true)
+	player.consumable_failed.connect(_on_quick_failed)
 	if not save_path.is_empty():
 		restore(ProgressStore.load_floor(floor_number, save_path))
 	world.interacted.connect(_on_used)
@@ -91,7 +101,7 @@ func advance() -> Dictionary:
 	for object: Dictionary in _objects:
 		if _is_done(object):
 			used.append(object["id"])
-	var out := {"floor": floor_number, "checkpoint": checkpoint, "dead": dead, "used": used, "time": time}
+	var out := {"floor": floor_number, "captain_defeats": captain_defeats, "checkpoint": checkpoint, "dead": dead, "used": used, "time": time}
 	out.merge(acts.to_dict())
 	var boss := _boss_object()
 	if not boss.is_empty():
@@ -129,6 +139,8 @@ func restore(saved: Dictionary) -> void:
 			use.done = true
 		elif use is ResourceNode and not again:
 			use.depleted = true
+	captain_defeats = 0 if again else int(saved.get("captain_defeats", 0))
+	_ease_captain()
 	checkpoint = 0 if again else int(saved.get("checkpoint", 0))
 	time = float(saved.get("time", 0.0))
 	world.player.reset(_fire_spot(checkpoint))
@@ -193,7 +205,7 @@ func _build_layout() -> FloorLayout:
 				use["step"] = step["id"]
 				use["look"] = item["look"]
 				use["name"] = acts.text("who", String(step["who"])) if step["type"] == "talk" else String(acts.entry("clues", String(item.get("clue", ""))).get("name", ""))
-				out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.2 if step["type"] == "talk" else 0.8, "label": use["name"]})
+				out.interactables.append({"kind": "note", "position": use["pos"], "channel": 0.05 if step["type"] == "talk" else 0.8, "label": use["name"]})
 	for act: Dictionary in data.get("acts", []):
 		for step: Dictionary in act["steps"]:
 			if step["type"] != "choice":
@@ -249,6 +261,8 @@ func _step(id: String) -> Dictionary:
 func _captain_talks() -> void:
 	if finished():
 		return
+	if world.player.alive:
+		_dueling = world.enemies.any(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain" and e.alive and e.state != EnemySim.State.IDLE)
 	for enemy: EnemySim in world.enemies:
 		if enemy.def_id != &"crow_captain" or not enemy.alive:
 			continue
@@ -324,15 +338,17 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var interact := bool(message.actions.get("interact", false))
 	message.actions.erase("pickup")
 	_focus = _nearest_object()
-	if not _focus.is_empty():
-		message.actions.erase("s2")  # la tecla E usa lo que se tiene delante
 	world.pending_input = message
 	_set_kit(0, message.kit)
 	_use(interact)
 	var chosen: Variant = message.actions.get("choose")
 	if choosing and (chosen is int or chosen is float) and int(chosen) in [0, 1]:
 		_decide(int(chosen))
+	var health := world.player.health
 	world.step(delta * world.pace)
+	if _drank:
+		_drank = false
+		_events.append({"t": "drank", "healed": maxf(0.0, world.player.health - health)})
 	time += delta
 	_watch_enemies(_known)
 	_captain_talks()
@@ -378,7 +394,29 @@ func _nearest_object() -> Dictionary:
 	return best
 
 
-## E se mantiene: empieza a usar lo que hay delante y soltar lo corta.
+## Lo que hay en las teclas rápidas: {health|resource|food: {count, wait, total}}. La vida suma el frasco.
+func _quick_view() -> Dictionary:
+	var player := world.player
+	var out := {}
+	for quick: String in ["health", "resource", "food"]:
+		var count := 0
+		for id: String in ConsumableCatalog.quick_ids(quick, player.class_id):
+			count += player.consumable_count(id)
+		var group := quick
+		if quick == "health" and player.flask_charges > 0:
+			count += player.flask_charges
+			group = "flask"
+		out[quick] = {"count": count, "wait": float(player.potion_cooldowns.get(group, 0.0)), "total": maxf(ConsumableCatalog.cooldown(group), 0.01)}
+	return out
+
+
+func _on_quick_failed(reason: String) -> void:
+	var why: String = {"full": "No te hace falta ahora", "cooldown": "Aún no: espera un momento", "none": "No llevas nada de eso"}.get(reason.get_slice(":", 1), "")
+	if not why.is_empty():
+		_events.append({"t": "notice", "text": why})
+
+
+## F se mantiene: empieza a usar lo que hay delante y soltar lo corta.
 func _use(interact: bool) -> void:
 	if not interact:
 		world.gather_node = null
@@ -492,6 +530,9 @@ func _respawn(delta: float) -> void:
 	_dead_for = 0.0
 	var lost := lose_materials()
 	choosing = false
+	if _dueling:
+		captain_defeats += 1
+		_ease_captain()
 	_wave = -1  # las oleadas del puente empiezan de nuevo
 	for enemy: EnemySim in _wave_foes:
 		enemy.alive = false
@@ -551,7 +592,7 @@ func snapshot() -> Dictionary:
 		left += int(enemy.alive)
 	return {"tick": world.tick, "player": _view(player), "enemies": foes, "projectiles": _projectile_views(), "zones": _zone_views(),
 		"objects": objects, "drops": drops, "focus": focus, "materials": materials, "bandits": left, "time": time,
-		"objective": _objective(), "inventory": inventory.snapshot(), "at_fire": at_fire(),
+		"objective": _objective(), "inventory": inventory.snapshot(), "at_fire": at_fire(), "quick": _quick_view(),
 		"events": _events.duplicate()}
 
 
@@ -670,6 +711,16 @@ func _boss(step: Dictionary) -> void:
 		_say(String(other.get("dialog", "")))
 
 
+## Red de seguridad: tras cada derrota, el capitán vuelve con menos vida (hasta la mitad como mucho).
+func _ease_captain() -> void:
+	var spec: Dictionary = data.get("captain_mercy", {})
+	var share := maxf(float(spec.get("min", 1.0)), 1.0 - float(spec.get("per_defeat", 0.0)) * captain_defeats)
+	for enemy: EnemySim in world.enemies:
+		if enemy.def_id == &"crow_captain" and enemy.alive:
+			enemy.max_health = _captain_health * share
+			enemy.health = enemy.max_health
+
+
 func _boss_object() -> Dictionary:
 	for object: Dictionary in _objects:
 		if object["kind"] == "captain":
@@ -709,7 +760,7 @@ func _complete_floor() -> void:
 	_events.append({"t": "completed"})
 
 
-## Pasar junto a una hoguera basta para volver a ella al caer (E además descansa y rellena el frasco).
+## Pasar junto a una hoguera basta para volver a ella al caer (F además descansa y rellena el frasco).
 func _touch_fires() -> void:
 	if not world.player.alive:
 		return

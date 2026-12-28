@@ -4,6 +4,9 @@ extends "res://client/arena.gd"
 ## un solo rival (`foe`), antes de cada cosa se "pone delante" al bandido del que se trata.
 
 const LevelUi := preload("res://client/level_ui.gd")
+const QuickBar := preload("res://client/quick_bar.gd")
+## Teclas rápidas: acción que entiende el servidor -> [tecla, la del teclado numérico].
+const QUICK_KEYS := {"quick_health": [KEY_1, KEY_KP_1], "quick_resource": [KEY_2, KEY_KP_2], "quick_food": [KEY_3, KEY_KP_3]}
 const FloorServer := preload("res://net/floor_server.gd")
 const Forest := preload("res://client/world/forest_scenery.gd")
 const Loading := preload("res://client/art/loading.gd")
@@ -42,6 +45,8 @@ var _choice: PanelContainer
 var _choice_prompt: Label
 var _choice_buttons: Array[Button] = []
 var _chosen := -1       # respuesta elegida, pendiente de mandar
+var _quick := QuickBar.new()
+var _numbers_taken := false  # el número que eligió una respuesta no bebe mientras siga pulsado
 var _captain: Fighter   # el capitán de rodillas, mientras se decide
 var _captain_id := -1
 var _completed := 0.0   # piso terminado: segundos que faltan para volver a Albor
@@ -70,7 +75,7 @@ func _ready() -> void:
 			_captain_id = int(object["id"])
 			var made := _make_foe("crow_captain")
 			_captain = made["fighter"]
-	hud._help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa\nQ E R habilidades · E (mantener) usar lo que tienes delante · Esc volver a la ciudad"
+	hud._help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa\nQ E R habilidades · F (mantener) usar, abrir, recoger y hablar · 1 2 3 pociones y comida · Esc volver a la ciudad"
 
 
 func _build_arena() -> void:
@@ -172,6 +177,7 @@ func _next_line() -> void:
 
 
 func _choose(option: int) -> void:
+	_numbers_taken = true
 	_chosen = option
 	_choice.visible = false
 
@@ -208,13 +214,17 @@ func _read_input() -> Dictionary:
 	if state["player"]["class"] != KitPanel.hero_class:
 		message["kit"] = {}  # el kit elegido es de otra clase: vale el que trae la partida
 	if not scripted_input.is_valid():
-		var key := Input.is_physical_key_pressed(KEY_E)
-		if _talk.visible:  # E pasa las líneas, no usa lo que haya delante
-			if key and not _key_before:
-				_next_line()
-			message["actions"].erase("s2")
+		var key := Input.is_physical_key_pressed(KEY_F)
+		if _talk.visible and key and not _key_before:  # F pasa las líneas, no usa lo que haya delante
+			_next_line()
 		message["actions"]["interact"] = key and not _talk.visible
 		_key_before = key
+		var any := false
+		for action: String in QUICK_KEYS:
+			var held: bool = QUICK_KEYS[action].any(func(code: Key) -> bool: return Input.is_physical_key_pressed(code))
+			any = any or held
+			message["actions"][action] = held and not _talk.visible and not _numbers_taken
+		_numbers_taken = any and (_numbers_taken or _talk.visible or _choice.visible)
 		if level_ui.is_open() or _choice.visible:  # eligiendo, el héroe se queda quieto
 			message["move_dir"] = [0.0, 0.0]
 			message["actions"] = {}
@@ -297,7 +307,7 @@ func _on_floor_event(event: Dictionary) -> void:
 			hud.say(String(event["text"]), 1.6)
 		"bonfire":
 			hud.say("%s encendida. Aquí volverás si caes." % event["name"], 3.0)
-			fx.art.shockwave(_at(event["pos"], 0.0), 1.8, "holy", 0.6, false)
+			fx.art.shockwave(_at(event["pos"], 0.0), 1.8, "knight", 0.6, false)
 		"chest":
 			fx.art.shockwave(_at(event["pos"], 0.0), 1.2, "gold", 0.4, false)
 		"gathered":
@@ -305,6 +315,10 @@ func _on_floor_event(event: Dictionary) -> void:
 		"note":
 			_note_text.text = "%s\n\n%s\n\n(Esc para cerrar)" % [event["title"], event["text"]]
 			_note.visible = true
+		"drank":
+			fx.art.shockwave(hero.position, 1.1, "knight", 0.5, false)
+			if float(event["healed"]) >= 1.0:
+				fx._number(hero.position + Vector3.UP * 2.0, "+%d" % roundi(event["healed"]), Color("6fdc5a"), 1.2)
 		"respawn":
 			hud.say("Te levantas junto a la hoguera. Se perdieron %d materiales." % event["lost"], 4.0)
 		"goto":
@@ -362,7 +376,7 @@ func _process(delta: float) -> void:
 	var skills: Dictionary = (me["skills"] as Dictionary).duplicate()
 	for slot: Array in ArenaHud.SLOTS:  # a nivel bajo faltan habilidades por desbloquear
 		if slot[0] != "defence" and not skills.has(slot[0]):
-			skills[slot[0]] = {"name": "Bloqueada", "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
+			skills[slot[0]] = {"name": "Nivel %d" % int(PlayerSim.SLOT_UNLOCK.get(slot[0], 1)), "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
 	shown["skills"] = skills
 	hud.refresh(delta, shown, seen, threat)
 	_show_captain(delta)
@@ -430,6 +444,7 @@ func _make_ui() -> void:
 	_arrow.text = "➤"
 	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
 	level_ui.hint.position = Vector2(14, 118)
+	hud.add_child(_quick)
 	hud.add_child(level_ui)
 	_talk = PanelContainer.new()
 	var back := StyleBoxFlat.new()
@@ -449,11 +464,11 @@ func _make_ui() -> void:
 	_talk_line.custom_minimum_size = Vector2(670, 0)
 	_talk_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var hint := _label(12, rows)
-	hint.text = "E seguir · Esc cerrar"
+	hint.text = "F seguir · Esc cerrar"
 	hint.add_theme_color_override("font_color", ArenaHud.DIM)
 	_choice = PanelContainer.new()
 	_choice.add_theme_stylebox_override("panel", back)
-	_choice.position = Vector2(340, 250)
+	_choice.position = Vector2(340, 430)
 	_choice.custom_minimum_size = Vector2(600, 0)
 	_choice.visible = false
 	hud.add_child(_choice)
@@ -510,6 +525,7 @@ func _refresh_ui(me: Dictionary) -> void:
 	for name: String in materials:
 		lines.append("%s  %d" % [name, materials[name]])
 	_bag.text = "\n".join(lines)
+	_quick.show_state(state["quick"])
 	var focus: Dictionary = state["focus"]
 	_prompt.visible = not focus.is_empty()
 	_progress.visible = not focus.is_empty() and float(focus.get("progress", 0.0)) > 0.0
@@ -517,7 +533,7 @@ func _refresh_ui(me: Dictionary) -> void:
 		var verb: String = {"chest": "Abrir el cofre", "ore": "Picar", "herb": "Recoger", "wood": "Talar", "note": "Leer",
 				"bonfire": "Encender la hoguera", "npc": "Hablar con", "clue": "Examinar", "captain": "Decidir sobre", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
 		var name := String(focus["name"])
-		_prompt.text = "[E]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
+		_prompt.text = "[F]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
 		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 2.2)
 		_prompt.position = spot - Vector2(_prompt.size.x * 0.5, 24)
 		_progress.position = spot + Vector2(-60, 4)
