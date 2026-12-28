@@ -2,12 +2,12 @@ extends RefCounted
 ## Servidor de la ciudad: mueve al héroe en el plano de Layouts.city(), decide con quién puede hablar
 ## y qué le responde. El cliente solo manda entradas (Dictionary) y recibe estado (Dictionary).
 
-## Frases de los talleres, que todavía no abren nada.
+## Frases de cada edificio; los talleres se abren con F (net/craft_api.gd).
 const WORKSHOP_LINES := {
-	"blacksmith": "El yunque aún está frío. Pronto podrás encargarme armas y armaduras.",
-	"alchemist": "Mis alambiques siguen en cajas. Vuelve pronto por tus pociones.",
-	"carpenter": "Estoy cortando vigas. Todavía no acepto encargos.",
-	"tailor": "Aún no he abierto el taller, pero ya te estoy tomando las medidas.",
+	"blacksmith": "La fragua vuelve a arder. Pulsa F y vemos qué forjamos.",
+	"alchemist": "Los alambiques y las runas están listos. Pulsa F para entrar al taller.",
+	"carpenter": "Tengo madera curada de sobra. Pulsa F y tensamos un arco.",
+	"tailor": "El cuero está curtido y las hojas, afiladas. Pulsa F para pasar al taller.",
 	"guild": "El gremio tendrá encargos para ti en cuanto ordene el tablón.",
 	"merchant": "La mercancía viene de camino. Paciencia.",
 	"bank": "La cámara todavía no está lista para guardar nada.",
@@ -25,6 +25,7 @@ const CHAT_COOLDOWN := 30.0
 var world: CombatWorld
 var layout: FloorLayout
 var inventory: InventoryApi
+var craft: CraftApi
 ## Dónde se guarda el progreso; "" = no se guarda (pruebas y capturas).
 var save_path := ""
 
@@ -52,6 +53,7 @@ func _init(seed_value := 1) -> void:
 				if (obstacle["position"] as Vector2).is_equal_approx(npc["position"]):
 					_obstacle_by_resident[String(npc["id"]).trim_prefix("res_")] = obstacle
 	inventory = InventoryApi.new(world.player)
+	craft = CraftApi.new(world.player)
 	_apply_hours(GameClock.is_day())
 
 
@@ -59,6 +61,8 @@ func _init(seed_value := 1) -> void:
 func open_save(path: String) -> void:
 	save_path = path
 	ProgressStore.load_into(world.player, path)
+	craft.tower = ProgressStore.load_tower(path)
+	_clear_absent_masters()
 	world.player.reset(layout.player_spawn)
 	inventory.take_events()
 	save()  # un personaje nuevo se queda con sus piezas de inicio aunque salga sin hacer nada
@@ -67,6 +71,16 @@ func open_save(path: String) -> void:
 func save() -> void:
 	if not save_path.is_empty():
 		ProgressStore.save_from(world.player, save_path)
+
+
+## Sin maestro en el taller cerrado, tampoco su cuerpo estorba.
+func _clear_absent_masters() -> void:
+	if CraftApi.workshops_open(craft.tower):
+		return
+	for npc: Dictionary in layout.npcs:
+		if CraftApi.workshops().has(String(npc["id"]).trim_prefix("npc_")):
+			world.obstacles = world.obstacles.filter(func(o: Dictionary) -> bool:
+				return not (o["position"] as Vector2).is_equal_approx(npc["position"]))
 
 
 ## Si un residente con ese horario está en la calle.
@@ -80,6 +94,8 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var interact := bool(message.actions.get("interact", false))
 	if inventory.apply(message.actions.get("inventory")):
 		save()
+	if craft.apply(message.actions.get("craft")):
+		save()
 	message.actions = {}  # en la ciudad no se pelea
 	world.pending_input = message
 	world.step(delta)
@@ -92,6 +108,7 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 		_use(near)
 	_interact_prev = interact
 	_events.append_array(inventory.take_events())
+	_events.append_array(craft.take_events())
 	var state := snapshot(near)
 	_events = []
 	return state
@@ -118,6 +135,8 @@ func snapshot(near: Dictionary = {}) -> Dictionary:
 		"folk": folk,
 		"near": near,
 		"inventory": inventory.snapshot(),
+		"craft": craft.snapshot(),
+		"workshops": CraftApi.workshops_open(craft.tower),
 		"events": _events.duplicate(),
 	}
 
@@ -210,6 +229,10 @@ func _use(portal: Dictionary) -> void:
 	elif action.begins_with("building:"):
 		var id := action.trim_prefix("building:")
 		var npc: Dictionary = Layouts.NPCS.get(id, {})
+		if CraftApi.workshops().has(id) and not CraftApi.workshops_open(craft.tower):
+			_events.append({"t": "talk", "name": String(portal["label"]),
+				"line": "El taller está cerrado: su maestro aún no ha vuelto de la torre."})
+			return
 		_events.append({"t": "talk", "name": String(npc.get("name", portal["label"])),
 			"line": String(WORKSHOP_LINES.get(id, "Pronto."))})
 	elif action == "to_training":
