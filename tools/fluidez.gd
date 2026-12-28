@@ -3,7 +3,7 @@ extends Node
 ## golpes andando) para medir y ver el movimiento de cualquier clase. Sin pantalla solo mide; con CAPTURE_DIR guarda
 ## además hojas de cuadros en juego (una fila por tramo), dibujando solo los cuadros que guarda.
 ## godot [--headless] --path . --fixed-fps 60 --audio-driver Dummy res://tools/fluidez.tscn -- [class=rogue] [sex=female]
-##     [armadura] [cerca] [kit=S1:rog_anchor,S3:rog_dance] [tira=combo,danza] [ocho]
+##     [armadura] [cerca] [cada=N] [gif] [solo] [kit=S1:rog_anchor,S3:rog_dance] [tira=combo,danza] [ocho]
 ## Detecta solo: pies apoyados que patinan más de 3 cm en un paso, giros de más de 40° entre dos cuadros fuera de un
 ## golpe, pies que atraviesan el suelo y poses congeladas (ningún hueso se mueve 0,2° en 0,3 s). Además mide el salto
 ## máximo de giro en cada enlace y la distancia de la mano izquierda al mango.
@@ -60,6 +60,8 @@ var _rest := {}
 var _spot := Vector3.ZERO
 var _dir := OS.get_environment("CAPTURE_DIR")
 var _rows := {}          # tramo -> Array[Image]
+var every_strip := 2     # `cada=N`: cuadros entre fotos de una tira (1 = seguidos)
+var _frames := 0         # `gif`: fotos sueltas numeradas en CAPTURE_DIR/gif
 
 
 func _ready() -> void:
@@ -71,6 +73,8 @@ func _ready() -> void:
 				class_id = value
 			"sex":
 				sex = value
+			"cada":
+				every_strip = int(value)
 			"tira":
 				strips = value.split(",")
 			"kit":
@@ -82,6 +86,8 @@ func _ready() -> void:
 			var way := (-UP).rotated(i * PI / 4.0)
 			line.append(["ir %d" % i, 16, way, ""])
 			line.append(["quieto %d" % i, 54, Vector2.ZERO, ""])
+	if "solo" in args:  # solo el combo, desde parado y de perfil (muñeco a la derecha de la pantalla)
+		line = [["parado", 30, Vector2.ZERO, ""], ["combo", 110, Vector2.ZERO, "clics"], ["parado 2", 20, Vector2.ZERO, ""]]
 	for row: Array in line:
 		_starts.append(_total)
 		_total += row[1]
@@ -98,7 +104,7 @@ func _ready() -> void:
 		old.queue_free()
 	var world: CombatWorld = arena.server.world
 	arena.server.set_practice("dummy")
-	world.player.reset(Vector2(480, 760))
+	world.player.reset(world.dummies[0].position - RIGHT * 52.0 if "solo" in args else Vector2(480, 760))
 	var skeleton: Skeleton3D = arena.hero.skeleton
 	for bone: String in ["ball_l", "ball_leaf_l"]:
 		_rest[bone] = skeleton.get_bone_global_rest(skeleton.find_bone(bone)).origin.y
@@ -165,7 +171,7 @@ func _process(_delta: float) -> void:
 	var length: int = line[at][1]
 	var keep := false
 	if not strips.is_empty():
-		keep = line[at][0] in strips and since % 2 == 0
+		keep = line[at][0] in strips and since % every_strip == 0
 	elif String(line[at][0]).begins_with("quieto"):
 		keep = since in [30, 48]
 	elif not String(line[at][0]).begins_with("acercarse") and not String(line[at][0]).begins_with("ir "):
@@ -315,6 +321,12 @@ func _shot(at: int) -> void:
 	var spot := camera.unproject_position(arena.hero.position + Vector3.UP * (0.6 if "cerca" in OS.get_cmdline_user_args() else 1.1)) * (image.get_size().x / get_viewport().get_visible_rect().size.x) - size / 2
 	var cut := Image.create(int(size.x), int(size.y), false, image.get_format())
 	cut.blit_rect(image, Rect2i(Vector2i(spot), Vector2i(size)), Vector2i.ZERO)
+	if "gif" in OS.get_cmdline_user_args():
+		var large := cut.duplicate() as Image
+		large.resize(440, 440 * CELL.y / CELL.x, Image.INTERPOLATE_LANCZOS)
+		DirAccess.make_dir_recursive_absolute(_dir + "/gif")
+		large.save_png("%s/gif/%04d.png" % [_dir, _frames])
+		_frames += 1
 	cut.resize(CELL.x, CELL.y)
 	into.append(cut)
 
