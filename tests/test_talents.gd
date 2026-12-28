@@ -25,6 +25,7 @@ func player_of(class_id: String, level: int) -> PlayerSim:
 
 func _initialize() -> void:
 	test_picks()
+	test_traits()
 	test_effects()
 	test_order()
 	test_pace()
@@ -43,15 +44,47 @@ func test_picks() -> void:
 		player.set_level(10)
 		var taken := 0
 		var branches := {}
+		var combat := {}
 		while not player.talent_offer().is_empty():
 			var offer := player.talent_offer()
-			if taken == 0:
+			if taken < 2:  # niveles 2 y 4: tres talentos de combate cada vez
+				for id: String in offer:
+					combat[id] = TalentCatalog.trait_of(id).get("tier", 0)
+			elif taken == 2:
 				for id: String in offer:
 					branches[TalentCatalog.branch_name(class_id, id)] = true
 			if not player.pick_talent(offer[taken % offer.size()]):
 				break
 			taken += 1
-		check(empty and branches.size() == 3 and taken == 5, "%s: nada al nivel 1; tres ramas donde elegir y cinco talentos al 10" % class_id)
+		check(empty and combat.values() == [2, 2, 2, 4, 4, 4] and branches.size() == 3 and taken == 5,
+				"%s: nada al nivel 1; tres talentos de combate al 2 y al 4, tres ramas después y cinco al 10" % class_id)
+
+
+## Cada talento de combate salta con lo suyo, y en la arena ninguno.
+func test_traits() -> void:
+	for class_id: String in CLASSES:
+		for tier: int in [2, 4]:
+			for id: String in TalentCatalog.trait_ids(class_id, tier):
+				var data := TalentCatalog.trait_of(id)
+				check(trait_fires(class_id, data, "pve") and not trait_fires(class_id, data, "pvp"), "%s: «%s» salta, y no en la arena" % [class_id, data["name"]])
+
+
+func trait_fires(class_id: String, data: Dictionary, mode: String) -> bool:
+	var server := LocalServer.new(7)
+	server._set_class(0, class_id)
+	var player: PlayerSim = server.world.player
+	player.set_level(4)
+	player.rule_mode = mode
+	player.talents[data["id"]] = 1
+	var near := server.world.add_enemy(&"bandit_swordsman", player.position + Vector2(40, 0))
+	server.world.add_enemy(&"bandit_thug", player.position + Vector2(70, 0))
+	player.health = player.max_health * 0.3
+	var seen: Array = []
+	player.trait_fired.connect(func(event: Dictionary) -> void: seen.append(event))
+	var skill := {"id": (data.get("skill", [""]) as Array)[0], "combo_step": int(data.get("combo", 0)), "grade": data.get("grade", "")}
+	for i in int(data.get("every", 1)):
+		player.traits.fire(String(data["on"]), {"target": near, "skill": skill, "behind": true, "from": player.position})
+	return not seen.is_empty()
 
 
 ## Daño del primer golpe básico contra un muñeco, con o sin talentos (misma semilla).

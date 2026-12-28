@@ -16,6 +16,8 @@ const KINDS: Array[String] = ["root", "minor", "notable", "keystone"]
 const POWER := {"damage_pct": 166.667, "crit_chance": 250.0, "crit_damage_pct": 50.0, "execute_damage_pct": 83.333, "low_health_damage_pct": 83.333, "armor": 0.5, "max_health_pct": 125.0, "damage_taken_pct": -200.0, "kill_heal_pct": 500.0, "stamina": 1.0, "mobility_cooldown_pct": -100.0, "cooldown_pct": -125.0, "ult_charge_pct": 50.0, "gather_time_pct": -25.0, "craft_time_pct": -25.0, "craft_quality_pct": 33.333, "strength": 1.0, "agility": 1.0, "intellect": 1.0}
 
 static var _data: Dictionary = {}
+## data/traits.json por id, con su clase, su nivel y "kind": "trait" (no son nodos del árbol).
+static var _traits: Dictionary = {}
 ## Por clase: {"nodes": {id: nodo}, "adjacent": {id: [ids]}}
 static var _graphs: Dictionary = {}
 
@@ -26,6 +28,25 @@ static func _ensure_loaded() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 	if parsed is Dictionary:
 		_data = parsed
+	var traits: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/traits.json"))
+	for class_id: String in traits:
+		if class_id == "_doc":
+			continue
+		for tier: String in traits[class_id]:
+			for entry: Dictionary in traits[class_id][tier]:
+				_traits[entry["id"]] = entry.merged({"class": class_id, "tier": int(tier), "kind": "trait", "effects": {}})
+
+
+## Un talento de nivel 2 o 4, o {} si `id` no lo es.
+static func trait_of(id: String) -> Dictionary:
+	_ensure_loaded()
+	return _traits.get(id, {})
+
+
+## Los talentos de la clase que se eligen en ese nivel.
+static func trait_ids(class_id: String, tier: int) -> Array:
+	_ensure_loaded()
+	return _traits.keys().filter(func(id: String) -> bool: return _traits[id]["class"] == class_id and _traits[id]["tier"] == tier)
 
 
 static func _graph(class_id: String) -> Dictionary:
@@ -87,8 +108,12 @@ static func points_for_level(level: int) -> int:
 	return levels.filter(func(v: int) -> bool: return v <= level).size() + maxi(level - int(levels[-1]), 0)
 
 
-## Lo que se ofrece ahora: de cada rama de la clase (las de las subclases), su primer notable sin coger.
+## Lo que se ofrece ahora: los talentos de combate del nivel 2 o del 4 y, ya cogidos, de cada rama de la clase (las de las subclases), su primer notable sin coger.
 static func offer(class_id: String, ranks: Dictionary) -> Array:
+	for tier: int in pick_levels().slice(0, 2):  # niveles 2 y 4: talentos de combate; después, notables del árbol
+		var ids_of_tier := trait_ids(class_id, tier)
+		if not ids_of_tier.is_empty() and not ids_of_tier.any(func(id: String) -> bool: return ranks.has(id)):
+			return ids_of_tier
 	var ids := (_graph(class_id)["nodes"] as Dictionary).keys()
 	ids.sort()
 	var out: Array = []
@@ -135,7 +160,10 @@ static func power_of(effects: Dictionary) -> float:
 
 
 static func node(class_id: String, node_id: String) -> Dictionary:
-	return ((_graph(class_id)["nodes"] as Dictionary).get(node_id, {}) as Dictionary)
+	var found: Dictionary = (_graph(class_id)["nodes"] as Dictionary).get(node_id, {})
+	if found.is_empty() and trait_of(node_id).get("class", "") == class_id:
+		return trait_of(node_id)
+	return found
 
 
 static func neighbors(class_id: String, node_id: String) -> Array:
