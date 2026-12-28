@@ -18,6 +18,14 @@ el servidor contando ticks. Atraviesa, es crítico (el 2,6 ya lo cuenta) y abre.
 al tocar el interior se suelta; en la punta de la flecha se enciende una estrella blanca que dura toda la ventana.
 Esquivar por poco con el salto deja el siguiente tensado perfecto de 0,2 a 0,75 s.
 
+**Remate:** la marca, el cepo y el perfecto abren; la Perforante y la Lluvia rematan (+60 %). Se celebra con pausa,
+sacudida, estallido de oro, esquirlas de flecha y el número dorado o «¡Remate!» (la Lluvia, una sola vez, en su primer impacto sobre un abierto).
+
+**Orientación:** mientras dispara y 0,5 s después sigue mirando a la puntería; las piernas andan de lado o hacia atrás.
+Es solo visual (`client/arena.gd`, `AIM_HOLD`).
+
+El evento del cepo que salta lleva `prey` (jugador, enemigo o muñeco): el cliente cierra la trampa sobre ese.
+
 A menos de 2 m las flechas pegan un 25 % menos.
 
 ## Concentración (el pulso)
@@ -62,5 +70,6 @@ Vida: 312 en aventura. En la arena, `class_tuning` en `data/rules.json`: vida 2,
   el giro del torso que deja la flecha cargada apuntando donde se mira.
 - `tools/anim/archer_clips.gd` y `archer_solver.gd`; se hornean con `tools/build_archer_anims.sh`. `leave`: segundo desde
   el que, andando, el torso suelta el disparo.
+- Ropa: `arena_look.paint` en `data/classes/archer.json` (color por material, o por pieza y material).
 - `client/fx/archer_fx.gd`: efectos. Las flechas clavadas duran 3 s (28 como mucho).
 - `tools/archer_shots.tscn` + `tools/archer_sheets.py`: hojas de cuadros y clip en la arena (`SEX=female`, `CLOSE=1`).

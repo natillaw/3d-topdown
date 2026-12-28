@@ -84,6 +84,8 @@ func _bake(solver: RefCounted, id: String, clip: Dictionary, info: Dictionary) -
 	var last_tip := Vector3.ZERO
 	var last_elbow := {}
 	solver.tip = float(clip.get("tip", Solver.SHORT_TIP if id.get_slice("_", 0) in ["ber", "muro", "cab"] else Solver.LONG_TIP))
+	if id.begins_with("mag_"):
+		solver.empty_wrist = deg_to_rad(20.0)  # la mano libre del mago va abierta y recta
 	var grip: Array = []
 	solver.restart(_ends.get(clip.get("after", ""), {}))
 	if clip.get("loop", false):  # unas vueltas en vacío para que el final enlace con el principio

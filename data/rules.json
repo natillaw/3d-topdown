@@ -29,7 +29,7 @@
 				},
 				"mage": {
 					"health": 1.0,
-					"damage": 1.15
+					"damage": 1.55
 				},
 				"archer": {
 					"health": 2.3,

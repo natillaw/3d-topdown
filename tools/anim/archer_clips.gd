@@ -185,9 +185,10 @@ static func _skills(c: Dictionary) -> void:
 			"hl": [22, -34, 0.62], "hr": [-10, -44, 0.60], "bl": [84, 4], "br": [80, 0], "bow": [0.25, 1.0, 0.30, 0], "pull": [-0.27, 0.94, 0.10, 0]}
 	var crouch := pose(GRAB, {"hip": [0, -0.42, 0.02], "hipr": [18, -26, 0], "chest": [26, -36, 0], "head": [2, 0, 0], "fl": [0.17, 0.26, 0, 0, 0], "fr": [-0.18, -0.22, -44, 46, 0],
 			"bow": [0.16, 0.98, 0.54, 1], "bl": [10, 52], "pull": [-0.26, 1.22, -0.04, 1]})
-	# `contact`: acabada la voltereta, si sigue andando las piernas vuelven a su paso.
+	# `contact`: acabada la voltereta, si sigue andando las piernas vuelven a su paso. Sale ya en el aire: el esquive se
+	# mueve desde el primer cuadro y con los pies en el suelo patinaban.
 	c["leap"] = {"length": 0.80, "contact": [0.33, 0.37], "chain": 0.40, "along": 0.27, "keys": [
-		[0.0, pose(ball, {"hip": [0, -0.34, 0.08], "hipr": [44, 0, 0], "chest": [66, 0, 0], "head": [40, 0, 0], "fl": [0.12, 0.10, 0, 20, 0], "fr": [-0.12, -0.34, 0, 40, 0],
+		[0.0, pose(ball, {"hip": [0, -0.34, 0.08], "hipr": [44, 0, 0], "chest": [66, 0, 0], "head": [40, 0, 0], "fl": [0.12, 0.10, 0, 20, 0.20], "fr": [-0.12, -0.34, 0, 40, 0.20],
 				"hl": [20, 6, 0.8], "hr": [-14, 0, 0.85], "flip": [0]})],
 		[0.05, pose(ball, {"hip": [0, -0.36, 0.10], "hipr": [66, 0, 0], "chest": [92, 0, 0], "head": [90, 0, 0], "fl": [0.12, -0.24, 0, 60, 0.16], "fr": [-0.12, -0.50, 0, 70, 0.10],
 				"hl": [16, -26, 0.85], "hr": [-10, -40, 0.85], "flip": [28]})],
@@ -255,7 +256,7 @@ static func _skills(c: Dictionary) -> void:
 
 	# --- Perforante: plantado, abre despacio con todo el cuerpo y el retroceso lo echa atrás ---
 	var braced := {"hip": [0, -0.29, -0.08], "fl": [0.14, 0.50, -24, 0, 0], "fr": [-0.18, -0.46, -82, 0, 0]}
-	c["pierce"] = {"length": 1.10, "contact": [0.30, 0.34], "chain": 0.58, "draw": [0.08, 0.30], "arrow": [0.0, 0.30], "keys": [
+	c["pierce"] = {"length": 1.10, "upper": true, "contact": [0.30, 0.34], "chain": 0.58, "draw": [0.08, 0.30], "arrow": [0.0, 0.30], "keys": [
 		[0.0, pose(GRAB)],
 		[0.09, pose(NOCK, {"hip": [0, -0.20, 0]})],
 		[0.22, pose(FULL, braced)],
@@ -270,7 +271,7 @@ static func _skills(c: Dictionary) -> void:
 	# --- Lluvia: arco al cielo y echado hacia atrás ---
 	var sky := {"hip": [-0.02, -0.16, -0.06], "hipr": [-10, -52, 0], "chest": [-24, -74, 0], "head": [-20, 4, 0], "fl": [0.14, 0.40, -22, 0, 0], "fr": [-0.18, -0.32, -80, 0, 0],
 			"bow": [0.04, 1.90, 0.30, 1], "bl": [180, 33], "pull": [-0.12, 1.40, -0.04, 1], "br": [80, -10], "er": [14]}
-	c["rain"] = {"length": 1.05, "contact": [0.32, 0.36], "chain": 0.56, "draw": [0.08, 0.32], "arrow": [0.0, 0.32], "keys": [
+	c["rain"] = {"length": 1.05, "upper": true, "contact": [0.32, 0.36], "chain": 0.56, "draw": [0.08, 0.32], "arrow": [0.0, 0.32], "keys": [
 		[0.0, pose(GRAB)],
 		[0.09, pose(NOCK, {"hip": [0, -0.22, 0.02]})],
 		[0.24, pose(sky)],

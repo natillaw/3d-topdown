@@ -15,7 +15,8 @@
 			"recovery": 0,
 			"cooldown": 0,
 			"cost": 0,
-			"damage_mult": 0.78,
+			"damage_mult": 0.5,
+			"retreat_mult": 0.22,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -24,7 +25,7 @@
 			"damage_type": "magic",
 			"ramp": "knight",
 			"class": "mage",
-			"description": "Tres dardos seguidos; el tercero es mayor y salpica. Si los tres aciertan, deja un orbe.",
+			"description": "Tres dardos seguidos; el tercero es mayor y salpica. Si los tres aciertan, deja un orbe. Lanzados retrocediendo salen flojos.",
 			"hud_label_es": "DARDOS",
 			"shape": "projectile",
 			"move": {
@@ -55,7 +56,7 @@
 					},
 					{
 						"clip": "mag_bolt_3",
-						"damage_mult": 1.2,
+						"damage_mult": 0.78,
 						"projectile": {
 							"count": 1,
 							"spread": 0,
@@ -87,7 +88,7 @@
 			"recovery": 0,
 			"cooldown": 3,
 			"cost": 12,
-			"damage_mult": 2.1,
+			"damage_mult": 3.4,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 1,
@@ -116,7 +117,7 @@
 				"damage_bonus": 0.444,
 				"range_bonus": 0
 			},
-			"per_orb": 1.2
+			"per_orb": 2.1
 		},
 		{
 			"id": "rime_nova",
@@ -132,7 +133,7 @@
 			"recovery": 0,
 			"cooldown": 9,
 			"cost": 25,
-			"damage_mult": 1.2,
+			"damage_mult": 2.0,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -175,7 +176,8 @@
 			"recovery": 0,
 			"cooldown": 11,
 			"cost": 20,
-			"damage_mult": 1,
+			"damage_mult": 4.5,
+			"rival_mult": 0.4,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -184,7 +186,7 @@
 			"damage_type": "magic",
 			"ramp": "knight",
 			"class": "mage",
-			"description": "Levanta una pared de hielo donde apuntas: corta el paso y los proyectiles. Quien choque contra ella queda abierto.",
+			"description": "Levanta una pared de hielo donde apuntas: corta el paso y los proyectiles. Las púas hieren y abren a quien pille. Quien choque contra ella queda abierto.",
 			"hud_label_es": "MURO",
 			"shape": "self",
 			"move": {
@@ -200,7 +202,8 @@
 				"length": 128,
 				"duration": 2.5,
 				"radius": 9,
-				"spacing": 12
+				"spacing": 12,
+				"burst_reach": 30
 			}
 		},
 		{
@@ -217,7 +220,7 @@
 			"recovery": 0,
 			"cooldown": 12,
 			"cost": 30,
-			"damage_mult": 1.1,
+			"damage_mult": 2.5,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -258,7 +261,8 @@
 			"recovery": 0,
 			"cooldown": 15,
 			"cost": 25,
-			"damage_mult": 1,
+			"damage_mult": 4.0,
+			"rival_mult": 0.6,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -267,7 +271,7 @@
 			"damage_type": "magic",
 			"ramp": "knight",
 			"class": "mage",
-			"description": "Absorbe daño durante 4 s. Al romperse o acabar estalla empujando y te da orbes por lo absorbido.",
+			"description": "Absorbe daño durante 4 s. Al romperse o acabar estalla: hiere, abre, empuja y te da orbes por lo absorbido.",
 			"hud_label_es": "ESCUDO",
 			"shape": "self",
 			"move": {
@@ -299,7 +303,7 @@
 			"recovery": 0,
 			"cooldown": 9,
 			"cost": 35,
-			"damage_mult": 4.6,
+			"damage_mult": 9.5,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -345,7 +349,8 @@
 			"recovery": 0,
 			"cooldown": 7,
 			"cost": 30,
-			"damage_mult": 2.0,
+			"damage_mult": 5.5,
+			"rival_mult": 0.3,
 			"resource_gain": 0,
 			"resource_cap": 0,
 			"max_targets": 0,
@@ -354,7 +359,7 @@
 			"damage_type": "magic",
 			"ramp": "knight",
 			"class": "mage",
-			"description": "Cae al instante sobre uno y salta a otros. Cada abierto que toca pega más y suma saltos.",
+			"description": "Cae al instante sobre uno y salta a otros, cada vez más flojo. A los abiertos pega mucho más y suma saltos.",
 			"hud_label_es": "CADENA",
 			"shape": "self",
 			"move": {
@@ -367,12 +372,13 @@
 			},
 			"cast_range": 240,
 			"finisher": {
-				"damage_bonus": 0.5
+				"damage_bonus": 0.8
 			},
 			"chain": {
 				"jumps": 3,
 				"jump_range": 160,
-				"extra_jumps": 2
+				"extra_jumps": 2,
+				"falloff": 0.6
 			}
 		},
 		{
@@ -998,7 +1004,7 @@
 			"slot": "S",
 			"cost": 32,
 			"cooldown": 15,
-			"damage_mult": 0.4,
+			"damage_mult": 0.5,
 			"unlock_level": 9,
 			"windup": 0.35,
 			"recovery": 0.3,

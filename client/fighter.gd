@@ -64,6 +64,8 @@ var _behind := 0.0      # retraso acumulado en las pausas de impacto; se recuper
 var _loco := "idle"  # "" = andando o corriendo
 var _loco_time := 0.0
 var _phase := 0.0       # ciclo de la zancada, 0-1; en 0 pisa el pie izquierdo
+## Encara la puntería aunque se mueva (lo pone la arena al disparar con arco).
+var strafing := false
 var _way := 0.0         # hacia dónde se anda respecto al cuerpo, en radianes (+ = izquierda)
 var _run := 0.0         # 0 pasos en guardia, 1 carrera
 var _gesture := ""      # arranque o frenada en curso
@@ -208,6 +210,28 @@ func dye(color: Color) -> void:
 		for i in mi.mesh.get_surface_count():
 			var copy := mi.mesh.surface_get_material(i).duplicate() as StandardMaterial3D
 			copy.albedo_color = copy.albedo_color * color
+			mi.set_surface_override_material(i, copy)
+
+
+## Repinta la armadura por material ("tela", "acero"…) o por pieza y material ("legs.tela") con un color
+## exacto y el acabado de cuero o tela, no de metal. Con {} vuelve al color de fábrica.
+func repaint(colors: Dictionary) -> void:
+	if colors.is_empty() and not get_meta("painted", false):
+		return  # no quita un tinte que no sea suyo (el rival de práctica)
+	set_meta("painted", not colors.is_empty())
+	for mi in meshes:
+		if not String(mi.name).begins_with("Armor_"):
+			continue
+		var slot := String(mi.name).trim_prefix("Armor_")
+		for i in mi.mesh.get_surface_count():
+			var base := mi.mesh.surface_get_material(i) as StandardMaterial3D
+			var id := base.resource_name
+			var hex := String(colors.get(slot + "." + id, colors.get(id, "")))
+			var copy: StandardMaterial3D = null
+			if not hex.is_empty():
+				copy = base.duplicate() as StandardMaterial3D
+				copy.albedo_color = Color(hex)
+				copy.resource_name = "role:" + ("leather" if id in ["cuero", "acero_osc"] else "cloth")
 			mi.set_surface_override_material(i, copy)
 
 
@@ -359,6 +383,13 @@ func face_to(direction: Vector2, sharp := false) -> void:
 			_swing_half = 0.028 if sharp else 0.045
 
 
+## Andando de lado con el arco no hay pausa de impacto: la pose se quedaba quieta mientras el cuerpo seguía y patinaba.
+func hitstop(seconds: float) -> void:
+	if strafing and _velocity.length() > 0.5:
+		return
+	super(seconds)
+
+
 # --- Composición de la pose ----------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -453,7 +484,9 @@ func _advance_legs(delta: float) -> void:
 	elif speed > 0.3:
 		clip = ""
 		_way = lerp_angle(_way, wrapf(atan2(_velocity.x, _velocity.z) - rotation.y, -PI, PI), 1.0 if not _loco.is_empty() else 1.0 - exp(-delta / 0.04))
-		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(deg_to_rad(110.0), deg_to_rad(80.0), absf(_way))
+		# Encarando la puntería (`strafing`) de lado se anda con pasos cruzados, no con la carrera torcida: patinaba.
+		var cone := deg_to_rad(55.0 if strafing else 110.0)
+		var fast := smoothstep(3.3, 4.3, speed) * smoothstep(cone, cone - deg_to_rad(30.0), absf(_way))
 		_run = move_toward(_run, fast, delta * 8.0) if _loco.is_empty() else fast
 		yaw = clampf(_way, -1.2, 1.2) * _run
 		_phase = fposmod(_phase + delta * speed / _cycle(), 1.0)
@@ -993,8 +1026,8 @@ func _plant(delta: float, rotations: Array, positions: Array) -> void:
 				var to: float = 1.0 - smoothstep(0.0, 1.0, sole["step"])
 				sole["off"] = lead + ((sole["off"] as Vector3) - lead) * (to / maxf(from, 0.001))
 				sole["twist"] *= to / maxf(from, 0.001)
-				# El pie se levanta antes de moverse y baja ya en su sitio: nada de arrastrar la suela.
-				lift = 0.09 * smoothstep(0.0, 0.18, sole["step"]) * (1.0 - smoothstep(0.78, 1.0, sole["step"]))
+				# El pie se levanta antes de moverse y baja ya en su sitio: nada de arrastrar la suela. De lado y deprisa, más alto.
+				lift = (0.13 if strafing else 0.09) * smoothstep(0.0, 0.18, sole["step"]) * (1.0 - smoothstep(0.78, 1.0, sole["step"]))
 				if sole["step"] >= 1.0:
 					sole["step"] = -1.0
 			else:

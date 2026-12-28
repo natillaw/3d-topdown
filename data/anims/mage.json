@@ -140,9 +140,9 @@
 			]
 		},
 		"mag_ray_hold": {
-			"length": 0.32,
+			"length": 2.4,
 			"loop": true,
-			"chain": 0.32,
+			"chain": 2.4,
 			"upper": false,
 			"grip": 1.0
 		},
@@ -153,7 +153,7 @@
 				0.07,
 				0.17
 			],
-			"reach": 1.81,
+			"reach": 1.71,
 			"chain": 0.44,
 			"upper": false,
 			"grip": [

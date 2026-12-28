@@ -37,6 +37,7 @@ var grip := {}                       # lado -> Transform3D del arma en el hueso 
 var fingers := {}                    # hueso -> [mano suelta, puño cerrado]
 var leg_scale := 1.0
 var tip := LONG_TIP                  # largo del arma del clip
+var empty_wrist := WRIST_MAX         # cuánto dobla la muñeca de una mano vacía para orientar el pulgar
 var stats := {}                      # diagnóstico acumulado del clip
 
 var _id := {}
@@ -320,7 +321,8 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var elbow := shoulder + upper_dir * upper
 	var fore := (shoulder + line * span - elbow).normalized()
 	var forearm := _along(fore, -pole)
-	if blade == Vector3.ZERO:  # mano vacía: pulgar arriba y al frente, muñeca recta
+	var empty := blade == Vector3.ZERO
+	if empty:  # mano vacía: pulgar arriba y al frente, muñeca recta
 		var natural := facing * Vector3(-out * 0.15, 0.55, 0.8)
 		blade = (natural - fore * natural.dot(fore)).normalized()
 	if fix > 0.0:
@@ -347,6 +349,8 @@ func _arm(side: String, reach: Array, swivel: float, yaw: float, chest: Basis, b
 	var straight := fore * cos(tilt) + thumb * sin(tilt)
 	var edge := fore * sin(tilt) - thumb * cos(tilt)
 	var bent := straight.angle_to(blade)
+	if empty and fix <= 0.0:
+		bent = minf(bent, empty_wrist)
 	_note("muneca_" + side, rad_to_deg(bent), t)
 	var hand := _along(straight, edge)
 	if bent > 0.001:
