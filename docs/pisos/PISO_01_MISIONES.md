@@ -128,7 +128,7 @@ Cada acto nuevo deja al menos tres frases de vecinos, una cosa visible en la pla
 | Todas | Ivo libre o entregado | `spared_captain` / `delivered_captain` | Ya hecho | Ya hecho |
 | `rastro` | Ninguna más | | | |
 | `fiebre` | Compartir el remedio | `shared_remedy` | Mira te aprecia y fía, pero falta medicina: la alquimista cobra +25 % | Cuencos y trapos vacíos en la puerta de Mira |
-| `fiebre` | Traerlo a Albor | `kept_remedy` | Sin recargo; Mira te lo reprocha; la cazadora ya no oye toses | Estante de frascos lleno |
+| `fiebre` | Traerlo a Albor | `kept_remedy` | Sin recargo; Mira te lo reprocha; el cazador ya no oye toses | Estante de frascos lleno |
 | `trato` | Cumplir | `kept_deal` | El gremio desconfía; los Cuervos te dejarán hablar en el piso 2 (solo deja la marca) | Trapo blanco atado a la puerta de la muralla |
 | `trato` | Romper | `broke_deal` | El gremio paga recompensa; nadie del Cuervo vuelve a negociar contigo (marca) | Cartel de recompensa pagada en el gremio |
 | `fuga` | Volver por las herramientas | `saved_tools` | Una oleada más; los talleres abren con un encargo de regalo o rebajado | El carro de herramientas junto a la fragua |
@@ -137,7 +137,7 @@ Cada acto nuevo deja al menos tres frases de vecinos, una cosa visible en la pla
 | `sombra` | Dejarlo | `left_deserter` | Rumor y miedo; no aparece | Una capa del Cuervo colgada en la muralla |
 | Secundaria | Devolver la bolsa | `found_orla_pouch` | Orla te hace precio de amigo (cariño) | Puesto de muestras de Orla |
 | Secundaria | Enterrar a Beno | `buried_beno` | Ottis te invita: una comida gratis | Flores en la taberna |
-| Secundaria | Desarmar los cepos | `freed_animal` | La cazadora te ofrece un encargo | Un corzo manso en la plaza |
+| Secundaria | Desarmar los cepos | `freed_animal` | El cazador te ofrece un encargo | Un corzo manso en la plaza |
 | Secreta | Los cuatro mojones | `sang_to_forest` | Perrin o la vidente te dan una pista del piso 2 (además del cofre épico) | Campanillas de viento en casa de Perrin |
 
 Los modelos de la plaza son sencillos (`client/town_props.gd`).
