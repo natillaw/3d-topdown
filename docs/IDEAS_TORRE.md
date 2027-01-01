@@ -11,11 +11,12 @@ Esto manda sobre las propuestas de más abajo.
 - **Duración:** unos 30 min por piso: 20 si deduces qué hacer y tomas el buen camino, 40 si exploras todo o no sabes cómo cumplir.
 - **Misiones:** 4-6 posibles por piso, sin anunciar, fija hasta completarla. Muchos tipos, con objetivos concretos, secundarias y secretas; no solo matar.
   *(Propuesta)* Armarlas por piezas: llegada, 2-3 objetivos de una biblioteca, giro y final. Escribir cada una entera serían unas 500 aventuras.
-- **Jefes:** en los pisos 10, 20, 30, etc. *(Propuesta, sin decidir)* muro con minijefe en 5, 15, 25.
+- **Jefes:** en los pisos 10, 20, 30, etc. Pisos 5, 15, 25, etc.: pico de dificultad con una misión difícil; el minijefe no es obligatorio.
 - **Oficios:** los hacen los NPC, no el jugador. Así cambiar de clase (p. ej. a una rara que no use tela) no deja inútil lo subido.
 - **Crafteo:** avanza con el juego cerrado, como en Clash of Clans. Cambiar la hora del PC no debe adelantarlo.
 - **Coop:** hasta 3.
 - **Arenas:** 1v1 y 2v2, cada una con su leaderboard.
+- **Conexión:** la versión final es siempre online. Se desarrolla primero offline, con el código preparado para el cambio.
 
 ### Cómo cumplirlo (propuesta)
 - **Reloj:** el tiempo lo da un servidor, no el PC. Se guarda cuándo empezó cada encargo; sin conexión no se cobra hasta volver a verificar la hora.
@@ -112,5 +113,9 @@ Orden: ranking → coop 2-4 → coliseo 1v1 → invasiones o visitas (quizá nun
 - Falta predicción en el cliente; hoy el retraso se nota. Probar con lag cada sistema nuevo.
 - MMO abierto: no. Pueblo compartido pequeño, como mucho.
 
-## 9. Por decidir
-1. ¿Los pisos 5, 15, 25 son muros con minijefe?
+## 9. Preparar el código para online (reglas al programar)
+- Ya ayuda: el cliente y el servidor están separados (`local_server.gd`) y `GameClock` admite la hora del servidor (`set_server_offset`).
+- Inventario, oro, crafteo y progreso solo los cambia el servidor, mediante órdenes (como `inventory_api.gd`).
+- El guardado pasa por una sola puerta (`ProgressStore`), para cambiar el archivo por una base de datos sin tocar el juego.
+- Cada encargo guarda cuándo empezó según `GameClock.now()`, nunca un contador que lleve el cliente.
+- Guardar la semilla y las entradas de cada partida de piso, para validar récords.

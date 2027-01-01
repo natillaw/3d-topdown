@@ -41,7 +41,7 @@ El "Orden de trabajo" de arriba se mantiene; la columna "Con" dice con qué paso
 | C | **Pueblo como hub**: los NPC fabrican por encargo, con tiempo que corre con el juego cerrado y hora verificada por servidor | 5, 6 | Dejas un encargo, cierras y al volver está; cambiar la hora del PC no lo adelanta | ⬜ |
 | D | **Construcción del pueblo**: parcelas, niveles, materiales y NPC rescatados como trabajadores | 6 | Un edificio mejorado cambia lo que puedes hacer y se ve | ⬜ |
 | E | **3 ramas al nivel 10** | 9 | Las cuatro clases eligen rama y juegan distinto | ⬜ |
-| F | **Pisos híbridos**: trozos a mano unidos por semilla; X5 y X0 a mano | 12 | Pisos 2-10 jugables y dos semillas dan recorridos distintos | ⬜ |
+| F | **Pisos híbridos**: trozos a mano unidos por semilla; X0 (jefe) y X5 (pico de dificultad, misión difícil) a mano | 12 | Pisos 2-10 jugables y dos semillas dan recorridos distintos | ⬜ |
 | G | **Árbol de talentos grande**: de 45 nodos hacia ~120-150 por clase, por región | 10 | El árbol crece sin romper el equilibrio | ⬜ |
 | H | **Clases ocultas** por conducta | 13 | Se descubre una jugando, sin que el juego la anuncie | ⬜ |
 | I | **Leaderboard**: piso más alto, temporadas, récords validados en servidor | 14 | Un resultado falsificado no entra | ⬜ |
@@ -49,6 +49,8 @@ El "Orden de trabajo" de arriba se mantiene; la columna "Con" dice con qué paso
 | K | **Arenas 1v1 y 2v2** con equipo normalizado y un leaderboard cada una | 14 | 1v1 y 2v2 por internet se sienten justos y puntúan | ⬜ |
 
 **Habitantes (con A y B):** cadenas de eventos según tus decisiones; 3 largas en los pisos 1-10.
+
+**Conexión:** la versión final es siempre online; se desarrolla offline siguiendo las reglas del punto 9 de [IDEAS_TORRE.md](IDEAS_TORRE.md).
 
 Desde ya: guardar la semilla y las entradas de cada partida de piso, porque A, I y J dependen de eso.
 
