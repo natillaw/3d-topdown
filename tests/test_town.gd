@@ -60,6 +60,7 @@ func _initialize() -> void:
 	_test_events()
 	_test_follow()
 	_test_city()
+	_test_floor_one_acts()
 	_test_panel.call_deferred()
 
 
@@ -328,10 +329,10 @@ func _test_jobs() -> void:
 	var errors := TownJobs.validate()
 	check(errors.is_empty(), "data/town_jobs.json es coherente: %s" % [errors])
 	var jobs: Array = TownJobs.data()["jobs"]
-	check(jobs.size() >= 6 and jobs.size() <= 8, "de 6 a 8 encargos (%d)" % jobs.size())
+	check(jobs.size() >= 8 and jobs.size() <= 10, "de 8 a 10 encargos (dos nacen de los actos del piso 1) (%d)" % jobs.size())
 	var missing: Array = []
 	for job: Dictionary in jobs:
-		var flags: Array = ["artisans_rescued", "vado_water", "vigia_whistle"]
+		var flags: Array = ["artisans_rescued", "vado_water", "vigia_whistle", "animal_freed", "deserter_freed"]
 		var ends := _ends_of(job, flags)
 		if ends.size() != (job["ends"] as Dictionary).size() or ends.size() < 2:
 			missing.append([job["id"], ends.keys()])
@@ -505,3 +506,136 @@ func _test_city() -> void:
 	server.tick({})
 	check(server.tick(message.to_dict())["events"].is_empty(), "lejos ya no se puede responder")
 	check(bytes_to_var(var_to_bytes(server.tick({}))) is Dictionary, "el estado se puede enviar por red")
+
+
+## Albor al volver del piso 1 con esos actos.
+func _after(deeds: Array) -> TowerState:
+	var tower := TowerState.new()
+	for deed: String in deeds:
+		tower.memory.record(deed, 1, TownMind.data()["deeds"][deed]["tags"])
+	tower.complete(1)
+	tower.town.sync(tower)
+	return tower
+
+
+## Guardar y cargar, como lo haría el juego.
+func _reload(tower: TowerState) -> TowerState:
+	var back := TowerState.from_dict(JSON.parse_string(JSON.stringify(tower.to_dict())))
+	back.town.sync(back)
+	return back
+
+
+## Una ciudad con esa torre; devuelve lo que se oye al hablar con `id`.
+func _hear(server: CityServer, id: String) -> String:
+	server._events = []
+	server._talk(id)
+	return String(server._events[0]["line"])
+
+
+## Lo que cada acto del piso 1 cambia en el juego (docs/pisos/PISO_01_MISIONES.md, «Consecuencias en Albor»).
+func _test_floor_one_acts() -> void:
+	var plain := _after([])
+	var shops := ["blacksmith", "tailor", "carpenter"]
+	var price := func(tower: TowerState, id: String) -> float: return tower.town.price(id, tower)
+	check(plain.town.is_absent("deserter", plain) and shops.all(func(s: String) -> bool: return plain.town.gift(s, plain).is_empty())
+			and plain.town.gift("tavern", plain).is_empty() and plain.town.gift("guild", plain).is_empty(), "sin actos no hay vecino nuevo ni regalos")
+
+	var shared := _after(["shared_remedy"])
+	check(shared.has_flag("price_up_alchemist") and price.call(shared, "alchemist") > 1.15, "compartir el remedio: Mira cobra más (x%.2f)" % price.call(shared, "alchemist"))
+	check(shared.town.mind("alchemist").opinion[0] > 0 and price.call(_reload(shared), "alchemist") == price.call(shared, "alchemist"), "y te aprecia")
+	var kept := _after(["kept_remedy"])
+	check(not kept.has_flag("price_up_alchemist") and kept.town.mind("alchemist").opinion[0] < 0, "traerlo: sin recargo, pero Mira te lo reprocha")
+
+	var left := _after(["left_tools"])
+	check(shops.all(func(s: String) -> bool: return price.call(left, s) > 1.15) and price.call(left, "alchemist") <= 1.0,
+		"sin herramientas, Brann, Lena y Tomás cobran más: %s" % [shops.map(func(s: String) -> float: return price.call(left, s))])
+	check(FloorStory.return_props(left).any(func(p: Dictionary) -> bool: return p["kind"] == "bare_bench"), "bancos vacíos")
+	left = _reload(left)
+	check(price.call(left, "tailor") > 1.15, "el recargo se guarda")
+	left.complete(2)
+	left.town.sync(left)
+	check(shops.all(func(s: String) -> bool: return price.call(left, s) <= 1.0), "al completar el piso 2 se quita el recargo")
+	check(not FloorStory.return_props(left).any(func(p: Dictionary) -> bool: return p["kind"] == "bare_bench"), "y los bancos vacíos")
+	left.set_flag("price_up_tailor")
+	check(price.call(left, "tailor") > 1.15, "un recargo por otra cosa sigue en su sitio")
+
+	var deal := _after(["kept_deal"])
+	check(deal.has_flag("deal_kept") and deal.town.mind("guild").opinion[0] < 0 and deal.town.gift("guild", deal).is_empty(),
+		"cumplir el trato: marca y el gremio desconfía")
+	var broke := _after(["broke_deal"])
+	check(broke.has_flag("deal_broken") and broke.town.mind("guild").opinion[0] > 0 and broke.town.mood("guild", broke) == "!",
+		"romperlo: marca y Dara te espera")
+	var server := CityServer.new()
+	server.set_tower(broke)
+	var gold: int = server.world.player.gold
+	var line := _hear(server, "guild")
+	check(server.world.player.gold == gold + 150 and "oro" in line and broke.has_flag("gift_deal_bounty"),
+		"el gremio paga la recompensa: %s" % line)
+	server.set_tower(_reload(broke))
+	var again := _hear(server, "guild")
+	check(server.world.player.gold == gold + 150 and again != line, "una sola vez, también tras guardar y cargar: %s" % again)
+
+	var beno := _after(["buried_beno"])
+	server = CityServer.new()
+	server.set_tower(beno)
+	var meals: int = server.world.player.consumable_count("roast_meal")
+	server.world.player.consumables["roast_meal"] = ConsumableCatalog.stack_limit("roast_meal")
+	_hear(server, "tavern")
+	check(not beno.has_flag("gift_beno_meal"), "con la mochila llena, la comida espera")
+	server.world.player.consumables["roast_meal"] = meals
+	_hear(server, "tavern")
+	server.set_tower(_reload(beno))
+	_hear(server, "tavern")
+	check(server.world.player.consumable_count("roast_meal") == meals + 1, "Ottis invita a una comida, una sola vez")
+
+	var tools := _after(["saved_tools"])
+	check(shops.all(func(s: String) -> bool: return price.call(tools, s) <= 0.5), "con las herramientas, el primer encargo sale a mitad")
+	server = CityServer.new()
+	server.set_tower(tools)
+	server.world.player.gold = 100000
+	var smith := server.world.player.class_id == "warrior"
+	var shop_id := "tailor" if smith else "blacksmith"
+	var recipe := {}
+	for entry: Dictionary in RecipeCatalog.recipes_for(shop_id):
+		if Crafting.commissionable(entry) and int(entry.get("trust", 0)) <= 1:
+			recipe = entry
+			break
+	for material: String in RecipeCatalog.cost_at(recipe, 1):
+		server.world.player.add_material(material, 100)
+	for order: Dictionary in [{"op": "open", "station": shop_id}, {"op": "craft", "recipe": recipe["id"]}]:
+		var message := InputMessage.new()
+		message.actions = {"craft": order}
+		server.tick(message.to_dict())
+	var paid: int = 100000 - server.world.player.gold
+	check(paid > 0 and paid < Crafting.commission_price(recipe, 1) and tools.has_flag("tools_gift_used"),
+		"se paga rebajado (%d de %d)" % [paid, Crafting.commission_price(recipe, 1)])
+	tools = _reload(tools)
+	check(shops.all(func(s: String) -> bool: return price.call(tools, s) > 0.8), "y el siguiente ya cuesta lo de siempre")
+
+	var freed := _after(["freed_deserter"])
+	check(not freed.town.is_absent("deserter", freed) and freed.town.jobs.get("papers", {}).get("at", "") == "offer",
+		"el desertor libre vive en Albor y trae un encargo")
+	server = CityServer.new()
+	server.set_tower(freed)
+	check(server._here("deserter"), "y se puede hablar con él")
+	check(_after(["left_deserter"]).town.is_absent("deserter", _after(["left_deserter"])), "dejado en la jaula, no aparece")
+	server.set_tower(plain)
+	check(not server._here("deserter"), "ni en una partida sin ese acto")
+	var roe := _after(["freed_animal"])
+	check(roe.town.jobs.get("traps", {}).get("at", "") == "offer", "Jorik ofrece un encargo")
+	var orla := _after(["found_orla_pouch"])
+	check(price.call(orla, "merchant") < price.call(plain, "merchant"), "Orla hace precio de amigo (x%.2f)" % price.call(orla, "merchant"))
+
+	var sang := _after(["sang_to_forest"])
+	var hints := {}
+	for id: String in ["old_man", "seer"]:
+		for i in 3:
+			var said := String(sang.town.talk(id, sang)["line"])
+			if "colmenas" in said or "anda lento" in said:
+				hints[id] = int(hints.get(id, 0)) + 1
+	check(sang.has_flag("hint_hives") and sang.has_flag("hint_water") and hints == {"old_man": 1, "seer": 1}, "Perrin e Ysolde dan su pista del piso 2, una vez: %s" % [hints])
+	var late := _after(["sang_to_forest"])
+	late.complete(2)
+	late.town.sync(late)
+	late.town.talk("old_man", late)
+	check(not late.has_flag("hint_hives"), "con el piso 2 hecho ya no hace falta")

@@ -28,6 +28,7 @@
 		"res_nadir": ["metal_dark", "accent", "wood"],
 		"res_veyd": ["metal", "gold", "wood"],
 		"res_ilaria": ["gold", "underwear", "leather"],
+		"res_deserter": ["dirt", "moss", "leather"],
 		"folk_0": ["roof", "wood", "leather"],
 		"folk_1": ["holy_deep", "wall", "wood"],
 		"folk_2": ["moss", "leather", "wood"],

@@ -217,6 +217,88 @@
 			"imp": 2,
 			"who": ["tailor", "gate_guard_a", "tavern"],
 			"gist": ["animaste a Lena a contar la verdad", "hiciste que Lena contara lo del tinte", "empujaste a Lena a señalar a la guardia"]
+		},
+		"shared_remedy": {
+			"tags": ["care", "generous"],
+			"imp": 2,
+			"who": ["alchemist", "gate_guard_b", ["hunter", 1], ["merchant", 1]],
+			"gist": ["repartiste la medicina hasta con quien no la pagó", "diste el remedio a los del Cuervo", "regalaste nuestra medicina a los bandidos"],
+			"sets": "price_up_alchemist"
+		},
+		"kept_remedy": {
+			"tags": ["care"],
+			"imp": 2,
+			"who": ["alchemist", "tavern", ["hunter", 1]],
+			"gist": ["te acordaste primero de los de casa", "trajiste el remedio a Albor", "dejaste tosiendo a los del Cuervo"]
+		},
+		"kept_deal": {
+			"tags": ["honest"],
+			"imp": 2,
+			"who": ["guild", "gate_guard_a", "tailor", ["tavern", 1]],
+			"gist": ["cumpliste tu palabra hasta con el Cuervo", "cumpliste el trato con el Cuervo", "haces tratos con el Cuervo y los cumples"],
+			"sets": "deal_kept"
+		},
+		"broke_deal": {
+			"tags": ["lie", "justice"],
+			"imp": 2,
+			"who": ["guild", "gate_guard_a", "carpenter", ["old_man", 1]],
+			"gist": ["engañaste al Cuervo para traer a su capitán", "rompiste el trato con el Cuervo", "das la mano y luego la vuelta"],
+			"sets": "deal_broken"
+		},
+		"saved_tools": {
+			"tags": ["brave"],
+			"imp": 2,
+			"who": ["blacksmith", "tailor", "carpenter", ["child", 1]],
+			"gist": ["volviste a por las herramientas de los maestros", "recuperaste las herramientas en plena huida", "te jugaste a los rescatados por cuatro martillos"],
+			"sets": "tools_saved"
+		},
+		"left_tools": {
+			"tags": [],
+			"imp": 2,
+			"who": ["blacksmith", "tailor", "carpenter", ["fruit_seller", 1]],
+			"gist": ["pusiste a la gente por delante de los trastos", "dejaste las herramientas en el campamento", "les regalaste la fragua entera a los bandidos"],
+			"sets": "tools_left"
+		},
+		"freed_deserter": {
+			"tags": ["mercy", "rescue"],
+			"imp": 2,
+			"who": ["gate_guard_a", "tavern", "gate_guard_b"],
+			"gist": ["le abriste la jaula a un muchacho que lo dejaba", "soltaste a un desertor del Cuervo", "nos has traído a uno del Cuervo a la plaza"],
+			"sets": "deserter_freed"
+		},
+		"left_deserter": {
+			"tags": ["cold"],
+			"imp": 1,
+			"who": ["gate_guard_a", ["fruit_seller", 1], ["child", 1]],
+			"gist": ["no quisiste meter al Cuervo en casa", "dejaste a un desertor en su jaula", "dejaste a un hombre enjaulado y seguiste andando"]
+		},
+		"found_orla_pouch": {
+			"tags": ["generous", "honest"],
+			"imp": 2,
+			"who": ["merchant", ["bank", 1], ["fruit_seller", 1]],
+			"gist": ["le devolviste a Orla su bolsa, con el sello entero", "encontraste la bolsa de muestras de Orla", "andas husmeando bolsas ajenas, aunque las devuelvas"],
+			"sets": "orla_pouch"
+		},
+		"buried_beno": {
+			"tags": ["care", "faith"],
+			"imp": 2,
+			"who": ["tavern", "gate_guard_b", "old_man"],
+			"gist": ["enterraste a Beno como es debido", "enterraste al mayoral con sus riendas", "te paraste a apilar piedras con el Cuervo suelto"],
+			"sets": "beno_buried"
+		},
+		"freed_animal": {
+			"tags": ["mercy", "care"],
+			"imp": 1,
+			"who": ["hunter", ["child", 1], ["fruit_seller", 1]],
+			"gist": ["soltaste a un corzo preso en los cepos", "desarmaste los cepos de la linde", "le fastidiaste la cena a alguien con hambre"],
+			"sets": "animal_freed"
+		},
+		"sang_to_forest": {
+			"tags": ["faith"],
+			"imp": 2,
+			"who": ["old_man", "seer", ["bard", 1]],
+			"gist": ["hiciste cantar al bosque otra vez", "tocaste las cuatro piedras y sonó el bosque", "andas despertando cosas viejas en el santuario"],
+			"sets": "forest_sang"
 		}
 	},
 	"voices": {
@@ -382,6 +464,7 @@
 		},
 		"alchemist": {
 			"name": "Mira, la alquimista",
+			"views": {"shared_remedy": [4, 2, 0], "kept_remedy": [-4, 0, 0]},
 			"short": "Mira",
 			"traits": ["curioso", "compasivo"],
 			"bonds": ["fruit_seller", "old_man", "guild"],
@@ -995,7 +1078,7 @@
 				]
 			},
 			"voice": "pregunta",
-			"views": {
+			"views": {"freed_deserter": [-3, 0, 0], "kept_deal": [-2, 0, 0], 
 				"spared_captain": [-6, -1, 0],
 				"protected_culprit": [-7, -2, 0],
 				"allied_veyra": [-4, 0, 0],
@@ -1107,7 +1190,7 @@
 				]
 			},
 			"voice": "exagera",
-			"views": {"smoked_hives": [-2, 0, 0], "burned_hives": [2, 0, 0], "returned_relic": [-2, 0, 0]}
+			"views": {"found_orla_pouch": [6, 1, 0], "smoked_hives": [-2, 0, 0], "burned_hives": [2, 0, 0], "returned_relic": [-2, 0, 0]}
 		},
 		"guild": {
 			"name": "Dara, capitana del gremio",
@@ -1125,7 +1208,7 @@
 				[{"class": "warrior"}, "Otro mandoble; guárdalo, que tengo lámparas bajas."]
 			],
 			"voice": "pregunta",
-			"views": {"allied_veyra": [-3, -1, 0], "allied_rask": [-3, -1, 0], "burned_hives": [1, 2, 0]}
+			"views": {"kept_deal": [-3, 0, 0], "broke_deal": [3, 1, 0], "allied_veyra": [-3, -1, 0], "allied_rask": [-3, -1, 0], "burned_hives": [1, 2, 0]}
 		},
 		"bank": {
 			"name": "Tessin, el banquero",
@@ -1190,6 +1273,7 @@
 				[{"night": true}, "De noche pienso más claro y duermo menos."],
 				[{"mem": "returned_relic", "flag": "hives_smoked", "not": ["hint_forest_voice"]}, "Ahumaste donde otros queman y devolviste lo ajeno... el bosque enseñaba su canto a gente así.", ["hint_forest_voice"]],
 				[{"flag": "hint_forest_voice"}, "Lo del canto no se aprende en un taller; busca donde el bosque calla."],
+				[{"flag": "forest_sang", "before": 2, "not": ["hint_hives"]}, "Ya que el bosque te habla: río arriba, las colmenas se calman con humo de rama verde. Quemar es más corto.", ["hint_hives"]],
 				[{"first": true}, "De joven, el bosque tenía nombre y cantaba; ahora solo grita.", ["heard_singing"]]
 			],
 			"voice": "calla"
@@ -1257,7 +1341,8 @@
 				[{"mem": "prayed"}, "La piedra te escuchó; contestar es otra cosa."],
 				[{"mem": "returned_relic"}, "El cuenco humea verde: algo se ha cerrado bien."],
 				[{"gear": "bare", "floor": 5, "night": true, "not": ["hint_bare_path"]}, "Cinco pisos y sin hierro encima: hubo quien subía así, con el cuerpo por única arma.", ["hint_bare_path"]],
-				[{"flag": "hint_bare_path"}, "Las manos vacías también abren puertas; la Torre recuerda cuál."]
+				[{"flag": "hint_bare_path"}, "Las manos vacías también abren puertas; la Torre recuerda cuál."],
+				[{"flag": "forest_sang", "before": 2, "not": ["hint_water"]}, "He visto un río que agarra los tobillos: dentro se anda lento. No pelees donde no puedas salir.", ["hint_water"]]
 			],
 			"voice": "insinua"
 		},
@@ -1399,6 +1484,24 @@
 				[{"floor": 9}, "Cuando se enciende una baliza, se jura algo; no la enciendas en vano."],
 				[{"class": "warrior"}, "Un mandoble bien llevado es media corte."],
 				[{"night": true}, "De noche repito el nombre del rey para no perderlo, y pierdo una letra."]
+			],
+			"voice": "calla"
+		},
+		"deserter": {
+			"name": "Yago, el desertor",
+			"short": "Yago",
+			"traits": ["miedoso"],
+			"bonds": ["gate_guard_b"],
+			"arrives": "deserter_freed",
+			"lines": [
+				[{}, "Me llamo Yago. Tenía otro nombre en el Cuervo; ese se quedó en la jaula."],
+				[{}, "Sé atar, cocinar y no hacer preguntas. Lo último se me pide mucho."],
+				[{}, "Duermo junto al pozo. Si alguien viene a por mí, prefiero verlo llegar."],
+				[{"first": true}, "Tú abriste la quinta jaula. Aún no sé qué se dice después de eso."],
+				[{"floor": 2}, "Río arriba contaban que cruzar el Vado era fácil. Lo contaba uno que no volvió."],
+				[{"night": true}, "De noche cuento las antorchas de la muralla. Son menos de las que creía."],
+				[{"hurt": true}, "Siéntate. En el Cuervo vendábamos fatal, pero rápido."],
+				[{"aff": 4}, "Hoy Bram me ha dado los buenos días. Con cara de dolerle, pero me los ha dado."]
 			],
 			"voice": "calla"
 		}

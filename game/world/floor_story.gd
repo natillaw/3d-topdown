@@ -48,18 +48,21 @@ static func return_lines(town: TownMind, id: String, tower: TowerState) -> Array
 		for key: String in said:
 			if key == "own" or key == "other":
 				continue
-			if key == "done" or _did(tower, key, n):
+			# "mute": {acto: otro}: lo de `acto` deja de tener sentido si además se hizo `otro`.
+			if key == "done" or (_did(tower, key, n) and not _did(tower, String(said.get("mute", {}).get(key, "")), n)):
 				out.append(["s%d:%s:%s" % [n, id, key], said[key], n])
 	return out
 
 
-## Las cosas que quedan a la vista en la ciudad: [{kind, at}].
+## Las cosas que quedan a la vista en la ciudad: [{kind, at}]. Con "until" se quitan al completar ese piso.
 static func return_props(tower: TowerState) -> Array:
 	var out: Array = []
 	for n in range(1, WRITTEN + 1):
 		if not _back_from(n, tower):
 			continue
 		for prop: Dictionary in data(n).get("return", {}).get("props", []):
+			if prop.has("until") and tower.is_completed(int(prop["until"])):
+				continue
 			if not prop.has("deed") or _did(tower, prop["deed"], n):
 				out.append({"kind": prop["kind"], "at": prop["at"]})
 	return out

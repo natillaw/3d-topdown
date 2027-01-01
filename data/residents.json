@@ -594,6 +594,16 @@
 					"Compro relicarios. Pago bien y pregunto poco."
 				]
 			}
+		},
+		{
+			"id": "deserter",
+			"name": "Yago, el desertor",
+			"cell": [48, 40],
+			"outfit": "scout",
+			"seed": 402,
+			"face": "left",
+			"bubble": true,
+			"lines": {"0": ["Aún miro por encima del hombro. Costumbre del otro sitio."]}
 		}
 	]
 }

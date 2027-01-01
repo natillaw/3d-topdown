@@ -13,6 +13,11 @@ const HARSH := 1
 ## Marca del piso 1: sin ella no están ni los cuatro maestros ni sus talleres.
 const RESCUE_FLAG := "artisans_rescued"
 const CHRONICLE_MAX := 200
+## Talleres a los que afectan las herramientas del piso 1: sin ellas cobran más hasta completar ese piso; con ellas, el
+## primer encargo sale a mitad de precio.
+const TOOL_SHOPS := ["blacksmith", "tailor", "carpenter"]
+const TOOLS_UNTIL_FLOOR := 2
+const TOOLS_FIRST_PRICE := 0.5
 ## Formas de contar en la crónica que algo ha pasado de boca en boca.
 const GOSSIP := ["{a} le cuenta a {b} que {que}.", "Por {a}, {b} ya sabe que {que}.", "{b} se entera por {a}: {que}."]
 
@@ -506,17 +511,43 @@ static func closed_line(shop: String) -> String:
 	return String(data()["workshops"][shop]["closed"])
 
 
-## Cuánto te cobra respecto al precio normal: como mucho un 15 % menos por caerle bien.
+## Cuánto te cobra respecto al precio normal: como mucho un 15 % menos por caerle bien (aparte, el encargo de regalo).
 func price(id: String, tower: TowerState) -> float:
 	var head := mind(id)
-	var factor := 1.0 - 0.01 * int(head.opinion[NpcMind.AFFECTION]) + (0.25 if tower.has_flag("price_up_" + id) else 0.0)
-	return snappedf(clampf(factor, 0.85, 1.5), 0.01)
+	var no_tools := id in TOOL_SHOPS and tower.has_flag("tools_left") and not tower.is_completed(TOOLS_UNTIL_FLOOR)
+	var surcharge := 0.25 if tower.has_flag("price_up_" + id) or no_tools else 0.0
+	var factor := clampf(1.0 - 0.01 * int(head.opinion[NpcMind.AFFECTION]) + surcharge, 0.85, 1.5)
+	if _first_is_cheap(id, tower):
+		factor *= TOOLS_FIRST_PRICE
+	return snappedf(factor, 0.01)
+
+
+func _first_is_cheap(id: String, tower: TowerState) -> bool:
+	return id in TOOL_SHOPS and tower.has_flag("tools_saved") and not tower.has_flag("tools_gift_used")
+
+
+## Se ha pagado un encargo en ese taller: el de regalo, si lo había, ya está gastado. true si ha cambiado algo.
+func commissioned(id: String, tower: TowerState) -> bool:
+	if not _first_is_cheap(id, tower):
+		return false
+	tower.set_flag("tools_gift_used")
+	return true
+
+
+## Lo que `npc` tiene para darte en mano y aún no te ha dado (data/town_jobs.json > gifts). {} si nada.
+func gift(npc: String, tower: TowerState) -> Dictionary:
+	if is_absent(npc, tower) or tower.has_flag("sub_" + npc):
+		return {}
+	for entry: Dictionary in TownJobs.data().get("gifts", []):
+		if entry["to"] == npc and not tower.has_flag("gift_" + String(entry["id"])) and matches(entry["when"], npc, tower):
+			return entry
+	return {}
 
 
 ## El ánimo que se le nota al acercarte: el signo que enseña.
 func mood(id: String, tower: TowerState) -> String:
 	var head := mind(id)
-	if not _pending_prompt(id, tower, {}).is_empty():
+	if not _pending_prompt(id, tower, {}).is_empty() or not gift(id, tower).is_empty():
 		return "!"
 	if int(head.opinion[0]) <= -3:
 		return "#"

@@ -401,48 +401,46 @@
 	},
 	"return": {
 		"masters": {
-			"blacksmith": {
-				"own": "La fragua está fría y quiero verte pegar. Trae el arma mañana, o ahora.",
-				"other": "Abro cuando barra la ceniza. A ti te hago precio de quien corta cuerdas.",
-				"spared_captain": "Le perdonaste. Mmf. Haré los cerrojos más gordos.",
-				"delivered_captain": "Encerrado. Bien. Lo de sus enfermos no lo arreglo con martillo."
-			},
-			"tailor": {
-				"own": "Cierra la puerta. Desde hoy lo que aprendas aquí no se cuenta.",
-				"other": "Si necesitas cuero, pasa. Si necesitas charla, al tabernero.",
-				"spared_captain": "Suelto. Dormiré con un cuchillo más, no es queja.",
-				"delivered_captain": "Entregado. Hoy he dormido sin mirar la puerta dos veces."
-			},
-			"carpenter": {
-				"own": "He cortado una vara para ti. Verde todavía; como tú, se cura con tiempo.",
-				"other": "Para arcos vienen otros. Para una puerta que cierre, ven tú.",
-				"spared_captain": "Vivo puede deshacer algo de lo que hizo. Puede. No apuesto.",
-				"delivered_captain": "La ley es un banco cojo, pero es el que hay."
-			},
-			"alchemist": {
-				"own": "Siéntate y lanza despacio. Lo apuntado son dos caras; empezamos por la primera.",
-				"other": "Pasa por aquí si te envenenan. Antes también, pero sobre todo entonces.",
-				"spared_captain": "Ha venido un muchacho a por jarabe de su parte. Once. Siguen once.",
-				"delivered_captain": "El capitán pregunta cada mañana por los suyos. No sé qué decirle."
-			}
+			"blacksmith": {"own": "La fragua está fría y quiero verte pegar. Trae el arma mañana, o ahora.", "other": "Abro cuando barra la ceniza. A ti te hago precio de quien corta cuerdas.", "spared_captain": "Le perdonaste. Mmf. Haré los cerrojos más gordos.", "delivered_captain": "Encerrado. Bien. Lo de sus enfermos no lo arreglo con martillo.", "saved_tools": "Mi yunque no, pero lo demás ha vuelto. El primer encargo va a mitad de precio. No lo cuentes.", "left_tools": "Trabajo con un martillo prestado y un tocón. Se nota en la factura."},
+			"tailor": {"own": "Cierra la puerta. Desde hoy lo que aprendas aquí no se cuenta.", "other": "Si necesitas cuero, pasa. Si necesitas charla, al tabernero.", "spared_captain": "Suelto. Dormiré con un cuchillo más, no es queja.", "delivered_captain": "Entregado. Hoy he dormido sin mirar la puerta dos veces.", "kept_deal": "Cumpliste tu palabra con quien me ató las manos. Es una virtud. Incómoda.", "saved_tools": "Mis tijeras, mis leznas, mi dedal. No llores tú, que lloro yo por dentro.", "left_tools": "Agujas nuevas, dedos viejos. Cobro de más hasta que deje de pincharme."},
+			"carpenter": {"own": "He cortado una vara para ti. Verde todavía; como tú, se cura con tiempo.", "other": "Para arcos vienen otros. Para una puerta que cierre, ven tú.", "spared_captain": "Vivo puede deshacer algo de lo que hizo. Puede. No apuesto.", "delivered_captain": "La ley es un banco cojo, pero es el que hay.", "broke_deal": "Rompiste el trato y salió bien. Como un banco de tres patas: no te apoyes mucho.", "saved_tools": "Volviste a por la garlopa con medio campamento detrás. Imprudente. Gracias.", "left_tools": "Sin garlopa aliso las tablas a navaja. Tardo el doble y se cobra."},
+			"alchemist": {"own": "Siéntate y lanza despacio. Lo apuntado son dos caras; empezamos por la primera.", "other": "Pasa por aquí si te envenenan. Antes también, pero sobre todo entonces.", "spared_captain": "Ha venido un muchacho a por jarabe de su parte. Once. Siguen once.", "delivered_captain": "El capitán pregunta cada mañana por los suyos. No sé qué decirle.", "shared_remedy": "Se lo dimos casi todo. Me quedan dos frascos y un corcho; los precios suben, la aritmética no perdona.", "kept_remedy": "Estante lleno. Y once allí, tosiendo. Las dos cuentas me salen; eso es lo que no me gusta."}
 		},
 		"notice": {
-			"gate_guard_a": {
-				"spared_captain": "A quien perdonas lo vigilo yo. De nada.",
-				"delivered_captain": "Me tocó ficharlo. Preguntó quién cierra la puerta de noche."
-			},
-			"tavern": {
-				"spared_captain": "El hermano del mayoral no brinda desde que volviste. Dale tiempo.",
-				"delivered_captain": "Nuno pagó una ronda por Beno. Dijo tu nombre."
-			},
-			"guild": {
-				"spared_captain": "La recompensa no se cobra por cabezas sueltas. Constará como clemencia.",
-				"delivered_captain": "Recompensa registrada. Firma aquí; la conciencia va aparte."
-			},
+			"gate_guard_a": {"spared_captain": "A quien perdonas lo vigilo yo. De nada.", "delivered_captain": "Me tocó ficharlo. Preguntó quién cierra la puerta de noche.", "freed_deserter": "Hay un desertor junto al pozo. Saluda con educación. No me gusta nada.", "left_deserter": "Colgué la capa en la muralla para que se vea. Que el Cuervo sepa que miramos."},
+			"tavern": {"spared_captain": "El hermano del mayoral no brinda desde que volviste. Dale tiempo.", "delivered_captain": "Nuno pagó una ronda por Beno. Dijo tu nombre.", "kept_remedy": "Hay jarabe para toda la taberna. Hoy tosen aposta, por probarlo.", "kept_deal": "Un trato con el Cuervo y nadie apuñalado. Lo he contado seis veces y no me creen.", "freed_deserter": "El del pozo paga con cobre del Cuervo. El cobre no tiene bando, digo yo.", "buried_beno": "Beno tiene tres piedras encima, como es debido. Siéntate cuando quieras, que hablamos."},
+			"guild": {"spared_captain": "La recompensa no se cobra por cabezas sueltas. Constará como clemencia.", "delivered_captain": "Recompensa registrada. Firma aquí; la conciencia va aparte.", "kept_deal": "Pactaste con el Cuervo y cumpliste. El gremio toma nota, con tinta de la que no se borra.", "broke_deal": "Trato roto, capitán preso y recompensa en la caja. Cóbrala antes de que Tessin la vea."},
 			"hunter": {
 				"spared_captain": "He visto humo detrás del risco. Humo de sopa, no de asalto.",
-				"delivered_captain": "Hay un campamento sin mando tras el risco. Toses de noche."
-			}
-		}
+				"delivered_captain": "Hay un campamento sin mando tras el risco. Toses de noche.",
+				"kept_remedy": "Tras el risco tosían de noche. Ya no se oye nada. Puede ser bueno; no he ido a mirar.",
+				"freed_animal": "Soltaste un corzo del cepo y ahora se cree vecino. Ven, que eso trae cola.",
+				"mute": {"delivered_captain": "kept_remedy"}
+			},
+			"gate_guard_b": {"shared_remedy": "Mira reparte cuencos vacíos como si fueran medallas. Yo me guardo la tos, por si cobran.", "freed_deserter": "El nuevo duerme con las botas puestas. Cuesta fiarse de una puerta que no cierra por fuera.", "buried_beno": "Nuno dice que dejaste las riendas sobre las piedras. No lloraba. Se le habría metido algo."},
+			"merchant": {"shared_remedy": "Remedio para el Cuervo y factura para Albor. Bonito negocio; lástima que no sea mío.", "found_orla_pouch": "¡Mis muestras! Desde hoy, precio de amigo. No digas cuánto, que tengo fama de cara."},
+			"old_man": {"broke_deal": "Al Cuervo le diste la mano y luego la vuelta. No esperes que te la tiendan otra vez.", "buried_beno": "Enterrar a un mayoral no devuelve a nadie. Pero se duerme de otra manera.", "sang_to_forest": "Anoche el bosque tarareó. Desafinaba, como siempre. Era él."},
+			"child": {"saved_tools": "¡Han llegado las herramientas en carro! He tocado la sierra. Solo un poco.", "left_deserter": "¿Esa capa es del hombre pájaro? Mi madre dice que no la mire. La miro de lado.", "freed_animal": "¡Hay un corzo en la plaza! Le he puesto Capitán. No el otro. Otro."},
+			"fruit_seller": {"left_tools": "Los maestros, enteros; los bancos, vacíos. Algo hay que dejar. Yo dejo las peras pochas.", "left_deserter": "Dicen que había otro en una jaula. Dicen muchas cosas; y por la noche cierran dos veces.", "found_orla_pouch": "Orla abrió la bolsa y media plaza huele a canela. Mis peras están celosas.", "freed_animal": "El corzo es muy manso y muy ladrón. Tres peras. Las apunto a tu nombre."},
+			"bank": {"found_orla_pouch": "Orla le rebaja algo a alguien. He anotado la fecha, por si no vuelve a ocurrir."},
+			"seer": {"sang_to_forest": "Cuatro piedras, y contestó. No preguntes qué dijo: sonaba a lista de nombres."},
+			"bard": {"sang_to_forest": "Dicen que el bosque te respondió. Yo canto a diario y solo contesta Bram."}
+		},
+		"props": [
+			{"kind": "empty_bowls", "deed": "shared_remedy", "at": [23, 44]},
+			{"kind": "remedy_shelf", "deed": "kept_remedy", "at": [23, 44]},
+			{"kind": "white_rag", "deed": "kept_deal", "at": [39, 59]},
+			{"kind": "bounty_paid", "deed": "broke_deal", "at": [70, 44]},
+			{"kind": "tool_cart", "deed": "saved_tools", "at": [18, 28]},
+			{"kind": "bare_bench", "deed": "left_tools", "at": [19, 29], "until": 2},
+			{"kind": "bare_bench", "deed": "left_tools", "at": [17, 45], "until": 2},
+			{"kind": "bare_bench", "deed": "left_tools", "at": [64, 29], "until": 2},
+			{"kind": "well", "deed": "freed_deserter", "at": [49, 39]},
+			{"kind": "crow_cape", "deed": "left_deserter", "at": [46, 58]},
+			{"kind": "samples", "deed": "found_orla_pouch", "at": [73, 44]},
+			{"kind": "grave_flowers", "deed": "buried_beno", "at": [64, 44]},
+			{"kind": "roe", "deed": "freed_animal", "at": [49, 37]},
+			{"kind": "chimes", "deed": "sang_to_forest", "at": [34, 35]}
+		]
 	}
 }

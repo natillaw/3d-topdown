@@ -6,6 +6,11 @@ const MASTERS := ["blacksmith", "tailor", "carpenter", "alchemist"]
 const CLASSES := ["warrior", "rogue", "archer", "mage"]
 ## Quién habla primero según la clase (ids de "who" en la historia).
 const FIRST := ["brann", "lena", "tomas", "mira"]
+## Los actos nuevos del piso 1 y lo que cada uno deja a la vista (docs/pisos/PISO_01_MISIONES.md).
+const NEW_DEEDS := {"shared_remedy": "empty_bowls", "kept_remedy": "remedy_shelf", "kept_deal": "white_rag",
+	"broke_deal": "bounty_paid", "saved_tools": "tool_cart", "left_tools": "bare_bench", "freed_deserter": "well",
+	"left_deserter": "crow_cape", "found_orla_pouch": "samples", "buried_beno": "grave_flowers", "freed_animal": "roe",
+	"sang_to_forest": "chimes"}
 ## Topes que pone la propia historia ("_doc").
 const LIMITS := {"dialogs": 140, "objectives": 60, "notices": 90, "return": 140}
 
@@ -22,6 +27,7 @@ func _init() -> void:
 		_check_floor(n)
 	_check_town_changes()
 	_check_commission()
+	_check_new_deeds()
 	print("test_story: %d fallos" % _fails)
 	quit(1 if _fails > 0 else 0)
 
@@ -205,3 +211,41 @@ func _check_commission() -> void:
 	var dear := Crafting.commission_price(recipe, 1, float(TownMind.master_opinion(tower, "rogue")["price"]))
 	_check(dear > list, "con rencor, más (%d de %d)" % [dear, list])
 	_check(CraftApi.master_trust("tailor", tower) == 3, "la confianza sale de la opinión del maestro")
+
+
+## Cada acto nuevo: al menos tres frases de vecinos distintos y una cosa en la plaza; sin el acto, nada de eso.
+func _check_new_deeds() -> void:
+	var plain := TowerState.new()
+	plain.complete(1)
+	plain.town.sync(plain)
+	_check(FloorStory.return_props(plain).is_empty(), "sin actos nuevos, la plaza está como siempre")
+	var props: Node = load("res://client/town_props.gd").new()
+	root.add_child(props)
+	for deed: String in NEW_DEEDS:
+		var tower := TowerState.new()
+		tower.memory.record(deed, 1, TownMind.data()["deeds"][deed]["tags"])
+		tower.complete(1)
+		tower.town.sync(tower)
+		var voices := {}
+		for id: String in TownMind.people():
+			if tower.town.is_absent(id, tower):
+				continue
+			for pair: Array in FloorStory.return_lines(tower.town, id, tower):
+				if String(pair[0]).ends_with(":" + deed):
+					_check(String(pair[1]).length() <= 140, deed + ": cabe")
+					voices[id] = pair[1]
+		_check(voices.size() >= 3, "%s: lo comentan tres vecinos (%s)" % [deed, voices.keys()])
+		var things := FloorStory.return_props(tower)
+		_check(things.any(func(q: Dictionary) -> bool: return q["kind"] == NEW_DEEDS[deed]), deed + ": se ve en la plaza")
+		props.apply({"props": things})
+		_check(props._built.values().all(func(n: MeshInstance3D) -> bool: return n.mesh.get_surface_count() == 1 and n.mesh.get_aabb().size.y > 0.1),
+			deed + ": tiene su modelo")
+	props.free()
+	# Con el remedio en Albor, el cazador ya no habla de toses tras el risco.
+	var quiet := TowerState.new()
+	for deed: String in ["delivered_captain", "kept_remedy"]:
+		quiet.memory.record(deed, 1, TownMind.data()["deeds"][deed]["tags"])
+	quiet.complete(1)
+	quiet.town.sync(quiet)
+	var said := FloorStory.return_lines(quiet.town, "hunter", quiet).map(func(l: Array) -> String: return String(l[0]))
+	_check(said == ["s1:hunter:kept_remedy"], "el cazador ya no oye toses: %s" % [said])

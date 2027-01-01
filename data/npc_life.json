@@ -92,6 +92,7 @@
 		"res_veyd": {"greet": 0.25,
 			"main": {"pose": "rest_on", "prop": "staff", "speed": 0.8, "time": [6, 10]},
 			"gestures": [{"clip": "ual2/Idle_Shield", "prop": "shield", "time": [3, 4]}, {"clip": "ual2/Yes"}]},
+		"res_deserter": {"scan": 0.7, "greet": 0.3, "main": {"clip": "ual2/Idle_FoldArms", "time": [4, 7]}, "gestures": [{"pose": "lookout", "time": [2, 3]}, {"pose": "scratch", "time": [1.6, 2.4]}]},
 
 		"folk_0": {"main": {"pose": "hips", "time": [2, 4]}},
 		"folk_1": {"carry": "basket", "main": {"clip": "ual1/Idle", "prop": "basket", "time": [2, 4]}, "rest": {"clip": "ual2/Idle_Rail_Call"}},

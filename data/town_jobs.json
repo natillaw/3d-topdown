@@ -1,6 +1,42 @@
 {
-	"_doc": "Encargos y sucesos del pueblo (game/world/town_jobs.gd). jobs: giver, when (condiciones de TownMind.matches), offer, accept/decline [botón, respuesta], stages (with = a quién hablar, o follow + to [columna, fila] = acompañarle hasta allí; la primera es por la que se empieza), ends (text = crónica, feel = {habitante: [cariño, respeto, miedo]}, after = frases nuevas, prop = [cosa, columna, fila], flags). Cada final deja además la marca job_<id>_<final>. mission = tipo de data/missions.json del que sale. events: when_any = basta una de las condiciones, at = casilla de la plaza, source = suceso heredado (data/events.json) del que sale.",
+	"_doc": "Encargos y sucesos del pueblo (game/world/town_jobs.gd). jobs: giver, when (condiciones de TownMind.matches), offer, accept/decline [botón, respuesta], stages (with = a quién hablar, o follow + to [columna, fila] = acompañarle hasta allí; la primera es por la que se empieza), ends (text = crónica, feel = {habitante: [cariño, respeto, miedo]}, after = frases nuevas, prop = [cosa, columna, fila], flags). Cada final deja además la marca job_<id>_<final>. mission = tipo de data/missions.json del que sale. events: when_any = basta una de las condiciones, at = casilla de la plaza, source = suceso heredado (data/events.json) del que sale. gifts: lo que alguien te da en mano al hablarle, una sola vez (marca gift_<id>): to, when, line y consumable u oro (gold).",
 	"jobs": [
+		{
+			"id": "traps",
+			"giver": "hunter",
+			"title": "Seis cepos",
+			"mission": "interrogate",
+			"when": {"flag": "animal_freed"},
+			"offer": "Soltaste un corzo. Los cepos eran de hierro bueno, comprados aquí. Yo no hablo con Orla: ¿le preguntas tú?",
+			"accept": ["Le pregunto", "Bien. No le compres nada mientras."],
+			"decline": ["Es cosa tuya", "Lo era. Por eso sigue sin hacerse."],
+			"stages": {
+				"orla": {"with": "merchant", "note": "Pregunta a Orla quién le compró los cepos.", "line": "Seis cepos, pagados en mano por uno con capa oscura. No pregunto nombres: salen más caros.", "options": [{"text": "Se lo diré a Jorik", "reply": "Dile también que me quedan dos, a buen precio.", "next": "jorik"}]},
+				"jorik": {"with": "hunter", "note": "Cuenta a Jorik lo que dijo Orla.", "line": "Quedan dos en su puesto. ¿Qué hacemos con ellos?", "options": [{"text": "Que Brann los funda", "reply": "Saldrán clavos. Un clavo no le parte la pata a nadie.", "end": "melt"}, {"text": "Quédatelos contra los lobos", "reply": "Con cinta roja, para que los vea quien sepa mirar.", "end": "keep"}]}
+			},
+			"ends": {
+				"melt": {"text": "Brann funde los dos cepos y Orla cobra el hierro igual.", "feel": {"hunter": [3, 0, 0], "blacksmith": [2, 0, 0], "merchant": [-1, 0, 0]}, "after": {"blacksmith": "Dos cepos, treinta clavos. El corzo no ha dado las gracias."}},
+				"keep": {"text": "Jorik cuelga cintas rojas en la linde, encima de cada cepo.", "feel": {"hunter": [3, 2, 0], "child": [-2, 0, 0]}, "after": {"child": "Jorik dice que los cepos son para lobos. ¿Y los lobos saben lo de las cintas?"}}
+			}
+		},
+		{
+			"id": "papers",
+			"giver": "deserter",
+			"title": "Una manta y un nombre",
+			"mission": "errand",
+			"when": {"flag": "deserter_freed"},
+			"offer": "Si no consto en ningún sitio, Bram me echa con la primera queja. ¿Hablas por mí?",
+			"accept": ["Hablaré", "Gracias. Empieza por Bram; así lo peor va primero."],
+			"decline": ["Apáñate solo", "Vale. Llevo practicando desde la jaula."],
+			"stages": {
+				"bram": {"with": "gate_guard_a", "note": "Habla con Bram sobre Yago.", "line": "Un desertor ha dejado a un bando. Dos veces no es difícil. ¿Quién responde por él?", "options": [{"text": "Respondo yo", "reply": "Apuntado. Si falta una cuchara, vengo a buscarte.", "end": "vouched"}, {"text": "Que conste en el gremio", "reply": "Que firme. Un papel no corre, pero se puede enseñar.", "next": "dara"}]},
+				"dara": {"with": "guild", "note": "Pide a Dara que apunte a Yago en el gremio.", "line": "¿Nombre? ¿Oficio anterior? No pongas «bandido»: la casilla es corta.", "options": [{"text": "Yago, cocinero", "reply": "Cocinero. Que Ottis no se entere de que hay competencia.", "end": "registered"}]}
+			},
+			"ends": {
+				"vouched": {"text": "Albor apunta a Yago bajo tu nombre.", "feel": {"deserter": [4, 1, 0], "gate_guard_a": [-1, 1, 0]}, "after": {"deserter": "Respondiste por mí. Me lavo las manos más que nunca, por si cuenta."}},
+				"registered": {"text": "Yago firma en el gremio con una letra que nadie entiende.", "feel": {"deserter": [2, 0, 0], "gate_guard_a": [2, 0, 0], "guild": [1, 0, 0]}, "after": {"deserter": "Tengo papel con sello. Lo enseño hasta a los gatos.", "gate_guard_a": "El nuevo tiene papeles. He mirado el sello tres veces."}}
+			}
+		},
 		{
 			"id": "pip_stone",
 			"giver": "child",
@@ -512,5 +548,9 @@
 				}
 			}
 		}
+	],
+	"gifts": [
+		{"id": "beno_meal", "to": "tavern", "when": {"flag": "beno_buried"}, "consumable": "roast_meal", "line": "Nuno me lo ha contado. Hoy el asado no se cobra. Hoy. No te acostumbres."},
+		{"id": "deal_bounty", "to": "guild", "when": {"flag": "deal_broken"}, "gold": 150, "line": "Recompensa por el capitán: ciento cincuenta de oro. Cuéntalos fuera, que aquí hay mirones."}
 	]
 }

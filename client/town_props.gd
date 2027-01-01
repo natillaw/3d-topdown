@@ -301,6 +301,131 @@ func _shape(kit: Kit, kind: String) -> void:
 				var at := Vector3(kit.rng.randf_range(-0.5, 0.5), 0, kit.rng.randf_range(-0.35, 0.35))
 				kit.cyl(at, 0.012, 0.012, 0.22, GREEN, 5)
 				kit.ball(at + Vector3(0, 0.25, 0), Vector3.ONE * 0.06, [RED, FLAME, CLOTH, BLUE][i % 4], 0.1, 0)
+		"empty_bowls":  # cuencos vacíos y trapos usados a la puerta de Mira
+			_table(kit, Vector3.ZERO, 1.0)
+			for i in 4:
+				var x := -0.36 + i * 0.24
+				if i == 2:  # uno boca abajo
+					kit.cyl(Vector3(x, 0.5, 0.05), 0.12, 0.06, 0.12, Color("f4f1e6"), 9)
+				else:
+					kit.cyl(Vector3(x, 0.5, 0), 0.06, 0.13, 0.11, Color("f4f1e6"), 9)
+					kit.cyl(Vector3(x, 0.6, 0), 0.105, 0.105, 0.015, WOOD, 9)
+			for x: float in [-0.35, 0.2]:  # trapos colgando del borde
+				kit.box(Vector3(x, 0.34, 0.3), Vector3(0.24, 0.34, 0.03), Color("a9dcff"), Basis(Vector3.BACK, x * 0.4))
+			for i in 5:
+				kit.ball(Vector3(-0.55 + i * 0.27, 0.05, 0.5 + (i % 2) * 0.15), Vector3(0.17, 0.07, 0.13), Color("f4f1e6") if i % 2 else CLOTH, 0.35, 1)
+		"remedy_shelf":  # estante de frascos lleno
+			for x: float in [-0.48, 0.48]:
+				kit.box(Vector3(x, 0.6, 0), Vector3(0.07, 1.2, 0.3), WOOD)
+			for shelf in 3:
+				var y := 0.22 + shelf * 0.4
+				kit.box(Vector3(0, y, 0), Vector3(1.0, 0.05, 0.3), PALE)
+				for i in 6:
+					var at := Vector3(-0.35 + i * 0.14, y + 0.025, 0.03)
+					var color: Color = [GREEN, BLUE, RED, FLAME][(i + shelf) % 4]
+					kit.cyl(at, 0.055, 0.055, 0.17, color, 8)
+					kit.cyl(at + Vector3(0, 0.17, 0), 0.025, 0.025, 0.06, CLOTH, 6)
+		"white_rag":  # trapo blanco atado a un palo junto a la puerta sur
+			kit.cyl(Vector3.ZERO, 0.05, 0.05, 1.5, WOOD, 6)
+			kit.box(Vector3(0, 1.4, 0), Vector3(0.13, 0.12, 0.13), Color("f4f1e6"))
+			for i in 4:
+				kit.box(Vector3(0.14 + i * 0.16, 1.35 - i * 0.07, 0), Vector3(0.18, 0.32 - i * 0.05, 0.03), Color("f4f1e6"), Basis(Vector3.BACK, -0.35))
+		"bounty_paid":  # cartel del gremio: el retrato del capitán tachado y la bolsa de la recompensa
+			for x: float in [-0.4, 0.4]:
+				kit.box(Vector3(x, 0.55, 0), Vector3(0.08, 1.1, 0.08), WOOD)
+			kit.box(Vector3(0, 0.95, 0), Vector3(0.95, 0.75, 0.06), PALE)
+			kit.box(Vector3(0, 0.98, 0.04), Vector3(0.62, 0.55, 0.01), Color("f4f1e6"))
+			kit.ball(Vector3(0, 1.03, 0.05), Vector3(0.12, 0.15, 0.02), DARK, 0.1, 1)
+			for i in 2:
+				kit.box(Vector3(0, 0.98, 0.075), Vector3(0.7, 0.07, 0.01), RED, Basis(Vector3.BACK, 0.65 if i == 0 else -0.65))
+			_sack(kit, Vector3(0.6, 0, 0.15))
+			for i in 5:
+				kit.cyl(Vector3(0.28 + i * 0.09, 0.01, 0.35 + (i % 2) * 0.1), 0.055, 0.055, 0.025, FLAME, 8, Kit.Kind.METAL)
+		"tool_cart":  # el carro de herramientas recuperado
+			kit.box(Vector3(0, 0.4, 0), Vector3(1.2, 0.1, 0.65), WOOD)
+			for z: float in [-0.34, 0.34]:
+				kit.box(Vector3(0, 0.55, z), Vector3(1.2, 0.2, 0.05), PALE)
+				kit.cyl(Vector3(-0.25, 0.28, z * 1.15), 0.28, 0.28, 0.07, DARK, 10, 0, Basis(Vector3.RIGHT, PI / 2))
+			kit.box(Vector3(0.88, 0.42, 0), Vector3(0.6, 0.06, 0.06), WOOD)
+			kit.box(Vector3(-0.32, 0.6, 0), Vector3(0.32, 0.18, 0.22), DARK, Basis.IDENTITY, Kit.Kind.METAL)  # yunque
+			kit.box(Vector3(-0.32, 0.73, 0), Vector3(0.48, 0.09, 0.2), STONE, Basis.IDENTITY, Kit.Kind.METAL)
+			for i in 3:
+				var lean := Basis(Vector3.BACK, -0.35 + i * 0.3)
+				var at := Vector3(0.08 + i * 0.19, 0.75, -0.05 + i * 0.07)
+				kit.box(at, Vector3(0.06, 0.65, 0.06), PALE, lean)
+				kit.box(at + lean * Vector3(0, 0.34, 0), Vector3(0.22, 0.12, 0.1), STONE, lean, Kit.Kind.METAL)
+		"bare_bench":  # banco de taller vacío: solo virutas y los ganchos sin nada
+			_table(kit, Vector3.ZERO, 1.2)
+			for x: float in [-0.55, 0.55]:
+				kit.box(Vector3(x, 0.8, -0.28), Vector3(0.07, 0.7, 0.07), WOOD)
+			kit.box(Vector3(0, 1.12, -0.28), Vector3(1.15, 0.08, 0.06), WOOD)
+			for i in 5:
+				kit.box(Vector3(-0.38 + i * 0.19, 1.02, -0.25), Vector3(0.035, 0.12, 0.035), DARK)
+			for i in 10:
+				kit.ball(Vector3(kit.rng.randf_range(-0.6, 0.6), 0.025, kit.rng.randf_range(0.3, 0.6)), Vector3(0.07, 0.025, 0.05), PALE, 0.4, 0)
+		"well":  # pozo de brocal redondo con tejadillo
+			for i in 10:
+				var turn := Basis(Vector3.UP, -TAU * i / 10.0)
+				kit.box(turn * Vector3(0.42, 0.26, 0), Vector3(0.18, 0.52, 0.3), STONE, turn)
+			kit.cyl(Vector3(0, 0.34, 0), 0.34, 0.34, 0.04, Color("10709e"), 10)
+			for x: float in [-0.46, 0.46]:
+				kit.box(Vector3(x, 0.85, 0), Vector3(0.09, 1.25, 0.09), WOOD)
+			for side: float in [-1.0, 1.0]:
+				kit.box(Vector3(0, 1.55, side * 0.22), Vector3(1.2, 0.07, 0.55), Color("b4462b"), Basis(Vector3.RIGHT, side * 0.5))
+			kit.box(Vector3(0, 1.2, 0), Vector3(0.9, 0.06, 0.06), WOOD)
+			kit.box(Vector3(0.1, 0.95, 0), Vector3(0.02, 0.5, 0.02), DARK)
+			kit.cyl(Vector3(0.1, 0.62, 0), 0.08, 0.1, 0.14, PALE, 8)
+		"crow_cape":  # una capa del Cuervo colgada junto a la muralla
+			for x: float in [-0.38, 0.38]:
+				kit.box(Vector3(x, 0.8, 0), Vector3(0.08, 1.6, 0.08), WOOD)
+			kit.box(Vector3(0, 1.55, 0), Vector3(0.9, 0.08, 0.08), WOOD)
+			for i in 3:
+				var x := -0.2 + i * 0.2
+				kit.box(Vector3(x, 1.0 - (i % 2) * 0.07, 0.05), Vector3(0.22, 1.05 + (i % 2) * 0.14, 0.05), DARK)
+			kit.ball(Vector3(0, 1.55, 0.08), Vector3(0.2, 0.17, 0.12), DARK, 0.1, 1)
+			kit.box(Vector3(0, 1.28, 0.1), Vector3(0.62, 0.09, 0.02), Color("7d1f2a"))
+		"samples":  # el puesto de muestras de Orla
+			_table(kit, Vector3.ZERO, 0.9)
+			kit.box(Vector3(0, 0.51, 0), Vector3(0.84, 0.02, 0.5), RED)
+			for i in 8:
+				var at := Vector3(-0.3 + (i % 4) * 0.2, 0.52, -0.1 + int(i / 4.0) * 0.22)
+				kit.cyl(at, 0.08, 0.06, 0.08, PALE, 8)
+				kit.ball(at + Vector3(0, 0.09, 0), Vector3(0.065, 0.045, 0.065), [FLAME, RED, GREEN, WOOD, Color("c08a3e")][i % 5], 0.2, 1)
+			_sack(kit, Vector3(0.65, 0, 0.1))
+		"grave_flowers":  # flores por Beno en la taberna: un jarro sobre un tonel y sus riendas
+			_barrel(kit, Vector3.ZERO)
+			kit.cyl(Vector3(0, 0.6, 0), 0.09, 0.12, 0.22, Color("c4995b"), 8)
+			for i in 9:
+				var at := Vector3(cos(i * 2.4) * 0.17, 1.0 + (i % 3) * 0.07, sin(i * 2.4) * 0.17)
+				kit.box((at + Vector3(0, 0.75, 0)) * 0.5, Vector3(0.02, at.y - 0.75, 0.02), GREEN)
+				kit.ball(at, Vector3.ONE * 0.07, [Color("f4f1e6"), FLAME, Color("f4f1e6")][i % 3], 0.1, 0)
+			for i in 10:
+				var a := TAU * i / 10.0
+				kit.box(Vector3(cos(a) * 0.2, 0.42 + sin(a) * 0.17, 0.32), Vector3(0.14, 0.04, 0.03), DARK, Basis(Vector3.BACK, a + PI / 2))
+		"roe":  # un corzo manso, quieto en la hierba
+			var coat := Color("b0703a")
+			kit.ball(Vector3(0, 0.62, 0), Vector3(0.42, 0.22, 0.2), coat, 0.04, 2)
+			for x: float in [-0.26, 0.26]:
+				for z: float in [-0.1, 0.1]:
+					kit.cyl(Vector3(x, 0, z), 0.03, 0.05, 0.52, coat, 6)
+					kit.cyl(Vector3(x, 0, z), 0.04, 0.035, 0.08, DARK, 6)
+			kit.cyl(Vector3(0.3, 0.66, 0), 0.11, 0.07, 0.42, coat, 7, 0, Basis(Vector3.BACK, -0.55))
+			kit.ball(Vector3(0.58, 1.05, 0), Vector3(0.17, 0.12, 0.11), coat, 0.04, 2)
+			kit.ball(Vector3(0.74, 1.02, 0), Vector3(0.06, 0.06, 0.06), DARK, 0.0, 1)
+			for z: float in [-0.08, 0.08]:
+				kit.ball(Vector3(0.5, 1.2, z * 1.4), Vector3(0.04, 0.11, 0.05), coat, 0.0, 1)
+				kit.box(Vector3(0.58, 1.24, z * 0.6), Vector3(0.03, 0.22, 0.03), WOOD, Basis(Vector3.BACK, 0.2))
+			kit.ball(Vector3(-0.43, 0.68, 0), Vector3(0.08, 0.1, 0.09), Color("f4f1e6"), 0.1, 1)
+		"chimes":  # campanillas de viento junto al sitio de Perrin
+			kit.box(Vector3(0, 0.9, 0), Vector3(0.09, 1.8, 0.09), WOOD)
+			kit.box(Vector3(0.3, 1.76, 0), Vector3(0.75, 0.07, 0.07), WOOD)
+			kit.cyl(Vector3(0.45, 1.6, 0), 0.2, 0.2, 0.05, PALE, 10)
+			kit.box(Vector3(0.45, 1.7, 0), Vector3(0.02, 0.12, 0.02), DARK)
+			for i in 6:
+				var at := Vector3(0.45 + cos(i * 1.05) * 0.15, 0, sin(i * 1.05) * 0.15)
+				var length := 0.28 + (i % 3) * 0.1
+				kit.cyl(at + Vector3(0, 1.48 - length, 0), 0.05, 0.05, length, FLAME if i % 2 else Color("a9dcff"), 6, Kit.Kind.METAL)
+				kit.box(at + Vector3(0, 1.54, 0), Vector3(0.012, 0.12, 0.012), DARK)
 		_:
 			push_warning("Cosa del pueblo desconocida: " + kind)
 

@@ -113,7 +113,9 @@ func tick(input: Dictionary, delta := 1.0 / 60.0) -> Dictionary:
 	var interact := bool(message.actions.get("interact", false))
 	if inventory.apply(message.actions.get("inventory")):
 		save()
-	if craft.apply(message.actions.get("craft")):
+	var order: Variant = message.actions.get("craft")
+	if craft.apply(order):
+		_use_tool_gift(order)
 		save()
 	if shop.apply(message.actions.get("shop")):
 		save()
@@ -385,8 +387,36 @@ func _sight() -> Dictionary:
 	return {"gear": "fine" if fine else ("" if worn.has("chest") else "bare"), "night": not _day}
 
 
+## Un encargo pagado en un taller ajeno gasta el de regalo (herramientas recuperadas).
+func _use_tool_gift(order: Dictionary) -> void:
+	if order["op"] != "craft":
+		return
+	var shop_id := String(RecipeCatalog.recipe(str(order.get("recipe", ""))).get("station", ""))
+	if not Crafting.is_own(world.player, shop_id) and tower.town.commissioned(shop_id, tower):
+		craft._changed()  # el precio del taller abierto vuelve al de siempre
+
+
+## Lo que `id` tiene para darte en mano: una sola vez. false si no hay nada o no te cabe (lo guarda para luego).
+func _give(id: String) -> bool:
+	var gift := tower.town.gift(id, tower)
+	if gift.is_empty():
+		return false
+	if gift.has("consumable") and world.player.add_consumable(String(gift["consumable"]), 1) == 0:
+		return false
+	if gift.has("gold"):
+		world.player.add_gold(int(gift["gold"]))
+	tower.set_flag("gift_" + String(gift["id"]))
+	_asking = {}
+	_events.append({"t": "talk", "name": tower.town.name_of(id, tower), "line": gift["line"], "options": []})
+	return true
+
+
 func _talk(id: String) -> void:
 	tower.town.hero_class = world.player.class_id
+	if _give(id):
+		_refresh_town()
+		save()
+		return
 	var said := tower.town.talk(id, tower, _sight())
 	_asking = {} if String(said["prompt"]).is_empty() else {"id": id, "prompt": said["prompt"], "at": world.player.position}
 	_events.append({"t": "talk", "name": said["name"], "line": said["line"], "options": said["options"]})
