@@ -82,6 +82,9 @@ Compartidos y con hora del servidor cuando haya varios jugadores.
 - Todo lo que te pones **se ve**.
 
 ## Piso 1 · Bosque del Cuervo
+Hoy el piso 1 sortea una de cinco misiones por partida: [pisos/PISO_01_MISIONES.md](pisos/PISO_01_MISIONES.md). Lo de abajo es la misión `clasico`.
+Los pisos 2-10 se harán basados en [LORE.md](LORE.md).
+
 Enseña el juego sin parecer un tutorial. Objetivo principal: **encontrar a los artesanos de la caravana que se llevaron los Cuervos, con Brann el herrero al frente**.
 
 1. **La linde.** Un guía herido junto a una hoguera cuenta que asaltaron la caravana. Huellas y tres pistas llevan río arriba.

@@ -28,6 +28,8 @@ func _ready() -> void:
 		OS.set_environment("PIXELCOMBAT_CHARACTER", "user://alpha_character.json")
 	if OS.get_environment("PIXELCOMBAT_PROGRESS").is_empty():
 		OS.set_environment("PIXELCOMBAT_PROGRESS", "user://alpha_progress.json")
+	if OS.get_environment("PIXELCOMBAT_MISSION").is_empty():
+		OS.set_environment("PIXELCOMBAT_MISSION", "clasico")  # las metas de GOALS son las del piso de siempre
 	_dir = OS.get_environment("CAPTURE_DIR")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("tour="):
@@ -451,7 +453,7 @@ func _play_floor(floor: Node, opened: int) -> bool:
 					and (target == null or enemy.position.distance_squared_to(me.position) < target.position.distance_squared_to(me.position)):
 				target = enemy
 		if target == null and goal == "defend":
-			var arrow: Array = server._objective()["at"]
+			var arrow: Array = server.objective_target()
 			if not arrow.is_empty():
 				at = Vector2(arrow[0], arrow[1])
 		if target == null and goal.begins_with("g:") and me.position.distance_to(at) < 220.0:

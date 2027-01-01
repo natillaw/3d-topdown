@@ -36,8 +36,8 @@ El "Orden de trabajo" de arriba se mantiene; la columna "Con" dice con qué paso
 
 | Fase | Qué | Con | Queda hecho cuando… | Estado |
 |---|---|---|---|---|
-| A | **Misiones al azar por jugador**: bolsa por piso, semilla jugador + piso, objetivo oculto, piezas combinables, 20-40 min, probado en el piso 1 | 3 | Dos partidas nuevas reciben misiones distintas y ambas se completan | ⬜ |
-| B | **Secundarias y una secreta** por piso | 3 | El piso 1 tiene principal, secundarias y secreta | ⬜ |
+| A | **Misiones al azar por jugador**: bolsa por piso, semilla jugador + piso, objetivo oculto, piezas combinables, 20-40 min, probado en el piso 1 | 3 | Dos partidas nuevas reciben misiones distintas y ambas se completan | 🔨 piso 1 construido; falta la partida cronometrada del dueño |
+| B | **Secundarias y una secreta** por piso | 3 | El piso 1 tiene principal, secundarias y secreta | ✅ falta que lo juegues |
 | C | **Pueblo como hub**: los NPC fabrican por encargo, con tiempo que corre con el juego cerrado y hora verificada por servidor | 5, 6 | Dejas un encargo, cierras y al volver está; cambiar la hora del PC no lo adelanta | ⬜ |
 | D | **Construcción del pueblo**: parcelas, niveles, materiales y NPC rescatados como trabajadores | 6 | Un edificio mejorado cambia lo que puedes hacer y se ve | ⬜ |
 | E | **3 ramas al nivel 10** | 9 | Las cuatro clases eligen rama y juegan distinto | ⬜ |
@@ -51,6 +51,8 @@ El "Orden de trabajo" de arriba se mantiene; la columna "Con" dice con qué paso
 **Habitantes (con A y B):** cadenas de eventos según tus decisiones; 3 largas en los pisos 1-10.
 
 **Conexión:** la versión final es siempre online; se desarrolla offline siguiendo las reglas del punto 9 de [IDEAS_TORRE.md](IDEAS_TORRE.md).
+
+Siguiente: la partida cronometrada del dueño en el [piso 1](pisos/PISO_01_MISIONES.md) y, después, los pisos 2-10 basados en [LORE.md](LORE.md) (sus cuatro decisiones están aplazadas).
 
 Desde ya: guardar la semilla y las entradas de cada partida de piso, porque A, I y J dependen de eso.
 

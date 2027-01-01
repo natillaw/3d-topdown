@@ -7,6 +7,13 @@ Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAU
 
 **Prioridad actual: la alpha jugable, [ALPHA.md](ALPHA.md). No se añade nada fuera de ella.**
 
+## Piso 1: misiones al azar (1 ene 2027, rama `claude/adoring-allen-aad6e9`)
+Construidas: cinco misiones (`rastro`, `fiebre`, `trato`, `fuga`, `sombra`) sorteadas por partida, secundarias, secreta y consecuencias en Albor.
+Detalle, formato de datos y cómo forzar una misión: [pisos/PISO_01_MISIONES.md](pisos/PISO_01_MISIONES.md). `main` no tiene esto.
+Pruebas nuevas: `test_missions`, `test_floor_steps`, `test_floor_missions`, `test_run_log`.
+**Sigue:** 1) partida cronometrada del dueño (calibra la duración); 2) pisos 2-10 basados en [LORE.md](LORE.md), sin dar por ciertas sus cuatro decisiones (aplazadas).
+Pendiente: el cliente aún no graba el registro de partida; los saltos de enemigos podrían cruzar el río; `kept_deal` en el piso 2 solo deja la marca.
+
 ## Cómo trabaja el dueño
 - Habla español: responderle siempre en español, corto y claro. Quiere que se le avise al terminar cada cosa, con clip o imagen.
 - El hilo principal orquesta (Opus): escribe buenos encargos para subagentes Sonnet, revisa, une a `main`, prueba y enseña.
@@ -17,7 +24,7 @@ Para la sesión que siga este trabajo, en la nube o en el PC. Lee también `CLAU
 `bash tools/nube.sh` instala Godot para Linux e importa el proyecto (probado el 28 dic: las 9 pruebas pasan). Después, todo con
 `bash tools/godot.sh SEGUNDOS ...`. Para capturas hace falta pantalla virtual, por ejemplo
 `xvfb-run bash tools/godot.sh 60 --rendering-method gl_compatibility ...`; sin GPU los FPS no sirven como medida y el aspecto puede variar.
-Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town, craft, enemies, floor, compile, shop, talents, story. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
+Pruebas: progress, mage, archer, rogue, kit, arena, pvp, flow, city, creator, warrior_anims, town, craft, enemies, floor, compile, shop, talents, story, missions, floor_steps, floor_missions, run_log. La crónica del pueblo se lee con `-s res://tools/sim_town.gd`. Tras unir ramas, `--import` primero.
 
 ## Lo que pidió en su última prueba (27 dic)
 1. HECHO en `main`: mantener clic carga de una vez, sin golpe previo (`_read_input`, `_show_raise` en `player_sim.gd`; toque < 0,18 s = básico).
@@ -45,6 +52,7 @@ La historia escrita del piso 1 está en `data/floors/floor_01_story.json` (se le
 Matón, arquero, Capitán del Cuervo y grupos (dos atacan a la vez). Números del piso en `floors.1` de `data/enemies/bandits.json`. Falta colocarlos en el piso y ajustar al capitán con el mago (138 s) y el arquero (demasiado fácil).
 
 ## Piso 1: se juega entero (rama `piso1`)
+Es hoy la misión `clasico`: la que conservan las partidas que ya lo habían empezado.
 Mapa de 160x120 (`tools/make_floor_01.py` genera `floor_01.txt`), cuatro actos como datos (`floor_01.json` `acts`, textos en `floor_01_story.json`, motor en `net/floor_acts.gd` y `net/floor_server.gd`), decisión sobre Ivo, `tower.complete(1)`, vuelta a Albor, guardado en disco, hogueras que se activan al pasar, limos y arañas, y red de seguridad (-12 % de vida de Ivo por derrota, hasta la mitad). Completado, se puede volver a por materiales.
 Prueba: `tests/test_floor.gd -- warrior|rogue|mage|archer` (un proceso por clase, ~2 min en paralelo). Capturas: `tools/capture_floor.tscn`.
 Simplificado: el puente son tres oleadas y queda arreglado; que el otro campamento esté alertado solo cambia el diálogo; no hay escolta.
