@@ -2,6 +2,12 @@
 
 Diseño: `docs/DISENO.md`.
 
+## Descargar y probar en el PC
+
+Hace falta Godot 4.7.2. Con git: `git checkout main`, `git pull` y doble clic en `PROBAR_PISO_1.bat` (partida de prueba nueva, misión al azar) o en `JUGAR.bat` (tu partida normal). Sin git: en GitHub, **Code > Download ZIP**, descomprime y haz el mismo doble clic.
+
+## Escenas y pruebas
+
 - Menú (escena principal): `client/menu.tscn`
 - Ciudad: `client/city.tscn` (E para hablar); creador: `client/creator.tscn`
 - Práctica contra el bot: `client/arena.tscn`
