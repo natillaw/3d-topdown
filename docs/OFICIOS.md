@@ -1,5 +1,7 @@
 # Oficios
 
+> **Cambio del 1 ene 2027:** los oficios los hacen los NPC, no el jugador. Lo de abajo queda como referencia de materiales, grados y maestros. Ver [IDEAS_TORRE.md](IDEAS_TORRE.md).
+
 **Decidido por el dueño (28 dic):** todos fabrican, **cada uno lo de su clase**. Un mago no usa la herrería. No hay clase herrero ni camino de
 herrero legendario: esta no es la historia de un forjador. De *Overgeared* interesan sus habitantes que parecen vivos, sus misiones y sus clases.
 El reparto y los detalles son **(propuesta)**.

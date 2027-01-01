@@ -17,7 +17,7 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 | 2 | **Progreso, inventario y equipo**: guardar, nivel y XP, mochila, ponerse piezas y verlas | Cierras el juego y al volver sigues igual | ✅ falta que lo juegues |
 | 3 | **Torre, piso 1** (Bosque del Cuervo) en cuatro actos, según [TORRE.md](TORRE.md) | Dura unos 30 minutos y no es solo matar | 🔨 bosque jugable; faltan mapa grande y actos (`piso1`) |
 | 4 | **Habitantes vivos**: deseos, memoria, opinión y rumores, según [HABITANTES.md](HABITANTES.md) | Vuelves de un piso y alguien te lo comenta, para bien o para mal | ✅ falta que lo juegues |
-| 5 | **Objetos y oficios**: grados con efectos y un oficio por clase, según [OFICIOS.md](OFICIOS.md) | Con lo del piso 1 fabricas algo mejor de tu clase y lo ves puesto | ✅ falta que lo juegues |
+| 5 | **Objetos y oficios**: grados con efectos y oficios de NPC (cambio del 1 ene, ver [IDEAS_TORRE.md](IDEAS_TORRE.md)) | Con lo del piso 1 fabricas algo mejor de tu clase y lo ves puesto | ✅ falta que lo juegues |
 | 6 | **Pueblo que cambia**: se abre con lo que haces en la torre; habitantes que recuerdan, tienda, banco y encargos | Vuelves de un piso y algo es distinto | 🔨 encargos y sucesos hechos; tienda en `progreso` |
 | 7 | **Armaduras y armas**: tres sets por clase y armas por grado | Se sabe de un vistazo quién va mejor equipado | 🔨 tela y cuero en `progreso` |
 | 8 | **Enemigos del piso 1** (arquero, matón, limo, araña) y **primer jefe** | Cada uno pide jugar distinto | 🔨 humanos en `bandido` |
@@ -36,17 +36,19 @@ El "Orden de trabajo" de arriba se mantiene; la columna "Con" dice con qué paso
 
 | Fase | Qué | Con | Queda hecho cuando… | Estado |
 |---|---|---|---|---|
-| A | **Misiones al azar por jugador**: bolsa por piso, semilla jugador + piso, objetivo oculto, probado en el piso 1 | 3 | Dos partidas nuevas reciben misiones distintas y ambas se completan | ❓ |
+| A | **Misiones al azar por jugador**: bolsa por piso, semilla jugador + piso, objetivo oculto, piezas combinables, 20-40 min, probado en el piso 1 | 3 | Dos partidas nuevas reciben misiones distintas y ambas se completan | ⬜ |
 | B | **Secundarias y una secreta** por piso | 3 | El piso 1 tiene principal, secundarias y secreta | ⬜ |
-| C | **Pueblo como hub**: cocina y alquimia, cola de crafteo con tiempo | 5, 6 | Dejas algo fabricando, subes y al volver está | ❓ |
+| C | **Pueblo como hub**: los NPC fabrican por encargo, con tiempo que corre con el juego cerrado y hora verificada por servidor | 5, 6 | Dejas un encargo, cierras y al volver está; cambiar la hora del PC no lo adelanta | ⬜ |
 | D | **Construcción del pueblo**: parcelas, niveles, materiales y NPC rescatados como trabajadores | 6 | Un edificio mejorado cambia lo que puedes hacer y se ve | ⬜ |
 | E | **3 ramas al nivel 10** | 9 | Las cuatro clases eligen rama y juegan distinto | ⬜ |
-| F | **Pisos híbridos**: trozos a mano unidos por semilla; X5 y X0 a mano | 12 | Pisos 2-10 jugables y dos semillas dan recorridos distintos | ❓ |
+| F | **Pisos híbridos**: trozos a mano unidos por semilla; X5 y X0 a mano | 12 | Pisos 2-10 jugables y dos semillas dan recorridos distintos | ⬜ |
 | G | **Árbol de talentos grande**: de 45 nodos hacia ~120-150 por clase, por región | 10 | El árbol crece sin romper el equilibrio | ⬜ |
 | H | **Clases ocultas** por conducta | 13 | Se descubre una jugando, sin que el juego la anuncie | ⬜ |
 | I | **Leaderboard**: piso más alto, temporadas, récords validados en servidor | 14 | Un resultado falsificado no entra | ⬜ |
-| J | **Coop** 2-4 con predicción en el cliente | 14 | Dos PC completan un piso con lag normal | ⬜ |
-| K | **PvP** en coliseo con equipo normalizado | 14 | Un 1v1 por internet se siente justo | ⬜ |
+| J | **Coop** hasta 3 con predicción en el cliente | 14 | Dos PC completan un piso con lag normal | ⬜ |
+| K | **Arenas 1v1 y 2v2** con equipo normalizado y un leaderboard cada una | 14 | 1v1 y 2v2 por internet se sienten justos y puntúan | ⬜ |
+
+**Habitantes (con A y B):** cadenas de eventos según tus decisiones; 3 largas en los pisos 1-10.
 
 Desde ya: guardar la semilla y las entradas de cada partida de piso, porque A, I y J dependen de eso.
 
@@ -83,7 +85,7 @@ Empezado el 28 dic por encargo del dueño; ver el orden de arriba.
 | # | Tarea | Depende de | Estado |
 |---|---|---|---|
 | 6 | Inventario y equipo: ponerse piezas y verlas en el personaje | 4 | 🔨 rama `progreso` |
-| 7 | Oficios: materiales, grados de calidad, crear objetos | 6 | ⬜ decidido, ver [OFICIOS.md](OFICIOS.md) |
+| 7 | Oficios de NPC: materiales, grados de calidad, encargos | 6 | ⬜ decidido, ver [OFICIOS.md](OFICIOS.md) |
 | 8 | Piso 1 hecho a mano: río, cascadas, rocas, enemigos y una misión | 1, 3 | 🔨 rama `piso1` |
 | 9 | Tres enemigos y un jefe | 1 | ⬜ |
 | 10 | Botín, recolección y muerte (volver a la ciudad perdiendo parte) | 6, 8 | ❓ B |

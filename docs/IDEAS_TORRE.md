@@ -2,6 +2,28 @@
 
 1 ene 2027. Todo es **propuesta** hasta que lo apruebes. Donde dice ★ está lo que yo elegiría.
 
+## Decidido por el dueño (1 ene 2027)
+Esto manda sobre las propuestas de más abajo.
+
+- **NPC:** con mucha vida, al estilo Overgeared. Lo que haces y decides en la torre tiene valor y provoca eventos encadenados, hasta cambios grandes (quién gobierna, por ejemplo).
+  *(Propuesta)* 8 NPC profundos y 3 cadenas largas en los pisos 1-10; cada cadena guarda la decisión y avanza por etapas al cumplirse condiciones.
+- **Pisos:** híbridos. Trozos a mano unidos distinto para cada jugador; muros y jefes a mano.
+- **Duración:** unos 30 min por piso: 20 si deduces qué hacer y tomas el buen camino, 40 si exploras todo o no sabes cómo cumplir.
+- **Misiones:** 4-6 posibles por piso, sin anunciar, fija hasta completarla. Muchos tipos, con objetivos concretos, secundarias y secretas; no solo matar.
+  *(Propuesta)* Armarlas por piezas: llegada, 2-3 objetivos de una biblioteca, giro y final. Escribir cada una entera serían unas 500 aventuras.
+- **Jefes:** en los pisos 10, 20, 30, etc. *(Propuesta, sin decidir)* muro con minijefe en 5, 15, 25.
+- **Oficios:** los hacen los NPC, no el jugador. Así cambiar de clase (p. ej. a una rara que no use tela) no deja inútil lo subido.
+- **Crafteo:** avanza con el juego cerrado, como en Clash of Clans. Cambiar la hora del PC no debe adelantarlo.
+- **Coop:** hasta 3.
+- **Arenas:** 1v1 y 2v2, cada una con su leaderboard.
+
+### Cómo cumplirlo (propuesta)
+- **Reloj:** el tiempo lo da un servidor, no el PC. Se guarda cuándo empezó cada encargo; sin conexión no se cobra hasta volver a verificar la hora.
+  Con la partida guardada en el PC se puede editar el archivo: para que sea seguro de verdad (y para el ranking), los encargos y el inventario van en el servidor.
+- **Oficios de NPC:** traes materiales y pagas; el maestro mejora con su afinidad, su taller y tus encargos. Los eventos pueden cerrarle el taller o traer un maestro mejor.
+- **Arenas:** servidor dedicado (si hospeda un jugador, puede hacer trampa), equipo y nivel normalizados, puntuación tipo Elo o Glicko, temporadas.
+  Con pocos jugadores habrá colas largas: empezar con duelos por invitación.
+
 ## 0. Lo que ya tienes (y choca o encaja)
 | Pides | En el repo | Nota |
 |---|---|---|
@@ -90,9 +112,5 @@ Orden: ranking → coop 2-4 → coliseo 1v1 → invasiones o visitas (quizá nun
 - Falta predicción en el cliente; hoy el retraso se nota. Probar con lag cada sistema nuevo.
 - MMO abierto: no. Pueblo compartido pequeño, como mucho.
 
-## 9. Preguntas para ti
-1. ¿La misión sorteada queda fija hasta completarla? (★ sí)
-2. ¿Pisos híbridos? (★ sí)
-3. ¿Profesiones: un oficio por clase más cocina y alquimia, o cualquiera aprende todas? (★ lo primero)
-4. ¿Los temporizadores corren con el juego cerrado? (★ sí, con tope)
-5. ¿Coop de cuántos? (★ hasta 3)
+## 9. Por decidir
+1. ¿Los pisos 5, 15, 25 son muros con minijefe?
