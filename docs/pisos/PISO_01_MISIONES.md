@@ -1,6 +1,6 @@
 # Piso 1 · Misiones al azar (la linde del Cuervo)
 
-**Todo es propuesta pendiente de tu aprobación.** No hay código escrito. Al final tienes las decisiones que te tocan.
+**Propuesta pendiente de tu visto bueno para empezar.** No hay código escrito. Las decisiones 1 (repetir), 3 (flecha) y 4 (sigilo) están cerradas; falta la de Ivo. Están al final.
 Primera mitad: qué vas a jugar. Segunda mitad (desde «Para los agentes»): cómo se construye.
 
 ## La idea
@@ -13,8 +13,9 @@ Primera mitad: qué vas a jugar. Segunda mitad (desde «Para los agentes»): có
 ## 20 o 40 minutos
 - Cada misión tiene **una deducción**: la respuesta está en uno de tres sitios y tu semilla decide en cuál. Una guía no te la destripa.
 - Tres pistas en la llegada y el camino señalan el sitio bueno. Si aciertas, te ahorras los otros dos.
-- Equivocarse no es fallar: cuesta una pelea y un rodeo, y deja material y otra pista. Tras dos errores, el tercero se marca.
-- Mientras buscas no hay flecha. La flecha solo señala lo que tu héroe ya sabe.
+- Equivocarse no es fallar: cuesta una pelea y un rodeo, y deja material y otra pista. Tras dos errores, un personaje te dice con palabras dónde es el tercero.
+- Nunca hay flecha de guía, ni deduciendo ni después. Te orientas con el texto del objetivo, que nombra lugares («al norte, pasado el arroyo»), con lo que dicen los personajes y con lo que ves (humo, luz, huellas).
+- La única excepción es un artefacto brújula encontrado en una misión (en el piso 1, solo en `fuga`).
 
 | Parte | Minutos (estimación) |
 |---|---|
@@ -97,6 +98,7 @@ Es la versión nueva del piso actual: añade la búsqueda de las llaves y el gir
 | Giro | `persecucion` o `puente_roto` |
 | Final | Sin duelo: Ivo cuelga del puente. Subirlo y dejarlo ir, o subirlo atado para la guardia |
 | Decisiones | Sobre Ivo, y volver por las herramientas durante la huida o dejarlas |
+| Brújula | La «brújula del contramaestre», escondida y opcional. Marca `has_compass`. Mientras dura el piso, señala al artesano perdido más cercano. A Lena no la señala nunca: dónde está es la deducción |
 
 ### 5. `sombra` · «Sin un grito» (infiltrarse)
 | | |
@@ -158,9 +160,20 @@ Los modelos de la plaza son sencillos (`client/town_props.gd`).
 - Los `acts` y grupos de `floor_01.json` no se tocan: son la misión `clasico`, fuera del sorteo.
 - Partidas con el piso 1 empezado o completado siguen en `clasico`, con su guardado por números, sin convertir nada.
 - El dato `pool` de `floor_01_missions.json` dice qué misiones se sortean; permite dejar solo `clasico`.
-- Morir, salir o cerrar no cambia la misión. Completada, se vuelve a por materiales como hoy.
+- Morir, salir o cerrar no cambia la misión. Completada, no se sortea otra: se vuelve a por materiales para fabricar, pero rinde menos (ver «Repetir el piso»).
 - En las misiones nuevas, las cosas se guardan por id de texto, no por número de orden.
 - Cada acto se apunta una sola vez por piso; decisión y avance se guardan en **una sola escritura** (hoy van separadas: un corte entre ellas duplicaría el acto).
+
+## Repetir el piso
+La primera vez da más de todo. Los números son propuesta del arquitecto y van como datos: `repeat_yield` en la ficha del piso (`data/floors/floor_01.json`).
+
+| Al repetir | Rinde |
+|---|---|
+| Materiales, oro y experiencia | 40 % (nunca menos de 1 material por veta) |
+| Probabilidad de que caiga equipo | 40 % |
+| Cofres, premios de misión y lote de material de la primera pieza | Nada: solo la primera vez |
+
+Hoy el juego da lo mismo al repetir (salvo cofres y lote): hay que cambiarlo.
 
 ## Preparado para online (punto 9 de IDEAS_TORRE.md)
 | Regla | Cómo se cumple |
@@ -208,6 +221,8 @@ Sigilo: sigue siendo cosa del pícaro (no se toca `data/classes`). Las otras cla
 - Las 30 variantes se montan; todo se alcanza andando; el sitio bueno tiene sus tres pistas; todo texto existe y cabe.
 - Cada misión acaba con `artisans_rescued` y **un** acto sobre Ivo.
 - Lo que se envía al cliente no contiene el id de la misión ni el sitio bueno.
+- Sin brújula, el cliente no recibe el punto del objetivo.
+- Repetir da el 40 %; la primera vez, todo.
 - Un bot «directo» y otro «explorador» completan cada misión; con la fórmula: directo 17-24 min, explorador 33-43.
 - La experiencia de cada misión queda a menos del 15 % de la actual (contando lo que pagan los objetivos).
 - Repetir el registro da el mismo final, y siguen pasando todas las pruebas actuales.
@@ -218,13 +233,13 @@ Nadie toca archivos de otra tarea.
 | Ola | Id | Encargo | Archivos propios | Depende de | Listo cuando |
 |---|---|---|---|---|---|
 | 1 | T1 | Sorteo, montador y guardado | `game/world/floor_missions.gd`, `data/floors/floor_01_missions.json` (solo `rastro`), `game/world/tower_state.gd`, `net/progress_store.gd`, `tests/test_missions.gd` | | Semillas, guardado y `rastro` montado pasan la prueba |
-| 1 | T2 | Motor de pasos | `net/floor_acts.gd`, `net/floor_steps.gd` (nuevo), `net/floor_server.gd`, `game/sim/enemy_sim.gd`, `tests/test_floor_steps.gd` (con datos de prueba propios que siguen el contrato) | | Cada paso nuevo tiene su prueba |
+| 1 | T2 | Motor de pasos; no enviar el punto del objetivo al cliente salvo con brújula; rendimiento al repetir (`repeat_yield`) | `net/floor_acts.gd`, `net/floor_steps.gd` (nuevo), `net/floor_server.gd`, `data/floors/floor_01.json` (solo `repeat_yield`), `game/sim/enemy_sim.gd`, `tests/test_floor_steps.gd` (con datos de prueba propios que siguen el contrato) | | Cada paso nuevo tiene su prueba; sin brújula no llega el punto; repetir da el 40 % |
 | 1 | T3 | Textos: cinco misiones, secundarias y secreta | `data/floors/floor_01/*.json` | | Todo texto cabe (140 letras por frase) |
 | 2 | T4 | Datos de las otras cuatro misiones, secundarias y secreta | `data/floors/floor_01_missions.json`, `tests/test_missions.gd` | Ola 1 | Las 30 variantes se montan y se alcanzan |
-| 2 | T5 | Cliente: objetivo sin anunciar, flecha, varios personajes, acompañantes, tres respuestas, sigilo, objetos según `docs/ESTILO.md` | `client/floor.gd`, `client/world/forest_scenery.gd`, `tools/capture_floor.gd` | Ola 1 | Se ve en capturas |
+| 2 | T5 | Cliente: objetivo sin anunciar, quitar la flecha (solo se dibuja con brújula; la de Albor hasta la puerta de la Torre no se toca), varios personajes, acompañantes, tres respuestas, sigilo, objetos según `docs/ESTILO.md` | `client/floor.gd`, `client/world/forest_scenery.gd`, `tools/capture_floor.gd` | Ola 1 | Se ve en capturas |
 | 2 | T6 | Pueblo; crea los `deeds` de Orla y de los demás actos nuevos | `data/npc_minds.json`, `data/town_jobs.json`, `game/world/floor_story.gd`, `data/floors/floor_01_story.json` (solo `return`), `game/world/town_mind.gd` (solo quitar el recargo de `left_tools` al completar el piso 2), `client/town_props.gd`, `tests/test_story.gd`, `tests/test_town.gd` | Ola 1 | Cada acto nuevo: tres frases, una cosa visible y un efecto |
 | 2 | T7 | Registro de partida (el enganche en `floor_server.gd` lo pone T2) | `net/run_log.gd`, `tests/test_run_log.gd` | Ola 1 | Repetir da el mismo final |
-| 3 | T8 | Bots directo y explorador, duración y experiencia | `tests/test_floor.gd`; solo números en `floor_01_missions.json` | Ola 2 | Tiempos y experiencia en rango |
+| 3 | T8 | Bots directo y explorador (leen el objetivo del servidor, no de la flecha), duración y experiencia | `tests/test_floor.gd`; solo números en `floor_01_missions.json` | Ola 2 | Tiempos y experiencia en rango |
 | 3 | T9 | Capturas de las cinco llegadas y repaso de docs | Capturas, `docs/CONTINUAR.md`, `docs/ROADMAP.md` (fases A y B), `docs/TORRE.md` | Ola 2 | Capturas y docs al día |
 
 T1 y T2 van en paralelo; el arquitecto los une entre olas. Tras cada ola revisa el diff, pasa las pruebas y mira capturas. Todo en la rama `claude/adoring-allen-aad6e9`; `main` no se toca.
@@ -237,8 +252,12 @@ Si falta tiempo: primero `rastro`, `fiebre` y `sombra` jugables; luego `trato` y
 - Mucho texto: cinco misiones por cuatro clases.
 - El piso 1 es la alpha: si algo falla, el dato `pool` deja solo `clasico`, que es el piso actual.
 
+## Decidido por el dueño (1 ene 2027)
+- **Repetir un piso completado:** se vuelve a por materiales para fabricar, pero rinde menos. La primera vez da más de todo. Los números (40 %) son propuesta del arquitecto.
+- **Flecha de guía:** nunca, salvo con un artefacto brújula encontrado en una misión. La flecha de Albor que lleva al recién llegado hasta la puerta de la Torre no se toca.
+- **Sigilo (Ctrl):** solo el pícaro. Las demás clases se cuelan por distancia y por detrás.
+
 ## Decisiones para ti
-1. Al completar el piso y volver: ★ solo materiales, como hoy · o sortear otra misión (las decisiones sobre Ivo podrían contradecirse).
-2. ¿Ivo acaba siempre libre o entregado en las cinco? ★ Sí: los pisos 2 y 3 dependen de ello.
-3. La flecha: ★ desaparece mientras deduces · o se mantiene siempre (se pierde la diferencia entre 20 y 40).
-4. Sigilo (Ctrl): ★ solo el pícaro, como hoy; las demás clases se cuelan por distancia · o todas las clases.
+2. **Pendiente.** Ivo Salas es el jefe de los bandidos del piso 1. Cada misión se cuenta distinta, pero todas terminan contigo decidiendo qué haces con él: dejarlo ir o llevarlo preso a Albor.
+   ★ Sí, siempre una de las dos, porque los pisos 2 y 3 cambian según lo que elijas.
+   · O que en alguna misión pueda pasar otra cosa (morir, escaparse), y habría que escribir esa tercera versión también en los pisos 2 y 3.

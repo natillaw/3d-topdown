@@ -1,6 +1,6 @@
 # La Torre de las Cien Puertas · El hilo de los 100 pisos
 
-**Propuesta pendiente de aprobación.** Ningún archivo de datos cambia hasta que la apruebes. Las decisiones que te tocan están al final.
+**Propuesta pendiente de aprobación.** Ningún archivo de datos cambia hasta que la apruebes. Las decisiones que te tocan están al final: el dueño las ha aplazado (1 ene 2027) y siguen abiertas.
 
 ## La historia
 
@@ -230,6 +230,9 @@ Los nombres del 4 al 10 y los dos secretos se deciden al escribir cada piso.
 - **Nota «Cuenta de Garrick»:** es el contrato, la lista de deudas que el comprador le hace llevar. Habrá que retocar su texto.
 
 ## Decisiones para ti
+
+**Aplazadas por el dueño (1 ene 2027): las cuatro siguen abiertas.** Las misiones de los pisos 1-10 no deben dar por cierta ninguna.
+Pueden sembrar las pistas de la región 1, que valen con cualquier respuesta.
 
 ★ = lo que recomiendo.
 
