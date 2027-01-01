@@ -3,6 +3,7 @@
 	"size": [160, 120],
 	"_doc": "Mapa en floor_01.txt (tools/make_floor_01.py). Textos en floor_01_story.json. Pasos que el motor ya juega (net/floor_acts.gd): talk, collect (con guard) y reach; defend, boss y choice están descritos y aún no.",
 	"level": 2,
+	"repeat_yield": 0.4,
 	"captain_mercy": {"per_defeat": 0.12, "min": 0.5},
 	"theme": {"day": 1.0, "vivid": 1.0, "tint": "ffffff"},
 	"enemy_health": 1.0,

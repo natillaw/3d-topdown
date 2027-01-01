@@ -110,7 +110,7 @@ func _mend(server: RefCounted, rect: Array) -> void:
 
 func _test_act_one() -> void:
 	DirAccess.remove_absolute(PATH)
-	var server := FloorServer.new(1, {"save_path": PATH})
+	var server := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	_calm(server)
 	var view := server.tick(input())
 	check(view["objective"]["act"] == server.acts.act_title() and server.acts.index == 0, "empieza en el acto 1")
@@ -127,7 +127,7 @@ func _test_act_one() -> void:
 	for i in 5:
 		events.append_array(server.tick(input())["events"])
 	check(server.acts.index == 1 and has_event(events, "dialog"), "el acto 1 se termina en el alto")
-	var again := FloorServer.new(1, {"save_path": PATH})
+	var again := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	check(again.acts.index == 1 and not again.acts.is_active("guide"), "y el avance queda en disco")
 
 
@@ -152,13 +152,13 @@ func _test_talents() -> void:
 ## Del capitán vencido al arco, con la partida en disco: decisión, piso completado y vuelta a por materiales.
 func _test_finish() -> void:
 	DirAccess.remove_absolute(PATH)
-	var server := FloorServer.new(1, {"save_path": PATH})
+	var server := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	_calm(server)
 	server.acts.restore({"act": 3, "done": ["guide", "tracks", "overlook", "prisoners", "tools", "planks", "defend"]})
 	server.tick(input())
 	check(server.acts.is_active("decide"), "caído el capitán, toca decidir")
 	server.save_progress()
-	var loaded := FloorServer.new(1, {"save_path": PATH})
+	var loaded := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	check(loaded.acts.is_active("decide") and loaded.floor_view()["bridges"][0]["broken"] == false, "se sale y se vuelve en el mismo punto, con el puente arreglado")
 	_calm(loaded)
 	var events := use(loaded, "captain")
@@ -170,7 +170,7 @@ func _test_finish() -> void:
 	var tower := ProgressStore.load_tower(PATH)
 	check(has_event(events, "completed") and loaded.finished() and tower.is_completed(1) and tower.has_flag("artisans_rescued"),
 			"cruzar el arco completa el piso")
-	var again := FloorServer.new(1, {"save_path": PATH})
+	var again := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	check(again.finished() and again.world.enemies.all(func(e: EnemySim) -> bool: return e.alive) and again.checkpoint == 0
 			and again.floor_view()["bridges"][0]["broken"] == false, "se puede volver a entrar a por materiales")
 
@@ -192,7 +192,7 @@ func _test_story() -> void:
 ## Red de seguridad: cada derrota ante Ivo le quita vida, con un tope, y se recuerda al volver.
 func _test_mercy() -> void:
 	DirAccess.remove_absolute(PATH)
-	var server := FloorServer.new(1, {"save_path": PATH})
+	var server := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	var captain: EnemySim = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain")[0]
 	var full := captain.max_health
 	for i in 6:
@@ -205,7 +205,7 @@ func _test_mercy() -> void:
 		if i == 0:
 			check(is_equal_approx(captain.health, full * 0.88), "vencido una vez, Ivo vuelve con un 12 % menos")
 	check(is_equal_approx(captain.health, full * 0.5), "como mucho, hasta la mitad")
-	var again := FloorServer.new(1, {"save_path": PATH})
+	var again := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	var same: EnemySim = again.world.enemies.filter(func(e: EnemySim) -> bool: return e.def_id == &"crow_captain")[0]
 	check(is_equal_approx(same.max_health, full * 0.5), "y se recuerda al volver a entrar")
 
@@ -217,10 +217,10 @@ func _step_objects(server: RefCounted, step: String) -> Array:
 ## La partida se lee al entrar y se escribe al salir, en una ruta de pruebas (nunca la del dueño).
 func _test_save() -> void:
 	DirAccess.remove_absolute(PATH)
-	var first := FloorServer.new(1, {"save_path": PATH})
+	var first := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 	first.world.player.add_material("ore_t1", 3)
 	first.save_progress()
-	var second := FloorServer.new(1, {"save_path": PATH, "class": "mage"})
+	var second := FloorServer.new(1, {"save_path": PATH, "class": "mage", "mission": "clasico"})
 	check(second.world.player.material_count("ore_t1") == 3 and second.world.player.class_id == first.world.player.class_id,
 			"la partida se guarda y se recupera (con su clase)")
 	DirAccess.remove_absolute(PATH)
@@ -349,7 +349,7 @@ func _clear(server: RefCounted, from: Vector2, to: Vector2) -> bool:
 func _test_bot(hero: String, seed_value: int) -> void:
 	DirAccess.remove_absolute(PATH)
 	ProgressStore.choose_class(hero, PATH)
-	var server := FloorServer.new(seed_value, {"save_path": PATH})
+	var server := FloorServer.new(seed_value, {"save_path": PATH, "mission": "clasico"})
 	server.save_path = ""  # sin escribir a cada paso
 	var me: PlayerSim = server.world.player
 	var start_level := me.level
@@ -411,7 +411,7 @@ func _test_bot(hero: String, seed_value: int) -> void:
 						and (target == null or enemy.position.distance_squared_to(me.position) < target.position.distance_squared_to(me.position)):
 					target = enemy
 			if target == null and goal == "defend":  # como la flecha: a por el que quede
-				var arrow: Array = server._objective()["at"]
+				var arrow: Array = server.objective_target()
 				if not arrow.is_empty():
 					at = Vector2(arrow[0], arrow[1])
 			if target == null and goal.begins_with("g:") and me.position.distance_to(at) < 220.0:

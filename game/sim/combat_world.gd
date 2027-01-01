@@ -97,6 +97,8 @@ var gather_node: Object = null
 var interactables: Array = []
 ## Oro extra ganado en este piso (eventos, rival); se paga junto al del piso al completarlo.
 var floor_gold_bonus: int = 0
+## Lo que rinde este piso (vetas, botin, oro y experiencia): menor que 1 al repetir uno completado (`repeat_yield`).
+var yield_mult: float = 1.0
 ## Reliquias que lleva el jugador (mision de reliquia).
 var relics_carried: int = 0
 ## Llaves escondidas del piso (abren la camara con el cofre dorado).
@@ -431,9 +433,9 @@ func _spawn_hazard(spec: Dictionary) -> void:
 ## lleva al nivel 6. Fuera de los pisos (ciudad, entrenamiento) no hay recorte.
 func xp_factor() -> float:
 	if layout == null or layout.kind != FloorLayout.KIND_FLOOR or layout.floor_number <= 0:
-		return 1.0
+		return yield_mult
 	var over := player.level - (layout.floor_number + 1)
-	return clampf(1.0 - 0.4 * float(over), 0.1, 1.0)
+	return clampf(1.0 - 0.4 * float(over), 0.1, 1.0) * yield_mult
 
 
 ## La bolsa de un bandido (`loot.humanoid_gold`): las bestias no llevan dinero.
@@ -443,9 +445,9 @@ func _drop_purse(enemy: EnemySim) -> void:
 	if purse.is_empty() or not (id.begins_with("bandit_") or id.begins_with("crow_")):
 		return
 	if enemy.is_boss():
-		player.add_gold(loot_rng.randi_range(int(purse["boss"][0]), int(purse["boss"][1])))
+		player.add_gold(roundi(loot_rng.randi_range(int(purse["boss"][0]), int(purse["boss"][1])) * yield_mult))
 	elif loot_rng.randf() < float(purse["chance"]):
-		player.add_gold(loot_rng.randi_range(int(purse["min"]), int(purse["max"])))
+		player.add_gold(roundi(loot_rng.randi_range(int(purse["min"]), int(purse["max"])) * yield_mult))
 
 
 ## Botin al morir un enemigo (las crias invocadas no sueltan nada). El tier sale del
@@ -467,7 +469,7 @@ func _on_enemy_died(enemy: EnemySim) -> void:
 	_drop_purse(enemy)
 	var material_table: Dictionary = enemy.data.get("materials", {})
 	for kind_id: String in material_table:
-		if loot_rng.randf() < float(material_table[kind_id]):
+		if loot_rng.randf() < float(material_table[kind_id]) * yield_mult:
 			player.add_material(MaterialCatalog.material_id(kind_id, tier), loot_rng.randi_range(1, 2) + (2 if kind != "normal" else 0))
 	# Consumibles propios del enemigo (tomos de habilidad de jefes y elite): loot.consumables = [{id, chance}].
 	for entry: Dictionary in enemy.data.get("loot", {}).get("consumables", []):
@@ -489,7 +491,7 @@ func _on_enemy_died(enemy: EnemySim) -> void:
 		var loot_mult := float(layout.modifier.get("loot_mult", 1.0))
 		if loot_mult > 1.0 and loot_rng.randf() < (loot_mult - 1.0) * float(loot_config.get("normal_chance", 0.18)):
 			item = ItemGen.roll_item(loot_rng, tier, "", "", "", "", 0.0)
-	if item.is_empty():
+	if item.is_empty() or (yield_mult < 1.0 and loot_rng.randf() >= yield_mult):
 		return
 	var spot := resolve_position(enemy.position + Vector2.from_angle(loot_rng.randf() * TAU) * 14.0, 8.0)
 	var drop := LootDrop.new(item, spot)
@@ -774,6 +776,8 @@ func _step_gather(delta: float) -> void:
 		amount = loot_rng.randi_range(int(spec["min"]), int(spec["max"]))
 		if loot_rng.randf() < float(spec["bonus_chance"]):
 			amount += 1
+	if yield_mult < 1.0:
+		amount = maxi(1, roundi(amount * yield_mult))
 	player.add_material(node.material_id(), amount)
 	var gather_id := MaterialCatalog.gather_skill_id(node.kind)
 	if gather_id != "" and player.skill_of(gather_id) < RecipeCatalog.MAX_SKILL:
@@ -1033,8 +1037,17 @@ func path_is_clear(from: Vector2, to: Vector2) -> bool:
 	return true
 
 
+## false si entre `a` y `b` no hay camino a pie (otra orilla con el puente roto, un hueco cerrado). Sin rejilla, true.
+func same_zone(a: Vector2, b: Vector2) -> bool:
+	if grid == null:
+		return true
+	var from := grid.zone_at(a)
+	return from == 0 or grid.zone_at(b) == from
+
+
 ## Destino del Blink (teletransporte): el punto libre mas lejano a lo largo de `dir` hasta `distance` px. Salta por encima de
 ## agua, obstaculos y enemigos, pero un muro, una puerta cerrada o el borde del mapa cortan el trayecto (no se atraviesan).
+## El destino queda en la misma zona andable que el origen: no cruza a donde no se puede ir andando.
 func blink_destination(from: Vector2, dir: Vector2, distance: float, radius: float) -> Vector2:
 	var best := from
 	var steps := int(ceil(distance / 8.0))
@@ -1047,7 +1060,7 @@ func blink_destination(from: Vector2, dir: Vector2, distance: float, radius: flo
 			var kind := grid.get_cell(cell.x, cell.y)
 			if kind == TileGrid.WALL or kind == TileGrid.SOLID or kind == TileGrid.GATE:
 				break
-		if _landing_free(point, radius):
+		if _landing_free(point, radius) and same_zone(from, point):
 			best = point
 	return best
 

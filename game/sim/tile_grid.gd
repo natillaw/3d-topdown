@@ -267,6 +267,41 @@ func reachable_from(start: Vector2i) -> PackedByteArray:
 	return seen
 
 
+var _zones := PackedInt32Array()
+var _zones_version := -1
+
+
+## Zona andable (inundación de 4 vecinos) a la que pertenece `point`; 0 = casilla que bloquea el paso. Se calcula una
+## vez y se rehace cuando cambia una casilla (p. ej. al arreglar un puente).
+func zone_at(point: Vector2) -> int:
+	if _zones_version != version:
+		_label_zones()
+	var cell := world_to_cell(point)
+	return _zones[cell.y * cols + cell.x] if in_bounds(cell.x, cell.y) else 0
+
+
+func _label_zones() -> void:
+	_zones_version = version
+	_zones.resize(cols * rows)
+	_zones.fill(0)
+	var zone := 0
+	for r: int in rows:
+		for c: int in cols:
+			if blocks_move(c, r) or _zones[r * cols + c] != 0:
+				continue
+			zone += 1
+			_zones[r * cols + c] = zone
+			var stack: Array[Vector2i] = [Vector2i(c, r)]
+			while not stack.is_empty():
+				var cell: Vector2i = stack.pop_back()
+				for offset: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var n := cell + offset
+					if blocks_move(n.x, n.y) or _zones[n.y * cols + n.x] != 0:
+						continue
+					_zones[n.y * cols + n.x] = zone
+					stack.append(n)
+
+
 func count_of(kind: int) -> int:
 	var total := 0
 	for value: int in cells:

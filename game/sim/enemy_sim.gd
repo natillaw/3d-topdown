@@ -38,6 +38,9 @@ const CONTACT_GAP := CombatWorld.BODY_GAP
 const MAX_SUMMONS := 6
 ## Con el jugador oculto, un enemigo normal solo lo nota a tan poca distancia (px).
 const HIDDEN_NOTICE := 45.0
+## Quien vigila (`watch`) solo ve hacia delante (cono de 110°), pero pegado a él (px) te nota siempre.
+const WATCH_HALF := deg_to_rad(55.0)
+const WATCH_CLOSE := 48.0
 ## Distancia a la que un enemigo avisa a su campamento.
 const GROUP_ALERT_RANGE := 300.0
 ## Pandilla (`ai.pack`): se cuentan entre sí los que están a esta distancia, y entre un aviso y el siguiente pasa un rato.
@@ -93,6 +96,11 @@ var speed_boost: float = 1.0
 ## companero) o "patrol" (recorre su zona). Un dormido despierto pasa a "guard".
 var behavior: String = "guard"
 var patrol_radius: float = 110.0
+## Calmado: no ataca por verte; solo si le haces daño (`provoked`) o le avisa un compañero.
+var calm := false
+var provoked := false
+## {notice: multiplica la distancia a la que te ve, to: Vector2 hacia donde mira}; vacío = ve alrededor.
+var watch: Dictionary = {}
 var _patrol_target: Vector2 = Vector2.ZERO
 var _patrol_wait: float = 0.0
 var _patrol_stuck: float = 0.0
@@ -307,13 +315,15 @@ func step(_tick_number: int, delta: float, warrior: Object) -> void:
 	match state:
 		State.IDLE:
 			var notice := 0.0
+			if not watch.is_empty() and position != (watch["to"] as Vector2):
+				facing = position.direction_to(watch["to"])
 			if target_alive:
 				notice = _notice_range(warrior) * (SLEEP_NOTICE_FACTOR if behavior == "sleep" else 1.0)
 				if warrior.has_method("stealth_factor") and not is_boss():
 					notice *= float(warrior.stealth_factor())
 			if target_alive and world != null and world.in_village(warrior.position) and not is_boss():
 				pass                            # el jugador esta a salvo en la aldea
-			elif target_alive and position.distance_to(warrior.position) <= notice and (world == null or world.line_of_sight(position, warrior.position)):
+			elif target_alive and not calm and _sees(warrior, notice) and (world == null or world.line_of_sight(position, warrior.position)):
 				_aggro()
 			elif behavior == "patrol":
 				_step_patrol(delta)
@@ -354,6 +364,16 @@ func _notice_range(warrior: Object) -> float:
 	if not is_boss() and warrior.has_method("is_hidden") and warrior.is_hidden():
 		return minf(normal, HIDDEN_NOTICE)
 	return normal
+
+
+## ¿Ve al jugador? Sin `watch`, por distancia; vigilando, solo delante y más cerca (o pegado, por donde sea).
+func _sees(warrior: Object, notice: float) -> bool:
+	var distance: float = position.distance_to(warrior.position)
+	if watch.is_empty():
+		return distance <= notice
+	if distance < WATCH_CLOSE and not (warrior.has_method("is_hidden") and warrior.is_hidden()):
+		return true
+	return distance <= notice * float(watch["notice"]) and absf(facing.angle_to(warrior.position - position)) <= WATCH_HALF
 
 
 ## `chain` = false cuando el aviso viene de un companero: la alarma llega a los vecinos del que nota al jugador, pero no
@@ -967,6 +987,8 @@ func take_damage(amount: float) -> float:
 	hit_flash_ticks = 6
 	_quiet = 0.0
 	_hits_taken += 1
+	provoked = true
+	calm = false
 	if state == State.IDLE:
 		_aggro()
 	health_changed.emit(health, max_health)
@@ -997,6 +1019,7 @@ func revive() -> void:
 	_quiet = 0.0
 	_flee_left = 0.0
 	_flee_wait = 0.0
+	provoked = false
 	state = State.IDLE
 	state_time = 0.0
 	current_attack = {}

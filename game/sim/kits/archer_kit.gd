@@ -498,6 +498,9 @@ func _anchor(arrow: Arrow) -> void:
 		if arrow.surface == "wall":
 			to = arrow.position - arrow.direction * PlayerSim.RADIUS
 	to = safe_spot(to)
+	# El gancho vuela sobre el agua: sin camino a pie hasta allí, solo tira hasta la orilla.
+	if not player.world.same_zone(player.position, to):
+		to = safe_spot(slide(player.position, player.position.direction_to(to), player.position.distance_to(to)))
 	var time := maxf(float(cfg["min_time"]), player.position.distance_to(to) / float(cfg["speed"]))
 	_start_glide(to, time, float(cfg["lift"]))
 

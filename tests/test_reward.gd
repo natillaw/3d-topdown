@@ -16,7 +16,7 @@ func check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	for class_id: String in ["warrior", "rogue", "mage", "archer"]:
 		DirAccess.remove_absolute(PATH)
-		var server := FloorServer.new(1, {"save_path": PATH})
+		var server := FloorServer.new(1, {"save_path": PATH, "mission": "clasico"})
 		var me: PlayerSim = server.world.player
 		me.safe_zone = true
 		me.switch_class(class_id)
