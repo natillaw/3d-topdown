@@ -30,6 +30,26 @@ Manda sobre las tablas de abajo. Se cierra una vuelta jugable pequeña y luego s
 
 A la vez, por tandas entre paso y paso: interfaz pintada (rama `worktree-agent-aeda77197152888b2`), sonido y rendimiento.
 
+## Nuevas metas (1 ene 2027)
+Pedidas por el dueño; las opciones están en [IDEAS_TORRE.md](IDEAS_TORRE.md). Van **después** de cerrar la [alpha](ALPHA.md) y siguen este orden.
+El "Orden de trabajo" de arriba se mantiene; la columna "Con" dice con qué paso se junta cada cosa.
+
+| Fase | Qué | Con | Queda hecho cuando… | Estado |
+|---|---|---|---|---|
+| A | **Misiones al azar por jugador**: bolsa por piso, semilla jugador + piso, objetivo oculto, probado en el piso 1 | 3 | Dos partidas nuevas reciben misiones distintas y ambas se completan | ❓ |
+| B | **Secundarias y una secreta** por piso | 3 | El piso 1 tiene principal, secundarias y secreta | ⬜ |
+| C | **Pueblo como hub**: cocina y alquimia, cola de crafteo con tiempo | 5, 6 | Dejas algo fabricando, subes y al volver está | ❓ |
+| D | **Construcción del pueblo**: parcelas, niveles, materiales y NPC rescatados como trabajadores | 6 | Un edificio mejorado cambia lo que puedes hacer y se ve | ⬜ |
+| E | **3 ramas al nivel 10** | 9 | Las cuatro clases eligen rama y juegan distinto | ⬜ |
+| F | **Pisos híbridos**: trozos a mano unidos por semilla; X5 y X0 a mano | 12 | Pisos 2-10 jugables y dos semillas dan recorridos distintos | ❓ |
+| G | **Árbol de talentos grande**: de 45 nodos hacia ~120-150 por clase, por región | 10 | El árbol crece sin romper el equilibrio | ⬜ |
+| H | **Clases ocultas** por conducta | 13 | Se descubre una jugando, sin que el juego la anuncie | ⬜ |
+| I | **Leaderboard**: piso más alto, temporadas, récords validados en servidor | 14 | Un resultado falsificado no entra | ⬜ |
+| J | **Coop** 2-4 con predicción en el cliente | 14 | Dos PC completan un piso con lag normal | ⬜ |
+| K | **PvP** en coliseo con equipo normalizado | 14 | Un 1v1 por internet se siente justo | ⬜ |
+
+Desde ya: guardar la semilla y las entradas de cada partida de piso, porque A, I y J dependen de eso.
+
 ## Meta actual
 Una vuelta completa y divertida: crear personaje → ciudad → subir al piso 1 → conseguir materiales → fabricar → volver más fuerte.
 
