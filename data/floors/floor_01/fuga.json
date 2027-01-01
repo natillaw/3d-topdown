@@ -24,14 +24,19 @@
 					{"at": [48, 93], "look": "npc", "who": "mira", "clue": "found_mira"},
 					{"at": [24, 38], "look": "npc", "who": "brann", "clue": "found_brann"}
 				]},
-				{"id": "lena", "type": "search", "objective": "a2_lena", "dialog": "lena_found", "dialog_wrong": {"1": "lena_wrong_1", "2": "lena_wrong_2"}, "dialog_hint": "hint_say_{answer}", "xp": 0.05, "items": [
+				{"id": "lena", "type": "search", "objective": "a2_lena", "dialog": "lena_found", "dialog_wrong": {"1": "lena_wrong_1", "2": "lena_wrong_2"}, "dialog_hint": "hint_say_{answer}", "xp": 0.05, "wrong_spawns": ["bandit_thug", "bandit_archer"], "items": [
 					{"at": "@answer", "good": true, "look": "stash", "compass_skip": true},
 					{"at": "@wrong_1", "look": "stash", "compass_skip": true},
 					{"at": "@wrong_2", "look": "stash", "compass_skip": true}
 				]},
+				{"id": "herbs", "type": "collect", "objective": "a2_herbs", "dialog_start": "herbs_ask", "dialog": "herbs_done", "items": [
+					{"at": [32, 63], "look": "herbs"},
+					{"at": [30, 56], "look": "herbs"}
+				]},
 				{"id": "escort", "type": "escort", "objective": "a2_escort", "who": ["brann", "lena", "tomas", "mira"], "from": "@answer+1,1", "to": "@alto", "radius": 4, "dialog": "escort_done", "xp": 0.07, "ambushes": [
 					{"at": [50, 51], "radius": 5, "kinds": ["bandit_thug", "bandit_archer"]},
-					{"at": [56, 66], "radius": 5, "kinds": ["bandit_thug", "bandit_thug"]}
+					{"at": [56, 66], "radius": 5, "kinds": ["bandit_thug", "bandit_thug"]},
+					{"at": [55, 57], "radius": 4, "kinds": ["bandit_thug", "bandit_archer"]}
 				]},
 				{"id": "tools_choice", "type": "choice", "objective": "a2_tools_choice", "choice": "fuga_tools", "who": "lena", "at": [55, 59], "look": "npc", "outcomes": {
 					"save": {"deeds": [{"deed": "saved_tools", "tags": []}], "flag": "saved_tools"},
@@ -72,6 +77,7 @@
 		"a1_traces": "Lee lo que dejaron al huir ({n}/{total})",
 		"a2_hidden": "Muescas, hierbas y mucho ruido ({n}/{total})",
 		"a2_lena": "Lena no deja rastro: piensa dónde iría",
+		"a2_herbs": "Hierbas del oeste; luego, de vuelta con Lena ({n}/{total})",
 		"a2_escort": "Reúne a los cuatro en el alto del mirador",
 		"a2_tools_choice": "Habla con Lena antes de seguir",
 		"a2_tools": "Herramientas, en el campamento del sur ({n}/{total})",
@@ -80,6 +86,13 @@
 		"a4_exit": "Volved a casa por el arco del nordeste"
 	},
 	"dialogs": {
+		"herbs_ask": [
+			["mira", "Sin las hierbas del oeste, los once de la tienda no pasan de mañana. Son suyos, pero tosen igual."],
+			["lena", "Dos manojos. Nos quedamos aquí, quietos. Bueno, Brann lo va a intentar."]
+		],
+		"herbs_done": [
+			["hero", "Dos manojos. Huelen a rayos, que según Mira es lo bueno. Ahora, a por ellos."]
+		],
 		"guide_intro": [
 			["guide", "La jaula del carro está rota y las cuerdas, cortadas. Se han ido solos. Yo no he tocado nada, que conste."],
 			["guide", "Mi hermano Beno no salió del carro. Tráeme a los otros: que no haya sido para nada."],
@@ -99,10 +112,12 @@
 			["tomas", "Repasa lo que viste junto a la jaula. Ella no deja nada sin medir."]
 		],
 		"lena_wrong_1": [
-			["hero", "Sacos, un odre vacío y un sapo muy ofendido. Aquí no está."]
+			["hero", "Sacos, un odre vacío y un sapo muy ofendido. Aquí no está."],
+			["hero", "Y no soy el único que sigue su rastro: dos Cuervos venían detrás."]
 		],
 		"lena_wrong_2": [
-			["hero", "Otra vez sacos. Alguien se está riendo de mí, y creo que es sastre."]
+			["hero", "Otra vez sacos. Alguien se está riendo de mí, y creo que es sastre."],
+			["hero", "Más Cuervos buscando lo mismo. Los señuelos de Lena también los traen a ellos."]
 		],
 		"hint_say_cueva": [
 			["hero", "Queda un sitio: al nordeste, pasado el campamento alto, detrás del agua que cae."]

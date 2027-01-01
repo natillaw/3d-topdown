@@ -43,6 +43,18 @@
 					"crow_captain"
 				],
 				"spawn_on": "t_duel"
+			},
+			{
+				"id": "t_caja",
+				"at": [
+					63,
+					103
+				],
+				"kinds": [
+					"bandit_swordsman",
+					"bandit_thug",
+					"bandit_archer"
+				]
 			}
 		],
 		"acts": [
@@ -130,14 +142,28 @@
 						]
 					},
 					{
+						"id": "t_sample",
+						"type": "talk",
+						"objective": "t_a2_sample",
+						"who": "boy",
+						"at": [
+							29,
+							56
+						],
+						"look": "npc",
+						"dialog_start": "t_sample_start",
+						"dialog": "t_sample",
+						"again": "t_sample_again"
+					},
+					{
 						"id": "t_box",
 						"type": "collect",
 						"objective": "t_a2_box",
 						"guard": [
 							"sur_a",
-							"sur_b"
+							"sur_b",
+							"t_caja"
 						],
-						"xp": 0.08,
 						"items": [
 							{
 								"at": [
@@ -296,7 +322,8 @@
 	},
 	"who": {
 		"messenger": "Saro, el mensajero",
-		"dealer": "El que habla por Ivo"
+		"dealer": "El que habla por Ivo",
+		"boy": "Nico, con fiebre"
 	},
 	"acts": {
 		"a1": "Un trapo blanco",
@@ -311,7 +338,8 @@
 		"t_a4_swap": "Lleva la caja al claro, cruzado el río",
 		"t_a4_duel": "Vence a Ivo",
 		"t_a4_cages": "Abre las jaulas del claro ({n}/{total})",
-		"t_a4_exit": "Cruza el arco, al nordeste del claro"
+		"t_a4_exit": "Cruza el arco, al nordeste del claro",
+		"t_a2_sample": "Lleva la prueba al enfermo, bajo los árboles del oeste"
 	},
 	"dialogs": {
 		"t_intro": [
@@ -537,7 +565,45 @@
 					"Cuarenta y dos tablas. A casa."
 				]
 			]
-		}
+		},
+		"t_sample_start": [
+			[
+				"dealer",
+				"Antes de la caja, una prueba: lleva este frasco a uno de los nuestros."
+			],
+			[
+				"dealer",
+				"Está al oeste, bajo los árboles. No aguantaba ni la tienda."
+			],
+			[
+				"dealer",
+				"Si el remedio es agua de colores, no hay trato que valga."
+			]
+		],
+		"t_sample": [
+			[
+				"boy",
+				"¿Es de Albor? Ivo dijo que en Albor no daban ni la hora."
+			],
+			[
+				"boy",
+				"Me dejó su capa. Lleva tres noches sin dormir, llevando agua a los once."
+			],
+			[
+				"hero",
+				"Traga, tose y, al rato, vuelve a saber cómo se llama. El remedio es bueno."
+			],
+			[
+				"boy",
+				"Dile que ya no veo cosas. Bueno, a ti sí. Tú eres de verdad, ¿no?"
+			]
+		],
+		"t_sample_again": [
+			[
+				"boy",
+				"Me quedo aquí. Los árboles ya no se mueven, que es buena señal."
+			]
+		]
 	},
 	"clues": {
 		"t_hint_1_brasas": {

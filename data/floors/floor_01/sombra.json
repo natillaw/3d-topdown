@@ -5,10 +5,11 @@
 		"family": "infiltrarse",
 		"places": ["brasas", "cuesta_sur", "boca_puente"],
 		"twists": ["relevo", "persecucion"],
-		"base_groups": ["rodada", "brasas", "emboscada", "cuesta_sur", "boca_puente", "orilla_este", "subida", "limos", "aranas_cueva", "bichos", "santuario"],
+		"base_groups": ["rodada", "brasas", "emboscada", "cuesta_sur", "boca_puente", "orilla_este", "subida", "limos", "aranas_cueva", "bichos", "santuario", "cuesta_norte", "jiron"],
 		"groups": [
 			{"id": "sombra_norte_a", "at": [55, 23], "kinds": ["bandit_swordsman", "bandit_archer"], "watch": {"notice": 0.55, "to": [57, 32]}},
 			{"id": "sombra_norte_b", "at": [62, 19], "kinds": ["bandit_thug", "bandit_archer"], "watch": {"notice": 0.55, "to": [71, 26]}},
+			{"id": "sombra_ronda", "at": [64, 50], "kinds": ["bandit_thug", "bandit_archer"]},
 			{"id": "sombra_arrastre", "at": [48, 40], "kinds": ["bandit_swordsman", "bandit_thug"], "spawn_on": "rescue"},
 			{"id": "sombra_ivo", "at": [144, 24], "kinds": ["crow_captain"], "spawn_on": "duel"}
 		],
@@ -20,14 +21,17 @@
 					{"at": [30, 84], "look": "rope", "clue": "hint_2_{answer}"},
 					{"at": [55, 56], "look": "footprints", "clue": "hint_3_{answer}"}
 				]},
-				{"id": "whistle", "type": "search", "objective": "a1_whistle", "flag": "has_whistle", "dialog": "whistle_found", "dialog_wrong": {"1": "whistle_wrong_1", "2": "whistle_wrong_2"}, "dialog_hint": "hint_say_{answer}", "xp": 0.05, "items": [
+				{"id": "whistle", "type": "search", "objective": "a1_whistle", "flag": "has_whistle", "dialog": "whistle_found", "dialog_wrong": {"1": "whistle_wrong_1", "2": "whistle_wrong_2"}, "dialog_hint": "hint_say_{answer}", "xp": 0.05, "wrong_spawns": ["bandit_thug", "bandit_thug"], "items": [
 					{"at": "@answer", "good": true, "look": "stash"},
 					{"at": "@wrong_1", "look": "stash"},
 					{"at": "@wrong_2", "look": "stash"}
+				]},
+				{"id": "oil", "type": "collect", "objective": "a1_oil", "dialog": "oil_found", "items": [
+					{"at": [28, 61], "look": "waterskin", "clue": "s_oil"}
 				]}
 			]},
 			{"id": "a2", "steps": [
-				{"id": "cages", "type": "collect", "objective": "a2_cages", "dialog": "cages_free", "xp": 0.1,
+				{"id": "cages", "type": "collect", "objective": "a2_cages", "dialog": "cages_free", "xp": 0.02,
 					"quiet": {"groups": ["sombra_norte_a", "sombra_norte_b"], "needs": "has_whistle", "dialog_alarm": "alarm_cages", "spawns": [{"at": [63, 30], "kinds": ["bandit_thug", "bandit_thug"]}]},
 					"items": [
 						{"at": [51, 15], "look": "cage"},
@@ -42,7 +46,10 @@
 				{"id": "deserter", "type": "choice", "objective": "a2_deserter", "choice": "sombra_deserter", "who": "deserter", "at": [59, 12], "look": "cage", "dialog_start": "deserter_plea", "outcomes": {
 					"free": {"deeds": [{"deed": "freed_deserter", "tags": ["mercy"]}], "flag": "freed_deserter"},
 					"leave": {"deeds": [{"deed": "left_deserter", "tags": []}], "flag": "left_deserter"}
-				}}
+				}},
+				{"id": "soto_herbs", "type": "collect", "objective": "a2_herbs", "dialog_start": "herbs_ask", "dialog": "herbs_done", "items": [
+					{"at": [15, 18], "look": "herbs"}
+				]}
 			]},
 			"@twist",
 			{"id": "a4", "steps": [
@@ -69,11 +76,13 @@
 		"a4": "Junto al fuego"
 	},
 	"objectives": {
+		"a1_oil": "Las jaulas chirrían: busca aceite en los árboles del oeste",
 		"a1_guide": "Averigua qué ha pasado en la linde",
 		"a1_traces": "Aprende quién lleva el silbato ({n}/{total})",
 		"a1_whistle": "Hazte con el silbato de la contraseña",
 		"a2_cages": "Jaulas al norte: mira antes de pisar ({n}/{total})",
 		"a2_rescue": "Han arrastrado a Tomás hacia el suroeste",
+		"a2_herbs": "Mira pide hierba del soto, al noroeste, antes de bajar",
 		"a2_horn": "Corta la cuerda del cuerno, junto a las jaulas",
 		"a2_deserter": "Queda una jaula, y no está vacía",
 		"a4_decide": "Ivo está en el claro alto, al este del río",
@@ -81,6 +90,16 @@
 		"a4_exit": "Volved a casa por el arco del nordeste"
 	},
 	"dialogs": {
+		"herbs_ask": [
+			["mira", "No me voy sin dejarles remedio. La hierba buena crece en el soto, al noroeste."],
+			["lena", "Ve tú, que no te han visto la cara. Nosotros bajamos pegados a las sombras."]
+		],
+		"herbs_done": [
+			["hero", "Un manojo para once. Mira dirá que basta si se hierve despacio."]
+		],
+		"oil_found": [
+			["hero", "Aceite de carro, de Beno. Las bisagras de las jaulas no van a decir nada."]
+		],
 		"guide_intro": [
 			["guide", "¡Chist! Agáchate. ¿Has oído el cuerno? «Al primer ruido, uno menos», dijeron."],
 			["guide", "Tienen a Brann, Lena, Tomás y Mira en jaulas, al norte. Entrar a voces es elegir cuál."],
@@ -93,9 +112,11 @@
 			["hero", "El del silbato tiene sus costumbres. Con esto debería bastar para saber dónde está."]
 		],
 		"whistle_wrong_1": [
-			["hero", "Calcetines, dados cargados y media cebolla. Silbato, ninguno."]
+			["hero", "Calcetines, dados cargados y media cebolla. Silbato, ninguno."],
+			["soldier", "¡Eh! ¡Quita las manos de ese saco!"]
 		],
 		"whistle_wrong_2": [
+			["soldier", "¿Y tú qué buscas ahí? ¡A él!"],
 			["hero", "Tampoco. Empiezo a saber demasiado de la ropa interior del Cuervo."]
 		],
 		"hint_say_brasas": [
@@ -158,6 +179,7 @@
 		]
 	},
 	"clues": {
+		"s_oil": {"name": "Coger la aceitera", "text": "Con las iniciales de Beno. La llevaba para que el carro no chirriara. Hoy servirá para las jaulas."},
 		"hint_1_brasas": {"name": "Leer el parte de guardia", "text": "«El del silbato tiene sabañones. No hace turno si no le dejan tostarse las manos.»"},
 		"hint_2_brasas": {"name": "Coger el cordel roto", "text": "Chamuscado por una punta y con ceniza blanca en el nudo. Estuvo demasiado cerca de unas llamas."},
 		"hint_3_brasas": {"name": "Escuchar desde lo alto", "text": "Alguien ensaya la contraseña: dos notas al suroeste, donde sube un hilo de humo corto, de lumbre pequeña."},

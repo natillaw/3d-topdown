@@ -220,7 +220,8 @@
 							"leader": "bandit_swordsman",
 							"dialog_start": "traicion_start",
 							"dialog": "traicion_done",
-							"mends": true
+							"mends": true,
+							"xp": 0.08
 						}
 					]
 				}
@@ -234,6 +235,21 @@
 					],
 					"kinds": [
 						"bandit_swordsman",
+						"bandit_thug",
+						"bandit_archer"
+					],
+					"spawn_on": "traicion_duel"
+				},
+				{
+					"id": "traicion_paso",
+					"at": [
+						74,
+						58
+					],
+					"kinds": [
+						"bandit_swordsman",
+						"bandit_thug",
+						"bandit_thug",
 						"bandit_thug",
 						"bandit_archer"
 					],
@@ -294,7 +310,8 @@
 									],
 									"look": "rope"
 								}
-							]
+							],
+							"xp": 0.15
 						}
 					]
 				}
@@ -381,6 +398,18 @@
 									"radius": 3,
 									"kinds": [
 										"bandit_swordsman",
+										"bandit_thug",
+										"bandit_archer"
+									]
+								},
+								{
+									"at": [
+										61,
+										56
+									],
+									"radius": 3,
+									"kinds": [
+										"bandit_thug",
 										"bandit_thug",
 										"bandit_archer"
 									]
