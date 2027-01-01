@@ -1,0 +1,682 @@
+{
+	"version": 1,
+	"pool": [
+		"rastro",
+		"fiebre",
+		"trato",
+		"fuga",
+		"sombra"
+	],
+	"anchors": {
+		"linde": [
+			16,
+			104
+		],
+		"cruce_oeste": [
+			22,
+			75
+		],
+		"brasas": [
+			47,
+			72
+		],
+		"alto": [
+			55,
+			56
+		],
+		"norte": [
+			57,
+			20
+		],
+		"sur": [
+			68,
+			98
+		],
+		"cuesta_norte": [
+			48,
+			40
+		],
+		"cuesta_sur": [
+			64,
+			78
+		],
+		"boca_puente": [
+			79,
+			60
+		],
+		"puente": [
+			83,
+			56
+		],
+		"orilla_este": [
+			112,
+			59
+		],
+		"subida": [
+			118,
+			35
+		],
+		"claro": [
+			136,
+			29
+		],
+		"arco": [
+			151,
+			11
+		],
+		"cueva": [
+			92,
+			9
+		],
+		"soto": [
+			11,
+			15
+		],
+		"santuario": [
+			149,
+			101
+		]
+	},
+	"twists": {
+		"puente_roto": {
+			"acts": [
+				{
+					"id": "a3",
+					"steps": [
+						{
+							"id": "puente_planks",
+							"type": "collect",
+							"objective": "a3_planks",
+							"dialog": "bridge_start",
+							"items": [
+								{
+									"at": [
+										72,
+										54
+									],
+									"look": "planks"
+								},
+								{
+									"at": [
+										80,
+										66
+									],
+									"look": "planks"
+								},
+								{
+									"at": [
+										66,
+										62
+									],
+									"look": "planks"
+								}
+							]
+						},
+						{
+							"id": "puente_defend",
+							"type": "defend",
+							"objective": "a3_defend",
+							"at": "@puente",
+							"waves": [
+								[
+									"bandit_thug",
+									"bandit_thug"
+								],
+								[
+									"bandit_thug",
+									"bandit_archer",
+									"bandit_archer"
+								],
+								[
+									"bandit_swordsman",
+									"bandit_thug",
+									"bandit_archer"
+								]
+							],
+							"spawn": [
+								[
+									73,
+									55
+								],
+								[
+									72,
+									57
+								],
+								[
+									77,
+									61
+								]
+							],
+							"dialog": "bridge_done",
+							"mends": true
+						}
+					]
+				}
+			],
+			"groups": []
+		},
+		"enfermeria": {
+			"acts": [
+				{
+					"id": "a3",
+					"steps": [
+						{
+							"id": "enf_defend",
+							"type": "defend",
+							"objective": "enf_defend",
+							"at": [
+								56,
+								13
+							],
+							"dialog_start": "enf_start",
+							"waves": [
+								[
+									"bandit_thug",
+									"bandit_thug"
+								],
+								[
+									"bandit_thug",
+									"bandit_archer",
+									"bandit_archer"
+								],
+								[
+									"bandit_swordsman",
+									"bandit_thug",
+									"bandit_archer"
+								]
+							],
+							"spawn": [
+								[
+									50,
+									15
+								],
+								[
+									63,
+									16
+								],
+								[
+									58,
+									27
+								]
+							],
+							"dialog": "enf_done",
+							"mends": true
+						}
+					]
+				}
+			],
+			"groups": []
+		},
+		"traicion": {
+			"acts": [
+				{
+					"id": "a3",
+					"steps": [
+						{
+							"id": "traicion_duel",
+							"type": "boss",
+							"objective": "traicion_duel",
+							"group": "traicion_cuerda",
+							"leader": "bandit_swordsman",
+							"dialog_start": "traicion_start",
+							"dialog": "traicion_done",
+							"mends": true
+						}
+					]
+				}
+			],
+			"groups": [
+				{
+					"id": "traicion_cuerda",
+					"at": [
+						81,
+						57
+					],
+					"kinds": [
+						"bandit_swordsman",
+						"bandit_thug",
+						"bandit_archer"
+					],
+					"spawn_on": "traicion_duel"
+				}
+			]
+		},
+		"relevo": {
+			"acts": [
+				{
+					"id": "a3",
+					"steps": [
+						{
+							"id": "relevo_ropes",
+							"type": "collect",
+							"objective": "relevo_ropes",
+							"dialog_start": "relevo_start",
+							"dialog": "relevo_done",
+							"mends": true,
+							"quiet": {
+								"groups": [
+									"relevo_a",
+									"relevo_b"
+								],
+								"dialog_alarm": "relevo_alarm",
+								"spawns": [
+									{
+										"at": [
+											72,
+											57
+										],
+										"kinds": [
+											"bandit_thug",
+											"bandit_archer"
+										]
+									}
+								]
+							},
+							"items": [
+								{
+									"at": [
+										82,
+										55
+									],
+									"look": "rope"
+								},
+								{
+									"at": [
+										82,
+										57
+									],
+									"look": "rope"
+								},
+								{
+									"at": [
+										81,
+										61
+									],
+									"look": "rope"
+								}
+							]
+						}
+					]
+				}
+			],
+			"groups": [
+				{
+					"id": "relevo_a",
+					"at": [
+						77,
+						56
+					],
+					"kinds": [
+						"bandit_swordsman",
+						"bandit_archer"
+					],
+					"spawn_on": "relevo_ropes",
+					"watch": {
+						"notice": 0.55,
+						"to": [
+							68,
+							54
+						]
+					}
+				},
+				{
+					"id": "relevo_b",
+					"at": [
+						75,
+						63
+					],
+					"kinds": [
+						"bandit_thug",
+						"bandit_thug"
+					],
+					"spawn_on": "relevo_ropes",
+					"watch": {
+						"notice": 0.55,
+						"to": [
+							70,
+							69
+						]
+					}
+				}
+			]
+		},
+		"persecucion": {
+			"acts": [
+				{
+					"id": "a3",
+					"steps": [
+						{
+							"id": "persec_escort",
+							"type": "escort",
+							"objective": "persec_escort",
+							"who": [
+								"brann",
+								"lena",
+								"tomas",
+								"mira"
+							],
+							"from": "@alto",
+							"to": "@boca_puente",
+							"radius": 4,
+							"dialog_start": "persec_start",
+							"dialog": "persec_done",
+							"mends": true,
+							"ambushes": [
+								{
+									"at": [
+										66,
+										53
+									],
+									"radius": 3,
+									"kinds": [
+										"bandit_thug",
+										"bandit_archer"
+									]
+								},
+								{
+									"at": [
+										74,
+										58
+									],
+									"radius": 3,
+									"kinds": [
+										"bandit_swordsman",
+										"bandit_thug",
+										"bandit_archer"
+									]
+								}
+							]
+						}
+					]
+				}
+			],
+			"groups": []
+		}
+	},
+	"sides": {
+		"orla": {
+			"from_act": 0,
+			"deed": "found_orla_pouch",
+			"tags": [
+				"help"
+			],
+			"groups": [],
+			"steps": [
+				{
+					"id": "orla_list",
+					"type": "collect",
+					"items": [
+						{
+							"at": [
+								40,
+								98
+							],
+							"look": "note",
+							"clue": "orla_list"
+						}
+					]
+				},
+				{
+					"id": "orla_prints",
+					"type": "collect",
+					"items": [
+						{
+							"at": [
+								44,
+								96
+							],
+							"look": "footprints",
+							"clue": "orla_prints"
+						}
+					]
+				},
+				{
+					"id": "orla_pouch",
+					"type": "collect",
+					"dialog": "orla_done",
+					"items": [
+						{
+							"at": [
+								47,
+								82
+							],
+							"look": "pouch",
+							"clue": "orla_pouch"
+						}
+					]
+				}
+			]
+		},
+		"beno": {
+			"from_act": 0,
+			"deed": "buried_beno",
+			"tags": [
+				"mercy"
+			],
+			"groups": [],
+			"steps": [
+				{
+					"id": "beno_reins",
+					"type": "collect",
+					"dialog": "beno_start",
+					"items": [
+						{
+							"at": [
+								35,
+								97
+							],
+							"look": "reins",
+							"clue": "beno_reins"
+						}
+					]
+				},
+				{
+					"id": "beno_stones",
+					"type": "collect",
+					"items": [
+						{
+							"at": [
+								24,
+								100
+							],
+							"look": "marker",
+							"clue": "beno_stone_1"
+						},
+						{
+							"at": [
+								21,
+								107
+							],
+							"look": "marker",
+							"clue": "beno_stone_2"
+						},
+						{
+							"at": [
+								27,
+								103
+							],
+							"look": "marker",
+							"clue": "beno_stone_3"
+						}
+					]
+				},
+				{
+					"id": "beno_grave",
+					"type": "collect",
+					"dialog": "beno_done",
+					"items": [
+						{
+							"at": [
+								22,
+								105
+							],
+							"look": "grave",
+							"clue": "beno_grave"
+						}
+					]
+				}
+			]
+		},
+		"cepos": {
+			"from_act": 0,
+			"deed": "freed_animal",
+			"tags": [
+				"mercy"
+			],
+			"groups": [],
+			"steps": [
+				{
+					"id": "cepos_tracks",
+					"type": "collect",
+					"items": [
+						{
+							"at": [
+								29,
+								49
+							],
+							"look": "footprints",
+							"clue": "cepos_tracks"
+						}
+					]
+				},
+				{
+					"id": "cepos_traps",
+					"type": "collect",
+					"dialog": "cepos_traps_done",
+					"items": [
+						{
+							"at": [
+								24,
+								35
+							],
+							"look": "trap",
+							"clue": "cepos_trap_1"
+						},
+						{
+							"at": [
+								29,
+								38
+							],
+							"look": "trap",
+							"clue": "cepos_trap_2"
+						},
+						{
+							"at": [
+								26,
+								33
+							],
+							"look": "trap",
+							"clue": "cepos_trap_3"
+						}
+					]
+				},
+				{
+					"id": "cepos_free",
+					"type": "collect",
+					"dialog": "cepos_done",
+					"items": [
+						{
+							"at": [
+								27,
+								37
+							],
+							"look": "deer",
+							"clue": "cepos_deer"
+						}
+					]
+				}
+			]
+		}
+	},
+	"secret": {
+		"from_act": 1,
+		"orders": [
+			[
+				"mojon_partido",
+				"mojon_musgo",
+				"mojon_nido",
+				"mojon_tumbado"
+			],
+			[
+				"mojon_nido",
+				"mojon_tumbado",
+				"mojon_partido",
+				"mojon_musgo"
+			],
+			[
+				"mojon_tumbado",
+				"mojon_nido",
+				"mojon_musgo",
+				"mojon_partido"
+			]
+		],
+		"steps": [
+			{
+				"id": "secret_marks",
+				"type": "collect",
+				"dialog": "secret_marks",
+				"items": [
+					{
+						"at": [
+							94,
+							11
+						],
+						"look": "marker",
+						"clue": "marks_{order}"
+					}
+				]
+			},
+			{
+				"id": "secret_stones",
+				"type": "sequence",
+				"order": "{order}",
+				"dialog_wrong": "secret_wrong",
+				"dialog": "secret_sang",
+				"items": [
+					{
+						"id": "mojon_partido",
+						"at": [
+							149,
+							96
+						],
+						"look": "marker",
+						"clue": "mojon_partido"
+					},
+					{
+						"id": "mojon_musgo",
+						"at": [
+							154,
+							101
+						],
+						"look": "marker",
+						"clue": "mojon_musgo"
+					},
+					{
+						"id": "mojon_nido",
+						"at": [
+							149,
+							106
+						],
+						"look": "marker",
+						"clue": "mojon_nido"
+					},
+					{
+						"id": "mojon_tumbado",
+						"at": [
+							144,
+							101
+						],
+						"look": "marker",
+						"clue": "mojon_tumbado"
+					}
+				]
+			}
+		],
+		"chest": [
+			152,
+			102
+		],
+		"deed": "sang_to_forest",
+		"tags": []
+	}
+}

@@ -1,0 +1,732 @@
+{
+	"mission": {
+		"id": "fiebre",
+		"weight": 1,
+		"family": "investigar",
+		"places": [
+			"cueva",
+			"cuesta_sur",
+			"soto"
+		],
+		"twists": [
+			"enfermeria",
+			"puente_roto"
+		],
+		"base_groups": [
+			"rodada",
+			"jiron",
+			"emboscada",
+			"cuesta_norte",
+			"orilla_este",
+			"subida",
+			"limos",
+			"aranas_cueva",
+			"bichos",
+			"santuario"
+		],
+		"groups": [
+			{
+				"id": "f_agua_a",
+				"at": "@answer+3,2",
+				"kinds": [
+					"slime",
+					"bandit_thug"
+				]
+			},
+			{
+				"id": "f_agua_b",
+				"at": "@wrong_1+3,2",
+				"kinds": [
+					"slime",
+					"bandit_thug"
+				]
+			},
+			{
+				"id": "f_agua_c",
+				"at": "@wrong_2+3,2",
+				"kinds": [
+					"slime",
+					"bandit_thug"
+				]
+			},
+			{
+				"id": "f_crisol",
+				"at": "@cueva-4,2",
+				"kinds": [
+					"bandit_thug",
+					"bandit_archer"
+				]
+			},
+			{
+				"id": "f_norte_a",
+				"at": [
+					55,
+					23
+				],
+				"kinds": [
+					"bandit_swordsman",
+					"bandit_thug",
+					"bandit_archer"
+				],
+				"calm": {
+					"flag": "has_remedy"
+				}
+			},
+			{
+				"id": "f_norte_b",
+				"at": [
+					60,
+					16
+				],
+				"kinds": [
+					"bandit_thug",
+					"bandit_archer"
+				],
+				"calm": {
+					"flag": "has_remedy"
+				}
+			}
+		],
+		"acts": [
+			{
+				"id": "a1",
+				"steps": [
+					{
+						"id": "f_boy",
+						"type": "talk",
+						"objective": "f_a1_start",
+						"who": "boy",
+						"at": "@linde+5,-2",
+						"look": "npc",
+						"dialog": "f_boy_intro",
+						"again": "f_boy_again"
+					},
+					{
+						"id": "f_clues",
+						"type": "collect",
+						"objective": "f_a1_clues",
+						"items": [
+							{
+								"at": [
+									33,
+									96
+								],
+								"look": "waterskin",
+								"clue": "f_hint_1_{answer}"
+							},
+							{
+								"at": [
+									23,
+									76
+								],
+								"look": "footprints",
+								"clue": "f_hint_2_{answer}"
+							},
+							{
+								"at": [
+									45,
+									68
+								],
+								"look": "note",
+								"clue": "f_hint_3_{answer}"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "a2",
+				"steps": [
+					{
+						"id": "f_water",
+						"type": "search",
+						"objective": "f_a2_water",
+						"xp": 0.06,
+						"items": [
+							{
+								"at": "@answer-2,1",
+								"good": true,
+								"look": "waterskin"
+							},
+							{
+								"at": "@wrong_1-2,1",
+								"look": "waterskin"
+							},
+							{
+								"at": "@wrong_2-2,1",
+								"look": "waterskin"
+							}
+						],
+						"dialog": "f_found_{answer}",
+						"dialog_wrong": {
+							"1": "f_wrong_1",
+							"2": "f_wrong_2"
+						},
+						"dialog_hint": "f_water_hint_{answer}"
+					},
+					{
+						"id": "f_cut",
+						"type": "collect",
+						"objective": "f_a2_cut",
+						"guard": [
+							"f_crisol"
+						],
+						"xp": 0.06,
+						"items": [
+							{
+								"at": "@cueva+1,-2",
+								"look": "smelter"
+							},
+							{
+								"at": "@cueva-3,-1",
+								"look": "smelter"
+							}
+						],
+						"dialog": "f_cut_done"
+					},
+					{
+						"id": "f_herbs",
+						"type": "collect",
+						"objective": "f_a2_herbs",
+						"flag": "has_remedy",
+						"xp": 0.05,
+						"items": [
+							{
+								"at": [
+									44,
+									45
+								],
+								"look": "herbs"
+							},
+							{
+								"at": [
+									32,
+									28
+								],
+								"look": "herbs"
+							},
+							{
+								"at": [
+									63,
+									66
+								],
+								"look": "herbs"
+							}
+						],
+						"dialog": "f_herbs_done"
+					},
+					{
+						"id": "f_mira",
+						"type": "talk",
+						"objective": "f_a2_mira",
+						"who": "mira",
+						"at": "@norte+0,2",
+						"look": "npc",
+						"dialog": "f_mira_talk",
+						"again": "f_mira_again"
+					},
+					{
+						"id": "f_cages",
+						"type": "collect",
+						"objective": "f_a2_cages",
+						"xp": 0.05,
+						"items": [
+							{
+								"at": "@norte-4,-2",
+								"look": "cage"
+							},
+							{
+								"at": "@norte-2,-3",
+								"look": "cage"
+							},
+							{
+								"at": "@norte+2,-1",
+								"look": "cage"
+							}
+						],
+						"dialog": "f_free"
+					}
+				]
+			},
+			"@twist",
+			{
+				"id": "a4",
+				"steps": [
+					{
+						"id": "f_ivo",
+						"type": "talk",
+						"objective": "f_a4_ivo",
+						"who": "captain",
+						"at": "@claro",
+						"look": "captain",
+						"dialog": "f_ivo_keys",
+						"again": "f_ivo_again"
+					},
+					{
+						"id": "f_fate",
+						"type": "choice",
+						"objective": "f_a4_fate",
+						"choice": "f_ivo_fate",
+						"who": "captain",
+						"at": "@claro",
+						"look": "captain",
+						"outcomes": {
+							"spare": {
+								"deeds": [
+									{
+										"deed": "spared_captain",
+										"tags": [
+											"mercy"
+										]
+									}
+								]
+							},
+							"deliver": {
+								"deeds": [
+									{
+										"deed": "delivered_captain",
+										"tags": [
+											"justice"
+										]
+									}
+								]
+							}
+						}
+					},
+					{
+						"id": "f_medicine",
+						"type": "choice",
+						"objective": "f_a4_remedy",
+						"choice": "f_remedy",
+						"who": "mira",
+						"at": "@claro-4,2",
+						"look": "npc",
+						"outcomes": {
+							"share": {
+								"deeds": [
+									{
+										"deed": "shared_remedy",
+										"tags": [
+											"mercy"
+										]
+									}
+								],
+								"flag": "shared_remedy"
+							},
+							"keep": {
+								"deeds": [
+									{
+										"deed": "kept_remedy",
+										"tags": []
+									}
+								],
+								"flag": "kept_remedy"
+							}
+						}
+					},
+					{
+						"id": "leave",
+						"type": "reach",
+						"objective": "f_a4_exit",
+						"at": [
+							151,
+							11
+						],
+						"radius": 3,
+						"dialog": "exit_open",
+						"complete": true
+					}
+				]
+			}
+		],
+		"extras": [
+			{
+				"id": "f_extra_roster",
+				"at": [
+					54,
+					14
+				],
+				"look": "letter",
+				"clue": "f_roster",
+				"reward": {
+					"materials": {
+						"herb_t1": 3
+					}
+				}
+			},
+			{
+				"id": "f_extra_mold",
+				"at": [
+					88,
+					12
+				],
+				"look": "stash",
+				"clue": "f_mold",
+				"reward": {
+					"materials": {
+						"ore_t1": 3
+					}
+				}
+			},
+			{
+				"id": "f_extra_reins",
+				"at": [
+					67,
+					96
+				],
+				"look": "stash",
+				"clue": "f_satchel",
+				"reward": {
+					"materials": {
+						"hide_t1": 3
+					}
+				}
+			}
+		]
+	},
+	"who": {
+		"boy": "Nico, del Cuervo"
+	},
+	"acts": {
+		"a1": "Una tos en la linde",
+		"a2": "Tres aguas",
+		"a4": "Lo que queda"
+	},
+	"objectives": {
+		"f_a1_start": "Averigua qué ha pasado en la linde",
+		"f_a1_clues": "Sigue lo que dejó la fiebre ({n}/{total})",
+		"f_a2_water": "Da con el agua que los enferma",
+		"f_a2_cut": "Apaga los crisoles de la cueva, al norte ({n}/{total})",
+		"f_a2_herbs": "Junta hierbas amargas, centro y oeste ({n}/{total})",
+		"f_a2_mira": "Lleva las hierbas a Mira, campamento norte",
+		"f_a2_cages": "Abre las jaulas del campamento norte ({n}/{total})",
+		"f_a4_ivo": "Busca a Ivo, cruzado el río, al nordeste",
+		"f_a4_fate": "Decide qué hacer con Ivo",
+		"f_a4_remedy": "Habla con Mira del remedio que sobra",
+		"f_a4_exit": "Cruza el arco, al nordeste del claro"
+	},
+	"dialogs": {
+		"f_boy_intro": [
+			[
+				"boy",
+				"No te acerques. Bueno, acércate. El cuchillo se me cae solo, mira."
+			],
+			[
+				"boy",
+				"Somos once tosiendo. A los artesanos los cogimos para que nos curen. Idea del capitán, no mía."
+			],
+			[
+				"boy",
+				"La tal Mira dice que es el agua. No la dejan salir del campamento del norte a mirarla."
+			],
+			[
+				"boy",
+				"Bebemos de la gotera de la cueva, al norte; del manantial de la cuesta sur; y de la charca del soto."
+			],
+			[
+				"boy",
+				"El soto queda arriba a poniente. Cuál es la mala, ni idea. Yo bebo de donde pillo."
+			],
+			[
+				"boy",
+				"Pasé por aquí con el odre y los demás detrás. Mira lo que dejamos. Y no se lo cuentes a nadie."
+			]
+		],
+		"f_boy_again": [
+			[
+				"boy",
+				"Sigo aquí. No por gusto: las piernas opinan otra cosa. Busca el odre, las pisadas y el papel."
+			]
+		],
+		"f_found_cueva": [
+			[
+				"hero",
+				"Polvo gris en el fondo y sabor a moneda. Es esta agua."
+			],
+			[
+				"hero",
+				"Más adentro arde algo. Lo que funden gotea derecho al odre. Hay que apagarlo."
+			]
+		],
+		"f_found_cuesta_sur": [
+			[
+				"hero",
+				"El manantial sale gris. Encima hay escoria volcada, todavía con forma de cazo."
+			],
+			[
+				"hero",
+				"La traen en carro desde la cueva del norte y la tiran aquí. Hay que apagar los crisoles de arriba."
+			]
+		],
+		"f_found_soto": [
+			[
+				"hero",
+				"La charca tiene nata gris, y en el fondo hay moldes a medio fregar."
+			],
+			[
+				"hero",
+				"Funden en la cueva del norte y lavan aquí, donde no mira nadie. Hay que apagar los crisoles."
+			]
+		],
+		"f_wrong_1": [
+			[
+				"hero",
+				"Fría, limpia y con un renacuajo que me mira mal. Aquí no es."
+			]
+		],
+		"f_wrong_2": [
+			[
+				"hero",
+				"Tampoco. Agua buena. Me la bebería si no llevara toda la mañana oliendo odres."
+			]
+		],
+		"f_water_hint_cueva": [
+			[
+				"boy",
+				"¡Eh! Que me acuerdo: el mío lo llené donde gotea la piedra, en la cueva del norte, junto al río."
+			]
+		],
+		"f_water_hint_cuesta_sur": [
+			[
+				"boy",
+				"¡Eh! Que me acuerdo: el mío lo llené en el manantial de la cuesta sur, bajando hacia el carro."
+			]
+		],
+		"f_water_hint_soto": [
+			[
+				"boy",
+				"¡Eh! Que me acuerdo: el mío lo llené en la charca del soto, arriba a poniente, bajo los árboles."
+			]
+		],
+		"f_cut_done": [
+			[
+				"hero",
+				"El último crisol sisea y se apaga. Los moldes guardan forma de relicario."
+			],
+			[
+				"hero",
+				"Los rompen para sacarles algo, y lo que sobra se lo beben."
+			],
+			[
+				"hero",
+				"Falta el remedio: hierbas amargas. Crecen en los claros del centro y hacia el noroeste."
+			]
+		],
+		"f_herbs_done": [
+			[
+				"hero",
+				"Tres manojos. Huelen fatal, así que servirán. Mira está en el campamento del norte."
+			],
+			[
+				"hero",
+				"Si entro con esto en la mano y sin pegar primero, igual me dejan pasar."
+			]
+		],
+		"f_mira_talk": [
+			[
+				"mira",
+				"Baja eso, que lo aplastas. Sí, son. ¿Quién te ha enseñado a arrancarlas por la flor?"
+			],
+			[
+				"mira",
+				"Es fiebre de relicario. Se rompe un recuerdo, sobra algo, y ese algo baja por el agua."
+			],
+			[
+				"mira",
+				"Son once. Con esto duermen esta noche y mañana piden comida. Los odio un poco menos."
+			],
+			[
+				"mira",
+				"Y no pegues a nadie: mientras yo tenga las manos llenas, hay tregua."
+			],
+			[
+				"mira",
+				"Y abre las jaulas, haz el favor. Brann lleva dos días cantando."
+			]
+		],
+		"f_mira_again": [
+			[
+				"mira",
+				"¿Sigues ahí? Las jaulas. Brann ha empezado la segunda estrofa."
+			]
+		],
+		"f_free": {
+			"warrior": [
+				[
+					"brann",
+					"Por fin. Ese brazo corta bien; lo que no sé es quién te enseñó a sujetar el arma."
+				],
+				[
+					"lena",
+					"Que conste que yo ya tenía una mano fuera."
+				],
+				[
+					"tomas",
+					"Treinta y nueve tablas. Las he contado dos veces."
+				],
+				[
+					"mira",
+					"Luego toca Ivo. Queda remedio en el saco y quiero hablarlo."
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"Entraste con las manos ocupadas y nadie te rajó. Apunta el truco, que es bueno."
+				],
+				[
+					"brann",
+					"¡Ya era hora! Se me acababan las canciones que me sé."
+				],
+				[
+					"tomas",
+					"Treinta y nueve tablas. Las he contado dos veces."
+				],
+				[
+					"mira",
+					"Luego toca Ivo. Queda remedio en el saco y quiero hablarlo."
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"Treinta y nueve tablas y ni una derecha. Sácame, que ese arco también va torcido."
+				],
+				[
+					"brann",
+					"¡Ya era hora! Se me acababan las canciones que me sé."
+				],
+				[
+					"lena",
+					"No des las gracias aún. Queda el río."
+				],
+				[
+					"mira",
+					"Luego toca Ivo. Queda remedio en el saco y quiero hablarlo."
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"Ya tienes dos cosas aprendidas: oler el agua y no pegar primero. Vamos por buen camino."
+				],
+				[
+					"brann",
+					"¡Ya era hora! Se me acababan las canciones que me sé."
+				],
+				[
+					"lena",
+					"Una mano ya la tenía fuera, que conste."
+				],
+				[
+					"tomas",
+					"Treinta y nueve tablas. Queda cruzar el río."
+				]
+			]
+		},
+		"f_ivo_keys": [
+			[
+				"captain",
+				"No saques nada. No me quedan fuerzas ni para el orgullo, y mira que tenía."
+			],
+			[
+				"captain",
+				"Pedí quien curase en vuestra puerta. De noche. Me la cerraron."
+			],
+			[
+				"captain",
+				"Han dormido. Los once. Es la primera noche en nueve días que no oigo toser."
+			],
+			[
+				"captain",
+				"Toma: la llave del arco y la del carro. Ya he abierto demasiadas cosas que no debía."
+			],
+			[
+				"captain",
+				"Haz conmigo lo que quieras, pero rápido, que me pongo sentimental."
+			]
+		],
+		"f_ivo_again": [
+			[
+				"captain",
+				"No me he ido. ¿A dónde? Decide."
+			]
+		]
+	},
+	"clues": {
+		"f_hint_1_cueva": {
+			"name": "Oler el odre tirado",
+			"text": "Huele a metal quemado. En la boca hay polvo gris y gotas de cal: se llenó donde gotea la roca."
+		},
+		"f_hint_2_cueva": {
+			"name": "Mirar las pisadas",
+			"text": "Huellas con polvo gris. Vuelven con barro frío, de un sitio donde nunca da el sol."
+		},
+		"f_hint_3_cueva": {
+			"name": "Leer el papel arrugado",
+			"text": "«Turno de agua: llevad candil, aunque sea mediodía. Y no os quedéis junto al crisol.»"
+		},
+		"f_hint_1_cuesta_sur": {
+			"name": "Oler el odre tirado",
+			"text": "Barro rojo de pendiente y migas de escoria. La correa está rota de cargarlo cuesta arriba."
+		},
+		"f_hint_2_cuesta_sur": {
+			"name": "Mirar las pisadas",
+			"text": "Bajan hacia el mediodía con los talones clavados, junto a rodadas de carro. Suben cargadas."
+		},
+		"f_hint_3_cuesta_sur": {
+			"name": "Leer el papel arrugado",
+			"text": "«El carro de la escoria volcó otra vez bajando hacia las cajas robadas. Nadie quiso recogerla.»"
+		},
+		"f_hint_1_soto": {
+			"name": "Oler el odre tirado",
+			"text": "Lleva lentejas de agua y una hoja de helecho pegada. Se llenó en agua quieta, sin corriente."
+		},
+		"f_hint_2_soto": {
+			"name": "Mirar las pisadas",
+			"text": "Van a poniente y luego al norte, donde los árboles se juntan. Vuelven con barro negro."
+		},
+		"f_hint_3_soto": {
+			"name": "Leer el papel arrugado",
+			"text": "«En el charco de sombra ya no croa nada. Los moldes se friegan donde el capitán no mire.»"
+		},
+		"f_roster": {
+			"name": "Leer la hoja de turnos",
+			"text": "Once nombres. Junto a cada uno, una raya por noche sin dormir. La letra es de Ivo."
+		},
+		"f_mold": {
+			"name": "Destapar el bulto",
+			"text": "Moldes de arcilla rotos. Dentro de uno queda grabada media palabra: un nombre de alguien."
+		},
+		"f_satchel": {
+			"name": "Registrar el fardo",
+			"text": "Vendas, un jarabe vacío y un recibo de boticario pagado al doble. No era falta de ganas."
+		}
+	},
+	"choices": {
+		"f_ivo_fate": {
+			"prompt": "Ivo espera sentado. No piensa levantarse para que decidas más cómodo.",
+			"spare": {
+				"label": "Vete con los tuyos",
+				"reply": "Me llevo once que roncan. Si un día necesitas que alguien cruce fuego, silba."
+			},
+			"deliver": {
+				"label": "Responderás en Albor",
+				"reply": "Me parece justo. Que alguien les lleve agua de la buena. Solo pido eso."
+			}
+		},
+		"f_remedy": {
+			"prompt": "Queda un saco de remedio: da para las recaídas de los once o para Albor. No para ambos.",
+			"share": {
+				"label": "Que se quede con ellos",
+				"reply": "Bien. Luego no te quejes si en Albor cobro el jarabe como si fuera oro."
+			},
+			"keep": {
+				"label": "Se viene a Albor",
+				"reply": "Lo guardaré. Pero a los que recaigan se lo explicas tú, que yo no sé mentir."
+			}
+		}
+	},
+	"notes": {},
+	"notices": {}
+}

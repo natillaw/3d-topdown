@@ -1,0 +1,180 @@
+{
+	"mission": {
+		"id": "fuga",
+		"weight": 1,
+		"family": "buscar",
+		"places": ["cueva", "soto", "cruce_oeste"],
+		"twists": ["persecucion", "puente_roto"],
+		"base_groups": ["rodada", "jiron", "brasas", "emboscada", "norte_a", "sur_a", "sur_b", "boca_puente", "cueva", "aranas_cueva", "orilla_este", "subida", "limos", "bichos", "santuario"],
+		"groups": [
+			{"id": "fuga_soto", "at": [14, 17], "kinds": ["bandit_thug", "bandit_thug"]}
+		],
+		"acts": [
+			{"id": "a1", "steps": [
+				{"id": "guide", "type": "talk", "objective": "a1_guide", "who": "guide", "at": [20, 103], "dialog": "guide_intro", "again": "guide_again"},
+				{"id": "traces", "type": "collect", "objective": "a1_traces", "dialog": "traces_done", "xp": 0.03, "items": [
+					{"at": [33, 96], "look": "cage_open", "clue": "hint_1_{answer}"},
+					{"at": [48, 73], "look": "rope", "clue": "hint_2_{answer}"},
+					{"at": [55, 56], "look": "footprints", "clue": "hint_3_{answer}"}
+				]}
+			]},
+			{"id": "a2", "steps": [
+				{"id": "hidden", "type": "collect", "objective": "a2_hidden", "dialog": "three_found", "xp": 0.05, "items": [
+					{"at": [38, 66], "look": "npc", "who": "tomas", "clue": "found_tomas"},
+					{"at": [48, 93], "look": "npc", "who": "mira", "clue": "found_mira"},
+					{"at": [24, 38], "look": "npc", "who": "brann", "clue": "found_brann"}
+				]},
+				{"id": "lena", "type": "search", "objective": "a2_lena", "dialog": "lena_found", "dialog_wrong": {"1": "lena_wrong_1", "2": "lena_wrong_2"}, "dialog_hint": "hint_say_{answer}", "xp": 0.05, "items": [
+					{"at": "@answer", "good": true, "look": "stash", "compass_skip": true},
+					{"at": "@wrong_1", "look": "stash", "compass_skip": true},
+					{"at": "@wrong_2", "look": "stash", "compass_skip": true}
+				]},
+				{"id": "escort", "type": "escort", "objective": "a2_escort", "who": ["brann", "lena", "tomas", "mira"], "from": "@answer+1,1", "to": "@alto", "radius": 4, "dialog": "escort_done", "xp": 0.07, "ambushes": [
+					{"at": [50, 51], "radius": 5, "kinds": ["bandit_thug", "bandit_archer"]},
+					{"at": [56, 66], "radius": 5, "kinds": ["bandit_thug", "bandit_thug"]}
+				]},
+				{"id": "tools_choice", "type": "choice", "objective": "a2_tools_choice", "choice": "fuga_tools", "who": "lena", "at": [55, 59], "look": "npc", "outcomes": {
+					"save": {"deeds": [{"deed": "saved_tools", "tags": []}], "flag": "saved_tools"},
+					"leave": {"deeds": [{"deed": "left_tools", "tags": []}], "flag": "left_tools"}
+				}},
+				{"id": "tools", "type": "collect", "objective": "a2_tools", "only": {"flag": "saved_tools"}, "guard": ["sur_a", "sur_b"], "dialog_start": "tools_go", "dialog": "tools_saved", "xp": 0.03, "spawns": [
+					{"at": [68, 91], "kinds": ["bandit_swordsman", "bandit_thug", "bandit_archer"]}
+				], "items": [
+					{"at": [63, 99], "look": "tools"},
+					{"at": [66, 101], "look": "tools"},
+					{"at": [71, 97], "look": "tools"}
+				]}
+			]},
+			"@twist",
+			{"id": "a4", "steps": [
+				{"id": "hanging", "type": "talk", "objective": "a4_hanging", "who": "captain", "at": [85, 56], "look": "captain_hanging", "dialog": "ivo_hanging"},
+				{"id": "decide", "type": "choice", "objective": "a4_decide", "choice": "fuga_captain", "who": "captain", "at": [85, 56], "look": "captain_hanging", "dialog_start": "ivo_verdicts", "outcomes": {
+					"spare": {"deeds": [{"deed": "spared_captain", "tags": ["mercy"]}]},
+					"deliver": {"deeds": [{"deed": "delivered_captain", "tags": ["justice"]}]}
+				}},
+				{"id": "leave", "type": "reach", "objective": "a4_exit", "at": [151, 11], "radius": 3, "dialog": "exit_open", "complete": true}
+			]}
+		],
+		"extras": [
+			{"id": "notches", "at": [30, 84], "look": "marker", "clue": "sign_tomas"},
+			{"id": "bundles", "at": [46, 96], "look": "herbs", "clue": "sign_mira"},
+			{"id": "pot", "at": [29, 47], "look": "smelter", "clue": "sign_brann"},
+			{"id": "compass", "at": [79, 14], "look": "compass", "clue": "compass", "flag": "has_compass"}
+		]
+	},
+	"acts": {
+		"a1": "La jaula vacía",
+		"a2": "Cuatro huellas",
+		"a4": "Cuentas pendientes"
+	},
+	"objectives": {
+		"a1_guide": "Averigua qué ha pasado en la linde",
+		"a1_traces": "Lee lo que dejaron al huir ({n}/{total})",
+		"a2_hidden": "Muescas, hierbas y mucho ruido ({n}/{total})",
+		"a2_lena": "Lena no deja rastro: piensa dónde iría",
+		"a2_escort": "Reúne a los cuatro en el alto del mirador",
+		"a2_tools_choice": "Habla con Lena antes de seguir",
+		"a2_tools": "Herramientas, en el campamento del sur ({n}/{total})",
+		"a4_hanging": "Alguien grita desde el puente",
+		"a4_decide": "Decide qué hacer con Ivo",
+		"a4_exit": "Volved a casa por el arco del nordeste"
+	},
+	"dialogs": {
+		"guide_intro": [
+			["guide", "La jaula del carro está rota y las cuerdas, cortadas. Se han ido solos. Yo no he tocado nada, que conste."],
+			["guide", "Mi hermano Beno no salió del carro. Tráeme a los otros: que no haya sido para nada."],
+			["guide", "Tomás marca los árboles, Mira ordena todo lo que toca y Brann... a Brann lo vas a oír."],
+			["guide", "Lena es otra cosa. Sabe salir: ni una pisada, salvo las que quiere que veas. Mira bien lo poco que hay."]
+		],
+		"guide_again": [
+			["guide", "¿Buscas a Lena? No sigas huellas bonitas. Si la huella es bonita, la ha puesto para otro."]
+		],
+		"traces_done": [
+			["hero", "Tres cosas que Lena dejó, y ninguna por descuido."],
+			["hero", "Los otros tres son más fáciles: uno talla muescas al oeste, otra junta hierbas al sur y alguien grita al noroeste."]
+		],
+		"three_found": [
+			["brann", "Estamos tres. La cuarta no aparece, y eso en Lena es buena noticia."],
+			["mira", "Dijo que no la buscáramos. Lo dijo mirando hacia donde quería que la buscáramos. O no."],
+			["tomas", "Repasa lo que viste junto a la jaula. Ella no deja nada sin medir."]
+		],
+		"lena_wrong_1": [
+			["hero", "Sacos, un odre vacío y un sapo muy ofendido. Aquí no está."]
+		],
+		"lena_wrong_2": [
+			["hero", "Otra vez sacos. Alguien se está riendo de mí, y creo que es sastre."]
+		],
+		"hint_say_cueva": [
+			["hero", "Queda un sitio: al nordeste, pasado el campamento alto, detrás del agua que cae."]
+		],
+		"hint_say_soto": [
+			["hero", "Queda un sitio: arriba del todo, al noroeste, donde los árboles no dejan ver el cielo."]
+		],
+		"hint_say_cruce_oeste": [
+			["hero", "Queda un sitio: al oeste, cerca de la linde, donde se juntan las sendas."]
+		],
+		"lena_found": [
+			["lena", "Has tardado. Me ha dado tiempo a coser el forro de este saco."],
+			["lena", "Había huellas mías hacia otra parte. Las hice andando hacia atrás. De nada a quien me seguía."],
+			["lena", "Silbo y vienen los demás. Tú delante: nos juntamos en el alto desde donde se ven los humos."]
+		],
+		"escort_done": [
+			["tomas", "Desde aquí se ve el puente. Mejor dicho: se ve que no lo hay."],
+			["brann", "Y a mí me falta el martillo. Eso que no lo mire nadie: que lo traiga."],
+			["lena", "Acércate. Hay una cosa que decidir antes de seguir."]
+		],
+		"tools_go": [
+			["brann", "Campamento del sur, bajando desde aquí. Si el martillo tiene una muesca nueva, la pagan."],
+			["mira", "Habrán oído el ruido antes de que llegues. Los bandidos, digo. A Brann se le oye desde Albor."]
+		],
+		"tools_saved": [
+			["brann", "¡Mi martillo! Entero. Hoy no lloro, que hay gente."],
+			["tomas", "Pesa el doble de lo que recordaba. Ahora, al este: lo cargamos entre todos."]
+		],
+		"ivo_hanging": [
+			["captain", "Antes de que preguntes: pisé el tablón equivocado. Súbeme despacio... o no, tú verás."],
+			["captain", "Yo no os seguía por gusto. Once de los míos arden en la tienda del norte y Mira sabe curar."],
+			["mira", "Es fiebre de relicario. Se la he visto en los ojos a uno. Con sopa no se va."]
+		],
+		"ivo_verdicts": [
+			["guide", "Mi hermano murió con las riendas en la mano. No vuelve porque este pida perdón colgado."],
+			["lena", "Subirlo, se sube. Queda saber si con las manos libres o atadas."],
+			["mira", "Suelto, vuelve con los once. Preso, alguien tendrá que acordarse de ellos."],
+			["brann", "Yo lo subo. Pesa menos que mi martillo y habla más."]
+		],
+		"exit_open": [
+			["tomas", "Cuatro salieron, cuatro vuelven. Por una vez las cuentas cierran."],
+			["brann", "A Albor. El primero que me hable de jaulas, barre la fragua."]
+		]
+	},
+	"clues": {
+		"hint_1_cueva": {"name": "Mirar la jaula rota", "text": "Un nudo de sastre en el barrote y, rascada debajo, una gota. Lena quería un sitio con ruido de agua: tapa los pasos."},
+		"hint_2_cueva": {"name": "Coger la cuerda cortada", "text": "El filo dejó polvo de piedra mojada. Un guardia jura que ella preguntó si detrás de la cascada queda sitio seco."},
+		"hint_3_cueva": {"name": "Mirar la huella limpia", "text": "Una sola, y a propósito: la puntera señala al nordeste, más allá del campamento alto, donde retumba el agua."},
+		"hint_1_soto": {"name": "Mirar la jaula rota", "text": "Un hilo verde en el barrote y una hoja de helecho, más larga que tu brazo. Aquí no crece ninguno así."},
+		"hint_2_soto": {"name": "Coger la cuerda cortada", "text": "Tiene anudada una nota: «Donde no se vea el humo ni entre las copas». Quería sombra cerrada y árboles viejos."},
+		"hint_3_soto": {"name": "Mirar la huella limpia", "text": "Una sola, de puntillas, dando la espalda a los dos humos: al noroeste, hasta donde el bosque se aprieta."},
+		"hint_1_cruce_oeste": {"name": "Mirar la jaula rota", "text": "Un nudo de sastre atado en el barrote que mira al camino. Lena no quería esconderse de todo: quería ver quién pasa."},
+		"hint_2_cruce_oeste": {"name": "Coger la cuerda cortada", "text": "Anudada en aspa, con cuatro cabos. Un guardia recuerda su pregunta: «¿Por dónde vuelve a la linde el que se pierde?»."},
+		"hint_3_cruce_oeste": {"name": "Mirar la huella limpia", "text": "Una sola, mirando al oeste y cuesta abajo, hacia el paso entre la linde y el norte que usa todo el mundo."},
+		"sign_tomas": {"name": "Mirar las muescas", "text": "Muescas a la misma altura, todas rectas. Un carpintero subió hacia el nordeste, sin prisa y midiendo."},
+		"sign_mira": {"name": "Mirar los manojos", "text": "Hierbas atadas y ordenadas por tamaño, en plena fuga. El manojo mayor señala al este."},
+		"sign_brann": {"name": "Mirar el cazo abollado", "text": "Un cazo a martillazos y, más arriba, una voz que explica al bosque lo que opina de él. Al norte."},
+		"found_tomas": {"name": "Sacar a Tomás", "text": "«Quince muescas. Pensé que a la dieciséis no llegaba nadie. Gracias: ya estaba contando hojas.»"},
+		"found_mira": {"name": "Sacar a Mira", "text": "«No toques, están por orden. Los once de la tienda tienen fiebre de relicario. Lo demás, luego.»"},
+		"found_brann": {"name": "Sacar a Brann", "text": "«¿Escondido yo? Estaba emboscado. En voz alta, para despistar.»"},
+		"compass": {"name": "Brújula del contramaestre", "text": "La aguja ignora el norte: busca a la gente perdida. Bueno, a la que se deja encontrar."}
+	},
+	"choices": {
+		"fuga_tools": {
+			"prompt": "Lena: «Las herramientas siguen en el campamento del sur. Con ellas abrimos taller; sin ellas salimos antes».",
+			"save": {"label": "Voy a por ellas", "reply": "Bien. Habrá pelea. Nosotros animamos desde lejos, muy lejos."},
+			"leave": {"label": "Primero vosotros", "reply": "Sensato. Brann va a estar insoportable, que conste."}
+		},
+		"fuga_captain": {
+			"prompt": "Ivo cuelga sin arma y casi sin aliento. Antes de subirlo quiere saber cómo va a acabar.",
+			"spare": {"label": "Vete con tus enfermos", "reply": "Me voy. Si algún día hace falta quien aguante un puente, ya sabes que practico."},
+			"deliver": {"label": "Atado, a la guardia", "reply": "Justo. Di en Albor que hay once arriba. Dilo dos veces, que la primera no oyen."}
+		}
+	}
+}

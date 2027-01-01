@@ -1,0 +1,576 @@
+{
+	"mission": {
+		"id": "rastro",
+		"weight": 1,
+		"family": "rastrear",
+		"places": [
+			"sur",
+			"brasas",
+			"boca_puente"
+		],
+		"twists": [
+			"puente_roto",
+			"relevo"
+		],
+		"base_groups": [
+			"rodada",
+			"jiron",
+			"brasas",
+			"emboscada",
+			"cuesta_norte",
+			"sur_a",
+			"sur_b",
+			"cuesta_sur",
+			"boca_puente",
+			"cueva",
+			"orilla_este",
+			"subida",
+			"capitan",
+			"santuario",
+			"limos",
+			"aranas_cueva",
+			"bichos"
+		],
+		"groups": [
+			{
+				"id": "rastro_norte_a",
+				"at": [
+					55,
+					22
+				],
+				"kinds": [
+					"bandit_swordsman",
+					"bandit_thug",
+					"bandit_archer"
+				],
+				"watch": {
+					"notice": 0.55,
+					"to": [
+						58,
+						31
+					]
+				}
+			},
+			{
+				"id": "rastro_norte_b",
+				"at": [
+					60,
+					17
+				],
+				"kinds": [
+					"bandit_thug",
+					"bandit_archer"
+				],
+				"watch": {
+					"notice": 0.55,
+					"to": [
+						68,
+						13
+					]
+				}
+			},
+			{
+				"id": "rastro_llave_brasas",
+				"at": [
+					44,
+					70
+				],
+				"kinds": [
+					"bandit_thug",
+					"bandit_archer"
+				],
+				"spawn_on": "keys"
+			},
+			{
+				"id": "rastro_llave_puente",
+				"at": [
+					76,
+					61
+				],
+				"kinds": [
+					"bandit_swordsman",
+					"bandit_thug"
+				],
+				"spawn_on": "keys"
+			}
+		],
+		"acts": [
+			{
+				"id": "a1",
+				"steps": [
+					{
+						"id": "guide",
+						"type": "talk",
+						"objective": "a1_guide",
+						"who": "guide",
+						"at": "@linde+4,-1",
+						"dialog": "guide_intro",
+						"again": "guide_again"
+					},
+					{
+						"id": "tracks",
+						"type": "collect",
+						"objective": "a1_tracks",
+						"items": [
+							{
+								"at": [
+									33,
+									96
+								],
+								"look": "cart",
+								"clue": "hint_1_{answer}"
+							},
+							{
+								"at": [
+									20,
+									76
+								],
+								"look": "cloth",
+								"clue": "hint_2_{answer}"
+							},
+							{
+								"at": [
+									49,
+									73
+								],
+								"look": "embers",
+								"clue": "hint_3_{answer}"
+							}
+						]
+					},
+					{
+						"id": "overlook",
+						"type": "reach",
+						"objective": "a1_overlook",
+						"at": "@alto",
+						"radius": 6,
+						"dialog": "overlook"
+					}
+				]
+			},
+			{
+				"id": "a2",
+				"parallel": true,
+				"objective": "a2_choose",
+				"steps": [
+					{
+						"id": "prisoners",
+						"type": "collect",
+						"objective": "a2_prisoners",
+						"dialog": "prisoners_free",
+						"quiet": {
+							"groups": [
+								"rastro_norte_a",
+								"rastro_norte_b"
+							],
+							"needs": "has_keys",
+							"dialog_alarm": "rastro_alarm",
+							"spawns": [
+								{
+									"at": [
+										57,
+										29
+									],
+									"kinds": [
+										"bandit_thug",
+										"bandit_archer"
+									]
+								}
+							]
+						},
+						"items": [
+							{
+								"at": [
+									53,
+									18
+								],
+								"look": "cage"
+							},
+							{
+								"at": [
+									55,
+									17
+								],
+								"look": "cage"
+							},
+							{
+								"at": [
+									59,
+									19
+								],
+								"look": "cage"
+							},
+							{
+								"at": [
+									61,
+									21
+								],
+								"look": "cage"
+							}
+						]
+					},
+					{
+						"id": "tools",
+						"type": "collect",
+						"objective": "a2_tools",
+						"guard": [
+							"sur_a",
+							"sur_b"
+						],
+						"dialog": "tools_found",
+						"items": [
+							{
+								"at": [
+									63,
+									99
+								],
+								"look": "tools"
+							},
+							{
+								"at": [
+									66,
+									101
+								],
+								"look": "tools"
+							},
+							{
+								"at": [
+									71,
+									97
+								],
+								"look": "tools"
+							},
+							{
+								"at": [
+									73,
+									98
+								],
+								"look": "tools"
+							}
+						]
+					},
+					{
+						"id": "keys",
+						"type": "search",
+						"objective": "a2_keys",
+						"optional": true,
+						"flag": "has_keys",
+						"xp": 0.02,
+						"reward": {
+							"materials": {
+								"ore_t1": 2
+							},
+							"gold": 15
+						},
+						"dialog": "keys_found",
+						"dialog_wrong": {
+							"1": "no_{wrong_1}_{answer}",
+							"2": "no_{wrong_2}_{answer}"
+						},
+						"dialog_hint": "where_{answer}",
+						"items": [
+							{
+								"at": "@answer",
+								"look": "stash",
+								"good": true
+							},
+							{
+								"at": "@wrong_1",
+								"look": "stash"
+							},
+							{
+								"at": "@wrong_2",
+								"look": "stash"
+							}
+						]
+					}
+				]
+			},
+			"@twist",
+			{
+				"id": "a4",
+				"steps": [
+					{
+						"id": "duel",
+						"type": "boss",
+						"objective": "a4_captain",
+						"group": "capitan",
+						"dialog": "captain_intro"
+					},
+					{
+						"id": "decide",
+						"type": "choice",
+						"objective": "a4_decide",
+						"choice": "captain",
+						"who": "captain",
+						"look": "captain",
+						"dialog": "captain_beaten",
+						"outcomes": {
+							"spare": {
+								"deeds": [
+									{
+										"deed": "spared_captain",
+										"tags": [
+											"mercy"
+										]
+									}
+								]
+							},
+							"deliver": {
+								"deeds": [
+									{
+										"deed": "delivered_captain",
+										"tags": [
+											"justice"
+										]
+									}
+								]
+							}
+						}
+					},
+					{
+						"id": "leave",
+						"type": "reach",
+						"objective": "a4_exit",
+						"at": "@arco",
+						"radius": 3,
+						"dialog": "exit_open",
+						"complete": true
+					}
+				]
+			}
+		],
+		"extras": [
+			{
+				"id": "rastro_hatillo_sur",
+				"at": [
+					64,
+					94
+				],
+				"look": "pouch",
+				"clue": "stash_sur",
+				"reward": {
+					"materials": {
+						"wood_t1": 3
+					}
+				}
+			},
+			{
+				"id": "rastro_hatillo_brasas",
+				"at": [
+					45,
+					75
+				],
+				"look": "pouch",
+				"clue": "stash_brasas",
+				"reward": {
+					"materials": {
+						"hide_t1": 2
+					}
+				}
+			},
+			{
+				"id": "rastro_hatillo_puente",
+				"at": [
+					76,
+					64
+				],
+				"look": "pouch",
+				"clue": "stash_boca",
+				"reward": {
+					"materials": {
+						"ore_t1": 2
+					}
+				}
+			}
+		]
+	},
+	"objectives": {
+		"a1_guide": "Averigua qué ha pasado en la linde",
+		"a1_tracks": "Por las sendas, río arriba: lee las huellas ({n}/{total})",
+		"a1_overlook": "Al norte de las brasas: sube al alto y mira",
+		"a2_choose": "Jaulas al norte, carro al sur. ¿Y las llaves?",
+		"a2_prisoners": "Al norte, pasada la cuesta: abre las jaulas ({n}/{total})",
+		"a2_tools": "Al sur, junto al carro: las herramientas ({n}/{total})",
+		"a2_keys": "Las llaves: busca donde señalen las huellas",
+		"a4_captain": "Cruza el río y sube al claro: el capitán",
+		"a4_decide": "Decide qué hacer con él",
+		"a4_exit": "Al noreste del claro, cruza el arco"
+	},
+	"dialogs": {
+		"overlook": [
+			[
+				"hero",
+				"Dos humos: al norte hay jaulas; al sur, el carro y las cajas."
+			],
+			[
+				"hero",
+				"Las jaulas tendrán cerradura. Con la llave, se abren calladas; a golpes, se entera todo el bosque."
+			]
+		],
+		"bridge_start": [
+			[
+				"tomas",
+				"Han cortado el puente. Tablones y lo cruzamos; yo mido."
+			],
+			[
+				"lena",
+				"Y vienen por detrás. Elige dónde te plantas."
+			],
+			[
+				"brann",
+				"¿Clavos? Los saco del carro. Tú que no pasen."
+			]
+		],
+		"bridge_done": [
+			[
+				"tomas",
+				"Aguanta. No preguntes cuánto."
+			],
+			[
+				"brann",
+				"Cruzad ya. El último que no rompa nada."
+			]
+		],
+		"keys_found": [
+			[
+				"hero",
+				"La anilla entera: cuatro llaves para cuatro jaulas. Si nadie mira, ni chirrían."
+			]
+		],
+		"rastro_alarm": [
+			[
+				"brann",
+				"¡Ya nos han oído! Primero ellos y luego la cerradura. Y dales uno de mi parte."
+			]
+		],
+		"no_sur_brasas": [
+			[
+				"hero",
+				"Cajas, clavos y un calcetín solitario. La carga está aquí; la anilla, no."
+			],
+			[
+				"hero",
+				"Queda un gancho vacío tiznado de ceniza. Quien la llevaba se fue a calentarse."
+			]
+		],
+		"no_sur_boca_puente": [
+			[
+				"hero",
+				"Cajas, clavos y un calcetín solitario. La carga está aquí; la anilla, no."
+			],
+			[
+				"hero",
+				"Queda un gancho vacío con barro de orilla. Se la llevó alguien con guardia junto al agua."
+			]
+		],
+		"no_brasas_sur": [
+			[
+				"hero",
+				"Un caldero, ceniza y un dado cargado. De llaves, nada."
+			],
+			[
+				"hero",
+				"De aquí salen pisadas que alcanzan unas rodadas y ya no se separan de ellas."
+			]
+		],
+		"no_brasas_boca_puente": [
+			[
+				"hero",
+				"Un caldero, ceniza y un dado cargado. De llaves, nada."
+			],
+			[
+				"hero",
+				"Las pisadas que salen llevan musgo: su dueño tiene faena en la orilla."
+			]
+		],
+		"no_boca_puente_sur": [
+			[
+				"hero",
+				"Una capa mojada y un cubo con un pez muy ofendido. Ni rastro de llaves."
+			],
+			[
+				"hero",
+				"En el barro, una cuenta rayada: cajas, sacos... y «hierros». Todo viaja junto."
+			]
+		],
+		"no_boca_puente_brasas": [
+			[
+				"hero",
+				"Una capa mojada y un cubo con un pez muy ofendido. Ni rastro de llaves."
+			],
+			[
+				"hero",
+				"Una nota: «Te cambio la guardia. Yo me quedo con lo mío, arrimado a la lumbre»."
+			]
+		],
+		"where_sur": [
+			[
+				"hero",
+				"Ya está: las llaves viajan con la carga. Tienen que estar en el campamento del sur, junto al carro."
+			]
+		],
+		"where_brasas": [
+			[
+				"hero",
+				"Ya está: las brasas con trapos de fiebre, antes del alto. El que tiritaba no se llevó la anilla lejos."
+			]
+		],
+		"where_boca_puente": [
+			[
+				"hero",
+				"Ya está: el puesto de la boca del puente, donde la senda del este llega al río."
+			]
+		]
+	},
+	"clues": {
+		"hint_1_sur": {
+			"name": "Mirar las rodadas",
+			"text": "Dos surcos hondos hacia el río. Pegadas a una rueda, unas botas que no se apartan ni un paso: ese guarda algo junto a la carga."
+		},
+		"hint_2_sur": {
+			"name": "Coger el jirón",
+			"text": "Cuero quemado de fragua: es de Brann. Por detrás, a carbón y con mala letra: «Lo de valor viaja junto: cajas, hierros y anilla»."
+		},
+		"hint_3_sur": {
+			"name": "Tocar las brasas",
+			"text": "Aún tibias, con trapos de fiebre. Alguien dibujó en la ceniza un carro parado, unas cajas alrededor y, encima, una llave."
+		},
+		"hint_1_brasas": {
+			"name": "Mirar las rodadas",
+			"text": "Dos surcos hondos hacia el río. De ellos se descuelgan unas pisadas cojas que dan media vuelta: aquel prefirió un fuego a la compañía."
+		},
+		"hint_2_brasas": {
+			"name": "Coger el jirón",
+			"text": "Cuero quemado de fragua: es de Brann. Lleva pegada ceniza fina y grasa de cerradura: quien lo rozó venía de calentarse, solo y aparte."
+		},
+		"hint_3_brasas": {
+			"name": "Tocar las brasas",
+			"text": "Aún tibias, con trapos de fiebre. En la ceniza, el cerco de una anilla grande. El que tiritaba aquí no se aparta de este rescoldo."
+		},
+		"hint_1_boca_puente": {
+			"name": "Mirar las rodadas",
+			"text": "Dos surcos hondos hacia el río. Un par de botas se separa del carro y tira recto, adonde la senda se estrecha para cruzar."
+		},
+		"hint_2_boca_puente": {
+			"name": "Coger el jirón",
+			"text": "Cuero quemado de fragua: es de Brann. Huele a río y tiene una nota a lápiz: «La anilla, para el que vigile las tablas rotas»."
+		},
+		"hint_3_boca_puente": {
+			"name": "Tocar las brasas",
+			"text": "Aún tibias, con trapos de fiebre. Rayado en un tronco: «Otro día de guardia oyendo agua, y con el hierro este colgando del cinto»."
+		},
+		"stash_sur": {
+			"name": "Registrar el hatillo",
+			"text": "Un hatillo olvidado: astillas buenas y media hogaza con opiniones propias."
+		},
+		"stash_brasas": {
+			"name": "Registrar el hatillo",
+			"text": "Un hatillo junto a una manta: dos retales de cuero y una cuchara mordida."
+		},
+		"stash_boca": {
+			"name": "Registrar el hatillo",
+			"text": "Un hatillo húmedo: algo de mineral y una carta de amor sin terminar. La carta se queda."
+		}
+	}
+}

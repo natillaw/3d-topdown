@@ -1,0 +1,607 @@
+{
+	"mission": {
+		"id": "trato",
+		"weight": 1,
+		"family": "negociar",
+		"places": [
+			"brasas",
+			"cuesta_norte",
+			"boca_puente"
+		],
+		"twists": [
+			"traicion",
+			"puente_roto"
+		],
+		"base_groups": [
+			"rodada",
+			"jiron",
+			"cuesta_sur",
+			"sur_a",
+			"sur_b",
+			"norte_a",
+			"orilla_este",
+			"subida",
+			"limos",
+			"aranas_cueva",
+			"bichos",
+			"santuario"
+		],
+		"groups": [
+			{
+				"id": "t_escolta",
+				"at": "@claro+3,3",
+				"kinds": [
+					"bandit_swordsman",
+					"bandit_archer"
+				],
+				"calm": true
+			},
+			{
+				"id": "t_ivo",
+				"at": "@claro+2,0",
+				"kinds": [
+					"crow_captain"
+				],
+				"spawn_on": "t_duel"
+			}
+		],
+		"acts": [
+			{
+				"id": "a1",
+				"steps": [
+					{
+						"id": "t_messenger",
+						"type": "talk",
+						"objective": "t_a1_start",
+						"who": "messenger",
+						"at": "@linde+5,-2",
+						"look": "npc",
+						"dialog": "t_intro",
+						"again": "t_intro_again"
+					},
+					{
+						"id": "t_clues",
+						"type": "collect",
+						"objective": "t_a1_clues",
+						"items": [
+							{
+								"at": [
+									33,
+									96
+								],
+								"look": "cloth",
+								"clue": "t_hint_1_{answer}"
+							},
+							{
+								"at": [
+									23,
+									76
+								],
+								"look": "footprints",
+								"clue": "t_hint_2_{answer}"
+							},
+							{
+								"at": [
+									41,
+									73
+								],
+								"look": "note",
+								"clue": "t_hint_3_{answer}"
+							}
+						]
+					}
+				]
+			},
+			{
+				"id": "a2",
+				"steps": [
+					{
+						"id": "t_voice",
+						"type": "search",
+						"objective": "t_a2_voice",
+						"xp": 0.07,
+						"items": [
+							{
+								"at": "@answer+1,1",
+								"good": true,
+								"look": "npc",
+								"who": "dealer"
+							},
+							{
+								"at": "@wrong_1+1,1",
+								"look": "npc",
+								"who": "dealer"
+							},
+							{
+								"at": "@wrong_2+1,1",
+								"look": "npc",
+								"who": "dealer"
+							}
+						],
+						"dialog": "t_true",
+						"dialog_wrong": {
+							"1": "t_wrong_1",
+							"2": "t_wrong_2"
+						},
+						"dialog_hint": "t_voice_hint_{answer}",
+						"wrong_spawns": [
+							"bandit_thug",
+							"bandit_archer"
+						]
+					},
+					{
+						"id": "t_box",
+						"type": "collect",
+						"objective": "t_a2_box",
+						"guard": [
+							"sur_a",
+							"sur_b"
+						],
+						"xp": 0.08,
+						"items": [
+							{
+								"at": [
+									66,
+									101
+								],
+								"look": "medicine"
+							}
+						],
+						"dialog": "t_box_done"
+					}
+				]
+			},
+			"@twist",
+			{
+				"id": "a4",
+				"steps": [
+					{
+						"id": "t_swap",
+						"type": "choice",
+						"objective": "t_a4_swap",
+						"choice": "t_deal",
+						"who": "captain",
+						"at": "@claro",
+						"look": "captain",
+						"dialog_start": "t_meet",
+						"outcomes": {
+							"keep": {
+								"deeds": [
+									{
+										"deed": "spared_captain",
+										"tags": [
+											"mercy"
+										]
+									},
+									{
+										"deed": "kept_deal",
+										"tags": []
+									}
+								],
+								"flag": "kept_deal"
+							},
+							"break": {
+								"deeds": [],
+								"flag": "broke"
+							}
+						}
+					},
+					{
+						"id": "t_duel",
+						"type": "boss",
+						"objective": "t_a4_duel",
+						"only": {
+							"flag": "broke"
+						},
+						"group": "t_ivo",
+						"leader": "crow_captain",
+						"deeds": [
+							{
+								"deed": "delivered_captain",
+								"tags": [
+									"justice"
+								]
+							},
+							{
+								"deed": "broke_deal",
+								"tags": []
+							}
+						],
+						"dialog": "t_duel_end"
+					},
+					{
+						"id": "t_cages",
+						"type": "collect",
+						"objective": "t_a4_cages",
+						"xp": 0.05,
+						"items": [
+							{
+								"at": "@claro-5,2",
+								"look": "cage"
+							},
+							{
+								"at": "@claro-3,3",
+								"look": "cage"
+							},
+							{
+								"at": "@claro-1,4",
+								"look": "cage"
+							},
+							{
+								"at": "@claro+1,5",
+								"look": "cage"
+							}
+						],
+						"dialog": "t_free"
+					},
+					{
+						"id": "leave",
+						"type": "reach",
+						"objective": "t_a4_exit",
+						"at": [
+							151,
+							11
+						],
+						"radius": 3,
+						"dialog": "exit_open",
+						"complete": true
+					}
+				]
+			}
+		],
+		"extras": [
+			{
+				"id": "t_extra_tally",
+				"at": [
+					54,
+					19
+				],
+				"look": "letter",
+				"clue": "t_tally",
+				"reward": {
+					"materials": {
+						"herb_t1": 3
+					}
+				}
+			},
+			{
+				"id": "t_extra_price",
+				"at": [
+					70,
+					99
+				],
+				"look": "pouch",
+				"clue": "t_price",
+				"reward": {
+					"materials": {
+						"insignia_t1": 1
+					}
+				}
+			},
+			{
+				"id": "t_extra_flag",
+				"at": [
+					92,
+					11
+				],
+				"look": "stash",
+				"clue": "t_flags",
+				"reward": {
+					"materials": {
+						"wood_t1": 4
+					}
+				}
+			}
+		]
+	},
+	"who": {
+		"messenger": "Saro, el mensajero",
+		"dealer": "El que habla por Ivo"
+	},
+	"acts": {
+		"a1": "Un trapo blanco",
+		"a2": "Tres voces",
+		"a4": "Cara a cara"
+	},
+	"objectives": {
+		"t_a1_start": "Averigua qué ha pasado en la linde",
+		"t_a1_clues": "Mira qué dejó el mensajero al venir ({n}/{total})",
+		"t_a2_voice": "Averigua quién habla de verdad por Ivo",
+		"t_a2_box": "Recupera la caja en el campamento del sur",
+		"t_a4_swap": "Lleva la caja al claro, cruzado el río",
+		"t_a4_duel": "Vence a Ivo",
+		"t_a4_cages": "Abre las jaulas del claro ({n}/{total})",
+		"t_a4_exit": "Cruza el arco, al nordeste del claro"
+	},
+	"dialogs": {
+		"t_intro": [
+			[
+				"messenger",
+				"¡Alto! Trapo blanco. Lo he lavado yo, así que respétalo."
+			],
+			[
+				"messenger",
+				"El capitán devuelve a tus cuatro artesanos a cambio de la caja de medicinas del carro."
+			],
+			[
+				"messenger",
+				"Tiene once ardiendo. La caja se la quedaron unos nuestros, al sur, que ya no son muy nuestros."
+			],
+			[
+				"messenger",
+				"Tres dirán que hablan por Ivo: uno junto a las brasas, otro en la cuesta norte, otro ante el puente."
+			],
+			[
+				"messenger",
+				"Solo uno dice la verdad. No te lo señalo: me pagan los tres."
+			],
+			[
+				"messenger",
+				"Eso sí, vengo andando desde donde él. Algo se me habrá ido cayendo."
+			]
+		],
+		"t_intro_again": [
+			[
+				"messenger",
+				"Yo espero. Es lo que mejor hago, y lo único que me pagan puntual."
+			]
+		],
+		"t_true": [
+			[
+				"dealer",
+				"No me hables de monedas. Quiero frascos contados: once, uno por enfermo. Ni uno menos."
+			],
+			[
+				"dealer",
+				"La caja está en el campamento del sur. Esos no te la van a dar por las buenas."
+			],
+			[
+				"dealer",
+				"Tráela al claro, al otro lado del río. Ivo irá con tus cuatro. Sin trucos, a ser posible."
+			]
+		],
+		"t_wrong_1": [
+			[
+				"dealer",
+				"Claro que hablo por Ivo. Son cuarenta monedas y un abrazo."
+			],
+			[
+				"hero",
+				"Los enfermos no tragan monedas."
+			],
+			[
+				"dealer",
+				"¿No pagas? Pues regatea con ellos. ¡Muchachos!"
+			]
+		],
+		"t_wrong_2": [
+			[
+				"dealer",
+				"Soy su voz, su garganta, su todo. ¿La caja pesa? ¿Tiene herrajes? ¿Es de plata?"
+			],
+			[
+				"hero",
+				"Tres preguntas sobre la caja y ninguna sobre los once. No eres tú."
+			],
+			[
+				"dealer",
+				"Lástima. Tendremos que mirarla por dentro sin ti. ¡A por la caja!"
+			]
+		],
+		"t_voice_hint_brasas": [
+			[
+				"messenger",
+				"Venga, gratis, que das pena: es el de las brasas, en el camino bajo, donde aún queda rescoldo."
+			]
+		],
+		"t_voice_hint_cuesta_norte": [
+			[
+				"messenger",
+				"Venga, gratis, que das pena: es el de la cuesta norte, a media subida."
+			]
+		],
+		"t_voice_hint_boca_puente": [
+			[
+				"messenger",
+				"Venga, gratis, que das pena: es el de la boca del puente roto, mirando al agua."
+			]
+		],
+		"t_box_done": [
+			[
+				"hero",
+				"Once frascos enteros y el sello del boticario de Albor. Nadie la ha abierto."
+			],
+			[
+				"hero",
+				"Al claro, al nordeste. Primero habrá que pasar el río."
+			]
+		],
+		"t_meet": [
+			[
+				"captain",
+				"Has traído la caja. Ahí tienes a tus cuatro, enteros y quejándose."
+			],
+			[
+				"captain",
+				"Pedí quien curase en vuestra puerta. De noche. Me la cerraron. Así he llegado a esto."
+			],
+			[
+				"captain",
+				"Once con fiebre de relicario: rompimos lo que no era nuestro y el agua nos lo devuelve."
+			],
+			[
+				"brann",
+				"No le des nada si no quieres. Pero decide, que esta jaula huele."
+			]
+		],
+		"captain_intro": [
+			[
+				"captain",
+				"Traías un trato y sacas el hierro. En Albor sois así, ya veo."
+			],
+			[
+				"captain",
+				"Pues ven. Esa caja llega a los míos aunque me la lleve a rastras."
+			]
+		],
+		"captain_half": [
+			[
+				"captain",
+				"Diles a los once que lo intenté. Díselo tú, ya que puedes caminar."
+			]
+		],
+		"t_duel_end": [
+			[
+				"captain",
+				"Basta. Quédate con las llaves. Con todo."
+			],
+			[
+				"captain",
+				"Me entrego. Pero la caja va a mis enfermos. Eso no lo pierdo también."
+			],
+			[
+				"mira",
+				"La caja va a los enfermos. Lo digo yo desde la jaula, que soy quien abre los frascos."
+			]
+		],
+		"t_free": {
+			"warrior": [
+				[
+					"brann",
+					"Has tardado. He insultado a todos los guardias y he tenido que empezar de nuevo."
+				],
+				[
+					"lena",
+					"La cerradura era mala. No lo digo por nada."
+				],
+				[
+					"tomas",
+					"Cuarenta y dos tablas. Ni una bien cepillada."
+				],
+				[
+					"mira",
+					"Once. Si los frascos llegan, mañana piden sopa."
+				]
+			],
+			"rogue": [
+				[
+					"lena",
+					"Negociaste sin enseñar la mano. Luego te enseño a no enseñar ni la sombra."
+				],
+				[
+					"brann",
+					"He insultado a todos los guardias y he tenido que empezar de nuevo."
+				],
+				[
+					"tomas",
+					"Cuarenta y dos tablas. Ni una bien cepillada."
+				],
+				[
+					"mira",
+					"Once. Si los frascos llegan, mañana piden sopa."
+				]
+			],
+			"archer": [
+				[
+					"tomas",
+					"Cuarenta y dos tablas, y te he visto venir por el hueco de la tercera. Buen paso."
+				],
+				[
+					"brann",
+					"He insultado a todos los guardias y he tenido que empezar de nuevo."
+				],
+				[
+					"lena",
+					"Mira detrás. Siempre hay uno que no ha leído el trato."
+				],
+				[
+					"mira",
+					"Once. Si los frascos llegan, mañana piden sopa."
+				]
+			],
+			"mage": [
+				[
+					"mira",
+					"Has traído la caja sin agitarla. Ya sabes más que mi último aprendiz."
+				],
+				[
+					"brann",
+					"He insultado a todos los guardias y he tenido que empezar de nuevo."
+				],
+				[
+					"lena",
+					"La cerradura era mala. No lo digo por nada."
+				],
+				[
+					"tomas",
+					"Cuarenta y dos tablas. A casa."
+				]
+			]
+		}
+	},
+	"clues": {
+		"t_hint_1_brasas": {
+			"name": "Coger el trapo caído",
+			"text": "Huele a leña apagada y tiene un agujero de chispa. Ha pasado la noche junto a un fuego."
+		},
+		"t_hint_2_brasas": {
+			"name": "Mirar las huellas",
+			"text": "Dejan ceniza gris en la hierba. Vienen por el camino bajo, sin subir ni asomarse al río."
+		},
+		"t_hint_3_brasas": {
+			"name": "Leer la nota",
+			"text": "«Quien hable por mí pedirá medicinas, no monedas. Espera donde anoche hubo cena caliente.»"
+		},
+		"t_hint_1_cuesta_norte": {
+			"name": "Coger el trapo caído",
+			"text": "Resina y agujas de pino, y tieso de secarse al viento. Ha estado en alto, entre árboles prietos."
+		},
+		"t_hint_2_cuesta_norte": {
+			"name": "Mirar las huellas",
+			"text": "La punta clavada y el talón apenas marcado: venía de bajar una pendiente desde el norte."
+		},
+		"t_hint_3_cuesta_norte": {
+			"name": "Leer la nota",
+			"text": "«Quien hable por mí pedirá medicinas, no monedas. Espera a media subida, cara al norte.»"
+		},
+		"t_hint_1_boca_puente": {
+			"name": "Coger el trapo caído",
+			"text": "Húmedo y con musgo de río pegado. No se moja así andando por las cuestas."
+		},
+		"t_hint_2_boca_puente": {
+			"name": "Mirar las huellas",
+			"text": "Sus huellas vuelven hacia el agua, no hacia las cuestas. Traen astillas de tablón viejo."
+		},
+		"t_hint_3_boca_puente": {
+			"name": "Leer la nota",
+			"text": "«Quien hable por mí pedirá medicinas, no monedas. Espera donde el camino acaba sin haber llegado.»"
+		},
+		"t_tally": {
+			"name": "Leer la cuenta",
+			"text": "Una raya por frasco gastado y ninguna por frasco nuevo. La última, de hace cuatro días."
+		},
+		"t_price": {
+			"name": "Abrir la bolsita",
+			"text": "Un papel con precios: «caja entera, 40; por frascos, 60». Alguien hacía planes."
+		},
+		"t_flags": {
+			"name": "Destapar el bulto",
+			"text": "Trapos blancos doblados, una docena. En el Cuervo se pide tregua más de lo que se cuenta."
+		}
+	},
+	"choices": {
+		"t_deal": {
+			"prompt": "La caja pesa en tus manos. Ivo no ha desenvainado. Tus artesanos miran desde las jaulas.",
+			"keep": {
+				"label": "Entregar la caja",
+				"reply": "Trato hecho. Abre las jaulas. Y dile a tu puerta que hoy un cuervo cumplió."
+			},
+			"break": {
+				"label": "Romper el trato",
+				"reply": "Ah. Así que era eso. Deja la caja en el suelo, al menos. No tiene culpa."
+			}
+		}
+	},
+	"notes": {},
+	"notices": {}
+}

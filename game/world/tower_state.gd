@@ -24,6 +24,10 @@ var town: TownMind = TownMind.new()
 var elite_defeated: bool = false
 ## Alma caida al morir en un piso (ver data/death.json): {floor, x, y, xp, gold}; vacio si no hay ninguna por recoger.
 var soul: Dictionary = {}
+## Semilla propia de esta partida (0 = sin poner; la crea ProgressStore): decide las misiones de cada piso.
+var player_seed: int = 0
+## "piso" -> {id, version, picks: {twist, answer, wrong, sides, order}, flags} (ver FloorMissions).
+var missions: Dictionary = {}
 
 
 ## Piso en el que toca el elite errante, o 0 si no hay (ya derrotado o no tocaba).
@@ -99,7 +103,7 @@ func to_dict() -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in floors:
 		out[str(key)] = (floors[key] as Dictionary).duplicate()
-	return {"world_seed": world_seed, "last_floor": last_floor, "floors": out, "elite_defeated": elite_defeated, "soul": soul.duplicate(), "flags": flags.duplicate(), "quests": quests.to_dict(), "memory": memory.to_dict(), "town": town.to_dict()}
+	return {"world_seed": world_seed, "last_floor": last_floor, "floors": out, "elite_defeated": elite_defeated, "soul": soul.duplicate(), "flags": flags.duplicate(), "quests": quests.to_dict(), "memory": memory.to_dict(), "town": town.to_dict(), "player_seed": player_seed, "missions": missions.duplicate(true)}
 
 
 static func from_dict(data: Dictionary) -> TowerState:
@@ -120,6 +124,13 @@ static func from_dict(data: Dictionary) -> TowerState:
 	state.town = TownMind.from_dict(data.get("town", {}))
 	var saved_quests: Variant = data.get("quests", {})
 	state.quests = QuestManager.from_dict(saved_quests if saved_quests is Dictionary else {}, state.flags, state.world_seed)
+	state.player_seed = maxi(_int_of(data.get("player_seed"), 0), 0)
+	var saved_missions: Variant = data.get("missions", {})
+	if saved_missions is Dictionary:
+		for key: Variant in (saved_missions as Dictionary):
+			var mission := _mission_of((saved_missions as Dictionary)[key])
+			if str(key).is_valid_int() and not mission.is_empty():
+				state.missions[str(int(str(key)))] = mission
 	var saved: Variant = data.get("floors", {})
 	if saved is Dictionary:
 		for key: Variant in (saved as Dictionary):
@@ -127,6 +138,34 @@ static func from_dict(data: Dictionary) -> TowerState:
 			if entry is Dictionary and str(key).is_valid_int():
 				state.floors[int(str(key))] = {"completed": bool((entry as Dictionary).get("completed", false)), "visits": maxi(_int_of((entry as Dictionary).get("visits"), 0), 0)}
 	return state
+
+
+## Una misión guardada ya saneada, o {} si no se entiende.
+static func _mission_of(value: Variant) -> Dictionary:
+	if not (value is Dictionary):
+		return {}
+	var saved := value as Dictionary
+	var id: Variant = saved.get("id")
+	if not (id is String) or (id as String).is_empty():
+		return {}
+	var picks := {}
+	var raw_picks: Variant = saved.get("picks")
+	if raw_picks is Dictionary:
+		for key: String in ["twist", "answer"]:
+			if (raw_picks as Dictionary).get(key) is String:
+				picks[key] = raw_picks[key]
+		for key: String in ["wrong", "sides"]:
+			if (raw_picks as Dictionary).get(key) is Array:
+				picks[key] = (raw_picks[key] as Array).filter(func(v: Variant) -> bool: return v is String)
+		if (raw_picks as Dictionary).has("order"):
+			picks["order"] = maxi(_int_of(raw_picks["order"], 0), 0)
+	var flags := {}
+	var raw_flags: Variant = saved.get("flags")
+	if raw_flags is Dictionary:
+		for key: Variant in (raw_flags as Dictionary):
+			if (raw_flags as Dictionary)[key] is bool:
+				flags[str(key)] = raw_flags[key]
+	return {"id": id, "version": _int_of(saved.get("version"), 1), "picks": picks, "flags": flags}
 
 
 static func _int_of(value: Variant, fallback: int) -> int:

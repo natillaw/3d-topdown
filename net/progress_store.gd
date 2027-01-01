@@ -64,10 +64,20 @@ static func choose_class(class_id: String, path := PATH) -> void:
 	save_from(player, path)
 
 
-## Estado de la torre (pisos, marcas, misiones y memoria de actos). Sin partida, uno nuevo.
+## Estado de la torre (pisos, marcas, misiones y memoria de actos). Sin partida, uno nuevo. La primera vez que se
+## abre la torre de una partida que existe se le crea su semilla (aquí, fuera de la simulación) y se guarda.
 static func load_tower(path := PATH) -> TowerState:
-	var saved: Variant = _open(path).get("tower")
-	return TowerState.from_dict(saved if saved is Dictionary else {})
+	var data := _open(path)
+	var saved: Variant = data.get("tower")
+	var raw: Dictionary = saved if saved is Dictionary else {}
+	var tower := TowerState.from_dict(raw)
+	if tower.player_seed == 0 and not data.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		tower.player_seed = rng.randi_range(1, 2147483647)
+		raw["player_seed"] = tower.player_seed
+		_put("tower", raw, path)
+	return tower
 
 
 static func save_tower(tower: TowerState, path := PATH) -> void:
@@ -123,11 +133,17 @@ static func _set_aside(path: String) -> void:
 		_move(path, path + ".bak")
 
 
+## Varias partes ("state", "tower", "floor_1"…) en una sola escritura: un corte no deja unas sí y otras no.
 ## Escritura segura: primero a un archivo temporal y después se renombra encima del bueno.
-static func _put(key: String, value: Dictionary, path: String) -> void:
+static func save_parts(parts: Dictionary, path := PATH) -> void:
 	var data := _open(path)
 	data["version"] = VERSION
-	data[key] = value
+	var old: Variant = data.get("tower")
+	data.merge(parts, true)
+	# La semilla de la partida se conserva aunque quien guarda traiga una torre sin ella.
+	var tower: Variant = parts.get("tower")
+	if tower is Dictionary and old is Dictionary and TowerState.from_dict(tower).player_seed == 0 and (old as Dictionary).has("player_seed"):
+		data["tower"] = (tower as Dictionary).merged({"player_seed": old["player_seed"]}, true)
 	var temp := path + ".tmp"
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
@@ -138,6 +154,10 @@ static func _put(key: String, value: Dictionary, path: String) -> void:
 	file.close()
 	if error != OK or _move(temp, path) != OK:
 		push_warning("No se pudo guardar el progreso en %s." % path)
+
+
+static func _put(key: String, value: Dictionary, path: String) -> void:
+	save_parts({key: value}, path)
 
 
 static func _move(from: String, to: String) -> int:

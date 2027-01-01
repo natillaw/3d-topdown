@@ -1,0 +1,262 @@
+{
+	"who": {
+		"soldier": "Guardia del Cuervo"
+	},
+	"acts": {
+		"a3": "El paso del río"
+	},
+	"objectives": {
+		"a3_planks": "Junto al puente cortado: junta tablones ({n}/{total})",
+		"a3_defend": "Al este, en el puente: que no pasen ({n}/{total})",
+		"enf_defend": "Al norte: protege la tienda de los enfermos ({n}/{total})",
+		"traicion_duel": "Corre al puente del este: alguien va a las cuerdas",
+		"relevo_ropes": "Al este, junto al puente: suelta las amarras ({n}/{total})",
+		"persec_escort": "Recoge a los cuatro en el alto y bájalos al puente"
+	},
+	"dialogs": {
+		"bridge_start": [
+			[
+				"hero",
+				"El puente está partido, pero hay madera suelta de sobra. Habrá que remendarlo."
+			],
+			[
+				"hero",
+				"Y ese ruido que viene detrás no es de carpinteros."
+			]
+		],
+		"bridge_done": [
+			[
+				"hero",
+				"Aguanta. No pienso preguntar cuánto."
+			]
+		],
+		"enf_start": [
+			[
+				"hero",
+				"Antorchas. Gente de Garrick, y vienen a quemar la tienda de los que no pueden levantarse."
+			],
+			[
+				"hero",
+				"Del bando que sean, nadie arde en su catre mientras yo esté delante."
+			]
+		],
+		"enf_done": [
+			[
+				"soldier",
+				"¡No dispares! Vigilo a los de dentro. Has defendido a los míos y no tenías por qué."
+			],
+			[
+				"soldier",
+				"Garrick quema lo que ya no le sirve. A mí todavía me tiemblan las piernas."
+			],
+			[
+				"soldier",
+				"Tengo la señal del puente. La hago y bajan el paso. Sube al claro, que él te espera."
+			]
+		],
+		"traicion_start": [
+			[
+				"hero",
+				"Cuchillo en mano y demasiada prisa. Ese va a por las cuerdas del puente."
+			],
+			[
+				"hero",
+				"Si las corta, no cruza nadie. Ni los buenos ni los otros."
+			]
+		],
+		"traicion_done": [
+			[
+				"hero",
+				"La cuerda aguanta. El que quería cortarla, no tanto."
+			],
+			[
+				"hero",
+				"Lleva monedas nuevas. Alguien ha pagado para que esto saliera mal."
+			]
+		],
+		"relevo_start": [
+			[
+				"hero",
+				"Llega el relevo, y antes de hora. Han traído una pasarela plegada y la dejan atada a esta orilla."
+			],
+			[
+				"hero",
+				"Miran hacia los caminos. Por detrás y con calma, se sueltan las amarras sin que nadie opine."
+			]
+		],
+		"relevo_done": [
+			[
+				"hero",
+				"Pasarela tendida. Cortesía del relevo, que aún no lo sabe."
+			]
+		],
+		"relevo_alarm": [
+			[
+				"hero",
+				"Me han visto. Se acabó la cortesía: primero ellos y luego las amarras."
+			]
+		],
+		"persec_start": [
+			[
+				"brann",
+				"Había Cuervos en la orilla y hemos tirado para el alto. Nos siguen: camina y no discutas."
+			],
+			[
+				"lena",
+				"Yo vigilo la espalda. Cuando diga abajo, es abajo. También para ti, Brann."
+			],
+			[
+				"mira",
+				"Si hay pelea nos agachamos. Se me da de maravilla; llevo días sin otra cosa."
+			]
+		],
+		"persec_done": [
+			[
+				"tomas",
+				"El puente tiene arreglo: dos troncos, este nudo y no mirar abajo."
+			],
+			[
+				"brann",
+				"Cruzad ya. El último que no rompa nada. Lena, eso va por los demás."
+			]
+		],
+		"orla_done": [
+			[
+				"hero",
+				"La bolsa de Orla, con su sello entero. Se la llevo a Albor; igual hasta me deja olerla gratis."
+			]
+		],
+		"beno_start": [
+			[
+				"hero",
+				"Estas riendas son de Beno, el mayoral. Él sigue en el camino de la linde, con una manta por todo entierro."
+			],
+			[
+				"hero",
+				"Tres piedras buenas y sus riendas. Es poco, pero es algo."
+			]
+		],
+		"beno_done": [
+			[
+				"hero",
+				"Descansa, Beno. El carro ya no tira de ti."
+			]
+		],
+		"cepos_traps_done": [
+			[
+				"hero",
+				"Tres cepos menos. Falta el que ya cerró la boca: el quejido viene de ahí al lado."
+			]
+		],
+		"cepos_done": [
+			[
+				"hero",
+				"Cojea poco. Menos de lo que merece cojear quien siembra cepos en un bosque."
+			]
+		],
+		"secret_marks": [
+			[
+				"hero",
+				"Una muesca, dos, tres, cuatro. Esto es una canción con instrucciones."
+			]
+		],
+		"secret_wrong": [
+			[
+				"hero",
+				"Nada. El bosque espera otra cosa. Vuelvo a empezar, desde la primera."
+			]
+		],
+		"secret_sang": [
+			[
+				"hero",
+				"El bosque está cantando. Flojo y desafinado, pero cantando."
+			],
+			[
+				"hero",
+				"Entre las raíces asoma un cofre que hace un momento no estaba."
+			]
+		]
+	},
+	"clues": {
+		"orla_list": {
+			"name": "Leer el papel",
+			"text": "Una lista de muestras: canela, pimienta, tinte azul. Al pie: «Si pierdo la bolsa, me pierdo yo. Orla». Hay barro fresco senda adelante."
+		},
+		"orla_prints": {
+			"name": "Mirar las pisadas",
+			"text": "Pisadas cortas que dan tres vueltas sobre sí mismas. Alguien buscó aquí, se rindió y siguió hacia el norte."
+		},
+		"orla_pouch": {
+			"name": "Coger la bolsa",
+			"text": "Una bolsa con sello de cera. Huele a especias de ciudad: Orla la reconocerá antes con la nariz que con los ojos."
+		},
+		"beno_reins": {
+			"name": "Recoger las riendas",
+			"text": "Riendas de carro con una B marcada a punzón. Quien las llevaba no las soltó: tuvieron que cortarlas."
+		},
+		"beno_stone_1": {
+			"name": "Cargar la piedra",
+			"text": "Lisa, pesada, del tamaño de una hogaza. Sirve."
+		},
+		"beno_stone_2": {
+			"name": "Cargar la piedra",
+			"text": "Plana por debajo. De las que se quedan donde las pones."
+		},
+		"beno_stone_3": {
+			"name": "Cargar la piedra",
+			"text": "Blanca de un lado. Se verá desde el camino."
+		},
+		"beno_grave": {
+			"name": "Enterrar al mayoral",
+			"text": "Bajo la manta, Beno. Tres piedras encima y las riendas entre las manos, que es donde él las quería."
+		},
+		"cepos_tracks": {
+			"name": "Seguir las pezuñas",
+			"text": "Huellas de corzo que suben al norte a saltos y acaban en un arrastre. A lo lejos, un quejido."
+		},
+		"cepos_trap_1": {
+			"name": "Desarmar el cepo",
+			"text": "Un palo entre los dientes, un golpe seco y el hierro se queda sin cena."
+		},
+		"cepos_trap_2": {
+			"name": "Desarmar el cepo",
+			"text": "Estaba bajo las hojas, justo donde pondrías el pie. Ya no."
+		},
+		"cepos_trap_3": {
+			"name": "Desarmar el cepo",
+			"text": "Lleva una marca de cuervo rayada a navaja. Firmar esto es tener poca vergüenza."
+		},
+		"cepos_deer": {
+			"name": "Soltar al corzo",
+			"text": "La mandíbula de hierro cede. El corzo te mira un segundo muy largo, decide que no eres sopa y se va."
+		},
+		"marks_0": {
+			"name": "Leer las muescas",
+			"text": "Cuatro piedras dibujadas en corro: «santuario viejo, cruzado el río, al sur». Debajo: «Primero la que se abrió en dos; luego la que viste de verde; después la que da casa a un pájaro; al final, la que se echó a dormir»."
+		},
+		"marks_1": {
+			"name": "Leer las muescas",
+			"text": "Cuatro piedras dibujadas en corro: «santuario viejo, cruzado el río, al sur». Debajo: «Empieza la que cría sin ser madre; sigue la que se cansó de estar de pie; luego la de las dos mitades; cierra la del abrigo verde»."
+		},
+		"marks_2": {
+			"name": "Leer las muescas",
+			"text": "Cuatro piedras dibujadas en corro: «santuario viejo, cruzado el río, al sur». Debajo: «Primero la que duerme a pierna suelta; luego la que guarda huevos; después la que no se quita la manta verde; la rajada, la última»."
+		},
+		"mojon_partido": {
+			"name": "Tocar la piedra partida",
+			"text": "Un tajo la abre de arriba abajo. Suena hueca."
+		},
+		"mojon_musgo": {
+			"name": "Tocar la piedra con musgo",
+			"text": "Blanda y verde, fría por debajo."
+		},
+		"mojon_nido": {
+			"name": "Tocar la piedra del nido",
+			"text": "En lo alto hay un nido. Con cuidado."
+		},
+		"mojon_tumbado": {
+			"name": "Tocar la piedra tumbada",
+			"text": "Lleva tanto echada que la hierba la abraza."
+		}
+	}
+}

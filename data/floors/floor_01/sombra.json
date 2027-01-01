@@ -1,0 +1,185 @@
+{
+	"mission": {
+		"id": "sombra",
+		"weight": 1,
+		"family": "infiltrarse",
+		"places": ["brasas", "cuesta_sur", "boca_puente"],
+		"twists": ["relevo", "persecucion"],
+		"base_groups": ["rodada", "brasas", "emboscada", "cuesta_sur", "boca_puente", "orilla_este", "subida", "limos", "aranas_cueva", "bichos", "santuario"],
+		"groups": [
+			{"id": "sombra_norte_a", "at": [55, 23], "kinds": ["bandit_swordsman", "bandit_archer"], "watch": {"notice": 0.55, "to": [57, 32]}},
+			{"id": "sombra_norte_b", "at": [62, 19], "kinds": ["bandit_thug", "bandit_archer"], "watch": {"notice": 0.55, "to": [71, 26]}},
+			{"id": "sombra_arrastre", "at": [48, 40], "kinds": ["bandit_swordsman", "bandit_thug"], "spawn_on": "rescue"},
+			{"id": "sombra_ivo", "at": [144, 24], "kinds": ["crow_captain"], "spawn_on": "duel"}
+		],
+		"acts": [
+			{"id": "a1", "steps": [
+				{"id": "guide", "type": "talk", "objective": "a1_guide", "who": "guide", "at": [20, 103], "dialog": "guide_intro", "again": "guide_again"},
+				{"id": "traces", "type": "collect", "objective": "a1_traces", "dialog": "traces_done", "xp": 0.03, "items": [
+					{"at": [33, 96], "look": "note", "clue": "hint_1_{answer}"},
+					{"at": [30, 84], "look": "rope", "clue": "hint_2_{answer}"},
+					{"at": [55, 56], "look": "footprints", "clue": "hint_3_{answer}"}
+				]},
+				{"id": "whistle", "type": "search", "objective": "a1_whistle", "flag": "has_whistle", "dialog": "whistle_found", "dialog_wrong": {"1": "whistle_wrong_1", "2": "whistle_wrong_2"}, "dialog_hint": "hint_say_{answer}", "xp": 0.05, "items": [
+					{"at": "@answer", "good": true, "look": "stash"},
+					{"at": "@wrong_1", "look": "stash"},
+					{"at": "@wrong_2", "look": "stash"}
+				]}
+			]},
+			{"id": "a2", "steps": [
+				{"id": "cages", "type": "collect", "objective": "a2_cages", "dialog": "cages_free", "xp": 0.1,
+					"quiet": {"groups": ["sombra_norte_a", "sombra_norte_b"], "needs": "has_whistle", "dialog_alarm": "alarm_cages", "spawns": [{"at": [63, 30], "kinds": ["bandit_thug", "bandit_thug"]}]},
+					"items": [
+						{"at": [51, 15], "look": "cage"},
+						{"at": [54, 14], "look": "cage"},
+						{"at": [58, 15], "look": "cage"},
+						{"at": [61, 15], "look": "cage"}
+					]},
+				{"id": "rescue", "type": "talk", "objective": "a2_rescue", "only": {"flag": "alarm"}, "who": "tomas", "at": [49, 39], "guard": ["sombra_arrastre"], "dialog": "tomas_back"},
+				{"id": "horn", "type": "collect", "objective": "a2_horn", "dialog": "horn_cut", "xp": 0.04,
+					"quiet": {"groups": ["sombra_norte_a", "sombra_norte_b"], "dialog_alarm": "alarm_horn", "spawns": []},
+					"items": [{"at": [53, 18], "look": "horn"}]},
+				{"id": "deserter", "type": "choice", "objective": "a2_deserter", "choice": "sombra_deserter", "who": "deserter", "at": [59, 12], "look": "cage", "dialog_start": "deserter_plea", "outcomes": {
+					"free": {"deeds": [{"deed": "freed_deserter", "tags": ["mercy"]}], "flag": "freed_deserter"},
+					"leave": {"deeds": [{"deed": "left_deserter", "tags": []}], "flag": "left_deserter"}
+				}}
+			]},
+			"@twist",
+			{"id": "a4", "steps": [
+				{"id": "decide", "type": "choice", "objective": "a4_decide", "choice": "sombra_captain", "who": "captain", "at": [146, 22], "look": "captain", "dialog_start": "ivo_asleep", "outcomes": {
+					"sleep": {"deeds": [{"deed": "spared_captain", "tags": ["mercy"]}], "flag": "spared_captain"},
+					"wake": {"deeds": [], "flag": "woke"}
+				}},
+				{"id": "duel", "type": "boss", "objective": "a4_duel", "only": {"flag": "woke"}, "group": "sombra_ivo", "leader": "crow_captain", "dialog": "ivo_beaten", "deeds": [{"deed": "delivered_captain", "tags": ["justice"]}]},
+				{"id": "leave", "type": "reach", "objective": "a4_exit", "at": [151, 11], "radius": 3, "dialog": "exit_open", "complete": true}
+			]}
+		],
+		"extras": [
+			{"id": "pouch_a", "at": "@wrong_1+2,1", "look": "pouch", "clue": "leftover_a", "reward": {"materials": {"hide_t1": 3}}},
+			{"id": "pouch_b", "at": "@wrong_2+-2,0", "look": "pouch", "clue": "leftover_b", "reward": {"materials": {"ore_t1": 3}}}
+		]
+	},
+	"who": {
+		"deserter": "El de la quinta jaula",
+		"soldier": "Guardia del Cuervo"
+	},
+	"acts": {
+		"a1": "En voz baja",
+		"a2": "Las jaulas",
+		"a4": "Junto al fuego"
+	},
+	"objectives": {
+		"a1_guide": "Averigua qué ha pasado en la linde",
+		"a1_traces": "Aprende quién lleva el silbato ({n}/{total})",
+		"a1_whistle": "Hazte con el silbato de la contraseña",
+		"a2_cages": "Jaulas al norte: mira antes de pisar ({n}/{total})",
+		"a2_rescue": "Han arrastrado a Tomás hacia el suroeste",
+		"a2_horn": "Corta la cuerda del cuerno, junto a las jaulas",
+		"a2_deserter": "Queda una jaula, y no está vacía",
+		"a4_decide": "Ivo está en el claro alto, al este del río",
+		"a4_duel": "Ivo ha despertado: véncelo",
+		"a4_exit": "Volved a casa por el arco del nordeste"
+	},
+	"dialogs": {
+		"guide_intro": [
+			["guide", "¡Chist! Agáchate. ¿Has oído el cuerno? «Al primer ruido, uno menos», dijeron."],
+			["guide", "Tienen a Brann, Lena, Tomás y Mira en jaulas, al norte. Entrar a voces es elegir cuál."],
+			["guide", "Los guardias se reconocen silbando. Uno lleva el bueno. Mi hermano Beno lo vio, antes de... Búscalo."]
+		],
+		"guide_again": [
+			["guide", "Sigo escondido. Se me da bien. Es lo único que se me está dando bien hoy."]
+		],
+		"traces_done": [
+			["hero", "El del silbato tiene sus costumbres. Con esto debería bastar para saber dónde está."]
+		],
+		"whistle_wrong_1": [
+			["hero", "Calcetines, dados cargados y media cebolla. Silbato, ninguno."]
+		],
+		"whistle_wrong_2": [
+			["hero", "Tampoco. Empiezo a saber demasiado de la ropa interior del Cuervo."]
+		],
+		"hint_say_brasas": [
+			["hero", "Solo queda uno: al suroeste del alto, junto al fuego a medio apagar."]
+		],
+		"hint_say_cuesta_sur": [
+			["hero", "Solo queda uno: al sur, en la pendiente que baja al campamento de las cajas."]
+		],
+		"hint_say_boca_puente": [
+			["hero", "Solo queda uno: a levante, donde el camino se acaba contra el río."]
+		],
+		"whistle_found": [
+			["hero", "Dos notas cortas y una larga, rayadas en el metal. Ahora soy de la familia, al menos de oído."],
+			["hero", "Las jaulas están al norte. Los guardias solo ven lo que tienen delante."]
+		],
+		"alarm_cages": [
+			["soldier", "¡Ruido! ¡Lleváos a uno, ya!"],
+			["brann", "¡Han enganchado a Tomás! Lo arrastran senda abajo, hacia el suroeste. ¡Y vienen más!"]
+		],
+		"alarm_horn": [
+			["soldier", "¡La cuerda! ¡Que no toquen la cuerda!"],
+			["lena", "Tan cerca. Ahora hay que hacerlo por las malas."]
+		],
+		"cages_free": [
+			["brann", "He estado callado una hora entera. Apúntalo, que no se repite."],
+			["lena", "Tenía el cerrojo medio abierto. No me mires así: me habías dicho que sin ruido."],
+			["mira", "Once tosen en la tienda de atrás. Es fiebre de relicario: arden y no se acuerdan de por qué."]
+		],
+		"tomas_back": [
+			["tomas", "Me llevaban a rastras y yo contando pasos. Doscientos tres. No quería llegar a doscientos diez."],
+			["tomas", "Volvamos. Queda la cuerda de ese cuerno, y la ató alguien que no sabe de nudos."]
+		],
+		"horn_cut": [
+			["tomas", "Cortada. El que sople ahora tendrá que avisar de uno en uno."],
+			["mira", "Espera. En la última jaula hay alguien con capa de Cuervo."]
+		],
+		"deserter_plea": [
+			["deserter", "No soy de los vuestros. Era de los suyos hasta que dije que lo del carro estaba mal."],
+			["lena", "Ayer me trajo agua. Hoy puede estar mintiendo. Las dos cosas caben."]
+		],
+		"ivo_asleep": [
+			["hero", "Ivo duerme sentado, el sello en la mano y un cubo de paños al lado. Nadie más despierto."],
+			["mira", "Lleva noches dando agua a sus once. Esos paños son de fiebre de relicario."],
+			["lena", "El mayoral no se va a despertar. No sé por qué este tiene que dormir tan a gusto."]
+		],
+		"captain_intro": [
+			["captain", "¿Así se despierta a la gente en Albor? Dame... un momento. No, no me lo des."],
+			["captain", "Si caigo yo, a los once no les lleva agua nadie. Así que no pienso caer."]
+		],
+		"captain_half": [
+			["captain", "Tres noches sin dormir. Pega tú, que a mí me cuesta levantar esto."]
+		],
+		"ivo_beaten": [
+			["captain", "Basta. Me voy contigo. Pero alguien avisa a Albor de que arriba hay once."],
+			["mira", "Yo lo aviso. Con letra grande."]
+		],
+		"exit_open": [
+			["brann", "Fuera. Ya se puede gritar, ¿no? ¡YA SE PUEDE!"],
+			["lena", "Cuatro que entraron en jaula, cuatro que vuelven. Lo demás se cuenta bajito."]
+		]
+	},
+	"clues": {
+		"hint_1_brasas": {"name": "Leer el parte de guardia", "text": "«El del silbato tiene sabañones. No hace turno si no le dejan tostarse las manos.»"},
+		"hint_2_brasas": {"name": "Coger el cordel roto", "text": "Chamuscado por una punta y con ceniza blanca en el nudo. Estuvo demasiado cerca de unas llamas."},
+		"hint_3_brasas": {"name": "Escuchar desde lo alto", "text": "Alguien ensaya la contraseña: dos notas al suroeste, donde sube un hilo de humo corto, de lumbre pequeña."},
+		"hint_1_cuesta_sur": {"name": "Leer el parte de guardia", "text": "«El del silbato no se sienta al fuego: le toca mirar a los que bajan cargados hacia las cajas.»"},
+		"hint_2_cuesta_sur": {"name": "Coger el cordel roto", "text": "Enganchado en una raíz de una senda empinada. Las pisadas de al lado van cuesta abajo y no vuelven."},
+		"hint_3_cuesta_sur": {"name": "Escuchar desde lo alto", "text": "Alguien ensaya la contraseña: dos notas abajo, al sur, lejos del río, antes de llegar al carro."},
+		"hint_1_boca_puente": {"name": "Leer el parte de guardia", "text": "«El del silbato pide turno donde corre el agua. Dice que así no le oímos roncar.»"},
+		"hint_2_boca_puente": {"name": "Coger el cordel roto", "text": "Empapado, huele a río y lleva clavada una astilla de tablón recién serrado."},
+		"hint_3_boca_puente": {"name": "Escuchar desde lo alto", "text": "Alguien ensaya la contraseña: dos notas a levante, donde el camino termina de golpe y solo queda corriente."},
+		"leftover_a": {"name": "Registrar la bolsa", "text": "Cuero sin curtir y una carta sin terminar: «Madre, aquí se come fatal»."},
+		"leftover_b": {"name": "Registrar la bolsa", "text": "Mineral envuelto en un trapo. Alguien guardaba para una herradura, o para un anillo."}
+	},
+	"choices": {
+		"sombra_deserter": {
+			"prompt": "El preso de la capa negra espera sin pedir nada más.",
+			"free": {"label": "Abrir la jaula", "reply": "No tengo adónde ir. Albor, si no me tiran piedras. O aunque me tiren pocas."},
+			"leave": {"label": "Dejarlo dentro", "reply": "Lo entiendo. Yo tampoco me abriría."}
+		},
+		"sombra_captain": {
+			"prompt": "Duerme. Puedes coger su sello e irte, o despertarlo y llevártelo a la guardia.",
+			"sleep": {"label": "Coger el sello e irte", "reply": "Mmm... agua. Primero al pequeño, que arde. El sello... déjalo en la mesa..."},
+			"wake": {"label": "Despertarlo", "reply": "¿Quién...? Ah. En Albor siguen sin saber llamar. Espera, que busco la espada."}
+		}
+	}
+}
