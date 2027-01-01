@@ -8,6 +8,8 @@ const CELL := 32.0 * PX
 const DEEP := 9             # más adentro del bosque no se ve: no se planta nada
 const BORDER := 10          # casillas de bosque que se pintan más allá del mapa
 const FALLS := preload("res://client/world/waterfall.gdshader")
+const Props := preload("res://client/world/mission_props.gd")
+const SPARE_MARKS := 96     # señales libres para lo que aparece después
 
 var theme := {}
 var _cols := 0
@@ -19,6 +21,8 @@ var _depth := {}            # casilla de muro -> casillas hasta el suelo más ce
 var _objects := {}          # id -> {open: Node3D, closed: Node3D, mark: int}
 var _marks := MultiMesh.new()
 var _mark_spots: Array = []  # [posición, color, visible]
+var _free_marks: Array[int] = []
+var _variants := {}         # casilla -> qué piedra es cada mojón
 var _flames: Array[Node3D] = []
 var _noise := FastNoiseLite.new()
 var _clock := 0.0
@@ -42,6 +46,7 @@ func build_floor(view: Dictionary) -> void:
 	_measure_depth()
 	_make_protos()
 	_make_forest_protos()
+	_read_variants()
 	_ground()
 	_river()
 	for bridge: Dictionary in view["bridges"]:
@@ -70,7 +75,18 @@ func build_floor(view: Dictionary) -> void:
 func update_objects(states: Array) -> void:
 	for state: Dictionary in states:
 		var object: Dictionary = _objects.get(int(state["id"]), {})
-		if object.is_empty() or (object["done"] == state["done"] and object["on"] == state["on"]):
+		if object.is_empty():
+			continue
+		var at := _at(Vector2(state["pos"][0], state["pos"][1]))
+		var moved: Vector3 = at - object["at"]
+		if not moved.is_zero_approx():
+			object["at"] = at
+			for node: Node3D in [object["open"], object["closed"]]:
+				if node != null:
+					node.position += moved
+			if object["mark"] >= 0:
+				_mark_spots[object["mark"]][0] += moved
+		if object["done"] == state["done"] and object["on"] == state["on"]:
 			continue
 		object["done"] = state["done"]
 		object["on"] = state["on"]
@@ -328,6 +344,14 @@ func _mended(rect: Array) -> void:
 		node.visible = false
 		_decks.append(node)
 	_chunks = others
+
+
+## El `look` del objeto que está en `at` (para el verbo de quien no tiene nombre); "" si no hay ninguno.
+func look_near(at: Vector3) -> String:
+	for object: Dictionary in _objects.values():
+		if Vector2(object["at"].x - at.x, object["at"].z - at.z).length() < 0.05:
+			return object["look"]
+	return ""
 
 
 func mend_bridge() -> void:
@@ -790,40 +814,14 @@ func _object(object: Dictionary) -> void:
 		"captain":
 			mark = ArtKit.PALETTE.fx_core
 			height = 2.3
-		"clue":
+		"clue", "choice":
 			mark = Color("ff6a4d")
-			height = 1.4
-			var kit := Kit.new()
-			match String(object["look"]):
-				"cart":  # carreta volcada
-					kit.box(Vector3(0, 0.3, 0), Vector3(0.9, 0.1, 0.6), WOOD_LIGHT, Basis(Vector3.BACK, 0.5))
-					for x: float in [-0.3, 0.35]:
-						kit.cyl(Vector3(x, 0.22, 0.36), 0.24, 0.24, 0.07, WOOD, 10, Kit.Kind.PLAIN, Basis(Vector3.RIGHT, PI / 2))
-					kit.box(Vector3(0.5, 0.08, -0.2), Vector3(0.8, 0.07, 0.07), WOOD, Basis(Vector3.UP, 0.6))
-				"cloth":  # jirón de tela enganchado
-					kit.cyl(Vector3.ZERO, 0.05, 0.03, 0.7, WOOD, 6)
-					kit.leaf([Vector3(0, 0.68, 0), Vector3(0.34, 0.6, 0.1), Vector3(0.24, 0.34, 0.06), Vector3(0.02, 0.44, 0)], Vector3(0.3, 0.2, 1), ArtKit.PALETTE.foliage_red, Kit.Kind.PLAIN)
-				"embers":
-					for i in 8:
-						kit.ball(Vector3(cos(i * 0.8) * 0.28, 0.04, sin(i * 0.8) * 0.28), Vector3(0.08, 0.05, 0.08), STONE_DARK, 0.2)
-					for i in 5:
-						kit.ball(Vector3(_rng.randf_range(-0.14, 0.14), 0.04, _rng.randf_range(-0.14, 0.14)), Vector3(0.07, 0.04, 0.07), FLAME, 0.1, 0, Kit.Kind.GLOW)
-				"cage":
-					for i in 8:
-						var a := TAU * i / 8.0
-						kit.cyl(Vector3(cos(a) * 0.34, 0, sin(a) * 0.34), 0.035, 0.035, 1.0, WOOD, 5)
-					for y: float in [0.05, 1.0]:
-						kit.cyl(Vector3(0, y, 0), 0.4, 0.4, 0.07, WOOD_LIGHT, 8)
-				"tools":
-					_camp_crate(kit, Vector3(0, 0.2, 0), 0.4)
-					kit.cyl(Vector3(0.18, 0.3, 0.1), 0.03, 0.03, 0.55, WOOD, 6, Kit.Kind.PLAIN, Basis(Vector3.BACK, -0.6))
-					kit.box(Vector3(0.47, 0.74, 0.1), Vector3(0.22, 0.13, 0.13), IRON, Basis(Vector3.BACK, -0.6), Kit.Kind.METAL)
-				"planks":
-					for i in 4:
-						kit.box(Vector3(0, 0.05 + i * 0.07, 0), Vector3(0.9, 0.06, 0.18), WOOD_LIGHT.lerp(WOOD, i * 0.2), Basis(Vector3.UP, i * 0.25 - 0.3))
-			closed = _solo(kit)
-			closed.position = at
-			if String(object["look"]) == "cage":
+			var look := String(object["look"])
+			height = 1.75 if look.begins_with("cage") or look == "marker" or look == "keys" else 1.35
+			var variant := _variant(object)
+			closed = _mission_prop(at, look, variant, false)
+			open = _mission_prop(at, look, variant, true)
+			if open == null:
 				open = Node3D.new()
 				add_child(open)
 		"bonfire":
@@ -858,11 +856,86 @@ func _object(object: Dictionary) -> void:
 			height = 1.6
 	var index := -1
 	if mark.a > 0.0:
-		index = _mark_spots.size()
-		_mark_spots.append([at + Vector3.UP * height, mark, true])
+		index = _add_mark(at + Vector3.UP * height, mark)
 	if open != null:
 		open.visible = false
-	_objects[int(object["id"])] = {"open": open, "closed": closed, "done": false, "on": true, "mark": index if object["kind"] != "bonfire" else -1}
+	_objects[int(object["id"])] = {"look": String(object.get("look", "")), "open": open, "closed": closed, "done": false, "on": true, "at": at,
+			"mark": index if object["kind"] != "bonfire" else -1}
+
+
+func _add_mark(at: Vector3, color: Color) -> int:
+	var index := _mark_spots.size()
+	if not _free_marks.is_empty():
+		index = _free_marks.pop_back()
+		_mark_spots[index] = [at, color, true]
+	else:
+		_mark_spots.append([at, color, true])
+	if index < _marks.instance_count:  # antes de _make_marks no hay instancias
+		_marks.set_instance_color(index, color)
+	return index
+
+
+## Aparece a media partida: entra creciendo.
+func add_object(object: Dictionary) -> void:
+	remove_object(int(object["id"]))
+	_object(object)
+	var made: Dictionary = _objects[int(object["id"])]
+	if made["closed"] != null:
+		var node: Node3D = made["closed"]
+		node.scale = Vector3.ONE * 0.05
+		node.create_tween().tween_property(node, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func remove_object(id: int) -> void:
+	var object: Dictionary = _objects.get(id, {})
+	if object.is_empty():
+		return
+	for node: Node3D in [object["open"], object["closed"]]:
+		if node != null:
+			node.queue_free()
+	var index: int = object["mark"]
+	if index >= 0:
+		_mark_spots[index][2] = false
+		_free_marks.append(index)
+	_objects.erase(id)
+
+
+## El objeto `look` de una misión, o null si usado no queda nada.
+func _mission_prop(at: Vector3, look: String, variant: String, used: bool) -> Node3D:
+	var kit := Kit.new()
+	if not Props.prop(kit, look, variant, used) or kit.is_empty():
+		return null
+	var node := _solo(kit)
+	node.position = at
+	return node
+
+
+## El servidor no manda qué piedra es cada mojón: sale de su casilla en los datos (no revela ningún orden).
+## ponytail: si el servidor llega a mandar "variant" en el objeto, manda ese.
+func _variant(object: Dictionary) -> String:
+	if object.has("variant"):
+		return String(object["variant"])
+	if String(object["look"]) != "marker":
+		return ""
+	return _variants.get(Vector2i(floori(object["pos"][0] / 32.0), floori(object["pos"][1] / 32.0)), "muescas")
+
+
+func _read_variants() -> void:
+	var path := "res://data/floors/floor_%02d_missions.json" % 1
+	if not FileAccess.file_exists(path):
+		return
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var lists: Array = [(data.get("secret", {}) as Dictionary).get("steps", [])]
+	for side: Dictionary in (data.get("sides", {}) as Dictionary).values():
+		lists.append(side["steps"])
+	for steps: Array in lists:
+		for step: Dictionary in steps:
+			for item: Dictionary in step.get("items", []):
+				var clue := String(item.get("clue", ""))
+				if item.get("look", "") != "marker" or not item["at"] is Array:
+					continue
+				var variant := "suelta" if clue.begins_with("beno") else (clue.trim_prefix("mojon_") if clue.begins_with("mojon_") else "muescas")
+				_variants[Vector2i(int(item["at"][0]), int(item["at"][1]))] = variant
 
 
 func _chest(at: Vector3, opened: bool) -> Node3D:
@@ -908,10 +981,12 @@ func _make_marks() -> void:
 	_marks.transform_format = MultiMesh.TRANSFORM_3D
 	_marks.use_colors = true
 	_marks.mesh = mesh
-	_marks.instance_count = _mark_spots.size()
+	_marks.instance_count = _mark_spots.size() + SPARE_MARKS
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
+	for i in _marks.instance_count:
+		_marks.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), Vector3.ZERO))
 	for i in _mark_spots.size():
 		_marks.set_instance_color(i, _mark_spots[i][1])
 	var instance := MultiMeshInstance3D.new()

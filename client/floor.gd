@@ -10,6 +10,18 @@ const QUICK_KEYS := {"quick_health": [KEY_1, KEY_KP_1], "quick_resource": [KEY_2
 const FloorServer := preload("res://net/floor_server.gd")
 const Forest := preload("res://client/world/forest_scenery.gd")
 const Loading := preload("res://client/art/loading.gd")
+const Props := preload("res://client/world/mission_props.gd")
+## Acompañantes: a partir de esta velocidad (m/s) trotan en vez de andar.
+const JOG_FROM := 2.6
+const CHOICE_BOTTOM := 590.0  # donde acaba la pregunta: justo encima de las barras
+## Qué se hace con un objeto sin nombre, según su `look`.
+const LOOK_VERBS := {"cage": "Abrir la jaula", "cage_open": "Examinar la jaula", "cart": "Registrar la carreta", "cloth": "Coger el jirón",
+		"embers": "Revolver las brasas", "tools": "Coger las herramientas", "planks": "Coger los tablones", "stash": "Registrar el escondite",
+		"footprints": "Mirar las huellas", "rope": "Atar la cuerda", "horn": "Coger el cuerno", "waterskin": "Coger el odre",
+		"medicine": "Coger la medicina", "herbs": "Coger las hierbas", "smelter": "Apagar el crisol", "note": "Leer la nota",
+		"letter": "Leer la carta", "whistle": "Coger el silbato", "keys": "Coger las llaves", "pouch": "Coger la bolsa",
+		"trap": "Desarmar el cepo", "deer": "Examinar el ciervo", "grave": "Examinar la tumba", "reins": "Examinar las riendas",
+		"marker": "Examinar el mojón", "compass": "Coger la brújula", "sick_tent": "Ver al enfermo"}
 ## Lo que la arena recuerda de su rival y aquí se guarda por bandido.
 const FOE_VARS := ["_foe_kind", "_foe_velocity", "_foe_slide", "_foe_spot", "_warning", "_foe_state", "_feint_time",
 		"_foe_dash", "_fury_ring", "_fury_next"]
@@ -32,29 +44,43 @@ var _note: PanelContainer
 var _note_text: Label
 var _veil: ColorRect
 var _goal: Label
-var _arrow: Label
+var _goal_title: Label
+var _goal_box: PanelContainer
+var _goal_back: StyleBoxFlat
+var _goal_shape := ""   # el objetivo sin cifras: si cambia, destello
+var _flash := 0.0
+var _needle := Props.Needle.new()
 var _talk: PanelContainer
 var _talk_name: Label
 var _talk_line: Label
 var _lines: Array = []
 var level_ui := LevelUi.new()  # aviso de nivel y talentos (T, solo junto a una hoguera)
-var _people: Array[Fighter] = []  # quien habla en el piso (el guía herido)
+var _people := {}  # id de objeto -> {node, kneel: Fighter|null, captain}
+var _followers := {}  # who -> {node: Fighter, to: Vector3, crouch}
+var _crouch := Props.Crouch.new()
+var _sneak_held := false
+var _sneak_ring: MeshInstance3D
 var _key_before := false
 var _talk_time := 0.0  # peleando, las líneas pasan solas
 var _choice: PanelContainer
 var _choice_prompt: Label
 var _choice_buttons: Array[Button] = []
 var _chosen := -1       # respuesta elegida, pendiente de mandar
+var _choice_count := 0
 var _quick := QuickBar.new()
 var _numbers_taken := false  # el número que eligió una respuesta no bebe mientras siga pulsado
-var _captain: Fighter   # el capitán de rodillas, mientras se decide
-var _captain_id := -1
+var _captain: Fighter   # el capitán de rodillas, mientras se decide (misión de siempre)
 var _completed := 0.0   # piso terminado: segundos que faltan para volver a Albor
 
 
 func _ready() -> void:
-	floor_server = FloorServer.new(1, {"class": KitPanel.hero_class,
-			"save_path": "" if scripted_input.is_valid() else ProgressStore.client_path()})
+	var options := {"class": KitPanel.hero_class, "save_path": "" if scripted_input.is_valid() else ProgressStore.client_path()}
+	# Solo desarrollo: PIXELCOMBAT_MISSION=<id> fuerza una misión (rastro, fiebre, trato, fuga, sombra, clasico). Con
+	# partida se queda guardada: úsalo con PIXELCOMBAT_PROGRESS.
+	var forced := OS.get_environment("PIXELCOMBAT_MISSION")
+	if OS.is_debug_build() and not forced.is_empty():
+		options["mission"] = forced
+	floor_server = FloorServer.new(1, options)
 	server = floor_server
 	view = floor_server.floor_view()
 	super()
@@ -64,18 +90,82 @@ func _ready() -> void:
 	foes.resize(view["enemies"].size())  # cada uno se crea al verlo por primera vez
 	_make_ui()
 	for object: Dictionary in view["objects"]:
-		if object["kind"] == "npc":
-			var person := _fighter("male", "veterano", "corto", "larga", ["chest", "legs", "boots"])
-			person.repaint({"tela": "#7a6a48", "acero": "#8a7a5a", "acero_osc": "#5a4a36", "cuero": "#6a4a32", "rojo": "#7a6a48", "legs.tela": "#4a4238"})
-			person.sword.visible = false
-			person.position = _at(object["pos"], 0.0)
-			person.face_to(Vector2(1, 1), true)
-			_people.append(person)
-		elif object["kind"] == "captain":
-			_captain_id = int(object["id"])
+		_add_person(object)
+	hero.skeleton.add_child(_crouch)
+	_make_sneak_ring()
+
+
+static func _can_sneak(id: String) -> bool:
+	return bool(ClassCatalog.class_def(id).get("can_sneak", false))
+
+
+## Arriba, los controles de combate de la clase; debajo, los del piso. El sigilo solo se anuncia a quien puede.
+static func _help_text(id: String) -> String:
+	var combat := String(ClassCatalog.class_def(id).get("help_es", "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa"))
+	return "%s\nQ E R habilidades%s · F (mantener) usar, abrir, recoger y hablar · 1 2 3 pociones y comida · Esc volver a la ciudad" % [
+			combat.get_slice("\n", 0), " · Ctrl sigilo" if _can_sneak(id) else ""]
+
+
+## Gente de un objeto: personas, Ivo y quien esté dentro de una jaula. El dibujo de lo demás lo pone el escenario.
+func _add_person(object: Dictionary) -> void:
+	var id := int(object["id"])
+	var kind := String(object["kind"])
+	var look := String(object.get("look", ""))
+	var who := String(object.get("who", ""))
+	var record := {"kneel": null, "captain": kind == "captain"}
+	var at := _at(object["pos"], 0.0)
+	if kind == "captain" and look.is_empty():  # la de siempre: de rodillas
+		if _captain == null:
 			var made := _make_foe("crow_captain")
 			_captain = made["fighter"]
-	hud._help.text = "WASD moverse · cursor apuntar · clic atacar (mantener: golpe pesado) · clic der. defensa\nQ E R habilidades · F (mantener) usar, abrir, recoger y hablar · 1 2 3 pociones y comida · Esc volver a la ciudad"
+		record["node"] = _captain
+		record["kneel"] = _captain
+	elif kind == "captain":
+		record["node"] = Props.captain(self, "colgado" if look == "captain_hanging" else "sentado")
+	elif kind == "npc" or (look == "cage" and not who.is_empty()):
+		var person := Props.person(self, who)
+		record["node"] = person
+		person.rotation.y = PI / 4  # mirando a la cámara
+		if who == "guide":  # herido: rodilla en tierra
+			person.player.stop()  # su pose la compone el combatiente, no un clip
+			person.set_process(true)
+			person.face_to(Vector2(1, 1), true)
+			record["kneel"] = person
+		elif who in ["boy", "deserter"]:
+			Props.play(person, "ual1/Crouch_Idle")
+	else:
+		return
+	(record["node"] as Node3D).position = at
+	_people[id] = record
+
+
+## Lo que aparece y desaparece a media partida.
+func _on_objects(add: Array, gone: Array) -> void:
+	for raw: Variant in gone:
+		var id := int(raw)
+		scenery.remove_object(id)
+		if _people.has(id):
+			var node: Node3D = _people[id]["node"]
+			_people.erase(id)
+			if node == _captain:
+				_captain.visible = false
+				_captain.process_mode = Node.PROCESS_MODE_DISABLED
+			else:
+				node.queue_free()
+	for object: Dictionary in add:
+		scenery.add_object(object)
+		_add_person(object)
+		var id := int(object["id"])
+		if _people.has(id):
+			var node: Node3D = _people[id]["node"]
+			var size := node.scale
+			node.scale = size * 0.05
+			node.visible = true
+			node.process_mode = Node.PROCESS_MODE_INHERIT
+			node.create_tween().tween_property(node, "scale", size, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var at := _at(object["pos"], 0.0)
+		if at.distance_to(hero.position) < 14.0:
+			fx.art.dust(at, 0.9, "gold", 7)
 
 
 func _build_arena() -> void:
@@ -112,7 +202,7 @@ func _make_foe(kind: String) -> Dictionary:
 	fighter.process_mode = Node.PROCESS_MODE_DISABLED
 	return {"fighter": fighter, "_foe_kind": kind, "_foe_velocity": Vector3.ZERO, "_foe_slide": Vector3.ZERO,
 			"_foe_spot": Vector3.INF, "_warning": 0, "_foe_state": -1, "_feint_time": 0.0, "_foe_dash": false,
-			"_fury_ring": null, "_fury_next": 0.0}
+			"_fury_ring": null, "_fury_next": 0.0, "cone": null, "tag": null, "calm": false, "idle": true}
 
 
 ## Pone delante al bandido `uid`: desde aquí, `foe` y compañía son los suyos.
@@ -148,10 +238,11 @@ func _fighter_of(who: Dictionary) -> Node3D:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _choice.visible and event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode in [KEY_1, KEY_KP_1]:
-			_choose(0)
-		elif event.physical_keycode in [KEY_2, KEY_KP_2]:
-			_choose(1)
+		var number := [KEY_1, KEY_2, KEY_3].find(event.physical_keycode)
+		if number < 0:
+			number = [KEY_KP_1, KEY_KP_2, KEY_KP_3].find(event.physical_keycode)
+		if number >= 0 and number < _choice_count:
+			_choose(number)
 		elif event.physical_keycode == KEY_ESCAPE:
 			_choice.visible = false
 		return
@@ -182,24 +273,112 @@ func _choose(option: int) -> void:
 	_choice.visible = false
 
 
-## El capitán vencido espera de rodillas hasta que se decida.
-func _show_captain(delta: float) -> void:
-	if _captain == null:
-		return
-	var here := false
+## La gente y el capitán: dónde están y si se ven.
+func _show_people(delta: float) -> void:
+	var captain_here := false
 	for object: Dictionary in state["objects"]:
-		if int(object["id"]) == _captain_id:
-			here = object["on"]
-			if here:
-				_captain.position = _at(object["pos"], 0.0)
-	_captain.visible = here
-	_captain.process_mode = Node.PROCESS_MODE_INHERIT if here else Node.PROCESS_MODE_DISABLED
-	if here:
-		_captain.face_to(Vector2(0, 1), true)
-		_captain.pose(delta, Vector3.ZERO, false, false, true, "opened")
-	for uid: int in _shown:  # su cuerpo no se queda tirado al lado
-		if _shown[uid]["kind"] == "crow_captain" and not _shown[uid]["alive"]:
-			foes[uid]["fighter"].visible = false
+		var record: Dictionary = _people.get(int(object["id"]), {})
+		if record.is_empty():
+			continue
+		var node: Node3D = record["node"]
+		node.position = _at(object["pos"], node.position.y if node != _captain else 0.0)
+		node.visible = node.position.distance_to(hero.position) < 20.0 and (not record["captain"] or object["on"] or not object["done"])
+		if node == _captain:
+			node.visible = object["on"]
+		node.process_mode = Node.PROCESS_MODE_INHERIT if node.visible else Node.PROCESS_MODE_DISABLED
+		captain_here = captain_here or (record["captain"] and node.visible)
+		var kneel: Fighter = record["kneel"]
+		if node.visible and kneel != null:
+			kneel.face_to(Vector2(0, 1) if kneel == _captain else Vector2(1, 1), true)
+			kneel.pose(delta, Vector3.ZERO, false, false, true, "opened")
+	if captain_here:  # su cuerpo no se queda tirado al lado
+		for uid: int in _shown:
+			if _shown[uid]["kind"] == "crow_captain" and not _shown[uid]["alive"]:
+				foes[uid]["fighter"].visible = false
+
+
+## Acompañantes: caminan suave entre las posiciones que manda el servidor y se agachan si hay pelea.
+func _tick_followers(list: Array) -> void:
+	var here := {}
+	for follower: Dictionary in list:
+		var who := String(follower["who"])
+		here[who] = true
+		if not _followers.has(who):
+			var node := Props.person(self, who)
+			node.position = _at(follower["pos"], 0.0)
+			node.rotation.y = PI / 4
+			_followers[who] = {"node": node, "to": node.position, "crouch": false}
+		_followers[who]["to"] = _at(follower["pos"], 0.0)
+		_followers[who]["crouch"] = follower["crouch"]
+	for who: String in _followers.keys():
+		if not here.has(who):
+			fx.art.dust((_followers[who]["node"] as Node3D).position, 0.8)
+			_followers[who]["node"].queue_free()
+			_followers.erase(who)
+
+
+func _move_followers(delta: float) -> void:
+	for record: Dictionary in _followers.values():
+		var node: Fighter = record["node"]
+		var to: Vector3 = record["to"]
+		var before := node.position
+		node.position = to if before.distance_to(to) > 5.0 else before.lerp(to, 1.0 - exp(-14.0 * delta))
+		var step := node.position - before
+		var speed := Vector2(step.x, step.z).length() / maxf(delta, 0.001)
+		if speed > 0.35:
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(step.x, step.z), minf(1.0, 12.0 * delta))
+		if record["crouch"]:
+			Props.play(node, "ual1/Crouch_Idle")
+		elif speed > JOG_FROM:
+			Props.play(node, "ual1/Jog_Fwd")
+		else:
+			Props.play(node, "ual1/Walk" if speed > 0.35 else "ual1/Idle")
+
+
+## Quien vigila enseña hacia dónde mira (más corto si vas en sigilo); quien está en calma, el arma guardada y un aviso.
+func _tick_watch(uid: int, enemy: Dictionary, sneaking: bool) -> void:
+	var record: Dictionary = foes[uid]
+	var fighter: Fighter = record["fighter"]
+	var idle: bool = enemy["alive"] and enemy["state"] == EnemySim.State.IDLE
+	var watching: bool = idle and enemy.get("watch", false)
+	var cone: Node3D = record["cone"]
+	if watching and cone == null:
+		cone = Props.watch_cone()
+		add_child(cone)
+		record["cone"] = cone
+	if cone != null:
+		cone.visible = watching
+		if watching:
+			var definition := EnemyCatalog.enemy(StringName(enemy["kind"]))
+			var reach: float = float(definition["ai"]["aggro_range"]) * float(enemy.get("notice", 0.55)) * PX
+			if sneaking:
+				reach *= PlayerSim.SNEAK_NOTICE
+			cone.position = Vector3(fighter.position.x, 0.04, fighter.position.z)
+			cone.rotation.y = atan2(enemy["facing"][0], enemy["facing"][1])
+			(cone.get_node("cone") as Node3D).scale = Vector3(reach, 1.0, reach)
+	# Te han visto.
+	if record["idle"] and not idle and enemy["alive"] and enemy.get("watch", false):
+		fx._number(fighter.position + Vector3.UP * 2.3, "¡!", ArtKit.PALETTE.flower_yellow, 1.6)
+	record["idle"] = idle
+	var calm: bool = enemy["alive"] and enemy.get("calm", false)
+	if calm and record["tag"] == null:
+		var tag := Label3D.new()
+		tag.text = "en calma"
+		tag.font_size = 30
+		tag.outline_size = 10
+		tag.pixel_size = 0.006
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.modulate = ArtKit.PALETTE.holy
+		tag.outline_modulate = ArtKit.PALETTE.pupil
+		tag.position.y = 2.15
+		tag.scale = Vector3.ONE / fighter.scale  # un solo tamaño, sea cual sea la talla del bandido
+		fighter.add_child(tag)
+		record["tag"] = tag
+	if record["tag"] != null and calm != record["calm"]:
+		(record["tag"] as Label3D).visible = calm
+		if fighter.sword != null:
+			fighter.sword.visible = not calm
+		record["calm"] = calm
 
 
 func _go(path: String) -> void:
@@ -218,6 +397,8 @@ func _read_input() -> Dictionary:
 		if _talk.visible and key and not _key_before:  # F pasa las líneas, no usa lo que haya delante
 			_next_line()
 		message["actions"]["interact"] = key and not _talk.visible
+		if _can_sneak(String(state["player"]["class"])):
+			message["actions"]["sneak"] = Input.is_physical_key_pressed(KEY_CTRL)
 		_key_before = key
 		var any := false
 		for action: String in QUICK_KEYS:
@@ -231,6 +412,7 @@ func _read_input() -> Dictionary:
 	if _chosen >= 0:
 		message["actions"]["choose"] = _chosen
 		_chosen = -1
+	_sneak_held = bool(message["actions"].get("sneak", false))
 	level_ui.put_order(message)
 	return message
 
@@ -274,17 +456,27 @@ func _physics_process(delta: float) -> void:
 	_tick_class(hero, state["player"], _shown.get(_near, {}), delta)
 	world_fx.apply(state, {0: _class_fx.get(hero)})
 	scenery.update_objects(state["objects"])
+	_tick_followers(state.get("followers", []))
 
 
 func _on_floor_event(event: Dictionary) -> void:
 	match String(event["t"]):
 		"choice":
 			_choice_prompt.text = String(event["prompt"])
-			for i in 2:
-				_choice_buttons[i].text = "%d.  %s" % [i + 1, event["options"][i]]
+			_choice_count = mini((event["options"] as Array).size(), _choice_buttons.size())
+			for i in _choice_buttons.size():
+				_choice_buttons[i].visible = i < _choice_count
+				if i < _choice_count:
+					_choice_buttons[i].text = "%d.  %s" % [i + 1, event["options"][i]]
 			_choice.visible = true
+		"objects":
+			_on_objects(event["add"], event["gone"])
 		"bridge":
 			scenery.mend_bridge()
+			for bridge: Dictionary in view["bridges"]:
+				var rect: Array = bridge["rect"]
+				for i in 4:
+					fx.art.dust(Vector3(rect[0] + rect[2] * (i + 0.5) / 4.0, 0.05, rect[1] + rect[3] * 0.5) * Vector3(Forest.CELL, 1.0, Forest.CELL), 1.6)
 		"completed":
 			_completed = 4.0
 			hud.say("¡Piso 1 completado!", 4.0)
@@ -356,6 +548,17 @@ func _process(delta: float) -> void:
 			fighter.die()
 		fighter.pose(delta, record["_foe_velocity"], enemy["z"] > 1.0, enemy.get("guard", false), enemy["alive"], enemy["reaction"], enemy.get("drag", []))
 		fx.opened(fighter, enemy["opened"] if enemy["alive"] else 0.0)
+	# Agachado: solo quien puede, y sin atacar ni defenderse.
+	var sneaking: bool = _sneak_held and me["alive"] and int(me["state"]) == PlayerSim.AttackState.IDLE and not me["blocking"]
+	_crouch.wanted = sneaking
+	_sneak_ring.visible = sneaking
+	_sneak_ring.position = hero.position + Vector3.UP * 0.03
+	for uid: int in foes.size():
+		if foes[uid] != null and foes[uid]["cone"] != null:
+			(foes[uid]["cone"] as Node3D).visible = false
+	for uid: int in _shown:
+		_tick_watch(uid, _shown[uid], sneaking)
+	_move_followers(delta)
 	_update_camera()
 	scenery.fade_occluders(hero.position + Vector3.UP, camera.global_transform.basis.z)
 	var seen_foes: Array = []
@@ -379,16 +582,13 @@ func _process(delta: float) -> void:
 			skills[slot[0]] = {"name": "Nivel %d" % int(PlayerSim.SLOT_UNLOCK.get(slot[0], 1)), "cooldown": 0.0, "wait": 1.0, "cost": 0.0}
 	shown["skills"] = skills
 	hud.refresh(delta, shown, seen, threat)
-	_show_captain(delta)
+	hud._help.text = _help_text(String(me["class"]))  # el HUD pone la de la arena al cambiar de clase
+	_show_people(delta)
 	if _completed > 0.0 and not _talk.visible:
 		_completed -= delta
 		if _completed <= 0.0:
 			floor_server.save_progress()
 			_go("res://client/city.tscn")
-	for person in _people:  # herido: rodilla en tierra
-		person.visible = person.position.distance_to(hero.position) < 20.0
-		if person.visible:
-			person.pose(delta, Vector3.ZERO, false, false, true, "opened")
 	_refresh_drops()
 	_refresh_ui(me)
 
@@ -435,15 +635,47 @@ func _label(size: int, parent: Node) -> Label:
 	return label
 
 
+## Sombra suave bajo el héroe mientras va en sigilo.
+func _make_sneak_ring() -> void:
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.6
+	disc.bottom_radius = 0.6
+	disc.height = 0.01
+	disc.radial_segments = 24
+	disc.rings = 0
+	var shade := _flat_material(Color(ArtKit.PALETTE.pupil, 0.42))
+	shade.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	disc.material = shade
+	_sneak_ring = MeshInstance3D.new()
+	_sneak_ring.mesh = disc
+	_sneak_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sneak_ring.visible = false
+	add_child(_sneak_ring)
+
+
 func _make_ui() -> void:
-	_goal = _label(19, hud)
-	_goal.position = Vector2(14, 62)
+	_goal_box = PanelContainer.new()
+	_goal_back = StyleBoxFlat.new()
+	_goal_back.bg_color = Color(ArenaHud.PANEL, 0.82)
+	_goal_back.set_corner_radius_all(8)
+	_goal_back.set_content_margin_all(8)
+	_goal_back.set_border_width_all(2)
+	_goal_back.border_color = Color(ArenaHud.GOLD, 0.25)
+	_goal_box.add_theme_stylebox_override("panel", _goal_back)
+	_goal_box.position = Vector2(14, 60)
+	_goal_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(_goal_box)
+	var goal_rows := VBoxContainer.new()
+	goal_rows.add_theme_constant_override("separation", 0)
+	_goal_box.add_child(goal_rows)
+	_goal_title = _label(13, goal_rows)
+	_goal_title.add_theme_color_override("font_color", ArenaHud.DIM)
+	_goal = _label(21, goal_rows)
+	_goal.custom_minimum_size = Vector2(390, 0)
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bag = _label(14, hud)
-	_bag.position = Vector2(14, 142)
-	_arrow = _label(26, hud)
-	_arrow.text = "➤"
-	_arrow.add_theme_color_override("font_color", ArenaHud.GOLD)
-	level_ui.hint.position = Vector2(14, 118)
+	_needle.visible = false
+	hud.add_child(_needle)
 	level_ui.toast.pick_text = "Talento por elegir: T junto a una hoguera"
 	hud.add_child(_quick)
 	hud.add_child(level_ui)
@@ -469,7 +701,7 @@ func _make_ui() -> void:
 	hint.add_theme_color_override("font_color", ArenaHud.DIM)
 	_choice = PanelContainer.new()
 	_choice.add_theme_stylebox_override("panel", back)
-	_choice.position = Vector2(340, 430)
+	_choice.position = Vector2(340, CHOICE_BOTTOM)
 	_choice.custom_minimum_size = Vector2(600, 0)
 	_choice.visible = false
 	hud.add_child(_choice)
@@ -479,7 +711,7 @@ func _make_ui() -> void:
 	_choice_prompt = _label(19, options)
 	_choice_prompt.custom_minimum_size = Vector2(570, 0)
 	_choice_prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for i in 2:
+	for i in 3:
 		var button := Button.new()
 		button.add_theme_font_size_override("font_size", 18)
 		button.focus_mode = Control.FOCUS_NONE
@@ -510,7 +742,7 @@ func _make_ui() -> void:
 
 func _refresh_ui(me: Dictionary) -> void:
 	var goal: Dictionary = state["objective"]
-	_goal.text = "Bosque del Cuervo  ·  %s\n%s" % [goal["act"], goal["text"]] if not String(goal["text"]).is_empty() else "Bosque del Cuervo"
+	_show_goal(goal)
 	_point(goal["at"])
 	if _talk.visible and state["enemies"].any(func(e: Dictionary) -> bool: return e["alive"] and e["state"] != EnemySim.State.IDLE):
 		_talk_time -= get_process_delta_time()
@@ -532,29 +764,55 @@ func _refresh_ui(me: Dictionary) -> void:
 	_progress.visible = not focus.is_empty() and float(focus.get("progress", 0.0)) > 0.0
 	if _prompt.visible:
 		var verb: String = {"chest": "Abrir el cofre", "ore": "Picar", "herb": "Recoger", "wood": "Talar", "note": "Leer",
-				"bonfire": "Encender la hoguera", "npc": "Hablar con", "clue": "Examinar", "captain": "Decidir sobre", "entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
+				"bonfire": "Encender la hoguera", "npc": "Hablar con", "clue": "Examinar", "captain": "Decidir sobre", "choice": "Decidir sobre",
+				"entrance": "Volver a la ciudad"}.get(focus["kind"], "Usar")
 		var name := String(focus["name"])
-		_prompt.text = "[F]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
+		if focus["kind"] == "clue" and name.is_empty():
+			verb = LOOK_VERBS.get(scenery.look_near(_at(focus["pos"], 0.0)), verb)
+		if focus["kind"] == "clue" and not name.is_empty():
+			_prompt.text = "[F]  " + name  # el nombre de una pista ya dice qué se hace
+		else:
+			_prompt.text = "[F]  %s%s" % [verb, "" if name.is_empty() or focus["kind"] in ["bonfire", "entrance"] else ": " + name]
+		_prompt.reset_size()
 		var spot := camera.unproject_position(_at(focus["pos"], 0.0) + Vector3.UP * 2.2)
 		_prompt.position = spot - Vector2(_prompt.size.x * 0.5, 24)
 		_progress.position = spot + Vector2(-60, 4)
 		_progress.value = focus.get("progress", 0.0)
 	_prompt.visible = _prompt.visible and not _talk.visible and not _choice.visible
+	if _choice.visible:  # ceñido a su contenido y por encima de la vida y las habilidades
+		_choice.reset_size()
+		_choice.position.y = CHOICE_BOTTOM - _choice.size.y
 	_veil.color.a = move_toward(_veil.color.a, 0.0 if me["alive"] else 0.65, 0.02)
 
 
-## Flecha en el borde de la pantalla hacia el objetivo, cuando no se ve.
+## El objetivo de arriba. Sin flecha, el texto es la guía: destella fuerte al cambiar y poco al avanzar la cuenta.
+func _show_goal(goal: Dictionary) -> void:
+	var text := String(goal["text"])
+	_goal_title.text = "Bosque del Cuervo" if text.is_empty() else "Bosque del Cuervo  ·  %s" % goal["act"]
+	if text != _goal.text:
+		var shape := text.get_slice(" (", 0)
+		_flash = maxf(_flash, 1.0 if shape != _goal_shape else 0.45)
+		_goal_shape = shape
+		_goal.text = text
+		_goal.visible = not text.is_empty()
+		_goal_box.reset_size()
+	_flash = move_toward(_flash, 0.0, get_process_delta_time() / 2.2)
+	var glow := _flash * (0.7 + 0.3 * sin(_flash * 22.0))
+	_goal_back.border_color = Color(ArenaHud.GOLD, 0.25 + 0.75 * glow)
+	_goal_back.bg_color = Color(ArenaHud.PANEL, 0.82).lerp(Color(ArtKit.PALETTE.leather, 0.95), glow)
+	_goal_back.set_border_width_all(2 + roundi(2.0 * glow))
+	_goal.add_theme_color_override("font_color", ArenaHud.TEXT.lerp(ArenaHud.GOLD, glow))
+	var under := _goal_box.position.y + _goal_box.size.y + 6.0
+	level_ui.hint.position = Vector2(14, under)
+	_bag.position = Vector2(14, under + 24.0)
+
+
+## Solo con la brújula encontrada llega el sitio: una aguja junto al objetivo, no una flecha de guía.
 func _point(at: Array) -> void:
-	_arrow.visible = false
+	_needle.visible = not at.is_empty()
 	if at.is_empty():
 		return
-	var size := get_viewport().get_visible_rect().size
-	var spot := camera.unproject_position(_at(at, 0.0) + Vector3.UP * 0.8)
-	if Rect2(Vector2.ZERO, size).grow(-60).has_point(spot):
-		return
-	var dir := (spot - size * 0.5).normalized()
-	var reach := minf((size.x * 0.5 - 50.0) / maxf(absf(dir.x), 0.001), (size.y * 0.5 - 90.0) / maxf(absf(dir.y), 0.001))
-	_arrow.visible = true
-	_arrow.pivot_offset = _arrow.size * 0.5
-	_arrow.position = size * 0.5 + dir * reach - _arrow.size * 0.5
-	_arrow.rotation = dir.angle()
+	_needle.position = Vector2(_goal_box.position.x + _goal_box.size.x + 12.0, _goal_box.position.y)
+	var to := _at(at, 0.0)
+	if hero.position.distance_to(to) > 0.5:
+		_needle.angle = (camera.unproject_position(to) - camera.unproject_position(Vector3(hero.position.x, 0.0, hero.position.z))).angle()

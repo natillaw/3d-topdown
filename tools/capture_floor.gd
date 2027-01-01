@@ -1,6 +1,7 @@
 extends Node
 ## CAPTURE_DIR=... godot --path . res://tools/capture_floor.tscn — recorre el piso, mide y guarda capturas.
 ## ONLY=entrada,puente limita las paradas. WALK=1 graba un paseo en f%04d.png.
+## PIXELCOMBAT_MISSION=<id> saca los momentos de esa misión (<id>_<momento>.png; ONLY los limita). CLASS=rogue cambia de clase.
 
 ## [nombre, casilla, cuadros antes de la foto, qué hace: "", "pelea" o "habla" (mantiene E)]
 const STOPS := [
@@ -33,13 +34,18 @@ var talking := false
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var started := Time.get_ticks_msec()
+	var wanted := OS.get_environment("CLASS")
+	if not wanted.is_empty():
+		KitPanel.hero_class = wanted
 	floor = (load("res://client/floor.tscn") as PackedScene).instantiate()
 	floor.scripted_input = _drive
 	add_child(floor)
 	print("INFO carga %d ms" % (Time.get_ticks_msec() - started))
 	for slot: String in ["chest", "hands", "legs", "boots"]:
 		floor.hero.equip(slot, "knight")  # el guardado de esta máquina está vacío
-	if OS.get_environment("WALK") == "1":
+	if not OS.get_environment("PIXELCOMBAT_MISSION").is_empty():
+		await _mission(OS.get_environment("PIXELCOMBAT_MISSION"))
+	elif OS.get_environment("WALK") == "1":
 		await _walk()
 	elif OS.get_environment("TOP") == "1":
 		await _top()
@@ -54,6 +60,8 @@ func _drive(message: InputMessage) -> void:
 		message.aim_dir = heading
 	if talking:
 		message.actions["interact"] = true
+	if sneak:
+		message.actions["sneak"] = true
 	if fighting:
 		var world: CombatWorld = floor.floor_server.world
 		var me: Vector2 = world.player.position
@@ -169,3 +177,232 @@ func _walk() -> void:
 				frame += 1
 			tick += 1
 	print("GRABADO %d fotogramas" % frame)
+
+
+# ── Momentos de una misión ───────────────────────────────────────────────
+
+var sneak := false
+
+
+func _mission(id: String) -> void:
+	var server: RefCounted = floor.floor_server
+	var only := OS.get_environment("ONLY").split(",", false)
+	var steps: Array = []
+	for act: Dictionary in server.acts.acts:
+		steps.append_array(act["steps"])
+	var first := func(test: Callable) -> Dictionary:
+		for step: Dictionary in steps:
+			if test.call(step):
+				return step
+		return {}
+	var moments: Array = [
+		["llegada", {}],
+		["busqueda", first.call(func(s: Dictionary) -> bool: return s["type"] == "search")],
+		["jaulas", first.call(func(s: Dictionary) -> bool: return s["type"] == "collect" and s["items"][0].get("look", "") == "cage")],
+		["escolta", first.call(func(s: Dictionary) -> bool: return s["type"] == "escort")],
+		["pregunta", first.call(func(s: Dictionary) -> bool: return s["type"] == "choice")],
+		["final", first.call(func(s: Dictionary) -> bool: return String(s.get("look", "")).begins_with("captain") or (s["type"] == "choice" and s.get("who", "captain") == "captain"))],
+		["mojones", {}],
+	]
+	var passed := 0
+	# En el orden en que se juegan: solo se puede avanzar.
+	moments.sort_custom(func(a: Array, b: Array) -> bool: return _order(steps, a) < _order(steps, b))
+	await _frames(30)
+	for moment: Array in moments:
+		var name: String = moment[0]
+		var step: Dictionary = moment[1]
+		if name in ["busqueda", "jaulas", "escolta", "pregunta", "final"] and step.is_empty():
+			continue
+		if not only.is_empty() and not name in only:
+			continue
+		heading = Vector2.ZERO
+		talking = false
+		while not step.is_empty() and passed < int(floorf(_order(steps, moment))):
+			_skip(server, steps[passed])
+			passed += 1
+		if name == "mojones":
+			for i in 40:
+				var active: Array = server.acts.every_active().filter(func(s: Dictionary) -> bool: return s["id"] == "secret_marks")
+				if not active.is_empty():
+					server.steps.finish(active[0], false)
+					break
+				if passed < steps.size() and steps[passed]["type"] != "choice":
+					_skip(server, steps[passed])
+					passed += 1
+				await _frames(1)
+		floor._lines = []
+		floor._next_line()
+		floor._note.visible = false
+		await _frames(4)
+		match name:
+			"llegada":
+				await _shot(id, name, 50)
+				if server._objects.any(func(o: Dictionary) -> bool: return o.get("look", "") == "compass"):
+					server.acts.flags["has_compass"] = true  # como si ya la hubieras encontrado
+					await _shot(id, "brujula", 10)
+					server.acts.flags.erase("has_compass")
+			"busqueda":
+				_stand_by(server, step, Vector2(42, -18))
+				_clear(server)
+				await _shot(id, name, 60)
+				talking = true  # registrar el sitio: cómo queda y quién sale
+				await _frames(70)
+				talking = false
+				floor._lines = []
+				floor._next_line()
+				floor._note.visible = false
+				await _shot(id, "registrado", 20)
+			"jaulas":
+				var watchers: Array = server.world.enemies.filter(func(e: EnemySim) -> bool: return e.alive and not e.watch.is_empty())
+				if not watchers.is_empty():  # desde fuera de sus conos, para verlos enteros
+					_teleport(watchers[0].position + Vector2(190, 130))
+					await _shot(id, "conos", 30)
+				_stand_by(server, step, Vector2(40, 10))
+				await _shot(id, name, 30)
+				sneak = true
+				await _shot(id, "sigilo", 25)
+				sneak = false
+			"escolta":
+				_teleport(server._cell(server.layout.grid, step["from"]) + Vector2(60, -30))
+				_clear(server)
+				await _frames(20)
+				floor._lines = []
+				floor._next_line()
+				var to: Vector2 = server._cell(server.layout.grid, step["to"])
+				# Andar hacia el destino rodeando los muros, para que te sigan en fila.
+				var path := _path(server, server.world.player.position, to)
+				for i in mini(path.size(), 9):
+					for k in 30:
+						var gap: Vector2 = path[i] - server.world.player.position
+						if gap.length() < 10.0:
+							break
+						heading = gap.normalized()
+						await _frames(1)
+				await _shot(id, name, 2)
+				heading = Vector2.ZERO
+			"pregunta":
+				_stand_by(server, step, Vector2(38, -20))
+				_clear(server)
+				talking = true
+				for i in 180:
+					if floor._choice.visible:
+						break
+					await _frames(1)
+				talking = false
+				floor._lines = []
+				floor._next_line()
+				await _shot(id, name, 20)
+				floor._choice.visible = false
+				server.choosing = false
+			"final":
+				_stand_by(server, step, Vector2(70, -40))
+				_clear(server)
+				floor._choice.visible = false
+				await _shot(id, name, 60)
+			"mojones":
+				var stones: Array = floor.floor_server._objects.filter(func(o: Dictionary) -> bool: return o.get("step", "") == "secret_stones")
+				if stones.is_empty():
+					continue
+				_teleport(Vector2(149, 101) * 32.0)
+				_clear(server)
+				await _shot(id, name, 50)
+				# La primera del orden bueno: otra cualquiera las apaga todas.
+				var opener := String(server.steps.order_of(server.steps.step_of("secret_stones"))[0])
+				var right: Array = stones.filter(func(o: Dictionary) -> bool: return String(o["spec"].get("id", "")) == opener)
+				_teleport((right if not right.is_empty() else stones)[0]["pos"] + Vector2(30, 30))
+				_clear(server)
+				talking = true
+				await _frames(60)
+				talking = false
+				floor._lines = []
+				floor._next_line()
+				floor._note.visible = false
+				await _shot(id, "mojon_tocado", 20)
+
+
+## En qué momento de la historia cae cada captura.
+func _order(steps: Array, moment: Array) -> float:
+	if moment[0] == "llegada":
+		return -1.0
+	if moment[0] == "mojones":
+		return steps.size()
+	var step: Dictionary = moment[1]
+	for i in steps.size():
+		if not step.is_empty() and steps[i]["id"] == step["id"]:
+			# Lo opcional de un acto desaparece al acabarlo: se captura nada más entrar en el acto.
+			var at := i
+			while step.get("optional", false) and at > 0 and not steps[at - 1]["type"] in ["reach", "talk", "choice", "boss"]:
+				at -= 1
+			return at + (0.5 if moment[0] == "final" else 0.0)
+	return steps.size() + 1.0
+
+
+## Da un paso por hecho; si era un duelo, su grupo queda vencido.
+func _skip(server: RefCounted, step: Dictionary) -> void:
+	server.steps.finish(step, false)
+	if step["type"] == "boss":
+		for enemy: EnemySim in server.world.enemies:
+			if enemy.group == String(step["group"]):
+				server.steps.kill(enemy)
+
+
+func _teleport(at: Vector2) -> void:
+	var world: CombatWorld = floor.floor_server.world
+	world.player.position = world.resolve_position(at, PlayerSim.RADIUS)
+	world.player.health = world.player.max_health
+
+
+func _stand_by(server: RefCounted, step: Dictionary, offset: Vector2) -> void:
+	var objects: Array = server._objects.filter(func(o: Dictionary) -> bool:
+		return o.get("step", "") == step["id"] or o["key"] == "choice:%s" % step["id"])
+	if not objects.is_empty():
+		_teleport(objects[0]["pos"] + offset)
+
+
+func _frames(count: int) -> void:
+	RenderingServer.render_loop_enabled = false
+	for i in count:
+		await get_tree().process_frame
+		floor.floor_server.world.player.health = floor.floor_server.world.player.max_health
+
+
+func _shot(id: String, name: String, count: int) -> void:
+	await _frames(count)
+	RenderingServer.render_loop_enabled = true
+	for i in 5:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	_measure(name)
+	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dir, id, name])
+
+
+## Aparta a los bandidos de alrededor para que se vea lo que se captura.
+func _clear(server: RefCounted) -> void:
+	for enemy: EnemySim in server.world.enemies:
+		if enemy.alive and enemy.position.distance_to(server.world.player.position) < 600.0:
+			enemy.position = Vector2(-4000, -4000)  # fuera de la vista, sin cadáveres en la foto
+	server.world.projectiles.clear()
+
+
+## Camino por casillas andables (anchura primero), en puntos de mapa.
+func _path(server: RefCounted, from: Vector2, to: Vector2) -> Array:
+	var grid: TileGrid = server.layout.grid
+	var start := Vector2i(from / 32.0)
+	var goal := Vector2i(to / 32.0)
+	var came := {goal: goal}
+	var open: Array[Vector2i] = [goal]
+	var head := 0
+	while head < open.size() and not came.has(start):
+		var at := open[head]
+		head += 1
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := at + d
+			if not came.has(next) and grid.is_walkable_point((Vector2(next) + Vector2(0.5, 0.5)) * 32.0):
+				came[next] = at
+				open.append(next)
+	var out: Array = []
+	var cell := start
+	while came.has(cell) and cell != goal:
+		cell = came[cell]
+		out.append((Vector2(cell) + Vector2(0.5, 0.5)) * 32.0)
+	return out
